@@ -215,9 +215,9 @@ export default function FradragGuidePage() {
           </li>
         </ul>
         <p>
-          Fradraget beregnes for den korteste vej og kræver, at du kører i et motorkøretøj
-          (Ligningsloven § 9 a) — du får ikke befordringsfradrag for at cykle, gå eller køre
-          i bus og tog. Du skal selv oplyse det på din forskudsopgørelse. Beregn dit fradrag med
+          Fradraget beregnes for den normale transportvej mellem hjem og arbejde (Ligningsloven
+          § 9 C), uanset om du kører bil, cykler eller tager bus og tog. Du skal selv oplyse det
+          på din forskudsopgørelse. Beregn dit fradrag med
           vores{" "}
           <Link href="/befordringsfradrag" className="text-blue-600 hover:underline">
             befordringsfradrag-beregner
@@ -284,7 +284,7 @@ export default function FradragGuidePage() {
         <h2>6. Gaver til velgørenhed</h2>
 
         <p>
-          Du kan trække gaver til godkendte velgørende organisationer fra med op til <strong>18.300 kr</strong> i
+          Du kan trække gaver til godkendte velgørende organisationer fra med op til <strong>{kr(SKATTEFRADRAG_2026.velgoerenhedMax)}</strong> i
           2026. Gaverne indberettes automatisk af organisationen.
         </p>
 

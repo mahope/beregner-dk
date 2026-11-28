@@ -369,7 +369,7 @@ export default function StudielaanBeregner() {
           </div>
 
           <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            Rentesatsen er variabel. Pr. {SU_2026.verifiedAt} er den {SATSER.renteUnderUddannelse} % under studiet og {SATSER.renteEfterUddannelse} % fra 1. juli 2026 efter uddannelsen. Se{" "}
+            Rentesatsen er variabel. Pr. {SU_2026.loan.afterGraduationRateVerifiedAt} er den {SATSER.renteUnderUddannelse} % under studiet og {SATSER.renteEfterUddannelse} % fra {SU_2026.loan.afterGraduationRateFrom} efter uddannelsen. Se{" "}
             <a href={SU_2026.sources.loanInterest} target="_blank" rel="noopener noreferrer" className="underline">de officielle satser på su.dk</a>.
           </p>
         </div>

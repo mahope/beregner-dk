@@ -43,7 +43,7 @@ const faqItems = [
   {
     question: "Hvad koster 1 kWh strøm i 2026?",
     answer:
-      "Den samlede pris for 1 kWh strøm i 2026 er ca. 2,50-4,00 kr inkl. alle afgifter, nettarif og moms. Den rene spotpris svinger time for time.",
+      "Den samlede pris for 1 kWh strøm i 2026 er ca. 1,00-2,90 kr inkl. elafgift, nettarif og moms, fordi elafgiften er sat ned til 0,8 øre pr. kWh i 2026 og 2027. Den rene spotpris svinger time for time.",
   },
   {
     question: "Hvad er det gennemsnitlige elforbrug for en husstand?",
@@ -117,15 +117,15 @@ export default function ElpriserGuidePage() {
               </tr>
               <tr>
                 <td>Elafgift</td>
-                <td>0,76 kr/kWh</td>
+                <td>0,008 kr/kWh (0,8 øre, nedsat i 2026 og 2027)</td>
               </tr>
               <tr>
                 <td>Moms (25%)</td>
-                <td>Ca. 0,40-0,75 kr/kWh</td>
+                <td>Ca. 0,20-0,58 kr/kWh</td>
               </tr>
               <tr>
                 <td><strong>Samlet pris</strong></td>
-                <td><strong>2,50-4,00 kr/kWh</strong></td>
+                <td><strong>ca. 1,00-2,90 kr/kWh</strong></td>
               </tr>
             </tbody>
           </table>

@@ -233,7 +233,11 @@ export const SU_2026 = {
     finalMonthly: 9801,
     abroadTotal: 129106,
     duringStudyRate: 0.04,
-    afterGraduationRate: 0.0285,
+    // su.dk: diskontoen 2,10 % (fra 11/9-2026) + tillæg 1,0 % = 3,10 % fra
+    // oktober 2026. Renten følger diskontoen. Læst 28/11-2026 (sources.loanInterest).
+    afterGraduationRate: 0.031,
+    afterGraduationRateFrom: "oktober 2026",
+    afterGraduationRateVerifiedAt: "2026-11-28",
     repaymentMinYears: 7,
     repaymentMaxYears: 15,
     repaymentFrequencyMonths: 2,
@@ -374,7 +378,10 @@ export const SKATTEFRADRAG_2026 = {
   },
   haandvaerkerMax: 9000, // grønne/energibesparende arbejder, pr. person pr. år
   servicefradragMax: 18300, // private serviceydelser, særskilt loft pr. person pr. år
-  fagforeningMax: 7000, // max fradrag for fagforening pr. år
+  fagforeningMax: 7000, // max fradrag for fagforening pr. år (LL § 13, svmn.dk)
+  // Gaver til godkendte almenvelgørende foreninger, LL § 8 A (2026). Kilde:
+  // svmn.dk, Ligningsloven - satser, læst 28/11-2026.
+  velgoerenhedMax: 20000,
   koerselDageMax: 216, // antal fradragsberettigede arbejdsdage (indtastet af brugeren)
   boligfradragSkattevaerdi: 0.26, // vejledende fradragsværdi for boligjob/service
 } as const;

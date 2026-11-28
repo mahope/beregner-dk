@@ -123,7 +123,8 @@ describe("SATSER_2026 single source of truth", () => {
       SU_2026.freeAllowance.childUnder18Annual,
     );
     expect(SU_2026.loan.duringStudyRate).toBe(0.04);
-    expect(SU_2026.loan.afterGraduationRate).toBe(0.0285);
+    // su.dk 28/11-2026: 3,10 % fra oktober 2026 (før 2,85 %).
+    expect(SU_2026.loan.afterGraduationRate).toBe(0.031);
     expect(SU_2026.loan.repaymentMinYears).toBe(7);
     expect(SU_2026.loan.repaymentMaxYears).toBe(15);
     expect(SU_2026.loan.repaymentFrequencyMonths).toBe(2);

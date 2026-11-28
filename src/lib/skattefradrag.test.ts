@@ -172,11 +172,19 @@ describe("beregnSkattefradrag", () => {
     expect(r.fagOgAkasse).toBe(25000);
   });
 
-  test("ligningsmæssige fradrag værdersættes til kommuneskat + bundskat", () => {
-    const sats = SATSER_2026.kommuneskatSnit + SATSER_2026.bundskat;
+  test("ligningsmæssige fradrag værdisættes til kommuneskatten, ikke + bundskat", () => {
+    // 10.000 kr. × 25,049 % = 2.505 kr. Den gamle værdi med bundskat var 3.706 kr.
     const r = beregnSkattefradrag(input({ aKasse: 10000 }));
     if (!r) throw new Error("forventede et resultat");
-    expect(r.totalBesparelse).toBe(Math.round(10000 * sats));
+    expect(r.totalBesparelse).toBe(2505);
+    expect(r.totalBesparelse).toBe(Math.round(10000 * SATSER_2026.kommuneskatSnit));
+  });
+
+  test("gaver til velgørenhed klemmes til loftet på 20.000 kr.", () => {
+    const r = beregnSkattefradrag(input({ donationer: 50000 }));
+    if (!r) throw new Error("forventede et resultat");
+    expect(SKATTEFRADRAG_2026.velgoerenhedMax).toBe(20000);
+    expect(r.samletFradrag).toBe(20000);
   });
 
   test("negative og NaN-input ignoreres i stedet for at trække fradrag fra", () => {
