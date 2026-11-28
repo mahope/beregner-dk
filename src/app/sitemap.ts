@@ -18,6 +18,7 @@ import { getTimerIAaretPath } from "@/lib/timer-i-aret";
 import { getArbejdsdagePath } from "@/lib/arbejdsdage";
 import { getHelligdagPath } from "@/lib/helligdage";
 import { getUgerIAaretPath } from "@/lib/uger-i-aret";
+import { OMREGN_PAR, omregnSti } from "@/lib/omregn";
 
 // The sitemap route is rendered per request (it resolves the host from
 // headers), so a wall-clock default would stamp every URL with the moment
@@ -254,6 +255,16 @@ export function buildSitemap(
       ]
     : [];
 
+  // The unit pair pages (/omregn/tommer-til-cm …) are Danish only. They are
+  // not in `page-data`, because one table generates all of them.
+  const omregnEntries: MetadataRoute.Sitemap = locale === "da"
+    ? OMREGN_PAR.map((par) => ({
+        url: `${baseUrl}${omregnSti(par.slug)}`,
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+      }))
+    : [];
+
   return [
     {
       url: baseUrl,
@@ -274,6 +285,7 @@ export function buildSitemap(
     ...ugerIAaretEntries,
     ...helligdagEntries,
     ...klokkenEntries,
+    ...omregnEntries,
     ...infoEntries,
   ];
 }
