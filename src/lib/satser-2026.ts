@@ -311,7 +311,7 @@ export const BOLIGSTOETTE_2026 = {
  * Renteudgifter er negativ kapitalindkomst. De trækkes fra i den skattepligtige
  * indkomst, så de sparer **kommune- og kirkeskat**, og de første 50.000 kr.
  * (100.000 kr. for ægtepar) giver desuden en kompensation på 8 % (PSL § 11,
- * `compensationSource`). Værdien afhænger derfor af din kommune: ca. 25 %
+ * `ratesReference`). Værdien afhænger derfor af din kommune: ca. 25 %
  * plus 8 procentpoint under grænsen. Topskat på anden indkomst ændrer den ikke.
  *
  * `highRate` og `lowRate` er sitets gennemsnitssatser.
@@ -325,9 +325,8 @@ export const RENTEFRADRAG_2026 = {
   officialRules:
     "https://skat.dk/borger/fradrag/fradrag-for-renter",
   // PSL § 11: kompensation 8 % af negativ nettokapitalindkomst op til 50.000 kr.
+  // Samme side dækker både satserne og kompensationen.
   ratesReference:
-    "https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/personskatteloven",
-  compensationSource:
     "https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/personskatteloven",
   compensationPct: 0.08,
   sourcesVerifiedAt: "2026-11-28",
@@ -375,12 +374,17 @@ export const SKATTEFRADRAG_2026 = {
     servicefradrag:
       "https://borgerhaandbog.dk/skat-og-personlig-oekonomi/servicefradrag-rengoering-havepasning/",
     rentefradrag: RENTEFRADRAG_2026.officialRules,
+    // LL § 8 A, stk. 1: 20.000 kr. i 2026 (grundbeløb 14.500 kr. i 2010-niveau).
+    velgoerenhed:
+      "https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/ligningsloven",
   },
+  /** Verifikationsdato for `velgoerenhedMax` og `sources.velgoerenhed`. */
+  velgoerenhedVerifiedAt: "2026-11-28",
   haandvaerkerMax: 9000, // grønne/energibesparende arbejder, pr. person pr. år
   servicefradragMax: 18300, // private serviceydelser, særskilt loft pr. person pr. år
   fagforeningMax: 7000, // max fradrag for fagforening pr. år (LL § 13, svmn.dk)
-  // Gaver til godkendte almenvelgørende foreninger, LL § 8 A (2026). Kilde:
-  // svmn.dk, Ligningsloven - satser, læst 28/11-2026.
+  // Gaver til godkendte almenvelgørende foreninger, LL § 8 A (2026), se
+  // `sources.velgoerenhed` og `velgoerenhedVerifiedAt`.
   velgoerenhedMax: 20000,
   koerselDageMax: 216, // antal fradragsberettigede arbejdsdage (indtastet af brugeren)
   boligfradragSkattevaerdi: 0.26, // vejledende fradragsværdi for boligjob/service
