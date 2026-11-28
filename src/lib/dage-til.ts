@@ -927,8 +927,8 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
         question: "Hvor mange dage er der til grundlovsdag?",
         facts: [
           "Grundlovsdag er 5. juni, og datoen er fast — den flytter sig ikke, uanset hvilken ugedag den falder på.",
-          "Der er halv fridag for alle, der har grundlovsdag på en hverdag. Falder den på en weekend, udløber den halve fridag ikke automatisk.",
-          "Grundlovsdagen er ikke en helligdag, men den er lovens fridag ved grundlovsfejret.",
+          "Grundlovsdagen er ikke en officiel helligdag, og der er ingen lovfæstet ret til fri.",
+          "Mange har fri hele dagen eller fra middag efter deres overenskomst eller kontrakt.",
         ],
         faq: [
           {
@@ -937,14 +937,14 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
               "Grundlovsdag er altid 5. juni. Den ligger mellem påske og sankthans, så den kan både være en mandag og en søndag.",
           },
           {
-            question: "Er grundlovsdagen altid en halv fridag?",
+            question: "Har man fri på grundlovsdag?",
             answer:
-              "I Danmark er der halv fridag, når grundlovsdagen holdes på en hverdag. Kalenderen markerer den derfor ikke automatisk som en rød dag.",
+              "Det afhænger af din overenskomst eller kontrakt. Grundlovsdagen er ikke en officiel helligdag, så der er ingen lovfæstet ret til fri, men mange har fri hele dagen eller fra middag.",
           },
           {
             question: "Hvornår ligger grundlovsdagen?",
             answer:
-              "Den ligger 5. juni hvert år — det er datoen, der tæller, ikke ugedagen. 5. juni 2026 var en fredag, så den blev holdt som halv fridag.",
+              "Den ligger 5. juni hvert år — det er datoen, der tæller, ikke ugedagen. 5. juni 2026 var en fredag.",
           },
         ],
       },
@@ -1189,7 +1189,7 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
         question: "Hvor mange dage er der til langfredag?",
         facts: [
           "Langfredag er 2 dage før påskedag og altid en fredag, så datoen flytter sig med påsken.",
-          "Langfredag, påskedag og 2. påskedag er alle danske helligdage — det gør langfredag til den eneste helligdag i påskeugen, der ikke er en søndag.",
+          "Skærtorsdag, langfredag, påskedag og 2. påskedag er alle danske helligdage. Langfredag er altid dagen efter skærtorsdag, så de to giver fri torsdag og fredag før påskedag.",
           "I 2026 er langfredag 3. april, i 2027 26. marts og i 2028 14. april.",
         ],
         faq: [
@@ -1206,7 +1206,7 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
           {
             question: "Hvad er skærtorsdag?",
             answer:
-              "Skærtorsdag er torsdagen før påsken — altså dagen før langfredag. Den er ikke en helligdag i Danmark, men mange har fri eller lukker tidligt. I 2026 falder skærtorsdag 2. april, i 2027 25. marts og i 2028 13. april.",
+              "Skærtorsdag er torsdagen før påsken — altså dagen før langfredag. Den er en officiel helligdag i Danmark, så de fleste har fri. I 2026 falder skærtorsdag 2. april, i 2027 25. marts og i 2028 13. april.",
           },
         ],
       },

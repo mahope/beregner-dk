@@ -278,7 +278,7 @@ export default async function SUPage() {
           </ul>
           <p>
             Renten er {kr(SU_2026.loan.duringStudyRate * 100)} % under studiet og{" "}
-            {kr(SU_2026.loan.afterGraduationRate * 100)} % fra 1. juli 2026 efter uddannelsen.
+            {kr(SU_2026.loan.afterGraduationRate * 100)} % fra {SU_2026.loan.afterGraduationRateFrom} efter uddannelsen.
             Tilbagebetalingen begynder 1. januar året efter det år, hvor uddannelsen afsluttes.
             Almindelig SU-gæld betales typisk hver {SU_2026.loan.repaymentFrequencyMonths}. måned.
             Den officielle løbetid følger lånets størrelse: {SU_2026.loan.repaymentMinYears} år

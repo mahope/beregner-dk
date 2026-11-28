@@ -84,6 +84,7 @@ import { PORTO_REKOMMANDERET_FRA_KR, beregnPorto } from "./porto";
 import { GAVE_RELATIONER, beregnGaveafgift } from "./gaveafgift";
 import { KIRKESKAT_EKSEMPLER, KIRKESKAT_SNIT, KIRKESKAT_EKSEMPEL_INDKOMST, beregnKirkeskat, kirkeskatSats } from "./kirkeskat";
 import { beregnSkat } from "./skattefordeling";
+import { SYGEDAGPENGE_2026 } from "./sygedagpenge";
 import { KOMMUNER, KOMMUNER_SNIT } from "./kommuner";
 import { MALING_DAEKNING_M2_PR_LITER, MALING_STANDARD_SPILD_PCT } from "./maling";
 import { FLISER_EKSEMPEL, FLISER_STANDARD_SPILD_PCT, fliserEksempel, fliserPrKvadratmeter } from "./fliser";
@@ -868,11 +869,11 @@ const kr = (value: number) => value.toLocaleString("da-DK");
 const kommuneskatFraNavn = (navn: string) =>
   KOMMUNER.find((k) => k.navn === navn)?.kommuneskat ?? KOMMUNER_SNIT;
 const SKATTEPROCENT_EKSEMPEL_INDKOMST = 500_000;
-const SKATTEPROCENT_KBH = beregnSkat(
-  SKATTEPROCENT_EKSEMPEL_INDKOMST,
-  kommuneskatFraNavn("København") / 100,
-  kirkeskatSats("København") / 100
-)!;
+const SKATTEPROCENT_KBH = beregnSkat({
+  bruttoloen: SKATTEPROCENT_EKSEMPEL_INDKOMST,
+  kommuneskat: kommuneskatFraNavn("København") / 100,
+  kirkeskat: kirkeskatSats("København") / 100,
+})!;
 const SKATTEPROCENT_KBH_KR = kr(Math.round(SKATTEPROCENT_KBH.samletSkat));
 const SKATTEPROCENT_KBH_EFFEKTIV = formatNumber(SKATTEPROCENT_KBH.effektivSkat, "da", { minimumFractionDigits: 1 });
 const SKATTEPROCENT_KBH_NETTO = kr(Math.round(SKATTEPROCENT_KBH.nettoAar));
@@ -3632,7 +3633,7 @@ faqItems: kalorierFaqItems("da"),
       schemaCategory: "FinanceApplication",
       faqItems: [
       { question: "Hvad er sygedagpenge?", answer: "Sygedagpenge er en ydelse, der erstatter din løn, når du er syg og ikke kan arbejde. Lønmodtagere, selvstændige og ledige kan modtage sygedagpenge, hvis de opfylder beskæftigelseskravet." },
-      { question: "Hvor meget får jeg i sygedagpenge?", answer: "Sygedagpenge beregnes som 90 % af din timeløn gange dit ugentlige timetal, dog højst 4.750 kr. pr. uge i 2026. Mange arbejdsgivere supplerer op til fuld løn ifølge overenskomst." },
+      { question: "Hvor meget får jeg i sygedagpenge?", answer: `Sygedagpenge svarer til din timeløn efter AM-bidrag gange dit ugentlige timetal, dog højst ${kr(SYGEDAGPENGE_2026.maxUgeSats)} kr. pr. uge og ${formatNumber(SYGEDAGPENGE_2026.maxTimeSats, "da", { minimumFractionDigits: 2 })} kr. pr. time i 2026. Mange arbejdsgivere supplerer op til fuld løn ifølge overenskomst.` },
       { question: "Hvad er arbejdsgiverperioden?", answer: "Arbejdsgiverperioden er de første 30 kalenderdage af sygefraværet, hvor din arbejdsgiver betaler sygedagpengene. Herefter overtager kommunen udbetalingen." },
       { question: "Hvad er en mulighedserklæring?", answer: "En mulighedserklæring er et dokument, som din arbejdsgiver kan bede om fra dag 1 af dit sygefravær. Den beskriver dine muligheder for at arbejde helt eller delvist under sygdommen og udfyldes af dig, din arbejdsgiver og din læge." },
       { question: "Hvor længe kan jeg få sygedagpenge?", answer: "Kommunen revurderer din sag efter 22 uger inden for de seneste 9 måneder. Sygedagpengene kan forlænges, f.eks. hvis du afventer behandling, er under revalidering, eller der afventes afklaring til fleksjob eller førtidspension." },
@@ -3945,10 +3946,10 @@ faqItems: kalorierFaqItems("da"),
       schemaDescription: `Gratis skatteprocent beregner med ${AKTIVT_AAR}-satser. Se din samlede skat ud fra din bruttoløn og kommune, og sammenlign alle 98 kommuner.`,
       schemaCategory: "FinanceApplication",
       faqItems: [
-        { question: "Hvad er skatteprocent?", answer: "Skatteprocent er den samlede skat du betaler af din indkomst, udtrykt i procent. Den består af AM-bidrag (8 %), bundskat (12,01 %), kommuneskat (23,4-27,1 % afhængig af kommune), kirkeskat (0,42-1,10 %), mellemskat (7,5 % over 641.200 kr.) og topskat (7,5 % over 777.900 kr.)." },
+        { question: "Hvad er skatteprocent?", answer: `Skatteprocent er den samlede skat du betaler af din indkomst, udtrykt i procent. Den består af AM-bidrag (8 %), bundskat (12,01 %), kommuneskat (${formatNumber(KOMMUNER_LAVESTE.kommuneskat, "da", { minimumFractionDigits: 2 })}-${formatNumber(KOMMUNER_HOEJESTE.kommuneskat, "da", { minimumFractionDigits: 2 })} % afhængig af kommune), kirkeskat (${formatNumber(Math.min(...KOMMUNER.map((k) => k.kirkeskat)), "da", { minimumFractionDigits: 2 })}-${formatNumber(Math.max(...KOMMUNER.map((k) => k.kirkeskat)), "da", { minimumFractionDigits: 2 })} %), mellemskat (7,5 % over 641.200 kr.) og topskat (7,5 % over 777.900 kr.).` },
         { question: "Hvor meget skat betaler jeg?", answer: `Det afhænger af din bruttoløn og kommune. Eksempel: Med en bruttoløn på ${kr(SKATTEPROCENT_EKSEMPEL_INDKOMST)} kr. i København (kommuneskat 23,80 %, kirkeskat 0,44 %) betaler du ${SKATTEPROCENT_KBH_KR} kr. i skat pr. år — en effektiv skattesats på ${SKATTEPROCENT_KBH_EFFEKTIV} %. Du får ${SKATTEPROCENT_KBH_NETTO} kr. om året efter skat.` },
         { question: "Hvad er kommuneskat?", answer: `Kommuneskat er en skat til din kommune, og satsen varierer fra ${formatNumber(KOMMUNER_LAVESTE.kommuneskat, "da", { minimumFractionDigits: 2 })} % i ${KOMMUNER_LAVESTE.navn} til ${formatNumber(KOMMUNER_HOEJESTE.kommuneskat, "da", { minimumFractionDigits: 2 })} % i ${KOMMUNER_HOEJESTE.navn}. Danmarks gennemsnit er ${KOMMUNER_SNIT_TEKST} %.` },
-        { question: "Hvordan regner man skatteprocent ud?", answer: "Skatten beregnes af din skattepligtige indkomst efter fradrag. AM-bidraget er 8 % af bruttolønnen. Bundskatten er 12,01 % af den skattepligtige indkomst. Kommuneskat og kirkeskat beregnes af den skattepligtige indkomst med din kommunes satser. Mellemskat og topskat betales af indkomst over hhv. 641.200 og 777.900 kr. efter AM-bidrag." },
+        { question: "Hvordan regner man skatteprocent ud?", answer: "Skatten beregnes af din skattepligtige indkomst efter fradrag. AM-bidraget er 8 % af bruttolønnen. Bundskatten er 12,01 % af den personlige indkomst efter AM-bidrag minus personfradraget. Kommuneskat og kirkeskat beregnes med din kommunes satser af den skattepligtige indkomst, hvor også beskæftigelses- og jobfradraget er trukket fra. Mellemskat og topskat betales af indkomst over hhv. 641.200 og 777.900 kr. efter AM-bidrag." },
         { question: "Hvad er forskellen på skatteprocent og kirkeskat?", answer: "Skatteprocent er den samlede skat af din indkomst. Kirkeskat er én del af den — en skat til folkekirken, som kun medlemmer af folkekirken betaler. Se vores kirkeskat-beregner for at se, hvor meget du sparer ved at melde dig ud." },
       ],
     },
@@ -4233,7 +4234,7 @@ faqItems: kalorierFaqItems("da"),
       { question: "Hvem kan få SU?", answer: "SU kræver en godkendt uddannelse, dansk statsborgerskab eller ligestillet status og overholdelse af studieaktivitetsreglerne. På ungdomsuddannelse starter SU i kvartallet efter det 18. år. Der er ingen nedre aldersgrænse for SU på videregående uddannelse." },
       { question: "Hvor mange SU-klip får jeg?", answer: `Videregående uddannelser har i 2026 normalt en samlet ramme på ${SU_2026.suKlip} SU-klip. På ungdomsuddannelser fastsættes antallet efter uddannelsens længde.` },
       { question: "Hvad sker der, hvis jeg tjener over fribeløbet?", answer: "Når årsindkomsten overstiger årsfribeløbet, kan en del af udbetalt SU og slutlån blive nedsat eller tilbagebetalt. Det endelige beløb afhænger af den konkrete situation og beregnes af Udbetaling Danmark." },
-      { question: "Kan jeg få SU-lån?", answer: `Du kan optage op til ${kr(SU_2026.loan.ordinaryMonthly)} kr. i almindeligt SU-lån pr. måned. Slutlån er op til ${kr(SU_2026.loan.finalMonthly)} kr. pr. måned i de seneste ${SU_2026.rules.finalLoanStandardMonths} måneder, i nogle tilfælde ${SU_2026.rules.finalLoanExtendedMonths} måneder. Renten er ${kr(SU_2026.loan.duringStudyRate * 100)} % under studiet og ${kr(SU_2026.loan.afterGraduationRate * 100)} % fra 1. juli 2026 efter uddannelsen.` },
+      { question: "Kan jeg få SU-lån?", answer: `Du kan optage op til ${kr(SU_2026.loan.ordinaryMonthly)} kr. i almindeligt SU-lån pr. måned. Slutlån er op til ${kr(SU_2026.loan.finalMonthly)} kr. pr. måned i de seneste ${SU_2026.rules.finalLoanStandardMonths} måneder, i nogle tilfælde ${SU_2026.rules.finalLoanExtendedMonths} måneder. Renten er ${kr(SU_2026.loan.duringStudyRate * 100)} % under studiet og ${kr(SU_2026.loan.afterGraduationRate * 100)} % fra ${SU_2026.loan.afterGraduationRateFrom} efter uddannelsen.` },
       { question: "Hvad er forskellen på udeboende og hjemmeboende SU?", answer: `Udeboende på videregående uddannelse får ${kr(SU_2026.udeboende)} kr. pr. måned. Hjemmeboende får i den aktuelle ordning en samlet sats på ${kr(SU_2026.homewardBase)}-${kr(SU_2026.homewardMaximum)} kr. Den afhænger af forældrenes indkomstgrundlag to år tidligere.` },
       { question: "Hvad afhænger hjemmeboende SU af?", answer: `Hjemmeboende SU er ${kr(SU_2026.homewardBase)} kr. i grundsats plus et indkomstafhængigt tillæg på højst ${kr(SU_2026.homewardMaximumSupplement)} kr. Du får fuldt tillæg, hvis forældrenes indkomstgrundlag i ${SU_2026.parentalIncomeYear} er ${kr(SU_2026.parentalIncome.maxSupplementAtOrBelow)} kr. eller lavere, og intet tillæg, hvis det er ${kr(SU_2026.parentalIncome.noSupplementAtOrAbove)} kr. eller højere. For hver søskende under 18 år trækkes ${kr(SU_2026.parentalIncome.siblingUnder18Deduction)} kr. fra forældrenes indkomst.` },
       { question: "Hvad er forsørgertillægget?", answer: `Forsørgertillægget er ${kr(SU_2026.singleParentSupplement)} kr. pr. måned før skat til berettigede enlige forsørgere. Det er et tillæg til den øvrige SU, ikke en samlet SU-sats. Bor du sammen med en person på SU eller kontanthjælp efter sociallovens § 16, st. 1, er det ${kr(SU_2026.singleParentSupplementSharedHome)} kr.` },
@@ -4258,7 +4259,7 @@ faqItems: kalorierFaqItems("da"),
       schemaCategory: "FinanceApplication",
       faqItems: [
       { question: "Hvornår skal jeg begynde at betale SU-lån tilbage?", answer: `Tilbagebetalingen starter 1. januar året efter det år, hvor du afslutter eller afbryder din uddannelse. Almindelig SU-gæld betales typisk hver ${SU_2026.loan.repaymentFrequencyMonths}. måned, og løbetiden følger den oprindelige gæld.` },
-      { question: "Hvad er renten på SU-lån?", answer: `Pr. ${SU_2026.verifiedAt} er den ${kr(SU_2026.loan.duringStudyRate * 100)} % under studiet og ${kr(SU_2026.loan.afterGraduationRate * 100)} % fra 1. juli 2026 efter uddannelsen. Renten er variabel og kan ændre sig.` },
+      { question: "Hvad er renten på SU-lån?", answer: `Pr. ${SU_2026.loan.afterGraduationRateVerifiedAt} er den ${kr(SU_2026.loan.duringStudyRate * 100)} % under studiet og ${kr(SU_2026.loan.afterGraduationRate * 100)} % fra ${SU_2026.loan.afterGraduationRateFrom} efter uddannelsen. Renten er variabel og kan ændre sig.` },
       { question: "Kan jeg betale SU-lån hurtigere tilbage?", answer: "Ja, du kan til enhver tid betale ekstra af på dit SU-lån uden gebyr. Ekstra afdrag reducerer din restgæld og dermed din samlede renteomkostning. Selv små ekstra beløb gør en forskel." },
       { question: "Hvad sker der, hvis jeg ikke kan betale?", answer: "Kontakt Udbetaling Danmark hurtigst muligt. Du kan søge om nedsat ydelse eller midlertidigt betalingsstop, hvis du har lav indkomst. Ignorer ikke problemet — gælden vokser med renter." },
       { question: "Hvor lang tid har jeg til at betale SU-lån?", answer: `Den officielle løbetid afhænger af den oprindelige gæld: ${SU_2026.loan.repaymentMinYears} år op til ${SU_2026.loan.repaymentFirstBandMaxDebt.toLocaleString("da-DK")} kr. og op til ${SU_2026.loan.repaymentMaxYears} år fra ${SU_2026.loan.repaymentLastBandMinDebt.toLocaleString("da-DK")} kr. Beregneren kan vise et hypotetisk månedsscenario på ${SU_2026.loan.repaymentMinYears}-${SU_2026.loan.repaymentMaxYears} år, men det er ikke Udbetaling Danmarks endelige plan.` },

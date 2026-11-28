@@ -1,7 +1,7 @@
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
-import { SKATTEFRADRAG_2026 } from "@/lib/satser-2026";
+import { SATSER_2026, SKATTEFRADRAG_2026 } from "@/lib/satser-2026";
 import { formatNumber, getCurrencySuffix } from "@/lib/format";
 import dynamic from "next/dynamic";
 const SkattefradragBeregner = dynamic(() => import("@/components/SkattefradragBeregner"));
@@ -49,7 +49,7 @@ export default async function SkattefradragPage() {
 
           <h2>Kørselsfradrag (befordringsfradrag)</h2>
           <p>
-            Du kan få fradrag for <strong>transport mellem hjem og arbejde</strong>, uanset om du kører bil, tager bus eller cykler. Fradraget gælder for den del af afstanden, der overstiger <strong>24 km dagligt</strong> (12 km hver vej). Satsen er <strong>2,28 kr./km</strong> for 25-120 km og 1,14 kr./km over 120 km.
+            Du kan få fradrag for <strong>transport mellem hjem og arbejde</strong>, uanset om du kører bil, tager bus eller cykler. Fradraget gælder for den del af afstanden, der overstiger <strong>24 km dagligt</strong> (12 km hver vej). Satsen er <strong>{formatNumber(SATSER_2026.koerselSatsLav, "da", { minimumFractionDigits: 2 })} kr./km</strong> for 25-120 km og {formatNumber(SATSER_2026.koerselSatsHoej, "da", { minimumFractionDigits: 2 })} kr./km over 120 km (2026).
           </p>
 
           <h2>Boligjobordningen (håndværkerfradrag og servicefradrag)</h2>

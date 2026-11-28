@@ -1,11 +1,11 @@
 .PHONY: ci lint build dev test seo links
 ci: install build lint
 install:
-	[ -f package.json ] && npm ci || true
+	[ -f package.json ] && pnpm install --frozen-lockfile || true
 build:
-	[ -f package.json ] && npm run build --if-present || true
+	[ -f package.json ] && pnpm run build || true
 lint:
-	[ -f package.json ] && npm run lint --if-present || true
+	[ -f package.json ] && pnpm run lint || true
 seo:
 	[ -x scripts/seo-check.sh ] && scripts/seo-check.sh || echo "No SEO script"
 links:

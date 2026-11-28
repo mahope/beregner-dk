@@ -440,7 +440,7 @@ export default function PensionBeregner() {
                   {resultat.folkepensionDetaljer.bortfaldet
                     ? `Din indkomst på ${formatKr(resultat.folkepensionDetaljer.indkomstGrundlag)} over bortfaldsgrænsen på ${formatKr(resultat.folkepensionDetaljer.graense.bortfaldOver)} fjerner pensionstillægget helt. Grundbeløbet betales stadig.`
                     : resultat.folkepensionDetaljer.nedsatMed > 0
-                      ? `Tillægget sættes ned med ${(resultat.folkepensionDetaljer.graense.pct * 100).toLocaleString("da-DK")} % af indkomsten over ${formatKr(resultat.folkepensionDetaljer.graense.nedsaetningOver)}. Du har opgivet ${formatKr(resultat.folkepensionDetaljer.indkomstGrundlag)} i årlig indkomst ud over arbejdsindkomst.`
+                      ? `Det årlige tillæg sættes ned med ${(resultat.folkepensionDetaljer.graense.pct * 100).toLocaleString("da-DK")} % af den årlige indkomst over ${formatKr(resultat.folkepensionDetaljer.graense.nedsaetningOver)}. Du har opgivet ${formatKr(resultat.folkepensionDetaljer.indkomstGrundlag)} i årlig indkomst ud over arbejdsindkomst.`
                       : resultat.folkepensionDetaljer.indkomstGrundlag === 0
                         ? `Du har ikke opgivet andre indkomster, så du får det fulde pensionstillæg på ${formatKr(resultat.folkepensionDetaljer.tillaegFuld)}`
                         : `Din indkomst på ${formatKr(resultat.folkepensionDetaljer.indkomstGrundlag)} er under grænsen på ${formatKr(resultat.folkepensionDetaljer.graense.nedsaetningOver)}, så du får det fulde pensionstillæg.`}

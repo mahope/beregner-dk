@@ -196,17 +196,18 @@ describe("løn-efter-skat læser satserne fra modulerne", () => {
 
     // Mutation: byt listen til KOMMUNER.slice(0, 3) — rækkefølgen skal røbes.
     expect(stigende.slice(0, 3).map((k) => k.navn)).toEqual([
+      "København",
+      "Vejle",
       "Rudersdal",
-      "Gentofte",
-      "Lyngby-Taarbæk",
     ]);
     expect(stigende.slice(-3).reverse().map((k) => k.navn)).toEqual([
-      "Langeland",
-      "Ishøj",
-      "Brøndby",
+      "Vordingborg",
+      "Vesthimmerlands",
+      "Svendborg",
     ]);
-    expect(stigende[0].kommuneskat).toBeCloseTo(22.5, 2);
-    expect(stigende[stigende.length - 1].kommuneskat).toBeCloseTo(27.8, 2);
+    // svmn.dk's 2026-regneark: København 23,39 % er lavest, 26,3 % højest.
+    expect(stigende[0].kommuneskat).toBeCloseTo(23.39, 2);
+    expect(stigende[stigende.length - 1].kommuneskat).toBeCloseTo(26.3, 2);
   });
 
   test("satsfilens gennemsnit er SATSER_2026.kommuneskatSnit, ikke et hårdkodet tal", () => {
@@ -224,7 +225,8 @@ describe("løn-efter-skat læser satserne fra modulerne", () => {
     expect(loenSide).not.toContain("Landsgennemsnittet");
     expect(rå).toContain("KOMMUNER_SNIT");
     expect(KOMMUNER_ANTAL).toBe(KOMMUNER.length);
-    expect(KOMMUNER_SNIT).toBeCloseTo(25.626, 3);
+    // Uvægtet middeltal af svmn.dk's 98 kommunesatser for 2026 (25,428 %).
+    expect(KOMMUNER_SNIT).toBeCloseTo(25.428, 3);
     // De to gennemsnit er netop forskellige — det er derfor siden siger det.
     expect(KOMMUNER_SNIT).not.toBeCloseTo(SATSER_2026.kommuneskatSnit * 100, 2);
   });

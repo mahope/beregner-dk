@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { BARSEL_2026, BOLIGSTOETTE_2026, RENTEFRADRAG_2026 as R, SATSER_2026 as S, SU_2026 } from "./satser-2026";
+import { BARSEL_2026, BOLIGSTOETTE_2026, RENTEFRADRAG_2026 as R, SATSER_2026 as S, SKATTEFRADRAG_2026, SU_2026 } from "./satser-2026";
 
 // These lock in the officially-verified 2026 figures (skm.dk / skat.dk).
 // If Skattestyrelsen changes a rate, update satser-2026.ts AND this test together.
@@ -123,7 +123,8 @@ describe("SATSER_2026 single source of truth", () => {
       SU_2026.freeAllowance.childUnder18Annual,
     );
     expect(SU_2026.loan.duringStudyRate).toBe(0.04);
-    expect(SU_2026.loan.afterGraduationRate).toBe(0.0285);
+    // su.dk 28/11-2026: 3,10 % fra oktober 2026 (før 2,85 %).
+    expect(SU_2026.loan.afterGraduationRate).toBe(0.031);
     expect(SU_2026.loan.repaymentMinYears).toBe(7);
     expect(SU_2026.loan.repaymentMaxYears).toBe(15);
     expect(SU_2026.loan.repaymentFrequencyMonths).toBe(2);
@@ -231,5 +232,13 @@ describe("RENTEFRADRAG_2026", () => {
     expect(R.officialRules).toMatch(/^https:\/\//);
     expect(R.ratesReference).toMatch(/^https:\/\//);
     expect(R.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe("SKATTEFRADRAG_2026.velgoerenhedMax", () => {
+  test("har en officiel kilde-URL og en verifikationsdato", () => {
+    expect(SKATTEFRADRAG_2026.velgoerenhedMax).toBe(20_000);
+    expect(SKATTEFRADRAG_2026.sources.velgoerenhed).toMatch(/^https:\/\/svmn\.dk\//);
+    expect(SKATTEFRADRAG_2026.velgoerenhedVerifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

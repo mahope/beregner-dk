@@ -13,7 +13,10 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import Sidebar from "@/components/Sidebar";
 import { formatNumber } from "@/lib/format";
 import { KOMMUNER, KOMMUNER_ANTAL, KOMMUNER_SNIT } from "@/lib/kommuner";
-import { SATSER_2026 } from "@/lib/satser-2026";
+import { SATSER_2026, SATSER_2026_KILDER } from "@/lib/satser-2026";
+import { parseIsoDato } from "@/lib/lokal-dato";
+
+const VERIFICERET = parseIsoDato(SATSER_2026_KILDER.verifiedAt)!.toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" });
 
 /**
  * Alle tallene i afsnittet "Sådan beregnes din skat i Danmark" læses fra
@@ -110,15 +113,20 @@ export default async function LoenPage() {
         <h3>3. Beskæftigelsesfradrag ({pct(SATSER_2026.beskaeftigelsesfradragPct)} %)</h3>
         <p>
           Som lønmodtager får du et ekstra fradrag på{" "}
-          {pct(SATSER_2026.beskaeftigelsesfradragPct)} % af din lønindkomst (efter
+          {pct(SATSER_2026.beskaeftigelsesfradragPct)} % af din lønindkomst (før
           AM-bidrag), dog maks. {da(SATSER_2026.beskaeftigelsesfradragMax)} kr i
-          2026.
+          2026. Derudover får du et <strong>jobfradrag</strong> på{" "}
+          {pct(SATSER_2026.jobfradragPct)} % af lønindkomsten over{" "}
+          {da(SATSER_2026.jobfradragBundgraense)} kr, dog maks.{" "}
+          {da(SATSER_2026.jobfradragMax)} kr. Begge fradrag sænker kun kommune- og
+          kirkeskatten.
         </p>
 
         <h3>4. Bundskat ({pct(SATSER_2026.bundskat)} %)</h3>
         <p>
           Alle betaler <strong>bundskat</strong> på {pct(SATSER_2026.bundskat)} %
-          af den skattepligtige indkomst (efter fradrag).
+          af den personlige indkomst (efter AM-bidrag) minus personfradraget.
+          Beskæftigelses- og jobfradraget trækkes ikke fra her.
         </p>
 
         <h3>5. Kommuneskat (varierer)</h3>
@@ -139,8 +147,8 @@ export default async function LoenPage() {
 
         <h3>6. Kirkeskat (valgfri)</h3>
         <p>
-          Medlemmer af folkekirken betaler <strong>kirkeskat</strong> på ca. 0,6-1 %
-          (gennemsnit {pct(SATSER_2026.kirkeskatSnit)} %).
+          Medlemmer af folkekirken betaler <strong>kirkeskat</strong> på ca. 0,4-1,3 %
+          (gennemsnit for medlemmer {pct(SATSER_2026.kirkeskatSnitMedlemmer)} %).
         </p>
 
         <h3>7. Nyt: Mellemskat, topskat og top-topskat (2026)</h3>
@@ -197,7 +205,8 @@ export default async function LoenPage() {
         <ul>
           <li>
             <strong>Kørselsfradrag:</strong> Bor du langt fra arbejde, kan du få
-            fradrag for transport over 24 km hver vej.
+            fradrag for den del af den daglige tur/retur, der er over 24 km
+            (12 km hver vej).
           </li>
           <li>
             <strong>Håndværkerfradrag:</strong> Få fradrag for serviceydelser i
@@ -233,7 +242,7 @@ export default async function LoenPage() {
           <p className="font-medium text-green-800 dark:text-green-300">Opdateret med 2026-skattereform</p>
           <p className="text-green-700 dark:text-green-400">
             Denne beregner er opdateret med det nye skattesystem fra 2026 med mellemskat,
-            topskat og top-topskat. Kilde: skm.dk, skat.dk. Sidst verificeret februar 2026.
+            topskat og top-topskat. Kilde: Skatteministeriet (svmn.dk). Sidst verificeret {VERIFICERET}.
           </p>
         </div>
       </div>

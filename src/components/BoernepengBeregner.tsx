@@ -8,7 +8,7 @@ import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from '@/components/LocaleProvider';
 import { formatCurrency } from '@/lib/format';
-import { BOERNE_SATSER_2026, BOERNEUNGEYDELSE_2026, beregnAftrapning } from "@/lib/borneungeydelse";
+import { BOERNE_SATSER_2026, BOERNEUNGEYDELSE_2026, beregnDinBoerneydelse } from "@/lib/borneungeydelse";
 
 // 2026 satser for børne- og ungeydelse (officielle satser, single source i
 // src/lib/borneungeydelse.ts med kilde og verificeringsdato)
@@ -31,8 +31,10 @@ export default function BoernepengBeregner() {
   const [boern, setBoern] = useState<Barn[]>([
     { id: "1", alder: 5 },
   ]);
-  const [husstandsIndkomst, setHusstandsIndkomst] = useState<number>(600000);
-  const [enlig, setEnlig] = useState(false);
+  // Din egen indkomst. Gamle delte links gemte husstandens samlede indkomst
+  // under `husstandsIndkomst`; den nøgle ignoreres, så et gammelt link ikke
+  // fylder husstandens indkomst ind som din egen.
+  const [egenIndkomst, setEgenIndkomst] = useState<number>(600000);
   const [deltForaeldremyndighed, setDeltForaeldremyndighed] = useState(true);
   const hasLoadedUrl = useRef(false);
   const hasTracked = useRef(false);
@@ -46,8 +48,7 @@ export default function BoernepengBeregner() {
     if (urlState && urlState.type === 'boernepenge') {
       const inputs = urlState.inputs;
       if (inputs.boern !== undefined) setBoern(inputs.boern);
-      if (inputs.husstandsIndkomst !== undefined) setHusstandsIndkomst(inputs.husstandsIndkomst);
-      if (inputs.enlig !== undefined) setEnlig(inputs.enlig);
+      if (inputs.egenIndkomst !== undefined) setEgenIndkomst(inputs.egenIndkomst);
       if (inputs.deltForaeldremyndighed !== undefined) setDeltForaeldremyndighed(inputs.deltForaeldremyndighed);
     }
   }, []);
@@ -66,16 +67,15 @@ export default function BoernepengBeregner() {
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: 'boernepenge',
-      inputs: { boern, husstandsIndkomst, enlig, deltForaeldremyndighed },
+      inputs: { boern, egenIndkomst, deltForaeldremyndighed },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [boern, husstandsIndkomst, enlig, deltForaeldremyndighed]);
+  }, [boern, egenIndkomst, deltForaeldremyndighed]);
 
   const handleReset = useCallback(() => {
     setBoern([{ id: "1", alder: 5 }]);
-    setHusstandsIndkomst(600000);
-    setEnlig(false);
+    setEgenIndkomst(600000);
     setDeltForaeldremyndighed(true);
   }, []);
 
@@ -135,28 +135,24 @@ export default function BoernepengBeregner() {
     // Samlet før aftrapning
     const samletAarlig = ydelsePrBarn.reduce((sum, y) => sum + y.aarlig, 0);
 
-    // Beregn evt. aftrapning (kun for høje indkomster)
-    // Aftrapning: 2% af beløbet over indkomstgrænsen
-    // Beregn evt. nedsættelse. Siden 1. januar 2022 er den udelukkende ud fra
-    // egen indkomst, også når forældrene bor sammen.
-    const aftrapning = Math.min(beregnAftrapning(husstandsIndkomst), samletAarlig);
-
-    const samletEfterAftrapning = Math.max(0, samletAarlig - aftrapning);
-
-    // Siden 2022 deles ydelsen som standard mellem forældre med fælles forældremyndighed
-    const dinAndel = deltForaeldremyndighed ? samletEfterAftrapning / 2 : samletEfterAftrapning;
+    // Siden 1. januar 2022 deles ydelsen lige mellem forældre med fælles
+    // forældremyndighed, og hver del sættes kun ned ud fra egen indkomst.
+    // Det gælder også, når forældrene bor hver for sig, medmindre de har
+    // aftalt, at den ene får hele ydelsen.
+    const din = beregnDinBoerneydelse(samletAarlig, egenIndkomst, {
+      deles: deltForaeldremyndighed,
+    });
 
     return {
       boern: ydelsePrBarn,
       samletAarlig,
-      aftrapning,
-      samletEfterAftrapning,
-      dinAndel,
-      maanedlig: dinAndel / 12,
-      kvartal: dinAndel / 4,
-      deltMellemForaeldre: deltForaeldremyndighed,
+      aftrapning: din.aftrapning,
+      dinAndel: din.dinAndel,
+      maanedlig: din.dinAndel / 12,
+      kvartal: din.dinAndel / 4,
+      deltMellemForaeldre: din.delt,
     };
-  }, [boern, husstandsIndkomst, enlig, deltForaeldremyndighed]);
+  }, [boern, egenIndkomst, deltForaeldremyndighed]);
 
   const formatKr = (beloeb: number) => formatCurrency(beloeb, locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
@@ -208,7 +204,7 @@ export default function BoernepengBeregner() {
       <div className="space-y-6">
         <div>
           <label htmlFor="boernepeng-indkomst" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
-            Husstandens samlede indkomst (årlig)
+            Din egen årlige indkomst
           </label>
           <div className="relative">
             <input
@@ -216,29 +212,17 @@ export default function BoernepengBeregner() {
               type="number"
               min="0"
               step="10000"
-              value={husstandsIndkomst}
-              onChange={(e) => setHusstandsIndkomst(parseFloat(e.target.value) || 0)}
+              value={egenIndkomst}
+              onChange={(e) => setEgenIndkomst(parseFloat(e.target.value) || 0)}
               className="w-full px-4 py-3 pr-14 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
             />
             <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">kr/år</span>
           </div>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            Bruges til at beregne evt. aftrapning (over {formatKr(SATSER_2026.indkomstgraense)})
+            Din personlige indkomst (grundlaget for mellemskat). Den anden forælders indkomst tæller ikke med. Ydelsen nedsættes over {formatKr(SATSER_2026.indkomstgraense)}.
           </p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              id="enlig"
-              checked={enlig}
-              onChange={(e) => setEnlig(e.target.checked)}
-              className="w-4 h-4"
-            />
-            <label htmlFor="enlig" className="text-sm text-gray-700 dark:text-gray-300">
-              Enlig forsørger
-            </label>
-          </div>
+        <div>
           <div className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -251,6 +235,9 @@ export default function BoernepengBeregner() {
               Fælles forældremyndighed (ydelsen deles)
             </label>
           </div>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            Ved fælles forældremyndighed deles ydelsen som udgangspunkt, også når I bor hver for sig. Fjern fluebenet, hvis du har fuld forældremyndighed, eller hvis I bor hver for sig og har aftalt, at du får hele ydelsen.
+          </p>
         </div>
       </div>
 
@@ -289,7 +276,7 @@ export default function BoernepengBeregner() {
       {beregning.deltMellemForaeldre && (
         <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
           <p className="text-sm text-blue-800 dark:text-blue-300">
-            <strong>Delt ydelse:</strong> Siden 2022 deles ydelsen som standard mellem forældre med fælles forældremyndighed. Den samlede årlige ydelse er {formatKr(beregning.samletEfterAftrapning)} — du modtager halvdelen.
+            <strong>Delt ydelse:</strong> Siden 2022 deles ydelsen som standard mellem forældre med fælles forældremyndighed. Den samlede årlige ydelse er {formatKr(beregning.samletAarlig)}, og du modtager halvdelen.
           </p>
         </div>
       )}
@@ -297,7 +284,7 @@ export default function BoernepengBeregner() {
       {beregning.aftrapning > 0 && (
         <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
           <p className="text-sm text-yellow-800 dark:text-yellow-300">
-            <strong>Bemærk:</strong> Din indkomst er over grænsen på {formatKr(SATSER_2026.indkomstgraense)}, så ydelsen aftrappes med {formatKr(beregning.aftrapning)} årligt.
+            <strong>Bemærk:</strong> Din indkomst er over grænsen på {formatKr(SATSER_2026.indkomstgraense)}, så din del af ydelsen nedsættes med {formatKr(beregning.aftrapning)} årligt.
           </p>
         </div>
       )}

@@ -264,8 +264,8 @@ export default function ArveafgiftGuidePage() {
           Gaver til nære familiemedlemmer kan gives afgiftsfrit op til en vis grænse hvert år:
         </p>
         <ul>
-          <li><strong>Børn og børnebørn:</strong> Op til 74.100 kr/år (2026) afgiftsfrit</li>
-          <li><strong>Svigerbørn:</strong> Op til 26.600 kr/år (2026) afgiftsfrit</li>
+          <li><strong>Børn og børnebørn:</strong> Op til {SATSER_2026.gaveBundfradragNaer.toLocaleString("da-DK")} kr/år (2026) afgiftsfrit</li>
+          <li><strong>Svigerbørn:</strong> Op til {SATSER_2026.gaveBundfradragSvigerboern.toLocaleString("da-DK")} kr/år (2026) afgiftsfrit</li>
           <li><strong>Ægtefæller:</strong> Ubegrænset afgiftsfrit</li>
         </ul>
         <p>

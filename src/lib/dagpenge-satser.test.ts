@@ -61,7 +61,8 @@ describe("DAGPENGE_SATSER", () => {
     // dem uden at denne test siger det.
     expect(DAGPENGE_SATSER.map((sats) => sats.belob)).toContain(22041);
     expect(BESKAEFTIGELSESTILLAEG_2026).toBe(26198);
-    expect(INDKOMSTKRAV_2026).toBe(263232);
+    // VEJ nr. 10230: 286.632 kr. (2024-tallet 263.232 må ikke komme tilbage).
+    expect(INDKOMSTKRAV_2026).toBe(286632);
   });
 });
 

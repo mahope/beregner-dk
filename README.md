@@ -4,8 +4,45 @@ Next.js-beregnere til minberegner.dk, beraknare.se og beregner.no.
 
 ## Udvikling
 
-Projektet bruger Node.js 26 LTS, Next.js 16.4, React 19.3, TypeScript 6.0 og
-Tailwind CSS 4.3. Kør `nvm use`, `npm ci` og `npm run dev` for at starte lokalt.
+Projektet bruger Node.js 26 LTS, Next.js 16.4, React 19.3, TypeScript 7 og
+Tailwind CSS 4.3. Kør `nvm use`, installér pnpm-versionen fra `package.json`,
+og kør `pnpm install --frozen-lockfile` efterfulgt af `pnpm run dev`.
+pnpm bruger den låste Node 26-runtime til projektscripts, også hvis
+værtsmaskinen starter pnpm med en anden Node-version.
+
+Kør `pnpm run lint`, `pnpm run typecheck`, `pnpm test` og `pnpm run build` før
+en pull request. Typecheck genererer Next.js-rutetyper. Vitest kører almindelige
+tests i Node og komponenttests med browser-DOM i jsdom. Browser- og
+tidszoneundtagelser står i `vitest.config.ts`. Docker-buildet kræver desuden
+`pnpm run typecheck:app`, som tjekker appen og de genererede rutetyper.
+Locale-scannerens fixtures bruger sidernes fulde importgraf og scanner kun
+den ændrede fil. CLI-testene kører den fulde scanning på arbejdsområdet og på
+en midlertidig kopi med en indsat lækage.
+
+## Fejlrapportering
+
+Produktionsbuilds sender JavaScript-fejl til fejlspor. De bruger projekt 22 som
+standard. Sæt build-variablen eller Docker-argumentet
+`NEXT_PUBLIC_FEJLSPOR_DSN=""` for at slå rapportering fra, eller giv det et
+testprojekts DSN ved lokal afprøvning. Udvikling, Vitest og CI-builds har
+rapportering slået fra.
+
+Giv `NEXT_PUBLIC_FEJLSPOR_RELEASE` commitens git-SHA ved build for at knytte fejl
+fra både browser og server til en udgivelse. Serveren kan også læse
+`FEJLSPOR_RELEASE` ved kørsel. Fejlhændelser indeholder fejltype, tekniske
+stackframes, sidesti og sprog. Fejlbeskrivelsen er fast, så fritekst fra
+undtagelser og afviste promises ikke kan sende beregningsdata videre.
+Cachede V8-stacks udelades, når deres overskrift afviger fra fejlens aktuelle
+navn og besked.
+Sidestien kommer fra en publiceret side eller en rutedefinition. Query,
+fragment, cookies, request-body og traces indsamles ikke. Browseren sender højst
+ti forskellige fejl pr. sidesti ved navigation, også ved tilbage og frem.
+Serveren sender fejl asynkront, så et forsinket svar fra fejlspor ikke
+forsinker brugerens fejlsvar.
+
+Browseren bruger `fetch` med `keepalive` og uden cookies. Ved lukning kan
+`NEXT_PUBLIC_FEJLSPOR_COOKIE_FREE_INGEST=1` aktivere `sendBeacon` for ventende
+events, hvis ingest-værten med sikkerhed er cookiefri.
 
 ## Designsystem
 
@@ -89,6 +126,24 @@ beløbet efter skat.
 - Annoncer: kun godkendte programmer, mærket "Annonce". A-kasse-boksen bruger ASE
   (Adtraction, `src/lib/adtraction.ts`). Det Faglige Hus er ikke godkendt til denne side.
 - Skærmbilleder (desktop, mobil, mørk): [docs/screenshots/barselsdagpenge/](docs/screenshots/barselsdagpenge/).
+
+## Skatteberegning (én fælles motor)
+
+Al indkomstskat regnes af `beregnSkat(input, satser)` i
+[`src/lib/skattefordeling.ts`](src/lib/skattefordeling.ts). Løn efter skat,
+brutto/netto, skatteprocent, topskat, barsel/dagpenge-estimaterne og
+`/api/v1/loen` kalder den, så sitet kun viser én nettoløn for samme input.
+
+- Bundskat af personlig indkomst minus personfradrag. Beskæftigelses- og
+  jobfradrag regnes af lønnen før AM-bidrag og sænker kun kommune- og kirkeskat.
+- Skatteloftet (44,57 %) giver nedslag i mellemskatten i de dyreste kommuner.
+- Satser: `SATSER_2026` med kilder i `SATSER_2026_KILDER`
+  (`src/lib/satser-2026.ts`). Kommune- og kirkeskat for alle 98 kommuner står i
+  `src/lib/kommuner.ts`, indlæst fra svmn.dk's regneark for 2026.
+- `/api/v1/loen` har samme svarform som før. `skat.topskat` indeholder også
+  toptopskatten, så delbeløbene summerer til `skat.total`.
+- Tests: `src/lib/skattefordeling.test.ts` (håndregnede eksempler),
+  `src/lib/kommuner.test.ts` og `src/app/api/v1/loen/route.test.ts`.
 
 ## Titler og direkte svar (GSC-løft, 21/11-2026)
 

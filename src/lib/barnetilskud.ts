@@ -129,7 +129,9 @@ export const BARNETILSKUD_2026_KILDE = {
   source: BARNETILSKUD_KILDE,
   verifiedAt: "2026-09-25",
   /** Udbetalingsdatoer for børnetilskud, som de står hos borger.dk. */
-  udbetaalingsdatoer: [20, 4, 7, 10] as const,
+  // Dag og måneder holdt adskilt. Den gamle form [20, 4, 7, 10] blandede dag 20
+  // med tre måneder og manglede januar.
+  udbetaalingsdatoer: { dag: 20, maaneder: [1, 4, 7, 10] } as const,
   udbetaalingsdatoerNavn: ["20. januar", "20. april", "20. juli", "20. oktober"] as const,
   /**
    * Ansøgningsfrister: seneste ansøgningsdag og den første dag ydelsen kan

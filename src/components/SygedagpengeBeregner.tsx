@@ -9,18 +9,11 @@ import { useLocale } from '@/components/LocaleProvider';
 import { formatNumber as formatNum, getCurrencySuffix } from '@/lib/format';
 import { AffiliateBox } from "./AffiliateBox";
 import { adtractionLink } from "@/lib/adtraction";
+import { SYGEDAGPENGE_2026, UGER_PR_MAANED, beregnSygedagpengeUge, fordelSygeperiode, type Ansaettelse } from "@/lib/sygedagpenge";
 
-// Sygedagpenge 2026 satser
-// Kilde: borger.dk, star.dk, retsinformation.dk
-const SATSER_2026 = {
-  maxUgeSats: 4750, // Max sygedagpenge pr. uge (2026 estimat)
-  arbejdsgiverperiodeDage: 30, // Kalenderdage arbejdsgiver betaler
-  beregningsProcent: 90, // Procent af løn (for lønmodtagere)
-  normalArbejdstimer: 37, // Normal ugentlig arbejdstid
-  varighedUger: 22, // Revurdering efter 22 uger inden for 9 mdr.
-};
+// Sygedagpenge 2026: satser og formel fra src/lib/sygedagpenge.ts
+const SATSER_2026 = SYGEDAGPENGE_2026;
 
-type Ansaettelse = "loenmodtager" | "selvstaendig";
 
 export default function SygedagpengeBeregner() {
   const { locale } = useLocale();
@@ -70,27 +63,29 @@ export default function SygedagpengeBeregner() {
 
     if (!loen || loen <= 0 || !timer || timer <= 0 || !dage || dage <= 0) return null;
 
-    // Beregn timeløn
-    const ugerPrMaaned = 4.3333;
-    const timeloen = loen / (timer * ugerPrMaaned);
-
-    // Ugentlig sygedagpenge = timeløn × timer × 90%, max satsen
-    const beregnetUgeSats = timeloen * timer * (SATSER_2026.beregningsProcent / 100);
-    const ugeSats = Math.min(beregnetUgeSats, SATSER_2026.maxUgeSats);
-    const erMaxSats = beregnetUgeSats >= SATSER_2026.maxUgeSats;
+    // 100 % af timelønnen efter AM-bidrag, højst ugesatsen
+    const ugerPrMaaned = UGER_PR_MAANED;
+    const uge = beregnSygedagpengeUge(loen, timer, ansaettelse);
+    if (!uge) return null;
+    const ugeSats = uge.ugeSats;
+    const erMaxSats = uge.erMaxSats;
+    const loft = uge.loft;
 
     const dagSats = ugeSats / 5; // 5 hverdage
     const maanedSats = ugeSats * ugerPrMaaned;
 
-    // Fordel dage på arbejdsgiver vs. kommune
-    const arbejdsgiverDage = Math.min(dage, SATSER_2026.arbejdsgiverperiodeDage);
-    const kommuneDage = Math.max(0, dage - SATSER_2026.arbejdsgiverperiodeDage);
+    // Fordel dage: arbejdsgiverperiode (lønmodtager) eller egenperiode uden
+    // ydelse (selvstændig uden forsikring), derefter kommunen.
+    const periode = fordelSygeperiode(dage, ansaettelse);
+    const arbejdsgiverDage = periode.foersteDage;
+    const kommuneDage = periode.kommuneDage;
     const arbejdsgiverHverdage = Math.round(arbejdsgiverDage * (5 / 7));
     const kommuneHverdage = Math.round(kommuneDage * (5 / 7));
 
     // Total udbetaling i perioden
     const totalHverdage = Math.round(dage * (5 / 7));
-    const totalUdbetaling = totalHverdage * dagSats;
+    const betalteHverdage = periode.foersteBetales ? totalHverdage : kommuneHverdage;
+    const totalUdbetaling = betalteHverdage * dagSats;
 
     // Løntab
     const dagligLoen = loen / (ugerPrMaaned * 5);
@@ -113,9 +108,13 @@ export default function SygedagpengeBeregner() {
       dagSats: Math.round(dagSats),
       maanedSats: Math.round(maanedSats),
       erMaxSats,
+      loft,
+      timer,
       procentAfLoen: Math.round(procentAfLoen * 10) / 10,
       arbejdsgiverDage,
       kommuneDage,
+      foersteBetales: periode.foersteBetales,
+      foersteperiodeLaengde: periode.foersteperiodeLaengde,
       arbejdsgiverHverdage,
       kommuneHverdage,
       totalHverdage,
@@ -170,14 +169,20 @@ export default function SygedagpengeBeregner() {
         {/* Månedsløn / Årsindkomst */}
         <div>
           <label htmlFor="maanedsloen" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            {ansaettelse === "loenmodtager" ? "Månedsløn (brutto)" : "Månedlig indkomst (gennemsnit)"}
+            {ansaettelse === "loenmodtager" ? "Månedsløn (brutto)" : "Månedligt overskud (gennemsnit)"}
           </label>
+          {ansaettelse === "selvstaendig" && (
+            <p id="maanedsloen-hjaelp" className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+              Virksomhedens overskud før skat, ikke omsætningen. Sygedagpenge beregnes af arbejdsfortjenesten.
+            </p>
+          )}
           <div className="relative">
             <input
               id="maanedsloen"
               type="number"
               value={maanedsloen}
               onChange={(e) => setMaanedsloen(e.target.value)}
+              aria-describedby={ansaettelse === "selvstaendig" ? "maanedsloen-hjaelp" : undefined}
               placeholder={ansaettelse === "loenmodtager" ? "F.eks. 35000" : "F.eks. 30000"}
               className="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-3 px-4 pr-12 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               min="0"
@@ -260,7 +265,9 @@ export default function SygedagpengeBeregner() {
 
             {resultat.erMaxSats && (
               <p className="mt-3 text-sm text-blue-700 dark:text-blue-300 bg-blue-200/50 dark:bg-blue-800/50 rounded-lg px-3 py-2">
-                Du rammer maksimumsatsen på {formatKr(SATSER_2026.maxUgeSats)}/uge. Din beregnede sats er højere.
+                {resultat.loft < SATSER_2026.maxUgeSats
+                  ? `Du rammer loftet på ${formatKr(resultat.loft)}/uge for ${resultat.timer} timer om ugen (maksimumsatsen ${formatKr(SATSER_2026.maxUgeSats)}/uge gælder ved 37 timer). Din beregnede sats er højere.`
+                  : `Du rammer maksimumsatsen på ${formatKr(SATSER_2026.maxUgeSats)}/uge. Din beregnede sats er højere.`}
               </p>
             )}
 
@@ -303,13 +310,15 @@ export default function SygedagpengeBeregner() {
               <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                  <h4 className="font-medium text-green-800 dark:text-green-300">Arbejdsgiverperioden</h4>
+                  <h4 className="font-medium text-green-800 dark:text-green-300">{resultat.foersteBetales ? "Arbejdsgiverperioden" : "Egenperioden"}</h4>
                 </div>
                 <p className="text-sm text-green-700 dark:text-green-400">
-                  De første <strong>{SATSER_2026.arbejdsgiverperiodeDage} kalenderdage</strong> ({resultat.arbejdsgiverHverdage} hverdage)
+                  De første <strong>{resultat.foersteperiodeLaengde} kalenderdage</strong> ({resultat.arbejdsgiverHverdage} hverdage)
                 </p>
                 <p className="text-sm text-green-600 dark:text-green-500 mt-1">
-                  Arbejdsgiver udbetaler sygedagpenge
+                  {resultat.foersteBetales
+                    ? "Arbejdsgiver udbetaler sygedagpenge"
+                    : "Ingen sygedagpenge, medmindre du har tegnet en sygedagpengeforsikring"}
                 </p>
               </div>
 
@@ -319,7 +328,7 @@ export default function SygedagpengeBeregner() {
                   <h4 className="font-medium text-blue-800 dark:text-blue-300">Kommunal periode</h4>
                 </div>
                 <p className="text-sm text-blue-700 dark:text-blue-400">
-                  Fra dag {SATSER_2026.arbejdsgiverperiodeDage + 1}: <strong>{resultat.kommuneDage} kalenderdage</strong> ({resultat.kommuneHverdage} hverdage)
+                  Fra dag {resultat.foersteperiodeLaengde + 1}: <strong>{resultat.kommuneDage} kalenderdage</strong> ({resultat.kommuneHverdage} hverdage)
                 </p>
                 <p className="text-sm text-blue-600 dark:text-blue-500 mt-1">
                   Kommunen/Udbetaling Danmark udbetaler

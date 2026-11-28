@@ -85,6 +85,12 @@ describe("helligdagssiden regner datoerne, den skriver dem ikke", () => {
     expect(html).toContain(`${a.total} helligdage`);
   });
 
+  test("grundlovsdag og juleaftensdag står som ikke officielle uden ekstra fridag", async () => {
+    const html = await render("da");
+    // Én gang pr. dag i årstabellen (borger.dk: ingen lovfæstet ret til fri).
+    expect(html.match(/Nej, ikke officiel helligdag/g)).toHaveLength(2);
+  });
+
   test("svensken får svenske navne og datoformat", async () => {
     host.locale = "se";
     const html = await render("se");

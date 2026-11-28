@@ -111,7 +111,7 @@ export interface BoligsikringResultat {
   /** Hvor meget husstanden selv skal betale af boligudgiften. */
   egenbetaling: number;
   /** Om egenbetalingen eller et loft har stukket hul i beløbet. */
-  begraensetAf: "ingen" | "egenbetaling" | "loft-uden-boern" | "maksimum";
+  begraensetAf: "ingen" | "egenbetaling" | "loft-uden-boern" | "maksimum" | "minimumsbeloeb";
 }
 
 /**
@@ -144,15 +144,18 @@ export function boligsikringTilladtAreal(antalPersoner: number): number {
 }
 
 /**
- * Formuetillægget: 10 pct. af formuen over den laveste grænse og 20 pct. over
- * den højeste. Procenten gælder hele formuen, ikke kun det beløb, der ligger
- * over grænsen.
+ * Formuetillægget (§ 8 a): 10 pct. af den del af formuen, der ligger mellem
+ * den laveste og den højeste grænse, og 20 pct. af den del, der ligger over
+ * den højeste. Samme trinvise regel som `boligstoette.ts`. Den tidligere
+ * udgave tog procenten af hele formuen.
  */
 export function boligsikringFormueTillaeg(formue: number): number {
-  const vaerdi = Math.max(0, formue);
-  if (vaerdi > BOLIGSIKRING_2026.formueGraenseHoej) return vaerdi * 0.2;
-  if (vaerdi > BOLIGSIKRING_2026.formueGraenseLav) return vaerdi * 0.1;
-  return 0;
+  const vaerdi = Math.max(0, Number.isFinite(formue) ? formue : 0);
+  const lav = BOLIGSIKRING_2026.formueGraenseLav;
+  const hoej = BOLIGSIKRING_2026.formueGraenseHoej;
+  const iMellem = Math.max(0, Math.min(vaerdi, hoej) - lav);
+  const over = Math.max(0, vaerdi - hoej);
+  return iMellem * 0.1 + over * 0.2;
 }
 
 /** Beregner boligsikring for en husstand. */
@@ -192,13 +195,17 @@ export function beregnBoligsikring(input: BoligsikringInput): BoligsikringResult
     * (boern >= 4 ? 1 + sats.maksForhoejelseFireEllerFlereBoern : 1);
 
   const aarligFoerBegraensning = Math.max(0, grundlinje);
-  const aarlig = Math.max(
+  const efterLofter = Math.max(
     0,
     Math.min(aarligFoerBegraensning, egenbetalingLoft, loftUdenBoern, maksimum)
   );
+  // §§ 33 og 34: under mindstebeløbet udbetales der ikke boligsikring.
+  const underMinimum = efterLofter > 0 && efterLofter < sats.minimumsBeloeb;
+  const aarlig = underMinimum ? 0 : efterLofter;
 
   let begraensetAf: BoligsikringResultat["begraensetAf"] = "ingen";
-  if (aarligFoerBegraensning <= 0) begraensetAf = "egenbetaling";
+  if (underMinimum) begraensetAf = "minimumsbeloeb";
+  else if (aarligFoerBegraensning <= 0) begraensetAf = "egenbetaling";
   else if (loftUdenBoern < aarligFoerBegraensning && loftUdenBoern < maksimum) begraensetAf = "loft-uden-boern";
   else if (maksimum < aarligFoerBegraensning) begraensetAf = "maksimum";
 

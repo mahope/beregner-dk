@@ -23,7 +23,7 @@ describe("FOLKEPENSION_2026", () => {
   it("har indkomstgrænser fra borger.dk", () => {
     expect(FOLKEPENSION_2026.indkomstgraenser.enlig).toEqual({
       nedsaetningOver: 99200,
-      bortfaldOver: 438380,
+      bortfaldOver: 438200,
       pct: 0.309,
     });
     expect(FOLKEPENSION_2026.indkomstgraenser.samlevendeUdenPensionist.pct).toBe(0.32);
@@ -33,7 +33,7 @@ describe("FOLKEPENSION_2026", () => {
 
 describe("folkepensionMedFormel", () => {
   it("giver præcis samme svar som beregnFolkepension2026 for enlige", () => {
-    for (const indkomst of [0, 50000, 99200, 110000, 127449, 150000, 438380, 600000]) {
+    for (const indkomst of [0, 50000, 99200, 110000, 127449, 150000, 438190, 438200, 600000]) {
       expect(folkepensionMedFormel("enlig", indkomst).iAlt).toBeCloseTo(
         beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: indkomst, samleverErPensionist: false }).iAlt,
         6,
@@ -43,7 +43,7 @@ describe("folkepensionMedFormel", () => {
 
   it("følger den rigtige indkomstgrænse for hver samlivsform", () => {
     for (const samleverErPensionist of [true, false]) {
-      for (const indkomst of [0, 198800, 212759, 250000, 600000]) {
+      for (const indkomst of [0, 198800, 212759, 250000, 366400, 533800, 600000]) {
         expect(folkepensionMedFormel("samlevende", indkomst, samleverErPensionist).iAlt).toBeCloseTo(
           beregnFolkepension2026({ samliv: "samlevende", aarligIndkomst: indkomst, samleverErPensionist }).iAlt,
           6,
@@ -66,24 +66,30 @@ describe("folkepensionMedFormel", () => {
   });
 
   it("nedsætter tillægget præcis med satsen over grænsen", () => {
-    // 110.000 kr er 10.800 kr over grænsen på 99.200 kr, og 10.800 × 0,309 = 3.337,20 kr
+    // 110.000 kr er 10.800 kr over grænsen på 99.200 kr. 10.800 × 0,309 =
+    // 3.337,20 kr om året, dvs. 278,10 kr om måneden af det månedlige tillæg.
+    // (Den gamle fejl trak hele årsbeløbet fra månedstillægget.)
     const r = folkepensionMedFormel("enlig", 110000);
-    expect(FOLKEPENSION_2026.tillaeg.enlig - r.tillaeg).toBeCloseTo(3337.2, 6);
-    expect(r.tillaeg).toBeCloseTo(5391.8, 6);
-    expect(r.iAlt).toBeCloseTo(12935.8, 6);
+    expect(FOLKEPENSION_2026.tillaeg.enlig - r.tillaeg).toBeCloseTo(278.1, 6);
+    expect(r.tillaeg).toBeCloseTo(8450.9, 6);
+    expect(r.iAlt).toBeCloseTo(15994.9, 6);
   });
 
   it("finder de to beløb hvor pensionstillægget forsvinder helt", () => {
     const g = FOLKEPENSION_2026.indkomstgraenser.enlig;
-    const sammen = g.nedsaetningOver + FOLKEPENSION_2026.tillaeg.enlig / g.pct;
-    expect(Math.round(sammen)).toBe(127449);
+    // Årligt tillæg (8.729 × 12) delt med 30,9 % plus grænsen: ca. 438.200 kr,
+    // som er borger.dk's bortfaldsgrænse for enlige.
+    const sammen = g.nedsaetningOver + (FOLKEPENSION_2026.tillaeg.enlig * 12) / g.pct;
+    expect(Math.round(sammen)).toBe(438190);
+    expect(Math.abs(sammen - g.bortfaldOver)).toBeLessThan(100);
     // lige under er der stadig et (meget lille) tillæg
     expect(folkepensionMedFormel("enlig", Math.floor(sammen) - 1).tillaeg).toBeGreaterThan(0);
     expect(folkepensionMedFormel("enlig", Math.ceil(sammen)).tillaeg).toBeLessThan(1);
 
     const gu = FOLKEPENSION_2026.indkomstgraenser.samlevendeUdenPensionist;
-    const sammenUden = gu.nedsaetningOver + FOLKEPENSION_2026.tillaeg.samlevende / gu.pct;
-    expect(Math.round(sammenUden)).toBe(212759);
+    const sammenUden = gu.nedsaetningOver + (FOLKEPENSION_2026.tillaeg.samlevende * 12) / gu.pct;
+    expect(Math.round(sammenUden)).toBe(366313);
+    expect(Math.abs(sammenUden - gu.bortfaldOver)).toBeLessThan(100);
   });
 });
 
@@ -115,24 +121,29 @@ describe("beregnFolkepension2026", () => {
 
   it("nedsætter tillægget med 30,9 % af indkomsten over grænsen", () => {
     const result = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 119200, samleverErPensionist: false });
-    expect(result.nedsatMed).toBeCloseTo(20000 * 0.309, 6);
-    expect(result.tillaeg).toBeCloseTo(8729 - 20000 * 0.309, 6);
+    expect(result.nedsatMed).toBeCloseTo((20000 * 0.309) / 12, 6);
+    expect(result.tillaeg).toBeCloseTo(8729 - (20000 * 0.309) / 12, 6);
     expect(result.iAlt).toBe(7544 + result.tillaeg);
   });
 
   it("lader pensionstillægget aldrig blive negativt", () => {
-    const result = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 400000, samleverErPensionist: false });
+    // 438.195 kr: nedsættelsen (438.195 − 99.200) × 30,9 % / 12 overstiger
+    // tillægget, men indkomsten er stadig under bortfaldsgrænsen.
+    const result = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 438195, samleverErPensionist: false });
     expect(result.tillaeg).toBe(0);
     expect(result.iAlt).toBe(7544);
     expect(result.bortfaldet).toBe(false);
+    // 300.000 kr giver stadig et tillæg (den gamle fejl gav 0 kr allerede ved 127.449 kr).
+    const midt = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 300000, samleverErPensionist: false });
+    expect(midt.tillaeg).toBeCloseTo(8729 - ((300000 - 99200) * 0.309) / 12, 6);
   });
 
   it("fjerner pensionstillægget over bortfaldsgrænsen", () => {
-    const over = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 438380, samleverErPensionist: false });
+    const over = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 438200, samleverErPensionist: false });
     expect(over.tillaeg).toBe(0);
     expect(over.bortfaldet).toBe(false);
 
-    const ligeOver = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 438381, samleverErPensionist: false });
+    const ligeOver = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 438201, samleverErPensionist: false });
     expect(ligeOver.tillaeg).toBe(0);
     expect(ligeOver.bortfaldet).toBe(true);
     expect(ligeOver.iAlt).toBe(7544);
@@ -175,7 +186,7 @@ describe("beregnFolkepension2026", () => {
     });
     expect(result.indkomstGrundlag).toBe(200000);
     expect(result.samleverUdeladt).toBe(0);
-    expect(result.tillaeg).toBeCloseTo(4467 - 1200 * 0.16, 6);
+    expect(result.tillaeg).toBeCloseTo(4467 - (1200 * 0.16) / 12, 6);
   });
 
   it("lægger egen og samleverens indkomst sammen i grundlaget", () => {
@@ -186,8 +197,8 @@ describe("beregnFolkepension2026", () => {
       aarligSamleverIndkomst: 10000,
     });
     expect(result.indkomstGrundlag).toBe(210000);
-    expect(result.nedsatMed).toBeCloseTo((210000 - 198800) * 0.16, 6);
-    expect(result.tillaeg).toBeCloseTo(4467 - (210000 - 198800) * 0.16, 6);
+    expect(result.nedsatMed).toBeCloseTo(((210000 - 198800) * 0.16) / 12, 6);
+    expect(result.tillaeg).toBeCloseTo(4467 - ((210000 - 198800) * 0.16) / 12, 6);
   });
 
   it("ignorerer samleverens indkomst for enlige", () => {
@@ -233,11 +244,14 @@ describe("folkepensionsalder", () => {
   });
 
   it("følger borger.dk's skala ved hvert skifte", () => {
-    expect(folkepensionsalder("1954-01-01")).toBe(65);
-    expect(folkepensionsalder("1954-06-30")).toBe(65);
-    expect(folkepensionsalder("1954-07-01")).toBe(65.5);
-    expect(folkepensionsalder("1955-01-01")).toBe(66);
-    expect(folkepensionsalder("1955-07-01")).toBe(66.5);
+    // borger.dk, "Se din folkepensionsalder" (læst 28/11-2026). Den gamle skala
+    // lå et halvt år for lavt for 1954-1955.
+    expect(folkepensionsalder("1954-01-01")).toBe(65.5);
+    expect(folkepensionsalder("1954-06-30")).toBe(65.5);
+    expect(folkepensionsalder("1954-07-01")).toBe(66);
+    expect(folkepensionsalder("1955-01-01")).toBe(66.5);
+    expect(folkepensionsalder("1955-06-30")).toBe(66.5);
+    expect(folkepensionsalder("1955-07-01")).toBe(67);
     expect(folkepensionsalder("1956-01-01")).toBe(67);
     expect(folkepensionsalder("1962-12-31")).toBe(67);
     expect(folkepensionsalder("1963-01-01")).toBe(68);
@@ -259,9 +273,9 @@ describe("folkepensionsalder", () => {
 
   it("bygger en tabel med 1953 som første række", () => {
     const rækker = folkepensionsalderRækker();
-    expect(rækker).toHaveLength(9);
+    expect(rækker).toHaveLength(8);
     expect(rækker[0].foedselsdato).toBe("1953-12-31 eller tidligere");
-    expect(rækker[1]).toMatchObject({ foedselsdato: "1. januar 1954", alder: 65 });
+    expect(rækker[1]).toMatchObject({ foedselsdato: "1. januar 1954", alder: 65.5 });
     expect(rækker[2].foedselsdato).toBe("1. juli 1954");
     expect(rækker[rækker.length - 1]).toMatchObject({ foedselsdato: "1. januar 1971", alder: 70 });
   });
@@ -280,8 +294,8 @@ describe("folkepensionsalderForAlder", () => {
   });
 
   it("tager det højeste trin i et år der går på tværs af to trin", () => {
-    expect(folkepensionsalderForAlder(72, 2026)).toMatchObject({ fodselsaar: 1954, alder: 65.5, praecis: false });
-    expect(folkepensionsalderForAlder(71, 2026)).toMatchObject({ fodselsaar: 1955, alder: 66.5, praecis: false });
+    expect(folkepensionsalderForAlder(72, 2026)).toMatchObject({ fodselsaar: 1954, alder: 66, praecis: false });
+    expect(folkepensionsalderForAlder(71, 2026)).toMatchObject({ fodselsaar: 1955, alder: 67, praecis: false });
   });
 
   it("markerer et helt år i skalaen som præcist", () => {
@@ -302,20 +316,20 @@ describe("folkepensionsdatoer", () => {
   });
 
   it("regner en halv alder som seks måneder", () => {
-    // 1954 er det eneste år med to trin: 65 år til 1. juli, 65½ år efter.
+    // 1954 og 1955 har to trin hver: 65½ og 66 år, 66½ og 67 år.
     expect(folkepensionsdatoer("1954-01-01")).toMatchObject({
-      alder: 65,
-      alderDato: "2019-01-01",
-      soegDato: "2018-07-01",
+      alder: 65.5,
+      alderDato: "2019-07-01",
+      soegDato: "2019-01-01",
     });
     expect(folkepensionsdatoer("1954-08-01")).toMatchObject({
-      alder: 65.5,
-      alderDato: "2020-02-01",
-      soegDato: "2019-08-01",
+      alder: 66,
+      alderDato: "2020-08-01",
+      soegDato: "2020-02-01",
     });
-    expect(folkepensionsdatoer("1955-08-01")).toMatchObject({
+    expect(folkepensionsdatoer("1955-02-01")).toMatchObject({
       alder: 66.5,
-      alderDato: "2022-02-01",
+      alderDato: "2021-08-01",
     });
   });
 
@@ -328,25 +342,27 @@ describe("folkepensionsdatoer", () => {
   });
 
   it("lægger en fødselsdag på månedens sidste dag i stedet for at rulle en måned frem", () => {
-    // 31. august 1954 plus 65½ år er månedens sidste dag i februar 2020 —
-    // altså 29. februar, fordi 2020 er et skudår, og ikke 3. marts.
+    // 31. august 1954 er i trinnet 66 år. Seks måneder før 31. august 2020 er
+    // 29. februar 2020 (skudår), ikke 2. marts.
     expect(folkepensionsdatoer("1954-08-31")).toMatchObject({
-      alder: 65.5,
-      alderDato: "2020-02-29",
-      soegDato: "2019-08-29",
-    });
-    // 31. december 1955 plus 66½ år er 30. juni 2022 — juni har 30 dage.
-    expect(folkepensionsdatoer("1955-12-31")).toMatchObject({
-      alder: 66.5,
-      alderDato: "2022-06-30",
-      soegDato: "2021-12-30",
-    });
-    // 31. januar 1955 er før 1. juli 1955, så skalaen giver 66 år, ikke 66½.
-    expect(folkepensionsdatoer("1955-01-31")).toMatchObject({
       alder: 66,
-      alderDato: "2021-01-31",
-      soegDato: "2020-07-31",
+      alderDato: "2020-08-31",
+      soegDato: "2020-02-29",
     });
+    // 31. december 1954 plus 66 år er 31. december 2020; seks måneder før er
+    // 30. juni, fordi juni har 30 dage.
+    expect(folkepensionsdatoer("1954-12-31")).toMatchObject({
+      alder: 66,
+      alderDato: "2020-12-31",
+      soegDato: "2020-06-30",
+    });
+    // 31. januar 1955 plus 66½ år er 31. juli 2021.
+    expect(folkepensionsdatoer("1955-01-31")).toMatchObject({
+      alder: 66.5,
+      alderDato: "2021-07-31",
+      soegDato: "2021-01-31",
+    });
+
   });
 
   it("regner 29. februar som 28. februar, så værktøjet ikke lover en dato der ikke findes", () => {
@@ -370,6 +386,6 @@ describe("folkepensionsdatoer", () => {
 
   it("går aldrig forude: søgdatoen ligger seks måneder før alderdatoen, aldrig efter", () => {
     expect(folkepensionsdatoer("1990-03-15")!.soegDato).toBe("2059-09-15");
-    expect(folkepensionsdatoer("1954-08-31")!.soegDato).toBe("2019-08-29");
+    expect(folkepensionsdatoer("1954-08-31")!.soegDato).toBe("2020-02-29");
   });
 });

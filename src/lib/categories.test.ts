@@ -71,3 +71,16 @@ describe("getAllCategorySlugs", () => {
     expect(slugs).toContain("sundhed");
   });
 });
+
+describe("familie-FAQ", () => {
+  test("skriver 2026-satserne for børne- og ungeydelse", () => {
+    const svar = getCategoryBySlug("familie")!.faqItems!.find((f) =>
+      f.question.includes("børnepenge"),
+    )!.answer;
+    // svmn.dk, Børne- og ungeydelsesloven (2026). De gamle tal var 4.596/3.636/2.862.
+    expect(svar).toContain("5.370 kr/kvartal");
+    expect(svar).toContain("4.248 kr/kvartal");
+    expect(svar).toContain("3.342 kr/kvartal");
+    expect(svar).not.toContain("4.596");
+  });
+});

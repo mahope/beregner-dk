@@ -9,7 +9,7 @@ import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Link from "next/link";
 import { formatNumber } from "@/lib/format";
-import { BOERNE_SATSER_2026, aarligBelob } from "@/lib/borneungeydelse";
+import { BOERNE_SATSER_2026, BOERNEUNGEYDELSE_2026, aarligBelob } from "@/lib/borneungeydelse";
 import {
   AFTRAPNING_EKSEMPEL_HOEJ,
   AFTRAPNING_GRAENSE,
@@ -20,7 +20,9 @@ import {
   boerneNedaettelse,
 } from "@/lib/boernepenge-eksempler";
 import { BARNETILSKUD_2026_KILDE, barnetilskudSats } from "@/lib/barnetilskud";
-import { iDagPaSiden } from "@/lib/lokal-dato";
+import { iDagPaSiden, parseIsoDato } from "@/lib/lokal-dato";
+
+const VERIFICERET = parseIsoDato(BOERNEUNGEYDELSE_2026.verifiedAt)!.toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" });
 
 export async function generateMetadata() {
   return generatePageMetadata("boernepenge");
@@ -195,7 +197,7 @@ export default async function BoernepengePage() {
           <p className="font-medium text-green-800 dark:text-green-300">Opdateret med 2026-satser</p>
           <p className="text-green-700 dark:text-green-400">
             Satserne i denne beregner er de officielle 2026-satser fra
-            borger.dk. Sidst verificeret februar 2026.
+            borger.dk. Sidst verificeret {VERIFICERET}.
           </p>
         </div>
       </div>
