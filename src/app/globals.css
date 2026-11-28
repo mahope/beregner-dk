@@ -188,6 +188,13 @@
     background-color: var(--color-canvas);
   }
 
+  /* Room for the mobile sticky result bar (CalculatorArea), hidden from lg up. */
+  @media (max-width: 63.999rem) {
+    body.has-sticky-result {
+      padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
   h1,
   h2,
   h3,

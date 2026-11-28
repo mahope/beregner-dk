@@ -161,6 +161,15 @@ export function CalculatorArea({ children, stickyLabel = "Se resultat" }: { chil
     resultInView: inView,
     editing,
   });
+  const showBar = Boolean(visible && active);
+
+  // The bar is fixed to the bottom; pad the page while it shows so the last
+  // footer links and focused controls are never hidden behind it.
+  useEffect(() => {
+    if (!showBar) return;
+    document.body.classList.add("has-sticky-result");
+    return () => document.body.classList.remove("has-sticky-result");
+  }, [showBar]);
 
   return (
     <ResultRegistryContext.Provider value={registry}>
@@ -180,7 +189,7 @@ export function CalculatorArea({ children, stickyLabel = "Se resultat" }: { chil
       >
         {children}
       </div>
-      {visible && active && (
+      {showBar && active && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-overlay lg:hidden print:hidden">
           <button
             type="button"
