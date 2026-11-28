@@ -2,8 +2,8 @@ import { localizedPath } from "@/lib/locale-slugs";
 import { ResultAd } from "@/components/ads/AdBanner";
 import dynamic from "next/dynamic";
 const DatoBeregner = dynamic(() => import("@/components/DatoBeregner"));
-// Frozen pre-redesign version for the non-Danish site.
-const LegacyDatoBeregner = dynamic(() => import("@/components/legacy/DatoBeregner"));
+// Frozen pre-redesign version for the non-Danish site, lazy-loaded only there.
+import { LegacyDatoBeregner } from "@/components/legacy/lazy";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";

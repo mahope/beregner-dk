@@ -38,15 +38,22 @@ of the viewport that no scroll container holds).
 Compared with current master (1eb1bdc, after the framework upgrade), built and
 measured the same way:
 
-| Page | master 1eb1bdc | redesign |
-|---|---|---|
-| / | 240,3 KB | 237,1 KB |
-| /dato | 253,3 KB | 250,0 KB |
-| /afstand-mellem-adresser | 246,3 KB | 241,8 KB |
-| /bmi | 256,5 KB | 254,5 KB |
-| /barselsdagpenge | 261,4 KB | 259,3 KB |
-| /su | 257,9 KB | 256,4 KB |
-| /tidsberegner | 253,4 KB | 251,8 KB |
+| Page | master 1eb1bdc | redesign | after review fixes |
+|---|---|---|---|
+| / | 240,3 KB | 237,1 KB | 237,6 KB |
+| /dato | 253,3 KB | 250,0 KB | 250,9 KB |
+| /afstand-mellem-adresser | 246,3 KB | 241,8 KB | 242,5 KB |
+| /bmi | 256,5 KB | 254,5 KB | 254,8 KB |
+| /barselsdagpenge | 261,4 KB | 259,3 KB | 259,9 KB |
+| /su | 257,9 KB | 256,4 KB | 257,9 KB |
+| /tidsberegner | 253,4 KB | 251,8 KB | 253,2 KB |
+
+After the review fixes (frozen Swedish calculators, sticky-bar targeting,
+Share/Kopiér on more results) every page is still at or under master (/su:
+257.859 against 257.927 bytes). The
+frozen Swedish calculators are lazy chunks behind `src/components/legacy/lazy.tsx`:
+a `dynamic()` call in the server page shipped them to Danish pages too
+(7-14 KB each), so it lives in a client module instead.
 
 The savings pay for the new shell, header search and inputs: `i18n.ts` no
 longer imports home-data (the homepage copy and calculator list shipped to

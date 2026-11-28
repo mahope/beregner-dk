@@ -1,8 +1,8 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 const BMIBeregner = dynamic(() => import("@/components/BMIBeregner"));
-// Frozen pre-redesign version for the non-Danish site.
-const LegacyBMIBeregner = dynamic(() => import("@/components/legacy/BMIBeregner"));
+// Frozen pre-redesign version for the non-Danish site, lazy-loaded only there.
+import { LegacyBMIBeregner } from "@/components/legacy/lazy";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";

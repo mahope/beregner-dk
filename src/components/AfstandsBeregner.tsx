@@ -3,11 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ResultCard } from "@/components/ui/ResultCard";
-import { CopyResultButton } from "@/components/ui";
-import { ShareCalculation } from "@/components/ShareCalculation";
+import dynamic from "next/dynamic";
 import { RuteAfstand } from "@/components/RuteAfstand";
 import { aarstal } from "@/lib/dato-eksempler";
 import { formatNumber } from "@/lib/format";
+
+// Only shown once a route is found, so they load then instead of with the page.
+const CopyResultButton = dynamic(() => import("@/components/ui/CopyResultButton").then((m) => m.CopyResultButton), { ssr: false });
+const ShareCalculation = dynamic(() => import("@/components/ShareCalculation").then((m) => m.ShareCalculation), { ssr: false });
 
 /**
  * Arbejdsdage i 2026, talt af `aarstal` — det er mandag til fredag minus

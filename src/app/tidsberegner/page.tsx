@@ -1,8 +1,9 @@
-import dynamic from "next/dynamic";
 import { localizedPath } from "@/lib/locale-slugs";
 import { ResultAd } from "@/components/ads/AdBanner";
 import TidsBeregner from "@/components/TidsBeregner";
 import PlusTidBeregner from "@/components/PlusTidBeregner";
+// Frozen pre-redesign versions for the non-Danish site, lazy-loaded only there.
+import { LegacyPlusTidBeregner, LegacyTidsBeregner } from "@/components/legacy/lazy";
 import MinutterTilTimerBeregner from "@/components/MinutterTilTimerBeregner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
@@ -45,9 +46,6 @@ import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/
 import DageTilLinks from "@/components/DageTilLinks";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
-// Frozen pre-redesign versions for the non-Danish site, loaded only there.
-const LegacyTidsBeregner = dynamic(() => import("@/components/legacy/TidsBeregner"));
-const LegacyPlusTidBeregner = dynamic(() => import("@/components/legacy/PlusTidBeregner"));
 
 /**
  * De to sumelformler står som **tekst** i JSX, ikke som en klamme om
