@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { getHomeCalculators } from "@/lib/home-data";
 import SearchBar from "./SearchBar";
 import { LocaleProvider } from "./LocaleProvider";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
@@ -20,10 +21,10 @@ const adultBmi = {
 
 const childBmiGuide = getSearchContent("da")[0];
 
-function renderSearch() {
+function renderSearch(beregnere = [adultBmi, childBmiGuide]) {
   return render(
     <LocaleProvider locale="da" domainConfig={getDomainConfigByLocale("da")}>
-      <SearchBar beregnere={[adultBmi, childBmiGuide]} />
+      <SearchBar beregnere={beregnere} />
     </LocaleProvider>
   );
 }
@@ -69,6 +70,18 @@ describe("SearchBar", () => {
 
     const results = screen.getAllByRole("option");
     expect(results[0].querySelector("a")).toHaveAttribute("href", adultBmi.href);
+  });
+
+  test.each([
+    ["hvad får jeg udbetalt", "/loen-efter-skat"],
+    ["a-kasse", "/dagpenge"],
+    ["huslån", "/boliglaan"],
+  ])("matches the Danish synonym %s", (query, href) => {
+    renderSearch(getHomeCalculators("da").map(({ title, description, href, category }) => ({ title, description, href, category })));
+    fireEvent.change(screen.getByRole("combobox", { name: placeholders.da }), {
+      target: { value: query },
+    });
+    expect(screen.getAllByRole("option")[0].querySelector("a")).toHaveAttribute("href", href);
   });
 
   test("does not open an empty result list", () => {

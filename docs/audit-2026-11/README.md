@@ -36,3 +36,8 @@ Where the two rate reports disagree, the official source decides. Never pick a n
    - new pages
    - trust/affiliate cleanup (/om, privacy, badges)
 3. **AdSense:** the consent solution, then ad slots in the new layout.
+
+## SEO and mobile hotfixes
+
+Danish crawler rules allow Next.js rendering assets. The chat widget's Danish
+synonyms now work in the existing homepage search.

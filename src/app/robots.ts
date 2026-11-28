@@ -8,7 +8,7 @@ export function buildRobots(domainConfig: DomainConfig): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/_next/", "/embed/", "/design-system"],
+        disallow: ["/api/", ...(domainConfig.locale === "da" ? [] : ["/_next/"]), "/embed/", "/design-system"],
       },
     ],
     sitemap: `${domainConfig.baseUrl}/sitemap.xml`,

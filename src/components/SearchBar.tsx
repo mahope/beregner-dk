@@ -5,6 +5,7 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import { CalcIcon } from "@/components/ui/icons";
 import { useLocale } from "@/components/LocaleProvider";
+import { getCalculatorSearchKeywords } from "@/lib/search-content";
 import { getTranslations } from "@/lib/i18n";
 
 interface Beregner {
@@ -31,7 +32,13 @@ export default function SearchBar({ beregnere }: SearchBarProps) {
   const normalizedQuery = query.toLowerCase().trim();
   const results = normalizedQuery.length > 0
     ? beregnere.filter((b) =>
-        [b.title, b.description, b.category, ...(b.keywords ?? [])].some((value) =>
+        [
+          b.title,
+          b.description,
+          b.category,
+          ...(b.keywords ?? []),
+          ...getCalculatorSearchKeywords(locale, b.href),
+        ].some((value) =>
           value.toLowerCase().includes(normalizedQuery),
         ),
       ).slice(0, 8)

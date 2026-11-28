@@ -388,7 +388,6 @@ const HAARDKODEDE_BELOB_I_STRENGE: Record<string, number> = {
   "src/components/EnhederBeregner.tsx": 2,
   "src/app/opengraph-image.tsx": 2,
   "src/app/blog/saadan-finder-du-din-timepris-som-freelancer/page.tsx": 1,
-  "src/components/BeregnerAssistent.tsx": 1,
   "src/components/HuslejeNettoprisindeks.tsx": 1,
   "src/components/barsel/InfoTip.tsx": 1,
   "src/components/HuslejePrKvm.tsx": 1,
