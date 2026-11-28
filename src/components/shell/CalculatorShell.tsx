@@ -148,7 +148,7 @@ export function ContentSection({
   return (
     <details id={id} open={defaultOpen} className="mb-details border-b border-line">
       <summary className="flex min-h-14 items-center justify-between gap-4 py-3">
-        <h2 className="text-lg font-semibold text-ink sm:text-xl">{title}</h2>
+        <h2 className="min-w-0 text-lg font-semibold text-ink sm:text-xl">{title}</h2>
         <ChevronDown aria-hidden="true" className="mb-chevron size-5 shrink-0 text-ink-3" />
       </summary>
       <div className="prose max-w-none pb-6">{children}</div>
@@ -168,7 +168,7 @@ export function FaqSection({ items, title = "Ofte stillede spørgsmål" }: { ite
         {items.map((item) => (
           <details key={item.question} className="mb-details group">
             <summary className="flex min-h-12 items-center justify-between gap-4 px-4 py-3 font-medium text-ink">
-              <h3 className="text-base font-medium">{item.question}</h3>
+              <h3 className="min-w-0 text-base font-medium">{item.question}</h3>
               <ChevronDown aria-hidden="true" className="mb-chevron size-5 shrink-0 text-ink-3" />
             </summary>
             <p className="px-4 pb-4 text-ink-2">{renderInlineMarkdown(item.answer)}</p>

@@ -226,11 +226,14 @@
   }
 }
 
-/* No sideways page scroll (WCAG 1.4.10 reflow). Wide tables have their own
-   scroll containers; at 150 % text size Chrome still let their laid-out rows
-   widen the page by 15-50 px. `clip` (not `hidden`) keeps sticky positioning. */
-#main-content {
-  overflow-x: clip;
+/* No sideways page scroll (WCAG 1.4.10 reflow) is solved per component, not
+   by clipping the page: a clip would hide cut-off content and make a
+   scroll-width check blind. Long Danish compounds ("Arbejdstidsregistrering")
+   wrap in running text instead of pushing the page wider at 150 % text size;
+   flex and grid items that hold single long words also need `wrap-anywhere`. */
+#main-content,
+footer {
+  overflow-wrap: break-word;
 }
 
 /* Mobile touch target minimum: 44×44 px (WCAG 2.5.5, beyond 2.5.8's 24 px) */

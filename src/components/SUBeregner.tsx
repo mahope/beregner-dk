@@ -180,12 +180,12 @@ export default function SUBeregner() {
         {resultStatus}
       </p>
       {!beregning ? null : (
-        <div className="space-y-8">
+        <div className="space-y-6">
       <fieldset>
-        <legend className="block text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">
+        <legend className="mb-2 block text-[0.9375rem] font-medium text-ink">
           Uddannelsestype
         </legend>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <button
             type="button"
             aria-pressed={uddannelse === "videregaaende"}
@@ -193,14 +193,14 @@ export default function SUBeregner() {
               setUddannelse("videregaaende");
               if (disabilityType === "erhverv") setDisabilityType("none");
             }}
-            className={`p-4 rounded-lg border-2 text-left transition-colors ${
+            className={`min-h-11 min-w-0 rounded-md border-2 px-3 py-2.5 text-left hyphens-auto wrap-anywhere transition-colors ${
               uddannelse === "videregaaende"
-                ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400"
-                : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
+                ? "border-accent bg-accent-soft"
+                : "border-line hover:border-line-strong"
             }`}
           >
-            <div className="font-medium text-gray-900 dark:text-white">Videregående uddannelse</div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">
+            <div className="font-medium leading-snug text-ink">Videregående uddannelse</div>
+            <div className="mt-0.5 text-sm leading-snug text-ink-3">
               Universitet, professionsbachelor og erhvervsakademi
             </div>
           </button>
@@ -211,14 +211,14 @@ export default function SUBeregner() {
               setUddannelse("ungdom");
               if (disabilityType === "videregaaende") setDisabilityType("none");
             }}
-            className={`p-4 rounded-lg border-2 text-left transition-colors ${
+            className={`min-h-11 min-w-0 rounded-md border-2 px-3 py-2.5 text-left hyphens-auto wrap-anywhere transition-colors ${
               uddannelse === "ungdom"
-                ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400"
-                : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
+                ? "border-accent bg-accent-soft"
+                : "border-line hover:border-line-strong"
             }`}
           >
-            <div className="font-medium text-gray-900 dark:text-white">Ungdomsuddannelse</div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">
+            <div className="font-medium leading-snug text-ink">Ungdomsuddannelse</div>
+            <div className="mt-0.5 text-sm leading-snug text-ink-3">
               Gymnasium, HF, EUX og erhvervsuddannelse
             </div>
           </button>
@@ -227,10 +227,10 @@ export default function SUBeregner() {
 
       {uddannelse === "ungdom" && (
         <fieldset>
-          <legend className="block text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">
+          <legend className="mb-2 block text-[0.9375rem] font-medium text-ink">
             Alder
           </legend>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
             <button
               type="button"
               aria-pressed={youthAgeGroup === "18to19"}
@@ -238,99 +238,85 @@ export default function SUBeregner() {
                 setYouthAgeGroup("18to19");
                 setYouthAwayApproved(false);
               }}
-              className={`p-4 rounded-lg border-2 text-left transition-colors ${
+              className={`min-h-11 min-w-0 rounded-md border-2 px-3 py-2.5 text-left hyphens-auto wrap-anywhere transition-colors ${
                 youthAgeGroup === "18to19"
-                  ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400"
-                  : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
+                  ? "border-accent bg-accent-soft"
+                  : "border-line hover:border-line-strong"
               }`}
             >
-              <div className="font-medium text-gray-900 dark:text-white">18-19 år</div>
-              <div className="text-sm text-gray-500 dark:text-gray-400">Udeboendesats kræver som udgangspunkt godkendelse</div>
+              <div className="font-medium leading-snug text-ink">18-19 år</div>
+              <div className="mt-0.5 text-sm leading-snug text-ink-3">Udeboendesats kræver som udgangspunkt godkendelse</div>
             </button>
             <button
               type="button"
               aria-pressed={youthAgeGroup === "20plus"}
               onClick={() => setYouthAgeGroup("20plus")}
-              className={`p-4 rounded-lg border-2 text-left transition-colors ${
+              className={`min-h-11 min-w-0 rounded-md border-2 px-3 py-2.5 text-left hyphens-auto wrap-anywhere transition-colors ${
                 youthAgeGroup === "20plus"
-                  ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400"
-                  : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
+                  ? "border-accent bg-accent-soft"
+                  : "border-line hover:border-line-strong"
               }`}
             >
-              <div className="font-medium text-gray-900 dark:text-white">20+ år</div>
-              <div className="text-sm text-gray-500 dark:text-gray-400">Fuld udeboendesats ved godkendt bopæl</div>
+              <div className="font-medium leading-snug text-ink">20+ år</div>
+              <div className="mt-0.5 text-sm leading-snug text-ink-3">Fuld udeboendesats ved godkendt bopæl</div>
             </button>
           </div>
         </fieldset>
       )}
 
       <fieldset>
-        <legend className="block text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">
+        <legend className="mb-2 block text-[0.9375rem] font-medium text-ink">
           Boligsituation
         </legend>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <button
             type="button"
             aria-pressed={boligstatus === "udeboende"}
             onClick={() => setBoligstatus("udeboende")}
-            className={`p-4 rounded-lg border-2 text-left transition-colors ${
+            className={`min-h-11 min-w-0 rounded-md border-2 px-3 py-2.5 text-left hyphens-auto wrap-anywhere transition-colors ${
               boligstatus === "udeboende"
-                ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400"
-                : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
+                ? "border-accent bg-accent-soft"
+                : "border-line hover:border-line-strong"
             }`}
           >
-            <div className="font-medium text-gray-900 dark:text-white">Udeboende</div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">Bor ikke hos forældre</div>
+            <div className="font-medium leading-snug text-ink">Udeboende</div>
+            <div className="mt-0.5 text-sm leading-snug text-ink-3">Bor ikke hos forældre</div>
           </button>
           <button
             type="button"
             aria-pressed={boligstatus === "hjemmeboende"}
             onClick={() => setBoligstatus("hjemmeboende")}
-            className={`p-4 rounded-lg border-2 text-left transition-colors ${
+            className={`min-h-11 min-w-0 rounded-md border-2 px-3 py-2.5 text-left hyphens-auto wrap-anywhere transition-colors ${
               boligstatus === "hjemmeboende"
-                ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400"
-                : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
+                ? "border-accent bg-accent-soft"
+                : "border-line hover:border-line-strong"
             }`}
           >
-            <div className="font-medium text-gray-900 dark:text-white">Hjemmeboende</div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">Bor hos forældre</div>
+            <div className="font-medium leading-snug text-ink">Hjemmeboende</div>
+            <div className="mt-0.5 text-sm leading-snug text-ink-3">Bor hos forældre</div>
           </button>
         </div>
       </fieldset>
 
       {boligstatus === "hjemmeboende" && (
-        <div className="flex items-start gap-2">
-          <input
-            type="checkbox"
-            id="legacy-homeward"
-            checked={homewardScheme === "legacy"}
-            onChange={(event) =>
-              setHomewardScheme(event.target.checked ? "legacy" : "current")
-            }
-            className="mt-1 w-4 h-4"
-          />
-          <label htmlFor="legacy-homeward" className="text-sm text-gray-700 dark:text-gray-300">
-            Jeg er omfattet af en ordning, der startede før {SU_2026.currentHomewardSchemeStart}
-          </label>
-        </div>
+        <Checkbox
+          id="legacy-homeward"
+          label={<>Jeg er omfattet af en ordning, der startede før {SU_2026.currentHomewardSchemeStart}</>}
+          checked={homewardScheme === "legacy"}
+          onChange={(checked) => setHomewardScheme(checked ? "legacy" : "current")}
+        />
       )}
 
       {uddannelse === "ungdom" &&
         youthAgeGroup === "18to19" &&
         boligstatus === "udeboende" &&
         !harBarnUnder18 && (
-          <div className="flex items-start gap-2">
-            <input
-              type="checkbox"
-              id="youth-away-approved"
-              checked={youthAwayApproved}
-              onChange={(event) => setYouthAwayApproved(event.target.checked)}
-              className="mt-1 w-4 h-4"
-            />
-            <label htmlFor="youth-away-approved" className="text-sm text-gray-700 dark:text-gray-300">
-              Jeg har godkendelse til udeboendesats
-            </label>
-          </div>
+          <Checkbox
+            id="youth-away-approved"
+            label="Jeg har godkendelse til udeboendesats"
+            checked={youthAwayApproved}
+            onChange={setYouthAwayApproved}
+          />
         )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -370,20 +356,12 @@ export default function SUBeregner() {
         </div>
       </div>
 
-      <div className="flex items-start gap-2">
-        <input
-          type="checkbox"
-          id="non-su-enrolled"
-          checked={nonSuStatus === "enrolled"}
-          onChange={(event) =>
-            setNonSuStatus(event.target.checked ? "enrolled" : "notStudying")
-          }
-          className="mt-1 w-4 h-4"
-        />
-        <label htmlFor="non-su-enrolled" className="text-sm text-gray-700 dark:text-gray-300">
-          Jeg er fortsat indskrevet i de øvrige måneder
-        </label>
-      </div>
+      <Checkbox
+        id="non-su-enrolled"
+        label="Jeg er fortsat indskrevet i de øvrige måneder"
+        checked={nonSuStatus === "enrolled"}
+        onChange={(checked) => setNonSuStatus(checked ? "enrolled" : "notStudying")}
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
@@ -588,21 +566,21 @@ export function SuSatser() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div className="space-y-1">
             <p className="font-medium text-gray-700 dark:text-gray-300 mb-2">Videregående</p>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Udeboende</span>
               <span>{formatKr(SU_2026.udeboende)}/md</span>
             </div>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Hjemmeboende, samlet sats</span>
               <span>
                 {formatKr(SU_2026.homewardBase)}-{formatKr(SU_2026.homewardMaximum)}
               </span>
             </div>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Fribeløb med SU</span>
               <span>{formatKr(SU_2026.freeAllowance.videregaaendeWithSu)}/md</span>
             </div>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Handicaptillæg</span>
               <span>{formatKr(SU_2026.disabilitySupplement.videregaaende)}/md</span>
             </div>
@@ -611,23 +589,23 @@ export function SuSatser() {
             <p className="font-medium text-gray-700 dark:text-gray-300 mb-2">
               Ungdomsuddannelse og fælles satser
             </p>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Udeboende (20+)</span>
               <span>{formatKr(SU_2026.udeboende)}/md</span>
             </div>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Udeboende (18-19, godkendt)</span>
               <span>{formatKr(SU_2026.youthAway18To19Base)} + tillæg</span>
             </div>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Fribeløb med handicaptillæg</span>
               <span>{formatKr(SU_2026.freeAllowance.disabilityMonth)}/md</span>
             </div>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Forsørgertillæg</span>
               <span>{formatKr(SU_2026.singleParentSupplement)}/md</span>
             </div>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>SU-lån</span>
               <span>{formatKr(SU_2026.loan.ordinaryMonthly)}/md</span>
             </div>

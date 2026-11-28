@@ -20,12 +20,18 @@ choice pre-set, analytics blocked.
 | /afstand-mellem-adresser | 6.248 px | 6.746 px | 426 px | 373 px |
 | /bmi | 10.072 px | 7.065 px | 621 px | 307 px |
 | /barselsdagpenge | 16.354 px | 7.034 px | 636 px | 374 px |
-| /su | 15.958 px | 9.213 px | 1.047 px* | 917 px* |
+| /su | 15.958 px | 9.213 px | 1.047 px* | 672 px* |
 | /tidsberegner | 24.487 px | 11.394 px | 458 px | 348 px |
 
-\* /su starts with choice cards (education, housing); they are on the first
-screen. The measurement counts the first `<input>`/`<select>`, which comes
-after them. No page scrolls sideways at 390 or 360.
+\* /su starts with choice cards (education, housing). The measurement counts
+the first `<input>`/`<select>`, which comes after them. After review the cards
+sit two by two, so the first income field is on the first screen (917 px
+before that fix, measured against the dev server after it).
+
+No page scrolls sideways at 390 or 360, at 100 % and at 150 % text size, with
+every `<details>` open. There is no page-level clip hiding it: long words
+wrap per component (checked with a Playwright script that lists any element or text run right
+of the viewport that no scroll container holds).
 
 ## JavaScript (first load, gzip, `/_next` scripts)
 

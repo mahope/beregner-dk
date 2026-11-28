@@ -395,7 +395,7 @@ export default function BarselBeregner() {
               <button type="button"
                 aria-pressed={parent === 'mor'}
                 onClick={() => changeParent('mor')}
-                className={`min-h-11 flex-1 rounded-sm px-3 font-medium transition-colors ${
+                className={`min-h-11 min-w-0 flex-1 rounded-sm px-3 font-medium hyphens-auto wrap-anywhere transition-colors ${
                   parent === 'mor' ? 'bg-surface text-ink shadow-raised' : 'text-ink-2 hover:text-ink'
                 }`}
               >
@@ -404,7 +404,7 @@ export default function BarselBeregner() {
               <button type="button"
                 aria-pressed={parent === 'far'}
                 onClick={() => changeParent('far')}
-                className={`min-h-11 flex-1 rounded-sm px-3 font-medium transition-colors ${
+                className={`min-h-11 min-w-0 flex-1 rounded-sm px-3 font-medium hyphens-auto wrap-anywhere transition-colors ${
                   parent === 'far' ? 'bg-surface text-ink shadow-raised' : 'text-ink-2 hover:text-ink'
                 }`}
               >

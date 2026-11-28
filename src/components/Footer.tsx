@@ -53,7 +53,7 @@ export default async function Footer() {
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="inline-flex min-h-8 items-center underline-offset-2 hover:text-ink hover:underline"
+                        className="inline-flex min-h-8 max-w-full items-center underline-offset-2 hyphens-auto wrap-anywhere hover:text-ink hover:underline"
                       >
                         {link.name}
                       </Link>
@@ -74,14 +74,14 @@ export default async function Footer() {
             <p className="mb-3 text-[0.9375rem]">{t.footer.aboutSite}</p>
             <ul className="text-[0.9375rem]">
               <li>
-                <Link href="/om" className="inline-flex min-h-8 items-center underline-offset-2 hover:text-ink hover:underline">
+                <Link href="/om" className="inline-flex min-h-8 max-w-full items-center underline-offset-2 hyphens-auto wrap-anywhere hover:text-ink hover:underline">
                   {t.footer.aboutLink}
                 </Link>
               </li>
               <li>
                 <Link
                   href="/privatlivspolitik"
-                  className="inline-flex min-h-8 items-center underline-offset-2 hover:text-ink hover:underline"
+                  className="inline-flex min-h-8 max-w-full items-center underline-offset-2 hyphens-auto wrap-anywhere hover:text-ink hover:underline"
                 >
                   {t.footer.privacyLink}
                 </Link>
@@ -89,7 +89,7 @@ export default async function Footer() {
               <li>
                 <Link
                   href="/cookiepolitik"
-                  className="inline-flex min-h-8 items-center underline-offset-2 hover:text-ink hover:underline"
+                  className="inline-flex min-h-8 max-w-full items-center underline-offset-2 hyphens-auto wrap-anywhere hover:text-ink hover:underline"
                 >
                   {t.footer.cookieLink}
                 </Link>
@@ -112,7 +112,7 @@ export default async function Footer() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="inline-flex min-h-8 items-center underline-offset-2 hover:text-ink hover:underline"
+                      className="inline-flex min-h-8 max-w-full items-center underline-offset-2 hyphens-auto wrap-anywhere hover:text-ink hover:underline"
                     >
                       {link.name}
                     </Link>
@@ -152,7 +152,7 @@ export default async function Footer() {
             Flere værktøjer fra Mahoje:{" "}
             <a
               href="https://timetrack.dk/?utm_source=minberegner&utm_medium=referral&utm_campaign=sostersites&utm_content=footer"
-              className="inline-flex min-h-8 items-center underline-offset-2 hover:text-ink hover:underline"
+              className="inline-flex min-h-8 max-w-full items-center underline-offset-2 hyphens-auto wrap-anywhere hover:text-ink hover:underline"
             >
               TimeTrack – tidsregistrering til freelancere
             </a>

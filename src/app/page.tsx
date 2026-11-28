@@ -151,7 +151,7 @@ export default async function Home() {
               <details key={key} className="mb-details border-b border-line last:border-b-0">
                 <summary className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-surface-2">
                   <CategoryIcon name={key} className="h-5 w-5 shrink-0 text-accent" />
-                  <h3 className="flex-1 font-semibold text-ink">{key}</h3>
+                  <h3 className="min-w-0 flex-1 font-semibold text-ink">{key}</h3>
                   <span className="text-sm text-ink-3">
                     {items.length} {l.count}
                   </span>

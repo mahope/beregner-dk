@@ -83,7 +83,11 @@ sets `border-color: var(--color-line)` globally.
 - **Numbers:** `tabular-nums` wherever numbers are compared (results,
   breakdowns, tables). Danish formatting everywhere: `1.500.000`, `4,5`.
 - Long Danish compounds break instead of clipping (`hyphens: auto`,
-  `overflow-wrap: anywhere` on H1).
+  `overflow-wrap: anywhere` on H1). Main and footer text has
+  `overflow-wrap: break-word`. Flex and grid items holding one long word
+  (choice cards, footer links, summary headings) need `min-w-0` plus
+  `wrap-anywhere hyphens-auto`: break-word does not shrink their minimum
+  width. The page is never clipped sideways to hide overflow.
 
 ### Space, radius, shadow
 
