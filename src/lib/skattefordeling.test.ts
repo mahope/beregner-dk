@@ -5,7 +5,7 @@ import { SATSER_2026 } from "./satser-2026";
 const KOM = SATSER_2026.kommuneskatSnit;
 const KIR = SATSER_2026.kirkeskatSnitMedlemmer;
 
-const skat = (bruttoloen: number, kommuneskat = KOM, kirkeskat = KIR) =>
+const skat = (bruttoloen: number, kommuneskat: number = KOM, kirkeskat: number = KIR) =>
   beregnSkat({ bruttoloen, kommuneskat, kirkeskat });
 
 describe("beregnSkat", () => {

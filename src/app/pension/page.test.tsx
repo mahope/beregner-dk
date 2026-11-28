@@ -44,7 +44,7 @@ describe("pension page — Excel-afsnittet", () => {
     expect(side).toContain("=B2*0,15");
     // Nedsættelsen bruger både MIN og MAKS, som i folkepensionMedFormel
     // Årlig indkomst mod et månedligt tillæg: procenten og /12 skal stå i formlen.
-    expect(side).toContain("-MIN(8.729;MAKS(0;(B1-99.200)*30,9%/12))");
+    expect(side).toContain("-MIN(8.729;MAKS(0;(B1-99.200)*0,309/12))");
     // Og grundbeløbet + den nedsatte tillægs-celle
     expect(side).toContain("=7.544+C3");
     // De tre fælder, der giver de forkerte tal
@@ -71,8 +71,8 @@ describe("pension page — Excel-afsnittet", () => {
   test("formlens konstanter er FOLKEPENSION_2026's egne tal", async () => {
     const side = await html("da");
     const g = FOLKEPENSION_2026.indkomstgraenser.enlig;
-    const pct = new Intl.NumberFormat("da-DK", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(g.pct * 100);
-    expect(side).toContain(`B1-${new Intl.NumberFormat("da-DK").format(g.nedsaetningOver)})*${pct}`);
+    const sats = new Intl.NumberFormat("da-DK", { maximumFractionDigits: 3 }).format(g.pct);
+    expect(side).toContain(`B1-${new Intl.NumberFormat("da-DK").format(g.nedsaetningOver)})*${sats}/12`);
     expect(side).toContain("7.544");
     expect(side).toContain("8.729");
   });

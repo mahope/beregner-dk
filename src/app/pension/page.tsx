@@ -220,7 +220,7 @@ export default async function PensionPage() {
             </tr>
             <tr>
               <td>Pensionstillæg efter nedsættelse</td>
-              <td><code>={kr(folk.iAlt.enlig - folk.grundbeloeb)}-MIN({kr(folk.iAlt.enlig - folk.grundbeloeb)};MAKS(0;(B1-{kr(folk.indkomstgraenser.enlig.nedsaetningOver)})*{pct(folk.indkomstgraenser.enlig.pct)}%/12))</code></td>
+              <td><code>={kr(folk.iAlt.enlig - folk.grundbeloeb)}-MIN({kr(folk.iAlt.enlig - folk.grundbeloeb)};MAKS(0;(B1-{kr(folk.indkomstgraenser.enlig.nedsaetningOver)})*{formatNumber(folk.indkomstgraenser.enlig.pct, "da", { maximumFractionDigits: 3 })}/12))</code></td>
               <td><strong>{kr(eksempel.tillaeg)} kr/md</strong></td>
             </tr>
             <tr>
