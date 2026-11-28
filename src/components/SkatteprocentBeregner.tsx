@@ -69,13 +69,17 @@ export default function SkatteprocentBeregner() {
   const resultat = useMemo(() => {
     const tal = parseFloat(indkomst) || 0;
     if (tal <= 0) return null;
-    return beregnSkat(tal, komPct, kirPct);
+    return beregnSkat({ bruttoloen: tal, kommuneskat: komPct, kirkeskat: kirPct });
   }, [indkomst, komPct, kirPct]);
 
   const tabel = useMemo<KommuneRække[]>(() => {
     const tal = parseFloat(indkomst) || 0;
     return KOMMUNER.map((k) => {
-      const skat = beregnSkat(tal, k.kommuneskat / 100, k.kirkeskat / 100);
+      const skat = beregnSkat({
+        bruttoloen: tal,
+        kommuneskat: k.kommuneskat / 100,
+        kirkeskat: k.kirkeskat / 100,
+      });
       return {
         navn: k.navn,
         kommuneskat: k.kommuneskat,

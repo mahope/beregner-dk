@@ -11,16 +11,16 @@ describe("kirkeskat", () => {
   test("beregner kirkeskat for København", () => {
     const resultat = beregnKirkeskat(500_000, "København");
     expect(resultat).not.toBeNull();
-    expect(resultat!.sats).toBe(0.44);
-    expect(resultat!.kirkeskat).toBe(2200);
-    expect(resultat!.sparing).toBe(2200);
+    expect(resultat!.sats).toBe(0.8);
+    expect(resultat!.kirkeskat).toBe(4000);
+    expect(resultat!.sparing).toBe(4000);
   });
 
   test("beregner kirkeskat for Aarhus", () => {
     const resultat = beregnKirkeskat(400_000, "Aarhus");
     expect(resultat).not.toBeNull();
-    expect(resultat!.sats).toBe(0.59);
-    expect(resultat!.kirkeskat).toBe(2360);
+    expect(resultat!.sats).toBe(0.74);
+    expect(resultat!.kirkeskat).toBe(2960);
   });
 
   test("returnerer null for negativ indkomst", () => {

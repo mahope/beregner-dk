@@ -26,12 +26,26 @@ export const SATSER_2026 = {
 
   // Fradrag (kilde: skm.dk / skat.dk)
   personfradrag: 54100,
-  beskaeftigelsesfradragPct: 0.1275, // 12,75 % af arbejdsindkomst efter AM
+  // Beskæftigelses- og jobfradrag regnes af arbejdsindkomsten FØR AM-bidrag
+  // (LL § 9 J og § 9 K). Kilde: SATSER_2026_KILDER.ligningsloven.
+  beskaeftigelsesfradragPct: 0.1275, // 12,75 % af arbejdsindkomst før AM
   beskaeftigelsesfradragMax: 63300,
+  jobfradragPct: 0.045, // 4,5 % af arbejdsindkomst over bundgrænsen
+  jobfradragBundgraense: 235200,
+  jobfradragMax: 3100,
 
-  // Gennemsnitlige kommunale satser (kilde: svmn.dk, 2026-gennemsnit)
+  // Skatteloft for personlig indkomst (PSL § 19, stk. 1): bundskat + mellemskat
+  // + kommuneskat over 44,57 % giver nedslag i mellemskatten.
+  // Kilde: SATSER_2026_KILDER.personskatteloven.
+  skatteloft: 0.4457,
+
+  // Gennemsnitlige kommunale satser (kilde: SATSER_2026_KILDER.gennemsnit)
   kommuneskatSnit: 0.25049, // 25,049 %
+  // Gennemsnit for ALLE skatteydere (tabel 1). Kun til omtale af landsgennemsnittet.
   kirkeskatSnit: 0.00639, // 0,639 %
+  // Gennemsnit for medlemmer af folkekirken (tabel 2). Brug denne, når en
+  // beregning skal gætte kirkeskatten for et medlem uden valgt kommune.
+  kirkeskatSnitMedlemmer: 0.00867, // 0,867 %
 
   // Aktieindkomst (kilde: skm.dk / skat.dk)
   aktieProgressionsgraense: 79400,
@@ -75,6 +89,24 @@ export const SATSER_2026 = {
   // Pension (kilde: skat.dk)
   ratepensionMax: 68700, // privat ratepension, fuldt fradrag
   aldersopsparingMax: 9900, // > 7 år til folkepensionsalder
+} as const;
+
+/**
+ * Kilder for de felter i `SATSER_2026`, som skattemotoren
+ * (`src/lib/skattefordeling.ts`) bruger. Holdt adskilt fra selve tallene, så
+ * `SATSER_2026` forbliver et rent tal-objekt.
+ */
+export const SATSER_2026_KILDER = {
+  verifiedAt: "2026-11-28",
+  // Bundskat, mellem-, top- og toptopskat, skatteloft 44,57 % (2026-kolonnen).
+  personskatteloven:
+    "https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/personskatteloven",
+  // Beskæftigelsesfradrag 12,75 %/63.300, jobfradrag 4,5 % over 235.200, højst 3.100.
+  ligningsloven:
+    "https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/ligningsloven",
+  // Kommuneskat 25,049 %, kirkeskat 0,639 % (alle) og 0,867 % (medlemmer).
+  gennemsnit:
+    "https://svmn.dk/tal-og-metode/satser/statistik-i-kommunerne/kommuneskatter-gennemsnitsprocenten-i-2026",
 } as const;
 
 export const BARSEL_2026 = {

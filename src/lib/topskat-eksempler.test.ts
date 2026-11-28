@@ -267,9 +267,11 @@ describe("/topskat — beløbsform", () => {
 
     expect(marginalSkatPct(efterAm(3_000_000), kc, ki)).toBe(61.1);
     expect(marginalSkatPct(efterAm(5_000_000), kc, ki)).toBe(61.1);
-    // Kommunefeltet kan tastes til vilje, så kappen ville også have under-
-    // rapporteret en høj kommuneskat: 40 % giver 70,24 %, ikke 60,1 %.
-    expect(marginalSkatPct(efterAm(1_500_000), 0.4, ki)).toBe(70.2);
+    // Kommunefeltet kan tastes til vilje. Ved 40 % kommuneskat giver det
+    // lovbestemte skatteloft (PSL § 19, 44,57 %) nedslag i hele mellemskatten:
+    // 8 % + 92 % × (12,01 + 40 + 0,639 + 7,5 + 5) % = 63,3 %. Den gamle,
+    // ubetingede kappe ville have skrevet 60,1 %, og uden skatteloft 70,2 %.
+    expect(marginalSkatPct(efterAm(1_500_000), 0.4, ki)).toBe(63.3);
   });
 
   test("marginalskatten følger de tre trin over hele skalaen", () => {

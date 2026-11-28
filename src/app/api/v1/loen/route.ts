@@ -1,47 +1,51 @@
 import { NextRequest, NextResponse } from "next/server";
+import { SATSER_2026 } from "@/lib/satser-2026";
+import { beregnSkat } from "@/lib/skattefordeling";
 
-const SATSER = {
-  amBidrag: 0.08,
-  bundskat: 0.1201,
-  kommuneskatSnit: 25.07,
-  personfradrag: 54100,
-  beskaeftigelsesfradragPct: 0.1275,
-  beskaeftigelsesfradragMax: 63300,
-  mellemskatGraense: 641200,
-  mellemskatPct: 0.075,
-  topskatGraense: 777900,
-  topskatPct: 0.075,
-};
+// Standardværdier i procent, som API'et altid har taget dem. Afledt af
+// satser-2026.ts, så API'et og beregnerne på sitet bruger samme satser.
+const LOEN_API_STANDARD = {
+  kommuneskatPct: Math.round(SATSER_2026.kommuneskatSnit * 100 * 1000) / 1000,
+  // Kirkeskat for medlemmer af folkekirken (gennemsnit 2026).
+  kirkeskatPct: Math.round(SATSER_2026.kirkeskatSnitMedlemmer * 100 * 1000) / 1000,
+} as const;
 
+/**
+ * Offentlig kontrakt: svarets form (nøgler og typer) må ikke ændres.
+ * Tallene kommer fra den fælles skattemotor `beregnSkat`.
+ * `skat.topskat` indeholder også toptopskatten (5 % over toptopskattegrænsen),
+ * så `skat.total` altid er summen af delbeløbene.
+ */
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
   const brutto = Number(searchParams.get("brutto"));
-  const kommuneskat = Number(searchParams.get("kommuneskat")) || SATSER.kommuneskatSnit;
+  const kommuneskat = Number(searchParams.get("kommuneskat")) || LOEN_API_STANDARD.kommuneskatPct;
   const kirkeskat = searchParams.get("kirkeskat") === "true";
-  const kirkeskatPct = Number(searchParams.get("kirkeskat_pct")) || 0.68;
+  const kirkeskatPct = Number(searchParams.get("kirkeskat_pct")) || LOEN_API_STANDARD.kirkeskatPct;
   const periode = searchParams.get("periode") || "aar"; // aar | maaned
 
   if (!brutto || brutto <= 0) {
     return NextResponse.json(
-      { error: "Angiv ?brutto=500000 (årlig bruttoløn). Valgfrit: &kommuneskat=25.07&kirkeskat=true&periode=maaned" },
+      {
+        error: `Angiv ?brutto=500000 (årlig bruttoløn). Valgfrit: &kommuneskat=${LOEN_API_STANDARD.kommuneskatPct}&kirkeskat=true&periode=maaned`,
+      },
       { status: 400 }
     );
   }
 
   const aarlig = periode === "maaned" ? brutto * 12 : brutto;
-  const amBidrag = aarlig * SATSER.amBidrag;
-  const efterAM = aarlig - amBidrag;
-  const beskaeftigelsesfradrag = Math.min(efterAM * SATSER.beskaeftigelsesfradragPct, SATSER.beskaeftigelsesfradragMax);
-  const skattepligtig = Math.max(0, efterAM - SATSER.personfradrag - beskaeftigelsesfradrag);
+  const s = beregnSkat({
+    bruttoloen: aarlig,
+    kommuneskat: kommuneskat / 100,
+    kirkeskat: kirkeskat ? kirkeskatPct / 100 : 0,
+  })!;
 
-  const bundSkat = skattepligtig * SATSER.bundskat;
-  const kommuneSkat = skattepligtig * (kommuneskat / 100);
-  const kirkeSkatBeloeb = kirkeskat ? skattepligtig * (kirkeskatPct / 100) : 0;
-  const mellemSkat = Math.max(0, efterAM - SATSER.mellemskatGraense) * SATSER.mellemskatPct;
-  const topSkat = Math.max(0, efterAM - SATSER.topskatGraense) * SATSER.topskatPct;
-
-  const totalSkat = bundSkat + kommuneSkat + kirkeSkatBeloeb + mellemSkat + topSkat;
-  const nettoAarlig = efterAM - totalSkat;
+  const bundSkat = Math.round(s.bundSkat);
+  const kommuneSkat = Math.round(s.kommuneSkat);
+  const kirkeSkat = Math.round(s.kirkeSkat);
+  const mellemSkat = Math.round(s.mellemSkat);
+  const topSkat = Math.round(s.topSkat + s.topTopSkat);
+  const totalSkat = s.samletSkat - s.amBidrag;
 
   return NextResponse.json({
     input: {
@@ -49,21 +53,22 @@ export async function GET(req: NextRequest) {
       kommuneskat_pct: kommuneskat,
       kirkeskat,
     },
-    am_bidrag: Math.round(amBidrag),
-    loen_efter_am: Math.round(efterAM),
-    beskaeftigelsesfradrag: Math.round(beskaeftigelsesfradrag),
-    skattepligtig_indkomst: Math.round(skattepligtig),
+    am_bidrag: Math.round(s.amBidrag),
+    loen_efter_am: Math.round(s.indkomstEfterAm),
+    beskaeftigelsesfradrag: Math.round(s.beskFradrag),
+    // Grundlaget for kommuneskat: efter beskæftigelses-, job- og personfradrag.
+    skattepligtig_indkomst: Math.round(s.skattepligtig),
     skat: {
-      bundskat: Math.round(bundSkat),
-      kommuneskat: Math.round(kommuneSkat),
-      kirkeskat: Math.round(kirkeSkatBeloeb),
-      mellemskat: Math.round(mellemSkat),
-      topskat: Math.round(topSkat),
+      bundskat: bundSkat,
+      kommuneskat: kommuneSkat,
+      kirkeskat: kirkeSkat,
+      mellemskat: mellemSkat,
+      topskat: topSkat,
       total: Math.round(totalSkat),
     },
-    netto_aarlig: Math.round(nettoAarlig),
-    netto_maanedlig: Math.round(nettoAarlig / 12),
-    effektiv_skatteprocent: Math.round(((amBidrag + totalSkat) / aarlig) * 1000) / 10,
+    netto_aarlig: Math.round(s.nettoAar),
+    netto_maanedlig: Math.round(s.nettoAar / 12),
+    effektiv_skatteprocent: Math.round((s.samletSkat / aarlig) * 1000) / 10,
     satser_aar: 2026,
   });
 }

@@ -868,11 +868,11 @@ const kr = (value: number) => value.toLocaleString("da-DK");
 const kommuneskatFraNavn = (navn: string) =>
   KOMMUNER.find((k) => k.navn === navn)?.kommuneskat ?? KOMMUNER_SNIT;
 const SKATTEPROCENT_EKSEMPEL_INDKOMST = 500_000;
-const SKATTEPROCENT_KBH = beregnSkat(
-  SKATTEPROCENT_EKSEMPEL_INDKOMST,
-  kommuneskatFraNavn("København") / 100,
-  kirkeskatSats("København") / 100
-)!;
+const SKATTEPROCENT_KBH = beregnSkat({
+  bruttoloen: SKATTEPROCENT_EKSEMPEL_INDKOMST,
+  kommuneskat: kommuneskatFraNavn("København") / 100,
+  kirkeskat: kirkeskatSats("København") / 100,
+})!;
 const SKATTEPROCENT_KBH_KR = kr(Math.round(SKATTEPROCENT_KBH.samletSkat));
 const SKATTEPROCENT_KBH_EFFEKTIV = formatNumber(SKATTEPROCENT_KBH.effektivSkat, "da", { minimumFractionDigits: 1 });
 const SKATTEPROCENT_KBH_NETTO = kr(Math.round(SKATTEPROCENT_KBH.nettoAar));

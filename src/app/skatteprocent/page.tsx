@@ -18,7 +18,11 @@ const pct = (n: number) => n.toLocaleString("da-DK", { minimumFractionDigits: 2,
 
 const EKSEMPEL = 500_000;
 const KBH_KOMMUNESKAT = KOMMUNER.find((k) => k.navn === "København")?.kommuneskat ?? KOMMUNER_SNIT;
-const KBH = beregnSkat(EKSEMPEL, KBH_KOMMUNESKAT / 100, kirkeskatSats("København") / 100)!;
+const KBH = beregnSkat({
+  bruttoloen: EKSEMPEL,
+  kommuneskat: KBH_KOMMUNESKAT / 100,
+  kirkeskat: kirkeskatSats("København") / 100,
+})!;
 const LAVESTE = [...KOMMUNER].sort((a, b) => a.kommuneskat - b.kommuneskat)[0];
 const HOEJESTE = [...KOMMUNER].sort((a, b) => b.kommuneskat - a.kommuneskat)[0];
 
