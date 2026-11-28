@@ -4,6 +4,7 @@ import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import RelateredeArtikler from "@/components/RelateredeArtikler";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { formatNumber } from "@/lib/format";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -82,7 +83,7 @@ export default async function BoligstoettePage() {
             lejekontrakt.
           </p>
 
-           <h2>Standardmaksimumsbeløb i 2026</h2>
+           <h2>Standardmaksimumsbeløb i {AKTIVT_AAR}</h2>
            <p>
              Borger.dk oplyser følgende standardsatser pr. måned for almindelige lejere.
              Særlige ordninger og enkelte boligforhold kan give højere beløb, og tabellen er
@@ -98,12 +99,12 @@ export default async function BoligstoettePage() {
             id="boligstoette-standardmaksima"
             className="not-prose overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             role="region"
-            aria-label="Standardmaksimum for boligstøtte i 2026"
+            aria-label={`Standardmaksimum for boligstøtte i ${AKTIVT_AAR}`}
             tabIndex={-1}
           >
             <table>
               <caption className="sr-only">
-                Standardmaksimum pr. måned i 2026 efter pensionstatus og antal børn
+                Standardmaksimum pr. måned i {AKTIVT_AAR} efter pensionstatus og antal børn
               </caption>
               <thead>
                 <tr>
@@ -174,12 +175,12 @@ export default async function BoligstoettePage() {
             id="boligstoette-formuegraenser"
             className="not-prose overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             role="region"
-            aria-label="Formuegrænser for boligstøtte i 2026"
+            aria-label={`Formuegrænser for boligstøtte i ${AKTIVT_AAR}`}
             tabIndex={-1}
           >
             <table>
               <caption className="sr-only">
-                Hvordan formue påvirker vurderingen af boligstøtte i 2026
+                Hvordan formue påvirker vurderingen af boligstøtte i {AKTIVT_AAR}
               </caption>
               <thead>
                  <tr>

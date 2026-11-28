@@ -13,7 +13,7 @@
  *
  * Danske slugs på svenske sider dømmes i `lib/locale-slugs.test.ts`.
  */
-import { describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 import { getAllCategorySlugs } from "@/lib/categories";
 import { getDageTilPrefix, getDageTilSlugs } from "@/lib/dage-til";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
@@ -217,18 +217,24 @@ const CTR_SIDER = [
   "/moms", "/boernepenge", "/dagpenge", "/pension",
 ];
 
-test("danske CTR-sider har korte titler og beskrivelser", async () => {
-  const sider = new Map((await samlSider("da")).map((side) => [side.rute, side]));
-  for (const rute of CTR_SIDER) {
-    const side = sider.get(rute);
-    expect(side?.titel.length, rute).toBeLessThan(60);
-    expect(side?.beskrivelse?.length, rute).toBeLessThan(155);
-  }
-}, 60000);
+describe("danske CTR-sider", () => {
+  let sider: Map<string, Side>;
 
-test("danske værktøjstitler indeholder ingen eksempelresultater", async () => {
-  const sider = new Map((await samlSider("da")).map((side) => [side.rute, side]));
-  for (const rute of ["/procent", "/bmi", "/kvadratmeter", "/dato", "/tidsberegner"]) {
-    expect(sider.get(rute)?.titel, rute).toMatch(/^[^0-9=]+$/);
-  }
-}, 60000);
+  beforeAll(async () => {
+    sider = new Map((await samlSider("da")).map((side) => [side.rute, side]));
+  }, 60000);
+
+  test("har korte titler og beskrivelser", () => {
+    for (const rute of CTR_SIDER) {
+      const side = sider.get(rute);
+      expect(side?.titel.length, rute).toBeLessThan(60);
+      expect(side?.beskrivelse?.length, rute).toBeLessThan(155);
+    }
+  });
+
+  test("værktøjstitler indeholder ingen eksempelresultater", () => {
+    for (const rute of ["/procent", "/bmi", "/kvadratmeter", "/dato", "/tidsberegner"]) {
+      expect(sider.get(rute)?.titel, rute).toMatch(/^[^0-9=]+$/);
+    }
+  });
+});

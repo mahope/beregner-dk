@@ -104,3 +104,32 @@ Playwright tog 104 før- og efterbilleder af 13 sider ved 390 × 844 og 1440 × 
 Installationen gennemførte med den eksisterende lockfil og rapporterede syv sårbarheder. Lint afsluttede med 126 advarsler og ingen fejl. Buildet genererede 245 statiske sider og rapporterede advarsler for de eksisterende CSS-selektorer samt manglende Sentry-nøgle til release. Den lokale produktionsserver returnerede HTTP 200 og de forventede titler for `/blog`, `/om`, `/procent` og `/dage-til/1-december`.
 
 Alle 6.139 tests i 373 filer bestod i den serielle kørsel. Den parallelle kørsel havde én fejl, fordi locale-testen midlertidigt indsatte ugyldig JSX på procentsiden, mens SEO-testen importerede den. SEO-testen bestod også ved genkørsel alene.
+
+## Retterunde efter review
+
+- P1. Dagpengesidens FAQ, schema, søgeord og satsafsnit samt boligstøttesidens overskrift og tabeltekster følger `AKTIVT_AAR`. Tests simulerer 2027. Selve satserne og den konkrete kildehenvisning til boligstøttevejledningen for 2026 er bevaret. Beregnerkomponenternes årsmærker ligger uden for rettelsen af sideteksterne og skal gennemgås sammen med satsdata ved årsskiftet.
+- P2. Rettet “Beregn dine barselsdagpenge” i guidens link og afsluttende knap samt “Tæl dagene til din ferie” i feriepengeguiden.
+- P2. Tilføjet opfølgning på top-20 nedenfor. De ni redaktionelt valgte URL'er afventer validering mod et komplet Search Console-udtræk, som ikke var tilgængeligt i retterrunden.
+- P3. De to danske CTR-tests deler ét opslag af metadata.
+
+Playwright verificerede de viste tekster på dagpenge, boligstøtte, barselsguiden og feriepengeguiden. De 32 før- og efterbilleder ved 390 × 844 og 1440 × 900 i lyst og mørkt tema ligger i `/home/mads/dev/shots/beregner-dk-seo-ctr-titler-review-20261128/`. Førbillederne er fra udviklingsserveren, og efterbillederne er fra det lokale produktionsbuild.
+
+## Mads skal selv
+
+- [pr] Opret PR med titlen ovenfor efter køens delta-review.
+- [andet] Eksportér danske side-URL'er fra Search Console med auditens filtre og referenceperioden 29/10–26/11 2026, sorteret efter visninger. Sammenhold top-20 med tabellen ovenfor før udrulning. Hvis en udeladt beregner ligger højere end en af de ni redaktionelt valgte, så opdatér dens title og description og tag den med i målingen efter 14 og 28 dage.
+
+## Verifikation af retterrunden
+
+Alle 6.140 tests i 374 filer bestod på Node 22. Den første serielle kørsel fangede to testforventninger med de gamle knaptekster. Begge forventninger blev opdateret, og alle 19 guidetests bestod derefter i den målrettede kørsel. I den endelige kørsel blev de fem scanner-testfiler kørt serielt efter de øvrige 369 filer, så locale-testens midlertidige ændringer af kildefiler ikke påvirkede andre tests.
+
+| Kommando | Sidste ikke-tomme outputlinje |
+|---|---|
+| `npm ci` | ``npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.`` |
+| `npm run build` | `ƒ  (Dynamic)  server-rendered on demand` |
+| `npm test` (parallel del, 6.085 tests) | `learn more: https://vitest.dev/guide/improving-performance#test-environments` |
+| `npm test` (seriel del, 55 tests) | `at least ~2.95s faster with isolate: false — reuses workers across files instead of one per file` |
+| `npm run lint` | `Found 19 infos.` |
+| `npm run typecheck` | `npm notice run tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.test.json` |
+
+Lint rapporterede fortsat 126 advarsler og ingen fejl. Installationen og buildet rapporterede de samme typer advarsler som ved den oprindelige verifikation ovenfor.
