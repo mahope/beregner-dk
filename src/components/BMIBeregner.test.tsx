@@ -69,7 +69,7 @@ describe("BMIBeregner", () => {
   test("viser norske labels på beregner.no", () => {
     renderBMI("no");
 
-    expect(screen.getByLabelText("Vekt (kg)")).toHaveValue("75");
+    expect(screen.getByLabelText("Vekt (kg)")).toHaveValue(75);
     expect(screen.getByText(/BMI for voksne \(18\+\)/)).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Velg måleenhet" })).toBeInTheDocument();
     expect(screen.queryByText("Vægt (kg)")).not.toBeInTheDocument();
@@ -78,7 +78,7 @@ describe("BMIBeregner", () => {
   test("viser svenska labels på beraknare.se", () => {
     renderBMI("se");
 
-    expect(screen.getByLabelText("Vikt (kg)")).toHaveValue("75");
+    expect(screen.getByLabelText("Vikt (kg)")).toHaveValue(75);
     expect(screen.getByText(/BMI för vuxna \(18\+\)/)).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Välj måtenhet" })).toBeInTheDocument();
     expect(screen.queryByText("Vægt (kg)")).not.toBeInTheDocument();
@@ -507,6 +507,14 @@ describe.each([
   test("feltet har enheden i etiketten og en fornuftig startværdi", () => {
     renderBMI(locale);
     const felt = screen.getByLabelText(etiket);
+    if (locale !== "da") {
+      // The frozen site keeps the pre-redesign native number field.
+      expect(felt).toHaveAttribute("type", "number");
+      expect(felt).toHaveValue(40);
+      expect(felt).toHaveAttribute("min", "0");
+      expect(felt).toHaveAttribute("max", "120");
+      return;
+    }
     expect(felt).toHaveAttribute("type", "text");
     expect(felt).toHaveAttribute("inputmode", "decimal");
     expect(felt).toHaveValue("40");
@@ -540,7 +548,7 @@ describe.each([
 
     renderBMI(locale);
     await waitFor(() => {
-      expect(screen.getByLabelText(etiket)).toHaveValue("41");
+      expect(screen.getByLabelText(etiket)).toHaveValue(locale === "da" ? "41" : 41);
     });
   });
 });
