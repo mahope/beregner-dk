@@ -12,7 +12,7 @@ import { LocaleProvider } from "@/components/LocaleProvider";
 vi.mock("@/components/StructuredData", () => ({
   CalculatorSchema: () => null,
   FAQSchema: () => null, ArticleSchema: () => null }));
-vi.mock("@/components/SUBeregner", () => ({ default: () => null }));
+vi.mock("@/components/SUBeregner", () => ({ default: () => null, SuSatser: () => null }));
 vi.mock("@/components/Sidebar", () => ({ default: () => null }));
 vi.mock("@/components/Breadcrumbs", () => ({ default: () => null }));
 vi.mock("@/components/FAQ", () => ({ default: () => null }));

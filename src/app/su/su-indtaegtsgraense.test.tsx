@@ -9,7 +9,7 @@ import SuPage from "./page";
 // en mockeret komponent ville gøge optællingen vakuum-grøn. SUBeregner
 // mocket derimod — den er stor og uden for denne ports ærinde, og /su's egen
 // test dækker den.
-vi.mock("@/components/SUBeregner", () => ({ default: () => <div>SU-beregner</div> }));
+vi.mock("@/components/SUBeregner", () => ({ default: () => <div>SU-beregner</div>, SuSatser: () => null }));
 vi.mock("@/components/Breadcrumbs", () => ({ default: () => null }));
 vi.mock("@/components/FAQ", () => ({ default: () => null }));
 vi.mock("@/components/RelatedCalculators", () => ({ default: () => null }));

@@ -55,15 +55,18 @@ describe("SUBeregner", () => {
     cleanup();
   });
 
-  test("renderer ikke et resultat før URL-state er kontrolleret", () => {
+  test("renderer formularen på serveren, men intet resultat før URL-state er kontrolleret", () => {
     const markup = renderToString(
       <LocaleProvider locale="da" domainConfig={domainConfig}>
         <SUBeregner />
       </LocaleProvider>,
     );
 
-    expect(markup).not.toContain("Månedlig SU (før skat)");
-    expect(markup).toContain("Indlæser SU-beregning");
+    // The form is in the server HTML (no CLS from a loading box); only the
+    // number waits, so a shared link never flashes the default result.
+    expect(markup).toContain("Antal SU-måneder i år");
+    expect(markup).not.toContain("data-result-value");
+    expect(markup).toContain("Henter din beregning");
   });
 
   test("viser kun dokumenterede beløb før skat", () => {
@@ -253,7 +256,7 @@ describe("SUBeregner", () => {
       target: { value: "1e309" },
     });
 
-    expect(screen.getByLabelText(/Forventet arbejdsindkomst/)).toHaveValue(0);
+    expect(screen.getByLabelText(/Forventet arbejdsindkomst/)).toHaveValue("0");
     expect(resultCard("Månedlig SU (før skat)")).toHaveTextContent("7.426");
   });
   test("skriver valutaenheden kun én gang", async () => {

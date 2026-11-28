@@ -3,6 +3,8 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { CopyResultButton, ResetButton } from "@/components/ui";
+import { NumberInput } from "@/components/ui/NumberInput";
+import { ResultCard } from "@/components/ui/ResultCard";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from "@/components/LocaleProvider";
@@ -176,11 +178,7 @@ export default function SUBeregner() {
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {resultStatus}
       </p>
-      {!hasLoadedUrlState ? (
-        <div className="rounded-xl bg-gray-50 p-6 text-center text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-          <span aria-hidden="true">Indlæser SU-beregning …</span>
-        </div>
-      ) : !beregning ? null : (
+      {!beregning ? null : (
         <div className="space-y-8">
       <fieldset>
         <legend className="block text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">
@@ -342,27 +340,14 @@ export default function SUBeregner() {
           >
             Forventet arbejdsindkomst (pr. måned, før skat og AM-bidrag)
           </label>
-          <div className="relative">
-            <input
-              id="monthly-work-income"
-              type="number"
-              min="0"
-              step="500"
-              value={arbejdsindkomst}
-              onChange={(event) => {
-                const value = parseFloat(event.target.value);
-                setArbejdsindkomst(Number.isFinite(value) ? Math.max(0, value) : 0);
-              }}
-              className="w-full px-4 py-3 pr-12 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              aria-describedby="monthly-work-income-help"
-            />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
-              {getCurrencySuffix(locale)}
-            </span>
-          </div>
-          <p id="monthly-work-income-help" className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Fribeløbet sammenlignes med indkomsten efter AM-bidrag.
-          </p>
+          <NumberInput
+            id="monthly-work-income"
+            value={arbejdsindkomst}
+            emptyValue={0}
+            onValueChange={(value) => setArbejdsindkomst(value !== null && Number.isFinite(value) ? Math.max(0, value) : 0)}
+            unit={getCurrencySuffix(locale)}
+            helpText="Fribeløbet sammenlignes med indkomsten efter AM-bidrag."
+          />
         </div>
         <div>
           <label
@@ -371,24 +356,16 @@ export default function SUBeregner() {
           >
             Antal SU-måneder i år
           </label>
-          <div className="relative">
-            <input
-              id="su-months"
-              type="number"
-              min="0"
-              max="12"
-              value={antalMaaneder}
-              onChange={(event) =>
-                setAntalMaaneder(
-                  Math.min(12, Math.max(0, parseInt(event.target.value) || 0)),
-                )
-              }
-              className="w-full px-4 py-3 pr-14 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-              mdr
-            </span>
-          </div>
+          <NumberInput
+            id="su-months"
+            decimal={false}
+            value={antalMaaneder}
+            emptyValue={0}
+            onValueChange={(value) => setAntalMaaneder(Math.min(12, Math.max(0, Math.round(value ?? 0))))}
+            min={0}
+            max={12}
+            unit="mdr"
+          />
         </div>
       </div>
 
@@ -471,49 +448,59 @@ export default function SUBeregner() {
         <a href={SU_2026.sources.singleParentEligibility} target="_blank" rel="noopener noreferrer" className="underline">Se betingelserne på su.dk</a>.
       </p>
 
-      <div className="flex justify-end">
-        <ResetButton onReset={handleReset} />
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-6 bg-green-100 dark:bg-green-900/30 rounded-xl text-center">
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-            {antalMaaneder > 0 ? "Månedlig SU (før skat)" : "Ingen SU valgt i år"}
-          </p>
-          <p className="text-3xl font-bold text-green-700 dark:text-green-400">
-            {antalMaaneder > 0 ? formatKr(beregning.monthlyGross) : "0 kr."}
-          </p>
-        </div>
-        <div className="p-6 bg-blue-50 dark:bg-blue-900/20 rounded-xl text-center">
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-            Årlig SU før skat ({antalMaaneder} mdr)
-          </p>
-          <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">
-            {formatKr(beregning.annualGross)}
-          </p>
-        </div>
-        <div className="p-6 bg-purple-50 dark:bg-purple-900/20 rounded-xl text-center">
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">            Maks. SU-lån</p>
-          <p className="text-3xl font-bold text-purple-600 dark:text-purple-400">
-            {formatKr(beregning.studyLoan)}
-          </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            {harBarnUnder18
-              ? `Inkl. ${formatKr(SU_2026.loan.parentMonthly)} forældrelån`
-              : `pr. måned fra ${SU_2026.rules.minimumLoanAge} år`}
-          </p>
-        </div>
-      </div>
-
+      <ResultCard
+        label={antalMaaneder > 0 ? "Månedlig SU (før skat)" : "Ingen SU valgt i år"}
+        value={hasLoadedUrlState ? (antalMaaneder > 0 ? formatKr(beregning.monthlyGross) : "0 kr.") : null}
+        emptyText="Henter din beregning …"
+        summary={hasLoadedUrlState ? `${formatKr(beregning.monthlyGross)} om måneden før skat` : undefined}
+        status={hasLoadedUrlState ? (beregning.excess > 0 ? "Fribeløbet er overskredet" : "Under fribeløbet") : undefined}
+        statusTone={beregning.excess > 0 ? "bad" : "good"}
+        className="min-h-[15rem]"
+        breakdown={
+          hasLoadedUrlState
+            ? [
+                { label: `Årlig SU før skat (${antalMaaneder} mdr)`, value: formatKr(beregning.annualGross) },
+                {
+                  label: (
+                    <>
+                      Maks. SU-lån
+                      <span className="block text-sm text-ink-3">
+                        {harBarnUnder18
+                          ? `Inkl. ${formatKr(SU_2026.loan.parentMonthly)} forældrelån`
+                          : `pr. måned fra ${SU_2026.rules.minimumLoanAge} år`}
+                      </span>
+                    </>
+                  ),
+                  value: formatKr(beregning.studyLoan),
+                },
+              ]
+            : undefined
+        }
+        actions={
+          hasLoadedUrlState ? (
+            <>
+              <CopyResultButton text={`${formatKr(beregning.monthlyGross)}/md før skat`} />
+              <ShareCalculation
+                getShareableLink={getShareableLink}
+                calculatorName="SU-beregner"
+                resultSummary={`${formatKr(beregning.monthlyGross)}/md før skat`}
+              />
+              <ResetButton onReset={handleReset} className="ml-auto" />
+            </>
+          ) : undefined
+        }
+      >
+        {hasLoadedUrlState && (
+        <div className="mt-5 space-y-3">
       {beregning.youthAwayApprovalMissing && (
         <div
           role="note"
-          className="p-4 bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-400 dark:border-amber-500 rounded-lg"
+          className="rounded-md border-l-4 border-warn bg-warn-soft p-4 text-[0.9375rem]"
         >
-          <p className="font-medium text-amber-900 dark:text-amber-200">
+          <p className="font-semibold text-ink">
             Udeboendesats kræver godkendelse
           </p>
-          <p className="text-amber-800 dark:text-amber-300">
+          <p className="text-ink-2">
             En 18-19-årig får normalt hjemmeboende SU uden godkendelse. Beregningen bruger derfor den aktuelle hjemmeboende grundsats på {formatKr(SU_2026.homewardBase)}. Med godkendelse vises den godkendte ungdomssats på {formatKr(SU_2026.youthAway18To19Base)} før skat.
           </p>
         </div>
@@ -522,12 +509,12 @@ export default function SUBeregner() {
       {beregning.isParentalIncomeEstimate && !beregning.youthAwayApprovalMissing && (
         <div
           role="note"
-          className="p-4 bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-400 dark:border-amber-500 rounded-lg"
+          className="rounded-md border-l-4 border-warn bg-warn-soft p-4 text-[0.9375rem]"
         >
-          <p className="font-medium text-amber-900 dark:text-amber-200">
+          <p className="font-semibold text-ink">
             Forældreindkomst påvirker satsen
           </p>
-          <p className="text-amber-800 dark:text-amber-300">
+          <p className="text-ink-2">
             Den valgte sats er et grundbeløb før skat. Det samlede beløb afhænger af forældrenes indkomstgrundlag i {SU_2026.parentalIncomeYear} og ligger mellem {formatKr(beregning.basisSU)} og {formatKr(beregning.maximumParentalIncomeSU ?? beregning.basisSU)} pr. måned. Beregningen bruger grundbeløbet og tilhørende fribeløbsscenario.
           </p>
         </div>
@@ -536,12 +523,12 @@ export default function SUBeregner() {
       {beregning.isLegacyEstimate && (
         <div
           role="note"
-          className="p-4 bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-400 dark:border-amber-500 rounded-lg"
+          className="rounded-md border-l-4 border-warn bg-warn-soft p-4 text-[0.9375rem]"
         >
-          <p className="font-medium text-amber-900 dark:text-amber-200">
+          <p className="font-semibold text-ink">
             Sats fra den ældre ordning
           </p>
-          <p className="text-amber-800 dark:text-amber-300">
+          <p className="text-ink-2">
             {uddannelse === "ungdom" && youthAgeGroup === "18to19" && !harBarnUnder18
               ? `18-19-årige i den gamle ordning har en grundsats på ${formatKr(SU_2026.youthLegacy18To19Base)} og kan få et indkomstafhængigt tillæg op til ${formatKr(SU_2026.homewardLegacy)} før skat.`
               : `Visse studerende, hvis uddannelse startede før ${SU_2026.currentHomewardSchemeStart}, beholder den faste sats på ${formatKr(SU_2026.homewardLegacy)} Fribeløbet følger den normale status, fordi den faste sats ikke er en indkomstreduktion.`}
@@ -552,12 +539,12 @@ export default function SUBeregner() {
       {harBarnUnder18 && (
         <div
           role="note"
-          className="p-4 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 dark:border-blue-500 rounded-lg"
+          className="rounded-md border-l-4 border-accent bg-accent-soft p-4 text-[0.9375rem]"
         >
-          <p className="font-medium text-blue-900 dark:text-blue-200">
+          <p className="font-semibold text-ink">
             Barnets påvirkning på SU og fribeløb
           </p>
-          <p className="text-blue-800 dark:text-blue-300">
+          <p className="text-ink-2">
             Et barn under 18 år giver i den aktuelle ordning automatisk det maksimale indkomstafhængige SU-tillæg. I en ordning fra før {SU_2026.currentHomewardSchemeStart} bevares den ældre faste sats. Barnet hæver også årsfribeløbet med {formatKr(SU_2026.freeAllowance.childUnder18Annual)}. Det er ikke det samme som forsørgertillægget.
           </p>
         </div>
@@ -566,12 +553,12 @@ export default function SUBeregner() {
       {erEnligForsorger && (
         <div
           role="note"
-          className="p-4 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 dark:border-blue-500 rounded-lg"
+          className="rounded-md border-l-4 border-accent bg-accent-soft p-4 text-[0.9375rem]"
         >
-          <p className="font-medium text-blue-900 dark:text-blue-200">
+          <p className="font-semibold text-ink">
             Forsørgertillæg
           </p>
-          <p className="text-blue-800 dark:text-blue-300">
+          <p className="text-ink-2">
             Det separate forsørgertillæg er {formatKr(SU_2026.singleParentSupplement)} pr. måned før skat, når du er berettiget. Det er en beregnet sum sammen med den valgte SU og ikke én enkelt offentlig sats.
           </p>
         </div>
@@ -579,39 +566,45 @@ export default function SUBeregner() {
 
       <div aria-live="polite" aria-atomic="true">
         {beregning.excess > 0 ? (
-          <div className="p-4 bg-red-50 dark:bg-red-900/20 border-l-4 border-red-400 dark:border-red-500 rounded-lg">
-            <p className="font-medium text-red-800 dark:text-red-300">
+          <div className="rounded-md border-l-4 border-bad bg-bad-soft p-4 text-[0.9375rem]">
+            <p className="font-semibold text-ink">
               Dit beregnede fribeløb er overskredet
             </p>
-            <p className="text-red-700 dark:text-red-400">
+            <p className="text-ink-2">
               Din bruttoarbejdsindkomst svarer til {formatKr(beregning.annualWorkIncomeAfterAM)} efter AM-bidrag for året. Det overstiger det beregnede årlige fribeløb på {formatKr(beregning.annualFreeAllowance)} med {formatKr(beregning.excess)}.
             </p>
-            <p className="text-red-700 dark:text-red-400 mt-1">
+            <p className="mt-1 text-ink-2">
               Overskridelsen kan føre til nedsættelse eller tilbagebetaling af SU og SU-lån. Udbetaling Danmark beregner det endelige beløb ud fra den enkelte situation.
             </p>
           </div>
         ) : (
-          <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-            <p className="text-green-800 dark:text-green-300">
+          <div className="rounded-md bg-good-soft p-4 text-[0.9375rem]">
+            <p className="text-ink">
               Du er under det beregnede fribeløb. Resterende efter AM-bidrag: {formatKr(beregning.annualFreeAllowance - beregning.annualWorkIncomeAfterAM)}
             </p>
           </div>
         )}
       </div>
 
-      <div className="flex justify-center">
-        <CopyResultButton text={`${formatKr(beregning.monthlyGross)}/md før skat`} />
-        <ShareCalculation
-          getShareableLink={getShareableLink}
-          calculatorName="SU-beregner"
-          resultSummary={`${formatKr(beregning.monthlyGross)}/md før skat`}
-        />
-      </div>
+        </div>
+        )}
+      </ResultCard>
 
-      <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
-        <h2 className="text-lg font-medium mb-3 text-gray-900 dark:text-white">
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The official rate overview and the partner box: page content, below the calculator. */
+export function SuSatser() {
+  const formatKr = (beloeb: number) => formatCurrency(beloeb, "da", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  return (
+    <div className="space-y-6">
+      <div className="not-prose rounded-md bg-surface-2 p-4">
+        <h3 className="mb-3 text-lg font-semibold text-ink">
           Officielle SU-satser 2026
-        </h2>
+        </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div className="space-y-1">
             <p className="font-medium text-gray-700 dark:text-gray-300 mb-2">Videregående</p>
@@ -680,10 +673,7 @@ export default function SUBeregner() {
         title="Spar på studiebøgerne"
         subtitle="Køb dit pensum billigere"
         links={[{ name: "Plusbog", description: "Stort udvalg af fag- og studiebøger til skarpe priser og hurtig levering.", url: partnerAdsLink("100622"), cta: "Se studiebøger hos Plusbog", highlight: true }]}
-        className="mt-6"
       />
-        </div>
-      )}
-    </>
+    </div>
   );
 }
