@@ -7,6 +7,26 @@ Next.js-beregnere til minberegner.dk, beraknare.se og beregner.no.
 Projektet bruger Node.js 26 LTS, Next.js 16.4, React 19.3, TypeScript 6.0 og
 Tailwind CSS 4.3. Kør `nvm use`, `npm ci` og `npm run dev` for at starte lokalt.
 
+## Fejlrapportering
+
+Produktionsbuilds sender JavaScript-fejl til fejlspor. De bruger projekt 22 som
+standard. Sæt build-variablen eller Docker-argumentet
+`NEXT_PUBLIC_FEJLSPOR_DSN=""` for at slå rapportering fra, eller giv det et
+testprojekts DSN ved lokal afprøvning. Udvikling, Vitest og CI-builds har
+rapportering slået fra.
+
+Giv `NEXT_PUBLIC_FEJLSPOR_RELEASE` commitens git-SHA ved build for at knytte fejl
+fra både browser og server til en udgivelse. Serveren kan også læse
+`FEJLSPOR_RELEASE` ved kørsel. Fejlhændelser indeholder fejltype, tekniske
+stackframes, sidesti og sprog. Fejlbeskrivelsen er fast, så fritekst fra
+undtagelser og afviste promises ikke kan sende beregningsdata videre.
+Sidestien kommer fra en publiceret side eller en rutedefinition. Query,
+fragment, cookies, request-body og traces indsamles ikke.
+
+Browseren bruger `fetch` med `keepalive` og uden cookies. Ved lukning kan
+`NEXT_PUBLIC_FEJLSPOR_COOKIE_FREE_INGEST=1` aktivere `sendBeacon` for ventende
+events, hvis ingest-værten med sikkerhed er cookiefri.
+
 ## Låneplan (annuitetslån og forbrugslån)
 
 `src/components/LaaneplanBeregner.tsx` er den fælles låneberegner på

@@ -1,12 +1,12 @@
-import * as Sentry from "@sentry/nextjs";
+import type { Instrumentation } from "next";
 import { buildSitemap } from "./app/sitemap";
-import { getAllDomainConfigs } from "./lib/domain-config";
+import { getAllDomainConfigs, getDomainConfig } from "./lib/domain-config";
+import { createAppFejlspor } from "./lib/fejlspor-config";
 import {
   submitIndexNow,
   type IndexNowEnv,
   type IndexNowResult,
 } from "./lib/indexnow";
-import { initSentryServer } from "./sentry.server.config";
 
 export type { IndexNowEnv } from "./lib/indexnow";
 
@@ -70,10 +70,6 @@ export function register() {
     return;
   }
 
-  // Sentry has its own guard (production only) and must run even when
-  // INDEXNOW_ENABLED is off, so it cannot share the IndexNow condition below.
-  initSentryServer();
-
   if (
     process.env.NODE_ENV !== "production" ||
     process.env.INDEXNOW_ENABLED !== "true" ||
@@ -94,10 +90,14 @@ export function register() {
     });
 }
 
-/**
- * Next.js 15.3+ reports every unhandled server error here rather than through
- * `register()`, so without this export a crashing route handler or server
- * component never reaches Sentry at all. The client side is covered by
- * `src/instrumentation-client.ts` and `src/app/error.tsx`.
- */
-export const onRequestError = Sentry.captureRequestError;
+export const onRequestError: Instrumentation.onRequestError = async (
+  error,
+  request,
+  { routePath },
+) => {
+  const host = request.headers.host;
+  await createAppFejlspor().captureException(error, {
+    url: routePath,
+    locale: getDomainConfig(typeof host === "string" ? host : "").locale,
+  });
+};

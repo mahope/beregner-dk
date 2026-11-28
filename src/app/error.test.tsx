@@ -1,4 +1,4 @@
-import * as Sentry from "@sentry/nextjs";
+import { captureException } from "@/lib/fejlspor-browser";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { LocaleProvider } from "@/components/LocaleProvider";
@@ -7,7 +7,7 @@ import { t } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
 import ErrorPage from "./error";
 
-vi.mock("@sentry/nextjs", () => ({
+vi.mock("@/lib/fejlspor-browser", () => ({
   captureException: vi.fn(),
 }));
 
@@ -40,7 +40,7 @@ describe("root error page", () => {
       screen.getByText("Der opstod en uventet fejl. Prøv at genindlæse siden.")
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Prøv igen" })).toBeInTheDocument();
-    await waitFor(() => expect(Sentry.captureException).toHaveBeenCalledWith(error));
+    await waitFor(() => expect(captureException).toHaveBeenCalledWith(error));
   });
 
   // Punkt 11 på en fejlside: sproget er en egenskab ved domænet, ikke ved

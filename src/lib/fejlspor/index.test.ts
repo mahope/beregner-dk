@@ -1,0 +1,113 @@
+import { afterEach, expect, test, vi } from "vitest";
+import { buildEnvelope, createClient, parseDsn, parseStack } from "./index";
+
+const dsn = "https://public@example.com/prefix/42";
+const filename = "https://example.com/_next/static/chunks/main.js";
+
+afterEach(() => vi.unstubAllGlobals());
+
+test("parses the ingest endpoint and rejects invalid DSNs", () => {
+  expect(parseDsn(dsn)).toBe("https://example.com/prefix/api/42/envelope/?sentry_key=public");
+  for (const invalid of ["", "https://example.com/42", "https://a:b@example.com/42", "https://a@example.com/path", "ftp://a@example.com/42"]) {
+    expect(parseDsn(invalid)).toBeNull();
+  }
+});
+
+test.each([
+  `TypeError: bad\n    at inner (${filename}:12:7)\n    at ${filename}:3:2`,
+  `inner@${filename}:12:7\n@${filename}:3:2`,
+  `inner@${filename}:12:7\nglobal code@${filename}:3:2`,
+])("converts stack frames to oldest-first order (%s)", (stack) => {
+  expect(parseStack(stack)).toEqual([
+    { filename, function: stack.includes("global code") ? "global code" : "?", lineno: 3, colno: 2 },
+    { filename, function: "inner", lineno: 12, colno: 7 },
+  ]);
+});
+
+test("preserves a Safari frame without a column", () => {
+  expect(parseStack(`global code@${filename}:3`)).toEqual([
+    { filename, function: "global code", lineno: 3, colno: 0 },
+  ]);
+});
+
+test("uses a three-line envelope with a byte-counted event item", () => {
+  const event = { event_id: "0".repeat(32), message: "fejl på siden" };
+  const [header, item, payload] = buildEnvelope(event).split("\n");
+  expect(JSON.parse(header)).toEqual({ event_id: event.event_id });
+  expect(JSON.parse(item)).toEqual({ type: "event", length: new TextEncoder().encode(payload).length });
+  expect(JSON.parse(payload)).toEqual(event);
+});
+
+test("reports technical context without request state or arbitrary exception text", async () => {
+  const fetchMock = vi.fn().mockResolvedValue(new Response());
+  vi.stubGlobal("fetch", fetchMock);
+  const client = createClient({ dsn, environment: "production", release: "abc123" });
+  const error = new TypeError("input-value");
+  error.stack = `TypeError: input-value\n    at broken (${filename}?input-value#input-value:8:2)`;
+  await client.captureException(error, { url: "https://example.com/dato?s=input-value#input-value", locale: "da" });
+  const request = fetchMock.mock.calls[0][1];
+  expect(request.credentials).toBe("omit");
+  expect(request.body).not.toContain("input-value");
+  const event = JSON.parse(request.body.split("\n")[2]);
+  expect(event.event_id).toMatch(/^[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$/);
+  expect(event).toMatchObject({
+    request: { url: "https://example.com/dato" },
+    tags: { page: "/dato", locale: "da" },
+    platform: "javascript",
+    level: "error",
+    release: "abc123",
+    exception: { values: [{ type: "TypeError", stacktrace: { frames: [{ filename, lineno: 8 }] } }] },
+    sdk: { name: "fejlspor.js" },
+  });
+});
+
+test("deduplicates browser errors and limits each page to ten events", async () => {
+  const fetchMock = vi.fn().mockResolvedValue(new Response());
+  vi.stubGlobal("fetch", fetchMock);
+  const client = createClient({ dsn, environment: "production", browser: true });
+  for (let index = 0; index < 12; index++) {
+    const error = new Error(`error ${index}`);
+    error.stack = `Error: error ${index}\n    at broken (${filename}:${index}:2)`;
+    await client.captureException(error, { url: "/dato" });
+    await client.captureException(error, { url: "/dato" });
+  }
+  expect(fetchMock).toHaveBeenCalledTimes(10);
+  await client.captureException(new Error("second page"), { url: "/su" });
+  expect(fetchMock).toHaveBeenCalledTimes(11);
+});
+
+test.each([{ environment: "test", dsn }, { environment: "development", dsn }, { environment: "production", dsn: "" }])(
+  "disables reporting with %o",
+  async (config) => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    await createClient(config).captureException(new Error("test"));
+    expect(fetchMock).not.toHaveBeenCalled();
+  },
+);
+
+test("ignores known browser noise", async () => {
+  const fetchMock = vi.fn();
+  vi.stubGlobal("fetch", fetchMock);
+  const client = createClient({ dsn, environment: "production", browser: true });
+  const extension = new Error("extension failure");
+  extension.stack = "Error: extension failure\n    at something (moz-extension://id/app.js:1:2)";
+  for (const error of ["Script error.", "ResizeObserver loop limit exceeded", extension]) {
+    await client.captureException(error);
+  }
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test.each([true, false])("flushes pending events once on pagehide (beacon opt-in: %s)", async (beacon) => {
+  const sendBeacon = vi.fn().mockReturnValue(true);
+  const fetchMock = vi.fn().mockResolvedValue(new Response());
+  vi.stubGlobal("navigator", { sendBeacon });
+  vi.stubGlobal("fetch", fetchMock);
+  const client = createClient({ dsn, environment: "production", browser: true, beacon });
+  const capture = client.captureException(new Error("pending"));
+  client.flush();
+  await capture;
+  expect(sendBeacon).toHaveBeenCalledTimes(beacon ? 1 : 0);
+  expect(fetchMock).toHaveBeenCalledTimes(beacon ? 0 : 1);
+  if (!beacon) expect(fetchMock.mock.calls[0][1]).toMatchObject({ credentials: "omit", keepalive: true });
+});
