@@ -96,16 +96,30 @@ export const TINGLYSNING_PANT_KILDE = {
 } as const;
 export const TINGLYSNING_PANTEBREVLAANEDEL = 0.8;
 
+/**
+ * Den procentuelle del af tinglysningsafgiften oprundes til nærmeste 100 kr.
+ * (skat.dk, tinglysningsafgift). Rundes til øre først, så en flydende
+ * tal-rest som 20.000,000000004 ikke runder op til 20.100.
+ */
+export const TINGLYSNING_OPRUNDING_KILDE = {
+  source: "https://skat.dk/erhverv/afgifter-paa-varer-og-ydelser-punktafgifter/tinglysningsafgift",
+  verifiedAt: "2026-11-28",
+} as const;
+
+export function oprundTil100(beloeb: number): number {
+  const oere = Math.round(beloeb * 100) / 100;
+  return Math.ceil(oere / 100) * 100;
+}
+
 function beregnTinglysning(input: BoligsalgInput): number {
   if (!input.tinglysningInkluderet || input.nyBoligPris <= 0) return 0;
   const skoede =
-    TINGLYSNING_SKOEDEPROCENT * input.nyBoligPris + TINGLYSNING_SKOEDEBELOB;
+    oprundTil100(TINGLYSNING_SKOEDEPROCENT * input.nyBoligPris) + TINGLYSNING_SKOEDEBELOB;
   const pantebrev =
-    TINGLYSNING_PANTEBREVPROCENT *
-    input.nyBoligPris *
-    TINGLYSNING_PANTEBREVLAANEDEL +
-    TINGLYSNING_PANTEBREVBELOB;
-  return Math.round(skoede + pantebrev);
+    oprundTil100(
+      TINGLYSNING_PANTEBREVPROCENT * input.nyBoligPris * TINGLYSNING_PANTEBREVLAANEDEL
+    ) + TINGLYSNING_PANTEBREVBELOB;
+  return skoede + pantebrev;
 }
 
 export function beregnBoligsalg(input: BoligsalgInput): BoligsalgResultat | null {
