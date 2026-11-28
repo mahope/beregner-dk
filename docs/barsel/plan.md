@@ -79,7 +79,7 @@ Lagring: `{ v: 1, gemt: ISO-tid, plan }` under nøglen `minberegner:barselsplan`
    arbejdsgiver, ics, storage, del-link (commit pr. delkomponent).
 3. UI-komponenter + side `/barselsplanlaegger` + page-data + registreringer (commit).
 4. Links fra `/barselsdagpenge` og blogindlæg (commit).
-5. Gate: `npm test`, `npm run lint`, `npm run build`, `next start` + browsertjek ved 360/1280 px,
+5. Gate: `pnpm test`, `pnpm run lint`, `pnpm run build`, `next start` + browsertjek ved 360/1280 px,
    print-emulering, screenshots, egen kritik → rettelser (commit), push.
 
 ## Tests (vitest)

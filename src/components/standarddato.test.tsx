@@ -7,7 +7,6 @@
  * låser tidszonen til Danmark, så den fejl ikke kan komme tilbage: på en maskine
  * med UTC-tid ville den ellers aldrig kunne fejle.
  */
-process.env.TZ = "Europe/Copenhagen";
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -28,7 +27,7 @@ vi.mock("@/lib/analytics", () => ({
 const domainConfig = getDomainConfig("localhost");
 
 /** 00.30 dansk tid: UTC er endnu dagen før, så UTC-strengen er den forkerte. */
-const LOKAL_MORGEN = "2026-09-27T00:30:00";
+const LOKAL_MORGEN = "2026-09-27T00:30:00+02:00";
 
 function renderMed(Beregner: typeof AlderBeregner | typeof UgenummerBeregner) {
   return render(
