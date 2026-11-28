@@ -16,36 +16,46 @@ const LOEN_API_STANDARD = {
  * `skat.topskat` indeholder også toptopskatten (5 % over toptopskattegrænsen),
  * så `skat.total` altid er summen af delbeløbene.
  */
+// Et tal, der ikke er endeligt (fx "Infinity"), eller 0 giver standardværdien.
+const endeligEllers = (raa: string | null, standard: number): number => {
+  const n = Number(raa);
+  return Number.isFinite(n) && n !== 0 ? n : standard;
+};
+
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
   const brutto = Number(searchParams.get("brutto"));
-  const kommuneskat = Number(searchParams.get("kommuneskat")) || LOEN_API_STANDARD.kommuneskatPct;
+  const kommuneskat = endeligEllers(searchParams.get("kommuneskat"), LOEN_API_STANDARD.kommuneskatPct);
   const kirkeskat = searchParams.get("kirkeskat") === "true";
-  const kirkeskatPct = Number(searchParams.get("kirkeskat_pct")) || LOEN_API_STANDARD.kirkeskatPct;
+  const kirkeskatPct = endeligEllers(searchParams.get("kirkeskat_pct"), LOEN_API_STANDARD.kirkeskatPct);
   const periode = searchParams.get("periode") || "aar"; // aar | maaned
 
-  if (!brutto || brutto <= 0) {
-    return NextResponse.json(
+  const fejl = () =>
+    NextResponse.json(
       {
         error: `Angiv ?brutto=500000 (årlig bruttoløn). Valgfrit: &kommuneskat=${LOEN_API_STANDARD.kommuneskatPct}&kirkeskat=true&periode=maaned`,
       },
       { status: 400 }
     );
-  }
+
+  if (!Number.isFinite(brutto) || brutto <= 0) return fejl();
 
   const aarlig = periode === "maaned" ? brutto * 12 : brutto;
+  // Motoren giver null for en ikke-endelig årsløn (fx 1e308 × 12).
   const s = beregnSkat({
     bruttoloen: aarlig,
     kommuneskat: kommuneskat / 100,
     kirkeskat: kirkeskat ? kirkeskatPct / 100 : 0,
-  })!;
+  });
+  if (!s) return fejl();
 
   const bundSkat = Math.round(s.bundSkat);
   const kommuneSkat = Math.round(s.kommuneSkat);
   const kirkeSkat = Math.round(s.kirkeSkat);
   const mellemSkat = Math.round(s.mellemSkat);
   const topSkat = Math.round(s.topSkat + s.topTopSkat);
-  const totalSkat = s.samletSkat - s.amBidrag;
+  // Total er summen af de afrundede delbeløb, så delbeløbene altid summerer til den.
+  const totalSkat = bundSkat + kommuneSkat + kirkeSkat + mellemSkat + topSkat;
 
   return NextResponse.json({
     input: {
@@ -64,7 +74,7 @@ export async function GET(req: NextRequest) {
       kirkeskat: kirkeSkat,
       mellemskat: mellemSkat,
       topskat: topSkat,
-      total: Math.round(totalSkat),
+      total: totalSkat,
     },
     netto_aarlig: Math.round(s.nettoAar),
     netto_maanedlig: Math.round(s.nettoAar / 12),

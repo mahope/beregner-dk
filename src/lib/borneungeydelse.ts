@@ -243,16 +243,18 @@ export interface DinBoerneydelse {
  *
  * Fra 1/1-2022 deles ydelsen som udgangspunkt lige mellem forældre med fælles
  * forældremyndighed, og hver forælders del sættes kun ned ud fra den
- * forælders egen indkomst (borger.dk, `nedsættelseSource`). En enlig
- * forsørger får hele ydelsen.
+ * forælders egen indkomst (borger.dk, `nedsættelseSource`). Det gælder også,
+ * når forældrene bor hver for sig; de kan da aftale, at den ene får hele
+ * ydelsen. Med fuld forældremyndighed får du hele ydelsen. `deles` er derfor
+ * fælles forældremyndighed uden en sådan aftale, ikke om du er enlig.
  */
 export function beregnDinBoerneydelse(
   samletAarlig: number,
   egenIndkomst: number,
-  { enlig, faellesForaeldremyndighed }: { enlig: boolean; faellesForaeldremyndighed: boolean }
+  { deles }: { deles: boolean }
 ): DinBoerneydelse {
   const samlet = Math.max(0, Number.isFinite(samletAarlig) ? samletAarlig : 0);
-  const delt = faellesForaeldremyndighed && !enlig;
+  const delt = deles;
   const andelFoerNedsaettelse = delt ? samlet / 2 : samlet;
   const aftrapning = Math.min(beregnAftrapning(egenIndkomst), andelFoerNedsaettelse);
   return {

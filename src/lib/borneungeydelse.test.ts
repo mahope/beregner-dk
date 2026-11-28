@@ -284,7 +284,7 @@ describe("naesteUdbetalingsdato", () => {
 describe("beregnDinBoerneydelse", () => {
   // Ét barn på 5 år: 4.248 kr. × 4 = 16.992 kr. om året.
   const samlet = 16_992;
-  const delt = { enlig: false, faellesForaeldremyndighed: true };
+  const delt = { deles: true };
 
   it("giver halvdelen hver og sætter ikke ned for et par på 550.000 kr. hver", () => {
     // Den gamle beregner tog husstandens 1,1 mio. kr. og trak 2.778 kr. fra.
@@ -301,8 +301,15 @@ describe("beregnDinBoerneydelse", () => {
     expect(r.dinAndel).toBeCloseTo(8_496 - 2_778, 6);
   });
 
-  it("giver en enlig forsørger hele ydelsen", () => {
-    const r = beregnDinBoerneydelse(samlet, 400_000, { enlig: true, faellesForaeldremyndighed: true });
+  it("deler også for forældre, der bor hver for sig med fælles forældremyndighed", () => {
+    // borger.dk: halvdelen hver som udgangspunkt, også når I bor hver for sig.
+    const r = beregnDinBoerneydelse(samlet, 400_000, delt);
+    expect(r.delt).toBe(true);
+    expect(r.dinAndel).toBe(8_496);
+  });
+
+  it("giver hele ydelsen ved fuld forældremyndighed eller aftale om hele ydelsen", () => {
+    const r = beregnDinBoerneydelse(samlet, 400_000, { deles: false });
     expect(r.delt).toBe(false);
     expect(r.dinAndel).toBe(samlet);
   });

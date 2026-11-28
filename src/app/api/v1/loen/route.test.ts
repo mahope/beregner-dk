@@ -60,12 +60,28 @@ describe("/api/v1/loen", () => {
     const s = beregnSkat({ bruttoloen: 4_000_000, kommuneskat: 0.25049 })!;
     expect(s.topTopSkat).toBeGreaterThan(0);
     expect(body.skat.topskat).toBe(Math.round(s.topSkat + s.topTopSkat));
-    expect(body.skat.total).toBe(Math.round(s.samletSkat - s.amBidrag));
+    // Højst 1 kr. fra den uafrundede total, fordi total er summen af afrundede delbeløb.
+    expect(Math.abs(body.skat.total - (s.samletSkat - s.amBidrag))).toBeLessThanOrEqual(2.5);
   });
 
   it("afviser manglende brutto med 400", async () => {
     const { status, body } = await hent("");
     expect(status).toBe(400);
     expect(typeof body.error).toBe("string");
+  });
+
+  it("svarer 400 og ikke 500 på en ikke-endelig bruttoløn", async () => {
+    expect((await hent("brutto=Infinity")).status).toBe(400);
+    expect((await hent("brutto=1e308&periode=maaned")).status).toBe(400);
+    expect((await hent("brutto=abc")).status).toBe(400);
+  });
+
+  it("lader delbeløbene summere præcist til total", async () => {
+    // 500.004 kr. med kirkeskat gav før 136.734 kr. i delbeløb mod 136.735 kr. i total.
+    for (const q of ["brutto=500004&kirkeskat=true", "brutto=480000", "brutto=4000000"]) {
+      const { body } = await hent(q);
+      const k = body.skat;
+      expect(k.bundskat + k.kommuneskat + k.kirkeskat + k.mellemskat + k.topskat).toBe(k.total);
+    }
   });
 });
