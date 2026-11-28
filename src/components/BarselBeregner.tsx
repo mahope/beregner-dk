@@ -540,7 +540,11 @@ export default function BarselBeregner() {
                 />
                 <ResetButton onReset={handleReset} className="ml-auto" />
               </>
-            ) : undefined
+            ) : (
+              // Without a result (a cleared income field) Nulstil must stay,
+              // since it is how the other choices get their defaults back.
+              <ResetButton onReset={handleReset} className="ml-auto" />
+            )
           }
         >
           {result && (
