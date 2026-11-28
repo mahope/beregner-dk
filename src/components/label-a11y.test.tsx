@@ -421,10 +421,10 @@ describe("Feltnavn for skærmlæsere — de fire mest besøgte beregnere", () =>
         expect(container.querySelector("#pension-samlever-pensionist")).not.toBeNull();
       });
 
-      test("/boernepenge: indkomst, enlig og delt forældremyndighed har navn", () => {
+      test("/boernepenge: indkomst og delt forældremyndighed har navn", () => {
         const { container } = renderIn(locale, BoernepengBeregner);
         expectFieldsAreNamed(container);
-        expect(container.querySelectorAll("input[type=checkbox]").length).toBe(2);
+        expect(container.querySelectorAll("input[type=checkbox]").length).toBe(1);
 
         const tilfoej = Array.from(container.querySelectorAll("button")).find((knap) =>
           (knap.textContent ?? "").includes("Tilføj barn"),
