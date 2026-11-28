@@ -133,8 +133,8 @@ export default async function BoernebidragPage() {
             <strong>
               {kr(Math.round((BOERNEBIDRAG_2026.grundbeloebMaaned * FRADRAGSVAERDI_PCT) / 100))} kr.
             </strong>{" "}
-            pr. måned pr. barn. Et forhøjet bidrag giver ikke større fradrag, fordi det kun
-            er grundbeløbet, der kan trækkes fra.
+            pr. måned pr. barn. Et forhøjet bidrag giver større fradrag: du trækker hele
+            bidraget fra minus tillægget.
           </p>
 
           <h2>Hvad beregneren ikke tager med</h2>
