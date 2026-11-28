@@ -226,6 +226,15 @@ export function varighedFraFelter(timer: number | null, minutter: number | null,
   return Math.round(t * MS_PR_TIME + m * MS_PR_MINUT + s * MS_PR_SEKUND);
 }
 
+/** The browser behaviour the page texts explain, for "Kilder". */
+export const TID_KILDER = [
+  { label: "W3C: Screen Wake Lock API", url: "https://www.w3.org/TR/screen-wake-lock/" },
+  {
+    label: "MDN: Hvorfor timere i baggrundsfaner bliver forsinket",
+    url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout#reasons_for_delays_longer_than_specified",
+  },
+];
+
 /* --------------------------------------------------------------- Pomodoro */
 
 /**
@@ -245,6 +254,9 @@ export const POMODORO_STANDARD = {
   sourceLabel: "Francesco Cirillo: The Pomodoro Technique",
   verifiedAt: "2026-11-28",
 } as const;
+
+/** A Danish full-time working day: the 37-hour week over five days. */
+export const NORMAL_ARBEJDSDAG_TIMER = 37 / 5;
 
 export type PomodoroFaseType = "arbejde" | "kort-pause" | "lang-pause";
 

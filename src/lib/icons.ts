@@ -209,6 +209,9 @@ const calculatorIcons: Record<string, LucideIcon> = {
   "/moms": Receipt,
   "/motion-kalorier": Flame,
   "/nedtaelling": AlarmClock,
+  "/stopur": Timer,
+  "/timer": AlarmClock,
+  "/pomodoro": Hourglass,
   "/ohm": CircuitBoard,
   "/opsparing": PiggyBank,
   "/pension": Hourglass,
@@ -252,5 +255,7 @@ const calculatorIcons: Record<string, LucideIcon> = {
 };
 
 export function getCalculatorIcon(href: string): LucideIcon {
+  // The unit pair pages share the hub's icon.
+  if (href.startsWith("/omregn/")) return calculatorIcons["/enheder"] ?? Calculator;
   return calculatorIcons[internalPathAnyLocale(href)] ?? Calculator;
 }

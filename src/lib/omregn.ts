@@ -63,7 +63,7 @@ export const DEFINITIONER = {
   pund: { faktor: 0.45359237, ...NIST_SP811 },
   hk: { faktor: 735.49875, ...NIST_SP811 },
   /** Mechanical (imperial) horsepower, 550 ft·lbf/s: the one in US car specs. */
-  hkMekanisk: { faktor: 745.69987158227022, ...NIST_SP811 },
+  hkMekanisk: { faktor: 745.6998715822702, ...NIST_SP811 },
   hektar: { faktor: 10_000, ...BIPM_SI },
 } satisfies Record<string, Definition>;
 

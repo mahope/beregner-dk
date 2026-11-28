@@ -13,6 +13,11 @@ import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import Sidebar from "@/components/Sidebar";
+import { PopularRail } from "@/components/shell/PopularRail";
+import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
+import NedtaellingUr from "@/components/tid/NedtaellingUr";
+import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
+import { TID_KILDER } from "@/lib/tidsvaerktoej";
 
 export async function generateMetadata() {
   return generatePageMetadata("nedtaelling");
@@ -44,7 +49,128 @@ export default async function NedtaellingPage() {
   const se = (n: number, maxDesimaler?: number) =>
     formatNumber(n, "se", maxDesimaler === undefined ? undefined : { maximumFractionDigits: maxDesimaler });
 
+  // Danish: the new shell with the live countdown (docs/design-system.md).
+  // Other locales: the old layout, unchanged, because the Swedish site is
+  // frozen. Both behind `locale` guards the locale-leak scanner can read.
   return (
+    <>
+      {locale === "da" && (
+        <>
+          <CalculatorSchema
+            name={pageData.schemaName}
+            description={pageData.schemaDescription}
+            url={`${domainConfig.baseUrl}/nedtaelling`}
+            category={pageData.schemaCategory}
+            siteName={domainConfig.siteName}
+            currency={domainConfig.currency}
+          />
+          <FAQSchema items={pageData.faqItems} />
+          <CalculatorShell
+            breadcrumbs={
+              <Breadcrumbs
+                items={[
+                  { name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref },
+                  { name: pageData.title, href: "/nedtaelling" },
+                ]}
+              />
+            }
+            title={pageData.title}
+            intro="Vælg dato og klokkeslæt, og se dage, timer, minutter og sekunder tælle ned. Nytår er valgt på forhånd."
+            rail={<PopularRail locale="da" currentHref="/nedtaelling" />}
+            next={[
+              { href: "/dage-til", title: "Dage til jul, påske og ferie", description: "Dagens antal dage til de datoer, folk oftest tæller ned til" },
+              { href: "/timer", title: "Timer", description: "Tæl ned fra et antal minutter med alarm" },
+              { href: "/dato", title: "Datoberegner", description: "Dage mellem to datoer, arbejdsdage og dato plus uger" },
+            ]}
+            content={
+              <>
+                <ContentSection title="Tæl hele dage til eller siden en dato" defaultOpen>
+                  <div className="not-prose">
+                    <NedtaellingBeregner />
+                  </div>
+                  <p className="mt-4">
+                    Beregneren tæller fra <strong>dags dato</strong> til den dato, du vælger. Vælger du en dato, der
+                    allerede er passeret, viser den i stedet, hvor mange dage der er gået. Dagen i dag tælles ikke med,
+                    så vælger du morgendagen, får du 1 dag.
+                  </p>
+                </ContentSection>
+                <ContentSection title="Hvor mange dage til…?">
+                  <p>
+                    Tæl ned til en <strong>fødselsdag</strong>, <strong>ferie</strong>, <strong>eksamen</strong>, jul
+                    eller en hvilken som helst vigtig dato. Vælg datoen, så viser nedtællingen, hvor lang tid der er
+                    tilbage: som dage, timer, minutter og sekunder øverst, og som antal dage og som uger og dage i
+                    beregneren herover.
+                  </p>
+                </ContentSection>
+                <ContentSection title="Nedtælling med timer, minutter og sekunder">
+                  <p>
+                    Nedtællingen øverst regner i <strong>dansk tid</strong>, også hvis din computer står i en anden
+                    tidszone, og den tager højde for skiftet mellem sommer- og vintertid. Den regner ud fra uret hver
+                    gang, den vises, så den går rigtigt, selv om fanen har ligget i baggrunden. Mellemrumstasten
+                    stopper og starter den, og skærmen holdes tændt, mens den kører, hvor browseren tillader det.
+                  </p>
+                  <p>
+                    Dato og klokkeslæt står i adressen, så du kan dele nedtællingen med andre. Knappen Kopiér giver et
+                    link med navnet på nedtællingen. Navnet ligger efter <code>#</code> i linket, så det aldrig bliver
+                    sendt til serveren.
+                  </p>
+                </ContentSection>
+                <ContentSection title="Dage og uger: sådan deles tallet op">
+                  <p>
+                    En uge er 7 dage, så tallet kan altid skrives som hele uger plus de dage, der er tilbage. Sådan ser
+                    det ud for de antal dage, du ofte får:
+                  </p>
+                  <ResponsiveTable
+                    caption="Dage omregnet til hele uger og dage"
+                    hideCaption
+                    columns={[
+                      { key: "dage", header: "Dage i alt" },
+                      { key: "uger", header: "Hele uger" },
+                      { key: "rest", header: "Dage tilbage" },
+                    ]}
+                    rows={[30, 45, 60, 100, 365].map((d) => ({
+                      dage: `${d} dage`,
+                      uger: `${Math.floor(d / 7)} uger`,
+                      rest: d % 7 === 1 ? "1 dag" : `${d % 7} dage`,
+                    }))}
+                  />
+                </ContentSection>
+                {dageTilLinks.length > 0 && (
+                  <ContentSection title="Datoer folk oftest tæller ned til" defaultOpen>
+                    <p>
+                      Vil du se det præcise antal dage til en bestemt dato? Siden for hver dato tæller sig selv frem
+                      hver dag, så tallet er altid aktuelt. Tallet nedenfor er dagens antal dage, og det genberegnes
+                      hver dag.
+                    </p>
+                    <ul>
+                      {dageTilLinks.map((link) => (
+                        <li key={link.href}>
+                          <Link href={link.href}>{link.question}</Link> {link.target}:{" "}
+                          <strong>{formatNumber(link.days, "da")} dage</strong>
+                          {link.days === 0
+                            ? ". Det er dagen i dag."
+                            : ` (${formatNumber(link.weeks, "da")} ${link.weeks === 1 ? "uge" : "uger"}${link.daysLeft === 0 ? "" : ` og ${formatNumber(link.daysLeft, "da")} dage`}).`}
+                        </li>
+                      ))}
+                    </ul>
+                    <p>
+                      Du kan også se <Link href="/dage-til">alle datoer samlet på én side</Link>. Skal du tælle dage
+                      mellem to valgfrie datoer, arbejdsdage eller datoer plus uger, kan du bruge{" "}
+                      <Link href={localizedPath("/dato", locale)}>datoberegneren</Link>.
+                    </p>
+                  </ContentSection>
+                )}
+                <FaqSection items={pageData.faqItems} />
+                <RelatedCalculators current="/nedtaelling" />
+              </>
+            }
+            sources={{ items: TID_KILDER }}
+          >
+            <NedtaellingUr />
+          </CalculatorShell>
+        </>
+      )}
+      {locale !== "da" && (
     <div className="flex flex-col lg:flex-row gap-8">
       <div className="flex-1 min-w-0">
         <CalculatorSchema
@@ -69,67 +195,6 @@ export default async function NedtaellingPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 md:p-8 mb-8">
           <NedtaellingBeregner />
         </div>
-
-        {locale === "da" && (
-          <div className="prose dark:prose-invert max-w-none mb-8">
-            <h2>Hvor mange dage til…?</h2>
-            <p>
-              Tæl ned til en <strong>fødselsdag</strong>, <strong>ferie</strong>,{" "}
-              <strong>eksamen</strong>, jul eller en hvilken som helst vigtig dato. Vælg datoen, så
-              viser beregneren, hvor mange dage der er tilbage — både som antal dage og som uger og
-              dage.
-            </p>
-            <h2>Sådan regnes der</h2>
-            <p>
-              Beregneren tæller fra <strong>dags dato</strong> til den dato, du vælger. Vælger du en
-              dato, der allerede er passeret, viser den i stedet, hvor mange dage der er gået. Dagen i
-              dag tælles ikke med, så vælger du morgendagen, får du 1 dag.
-            </p>
-            <h2>Dage og uger: sådan deles tallet op</h2>
-            <p>
-              En uge er 7 dage, så tallet kan altid skrives som hele uger plus de dage, der er
-              tilbage. Sådan ser det ud for de antal dage, du ofte får:
-            </p>
-            <div className="overflow-x-auto not-prose">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr>
-                    <th className="py-2 pr-4">Dage i alt</th>
-                    <th className="py-2 pr-4">Hele uger</th>
-                    <th className="py-2">Dage tilbage</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className="py-2 pr-4">30 dage</td>
-                    <td className="py-2 pr-4">4 uger</td>
-                    <td className="py-2">2 dage</td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 pr-4">45 dage</td>
-                    <td className="py-2 pr-4">6 uger</td>
-                    <td className="py-2">3 dage</td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 pr-4">60 dage</td>
-                    <td className="py-2 pr-4">8 uger</td>
-                    <td className="py-2">4 dage</td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 pr-4">100 dage</td>
-                    <td className="py-2 pr-4">14 uger</td>
-                    <td className="py-2">2 dage</td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 pr-4">365 dage</td>
-                    <td className="py-2 pr-4">52 uger</td>
-                    <td className="py-2">1 dag</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
 
         {locale === "se" && (
           <div className="prose dark:prose-invert max-w-none mb-8">
@@ -349,5 +414,7 @@ export default async function NedtaellingPage() {
       </div>
       <Sidebar currentHref="/nedtaelling" />
     </div>
+      )}
+    </>
   );
 }
