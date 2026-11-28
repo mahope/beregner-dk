@@ -169,14 +169,20 @@ export default function SygedagpengeBeregner() {
         {/* Månedsløn / Årsindkomst */}
         <div>
           <label htmlFor="maanedsloen" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            {ansaettelse === "loenmodtager" ? "Månedsløn (brutto)" : "Månedlig indkomst (gennemsnit)"}
+            {ansaettelse === "loenmodtager" ? "Månedsløn (brutto)" : "Månedligt overskud (gennemsnit)"}
           </label>
+          {ansaettelse === "selvstaendig" && (
+            <p id="maanedsloen-hjaelp" className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+              Virksomhedens overskud før skat, ikke omsætningen. Sygedagpenge beregnes af arbejdsfortjenesten.
+            </p>
+          )}
           <div className="relative">
             <input
               id="maanedsloen"
               type="number"
               value={maanedsloen}
               onChange={(e) => setMaanedsloen(e.target.value)}
+              aria-describedby={ansaettelse === "selvstaendig" ? "maanedsloen-hjaelp" : undefined}
               placeholder={ansaettelse === "loenmodtager" ? "F.eks. 35000" : "F.eks. 30000"}
               className="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-3 px-4 pr-12 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               min="0"
