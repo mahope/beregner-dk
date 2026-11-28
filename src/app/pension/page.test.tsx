@@ -43,7 +43,8 @@ describe("pension page — Excel-afsnittet", () => {
     // Arbejdsmarkedspension fra løn
     expect(side).toContain("=B2*0,15");
     // Nedsættelsen bruger både MIN og MAKS, som i folkepensionMedFormel
-    expect(side).toContain("-MIN(8.729;MAKS(0;(B1-99.200)*30,9))");
+    // Årlig indkomst mod et månedligt tillæg: procenten og /12 skal stå i formlen.
+    expect(side).toContain("-MIN(8.729;MAKS(0;(B1-99.200)*30,9%/12))");
     // Og grundbeløbet + den nedsatte tillægs-celle
     expect(side).toContain("=7.544+C3");
     // De tre fælder, der giver de forkerte tal
@@ -55,11 +56,11 @@ describe("pension page — Excel-afsnittet", () => {
     const side = await html("da");
     const eksempel = folkepensionMedFormel("enlig", 110000);
     const kr = (v: number) => new Intl.NumberFormat("da-DK").format(Math.round(v));
-    // 110.000 kr: 10.800 kr over grænsen × 30,9 % = 3.337 kr nedsat
+    // 110.000 kr: 10.800 kr over grænsen × 30,9 % / 12 = 278 kr nedsat pr. måned
     expect(side).toContain(kr(eksempel.tillaeg));
     expect(side).toContain(kr(eksempel.iAlt));
-    expect(eksempel.tillaeg).toBeCloseTo(5391.8, 6);
-    expect(eksempel.iAlt).toBeCloseTo(12935.8, 6);
+    expect(eksempel.tillaeg).toBeCloseTo(8450.9, 6);
+    expect(eksempel.iAlt).toBeCloseTo(15994.9, 6);
     // Regnestykket i brødtekten bruger de samme mellemled
     const overGraensen = 110000 - FOLKEPENSION_2026.indkomstgraenser.enlig.nedsaetningOver;
     const nedsatMed = FOLKEPENSION_2026.tillaeg.enlig - eksempel.tillaeg;
@@ -111,10 +112,13 @@ describe("pension page — FAQ", () => {
     )!.answer;
     const gEnlig = FOLKEPENSION_2026.indkomstgraenser.enlig;
     const gUden = FOLKEPENSION_2026.indkomstgraenser.samlevendeUdenPensionist;
-    const enlig = Math.round(gEnlig.nedsaetningOver + FOLKEPENSION_2026.tillaeg.enlig / gEnlig.pct);
-    const uden = Math.round(gUden.nedsaetningOver + FOLKEPENSION_2026.tillaeg.samlevende / gUden.pct);
-    expect(svar).toContain(new Intl.NumberFormat("da-DK").format(enlig));
-    expect(svar).toContain(new Intl.NumberFormat("da-DK").format(uden));
+    // Det årlige tillæg (× 12) delt med satsen rammer borger.dk's bortfaldsgrænse.
+    const enlig = gEnlig.nedsaetningOver + (FOLKEPENSION_2026.tillaeg.enlig * 12) / gEnlig.pct;
+    expect(Math.abs(enlig - gEnlig.bortfaldOver)).toBeLessThan(100);
+    expect(svar).toContain(new Intl.NumberFormat("da-DK").format(gEnlig.bortfaldOver));
+    expect(svar).toContain(new Intl.NumberFormat("da-DK").format(gUden.bortfaldOver));
+    // Den gamle enhedsfejl gav 127.449 kr.
+    expect(svar).not.toContain("127.449");
   });
 });
 

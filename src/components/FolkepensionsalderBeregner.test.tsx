@@ -59,18 +59,20 @@ describe("FolkepensionsalderBeregner", () => {
 
   test("regner den halve alder som seks måneder frem", () => {
     renderVærktøjet();
-    indtast("1954-08-01");
+    // Født 1. halvdel af 1955: 66 ½ år (borger.dk).
+    indtast("1955-02-01");
 
-    expect(screen.getByText("65 ½ år")).toBeInTheDocument();
-    expect(screen.getByText("1. februar 2020")).toBeInTheDocument();
-    expect(screen.getByText("1. august 2019")).toBeInTheDocument();
+    expect(screen.getByText("66 ½ år")).toBeInTheDocument();
+    expect(screen.getByText("1. august 2021")).toBeInTheDocument();
+    expect(screen.getByText("1. februar 2021")).toBeInTheDocument();
   });
 
   test("lægger en fødselsdag på månedens sidste dag", () => {
     renderVærktøjet();
     indtast("1954-08-31");
 
-    // 31. august plus 65½ år er 29. februar 2020, fordi 2020 er et skudår.
+    // 31. august 1954 plus 66 år er 31. august 2020, og seks måneder før er
+    // 29. februar 2020, fordi 2020 er et skudår.
     expect(screen.getByText("29. februar 2020")).toBeInTheDocument();
   });
 

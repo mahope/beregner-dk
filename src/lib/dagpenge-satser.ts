@@ -46,11 +46,19 @@ export const BESKAEFTIGELSESTILLAEG_2026 = 26198;
  * Indkomstkravet for ret til dagpenge: den samlede indkomst over de seneste 3
  * år, som et medlem skal have haft for at blive dagpengeberettiget.
  *
- * **Kilde: ingen læst.** Tallet stod kun i brødteksten på `/dagpenge` («have
- * haft en samlet indkomst på mindst 263.232 kr inden for de seneste 3 år») og i
- * én FAQ-streng. Se `❓` om dagpengekrav i `IMPLEMENTATION_PLAN.md`.
+ * Fuldtidsforsikrede, 2026: 286.632 kr. pr. år (højst 23.886 kr. pr. måned
+ * medregnes). Kilde: Beskæftigelsesministeriets vejledning om satser på
+ * arbejdsløshedsforsikringens område 2026 (VEJ nr. 10230 af 9/12-2025),
+ * "Indkomstkrav ved optjening af ret til dagpenge", § 53, stk. 2, jf. stk. 7.
+ * Det tidligere tal 263.232 kr. var 2024-tallet.
  */
-export const INDKOMSTKRAV_2026 = 263232;
+export const INDKOMSTKRAV_2026 = 286632;
+
+/** Kilde og verifikation for {@link INDKOMSTKRAV_2026}. */
+export const INDKOMSTKRAV_2026_KILDE = {
+  source: "https://www.retsinformation.dk/eli/retsinfo/2025/10230",
+  verifiedAt: "2026-11-28",
+} as const;
 
 /** Én række i sats-tabellen på `/dagpenge`. */
 export interface DagpengeSats {

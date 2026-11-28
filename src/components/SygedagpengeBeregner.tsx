@@ -9,16 +9,10 @@ import { useLocale } from '@/components/LocaleProvider';
 import { formatNumber as formatNum, getCurrencySuffix } from '@/lib/format';
 import { AffiliateBox } from "./AffiliateBox";
 import { adtractionLink } from "@/lib/adtraction";
+import { SYGEDAGPENGE_2026, UGER_PR_MAANED, beregnSygedagpengeUge } from "@/lib/sygedagpenge";
 
-// Sygedagpenge 2026 satser
-// Kilde: borger.dk, star.dk, retsinformation.dk
-const SATSER_2026 = {
-  maxUgeSats: 4750, // Max sygedagpenge pr. uge (2026 estimat)
-  arbejdsgiverperiodeDage: 30, // Kalenderdage arbejdsgiver betaler
-  beregningsProcent: 90, // Procent af løn (for lønmodtagere)
-  normalArbejdstimer: 37, // Normal ugentlig arbejdstid
-  varighedUger: 22, // Revurdering efter 22 uger inden for 9 mdr.
-};
+// Sygedagpenge 2026: satser og formel fra src/lib/sygedagpenge.ts
+const SATSER_2026 = SYGEDAGPENGE_2026;
 
 type Ansaettelse = "loenmodtager" | "selvstaendig";
 
@@ -70,14 +64,12 @@ export default function SygedagpengeBeregner() {
 
     if (!loen || loen <= 0 || !timer || timer <= 0 || !dage || dage <= 0) return null;
 
-    // Beregn timeløn
-    const ugerPrMaaned = 4.3333;
-    const timeloen = loen / (timer * ugerPrMaaned);
-
-    // Ugentlig sygedagpenge = timeløn × timer × 90%, max satsen
-    const beregnetUgeSats = timeloen * timer * (SATSER_2026.beregningsProcent / 100);
-    const ugeSats = Math.min(beregnetUgeSats, SATSER_2026.maxUgeSats);
-    const erMaxSats = beregnetUgeSats >= SATSER_2026.maxUgeSats;
+    // 100 % af timelønnen efter AM-bidrag, højst ugesatsen
+    const ugerPrMaaned = UGER_PR_MAANED;
+    const uge = beregnSygedagpengeUge(loen, timer);
+    if (!uge) return null;
+    const ugeSats = uge.ugeSats;
+    const erMaxSats = uge.erMaxSats;
 
     const dagSats = ugeSats / 5; // 5 hverdage
     const maanedSats = ugeSats * ugerPrMaaned;

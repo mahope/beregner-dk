@@ -2,15 +2,30 @@
  * Folkepension 2026 — single source of truth.
  * Alle beløb er pr. måned før skat, som de står hos borger.dk.
  * Kilde: https://www.borger.dk/pension-og-efterloen/folkepension/foer-du-gaar-paa-folkepension
- * Verificeret: 2026-09-25
+ * Verificeret: 2026-09-25 (beløb), 2026-11-28 (indkomstgrænser og alderskala)
  */
 
 import { parseIsoDato, plusIsoMaaneder } from "./lokal-dato";
+import { PENSIONSALDER_KOHORTER } from "./pensionsalder";
+
+const lokalIso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/**
+ * Folkepensionsalderen pr. fødselsdato, afledt af `PENSIONSALDER_KOHORTER`
+ * (borger.dk's skema), så /folkepension og /pensionsalder ikke kan sige hver
+ * sit. Første kohort (65 år, født 1953 eller før) er udgangspunktet i
+ * `folkepensionsalder` og står derfor ikke i skalaen.
+ */
+const ALDER_SKALA: readonly { fra: string; alder: number }[] = PENSIONSALDER_KOHORTER.slice(1).map(
+  (k) => ({ fra: lokalIso(k.fra), alder: k.helAar + (k.halvtAar ? 0.5 : 0) })
+);
 
 export const FOLKEPENSION_2026 = {
   source:
     "https://www.borger.dk/pension-og-efterloen/folkepension/foer-du-gaar-paa-folkepension",
   verifiedAt: "2026-09-25",
+  indkomstgraenserVerifiedAt: "2026-11-28",
   /** Grundbeløbet er ens for enlige og gifte/samlevende og påvirkes ikke af andre indkomster. */
   grundbeloeb: 7544,
   tillaeg: {
@@ -24,10 +39,12 @@ export const FOLKEPENSION_2026 = {
   /**
    * Indkomstgrænser for pensionstillægget. `nedsaetningOver` er grænsen hvor
    * tillægget begynder at blive sat ned, `bortfaldOver` er grænsen hvor det
-   * helt forsvinder. `pct` er den procentsats indkomsten over grænsen nedsættes med.
+   * helt forsvinder. `pct` er den procentsats den ÅRLIGE indkomst over grænsen
+   * nedsætter det ÅRLIGE tillæg med (borger.dk, tabellen for 2026). Tillægget
+   * ovenfor er pr. måned, så nedsættelsen deles med 12.
    */
   indkomstgraenser: {
-    enlig: { nedsaetningOver: 99200, bortfaldOver: 438380, pct: 0.309 },
+    enlig: { nedsaetningOver: 99200, bortfaldOver: 438200, pct: 0.309 },
     samlevendeMedPensionist: { nedsaetningOver: 198800, bortfaldOver: 533800, pct: 0.16 },
     samlevendeUdenPensionist: { nedsaetningOver: 198800, bortfaldOver: 366400, pct: 0.32 },
   },
@@ -37,16 +54,7 @@ export const FOLKEPENSION_2026 = {
    */
   samleverAndelMedRegel: 0.46,
   /** Rækken af fødselsdatoer hvor folkepensionsalderen skifter. */
-  alderSkala: [
-    { fra: "1954-01-01", alder: 65 },
-    { fra: "1954-07-01", alder: 65.5 },
-    { fra: "1955-01-01", alder: 66 },
-    { fra: "1955-07-01", alder: 66.5 },
-    { fra: "1956-01-01", alder: 67 },
-    { fra: "1963-01-01", alder: 68 },
-    { fra: "1967-01-01", alder: 69 },
-    { fra: "1971-01-01", alder: 70 },
-  ],
+  alderSkala: ALDER_SKALA,
 } as const;
 
 export type FolkepensionSamliv = "enlig" | "samlevende";
@@ -130,9 +138,10 @@ export function beregnFolkepension2026(input: FolkepensionInput): FolkepensionRe
     };
   }
 
+  // Årlig indkomst over grænsen × procentsats = årlig nedsættelse; /12 pr. måned.
   const nedsatMed =
     indkomst > graense.nedsaetningOver
-      ? Math.min(tillaegFuld, (indkomst - graense.nedsaetningOver) * graense.pct)
+      ? Math.min(tillaegFuld, ((indkomst - graense.nedsaetningOver) * graense.pct) / 12)
       : 0;
   const tillaeg = Math.max(0, tillaegFuld - nedsatMed);
 
@@ -172,7 +181,7 @@ export function folkepensionMedFormel(
         : FOLKEPENSION_2026.indkomstgraenser.samlevendeUdenPensionist;
   const nedsatMed = Math.min(
     tillaegFuld,
-    Math.max(0, (beligIndkomst(aarligIndkomst) - graense.nedsaetningOver) * graense.pct),
+    Math.max(0, ((beligIndkomst(aarligIndkomst) - graense.nedsaetningOver) * graense.pct) / 12),
   );
   const tillaeg = tillaegFuld - nedsatMed;
   return { grundbeloeb, tillaegFuld, tillaeg, iAlt: grundbeloeb + tillaeg };

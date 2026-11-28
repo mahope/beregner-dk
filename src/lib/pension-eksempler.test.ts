@@ -136,15 +136,13 @@ describe("pension-eksempler", () => {
     }
     expect(svar).toContain("65 ½ år");
     expect(svar).toContain("66 ½ år");
-    expect(svar).toContain("for født 1956-1962");
+    expect(svar).toContain("67 år for født 1955-1962");
     expect(svar).toContain("70 år for født 1971 eller senere");
-    // Ingen påstand om 1953: `folkepensionsalder()` giver 65 til alle født
-    // senest 1. januar 1954, så «født i 1953 eller før» er en anden regel end
-    // den, modulet bruger.
-    expect(svar).not.toContain("1953");
-    // Samme alder som `folkepensionsalder()` giver for de to fødselsdatoer,
-    // der ligger i hver sin halvdel af 1954.
-    expect(svar).toContain("65 år for alle født 1954 eller tidligere");
+    // borger.dk: 65 år for født 31. december 1953 eller tidligere, 65 ½ og 66
+    // år i hver sin halvdel af 1954.
+    expect(svar).toContain("65 år for født 1953 eller tidligere");
+    expect(svar).toContain("65 ½ år for den 1. halvdel af 1954");
+    expect(svar).toContain("66 år for den 2. halvdel af 1954");
   });
 
   test("spareprocenten og ATP-intervallet er erklærede, ikke opdigtede i sætningen", () => {

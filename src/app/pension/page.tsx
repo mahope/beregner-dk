@@ -220,7 +220,7 @@ export default async function PensionPage() {
             </tr>
             <tr>
               <td>Pensionstillæg efter nedsættelse</td>
-              <td><code>={kr(folk.iAlt.enlig - folk.grundbeloeb)}-MIN({kr(folk.iAlt.enlig - folk.grundbeloeb)};MAKS(0;(B1-{kr(folk.indkomstgraenser.enlig.nedsaetningOver)})*{pct(folk.indkomstgraenser.enlig.pct)}))</code></td>
+              <td><code>={kr(folk.iAlt.enlig - folk.grundbeloeb)}-MIN({kr(folk.iAlt.enlig - folk.grundbeloeb)};MAKS(0;(B1-{kr(folk.indkomstgraenser.enlig.nedsaetningOver)})*{pct(folk.indkomstgraenser.enlig.pct)}%/12))</code></td>
               <td><strong>{kr(eksempel.tillaeg)} kr/md</strong></td>
             </tr>
             <tr>
@@ -234,11 +234,12 @@ export default async function PensionPage() {
           <strong>Regnestykket bag formlen, med en årlig indkomst på {kr(eksempel.indkomst)} kr.</strong>{" "}
           Grundbeløbet er altid {kr(folk.grundbeloeb)} kr — det påvirkes ikke af
           andre indkomster. Pensionstillægget er {kr(eksempel.tillaegFuld)} kr for
-          enlige. For hver kr. du har over {kr(folk.indkomstgraenser.enlig.nedsaetningOver)} kr i
-          anden indkomst bliver {pct(folk.indkomstgraenser.enlig.pct)} kr af tillægget
-          nedsat, og ved {kr(eksempel.indkomst)} kr er der{" "}
+          enlige om måneden. For hver krone, din årlige indkomst er over{" "}
+          {kr(folk.indkomstgraenser.enlig.nedsaetningOver)} kr, nedsættes det årlige
+          tillæg med {pct(folk.indkomstgraenser.enlig.pct)} øre, og derfor deler formlen
+          med 12. Ved {kr(eksempel.indkomst)} kr er der{" "}
           {kr(eksempel.indkomst - folk.indkomstgraenser.enlig.nedsaetningOver)} kr over grænsen, som
-          nedsætter {kr(eksempel.tillaegFuld - eksempel.tillaeg)} kr. Så får du{" "}
+          nedsætter {kr(eksempel.tillaegFuld - eksempel.tillaeg)} kr om måneden. Så får du{" "}
           {kr(folk.grundbeloeb)} + {kr(eksempel.tillaeg)} ={" "}
           <strong>{kr(eksempel.iAlt)} kr/md</strong> — præcis det samme som vores
           beregner giver.

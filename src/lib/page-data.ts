@@ -83,6 +83,7 @@ import { PORTO_REKOMMANDERET_FRA_KR, beregnPorto } from "./porto";
 import { GAVE_RELATIONER, beregnGaveafgift } from "./gaveafgift";
 import { KIRKESKAT_EKSEMPLER, KIRKESKAT_SNIT, KIRKESKAT_EKSEMPEL_INDKOMST, beregnKirkeskat, kirkeskatSats } from "./kirkeskat";
 import { beregnSkat } from "./skattefordeling";
+import { SYGEDAGPENGE_2026 } from "./sygedagpenge";
 import { KOMMUNER, KOMMUNER_SNIT } from "./kommuner";
 import { MALING_DAEKNING_M2_PR_LITER, MALING_STANDARD_SPILD_PCT } from "./maling";
 import { FLISER_EKSEMPEL, FLISER_STANDARD_SPILD_PCT, fliserEksempel, fliserPrKvadratmeter } from "./fliser";
@@ -3635,7 +3636,7 @@ faqItems: kalorierFaqItems("da"),
       schemaCategory: "FinanceApplication",
       faqItems: [
       { question: "Hvad er sygedagpenge?", answer: "Sygedagpenge er en ydelse, der erstatter din løn, når du er syg og ikke kan arbejde. Lønmodtagere, selvstændige og ledige kan modtage sygedagpenge, hvis de opfylder beskæftigelseskravet." },
-      { question: "Hvor meget får jeg i sygedagpenge?", answer: "Sygedagpenge beregnes som 90 % af din timeløn gange dit ugentlige timetal, dog højst 4.750 kr. pr. uge i 2026. Mange arbejdsgivere supplerer op til fuld løn ifølge overenskomst." },
+      { question: "Hvor meget får jeg i sygedagpenge?", answer: `Sygedagpenge svarer til din timeløn efter AM-bidrag gange dit ugentlige timetal, dog højst ${kr(SYGEDAGPENGE_2026.maxUgeSats)} kr. pr. uge og ${formatNumber(SYGEDAGPENGE_2026.maxTimeSats, "da", { minimumFractionDigits: 2 })} kr. pr. time i 2026. Mange arbejdsgivere supplerer op til fuld løn ifølge overenskomst.` },
       { question: "Hvad er arbejdsgiverperioden?", answer: "Arbejdsgiverperioden er de første 30 kalenderdage af sygefraværet, hvor din arbejdsgiver betaler sygedagpengene. Herefter overtager kommunen udbetalingen." },
       { question: "Hvad er en mulighedserklæring?", answer: "En mulighedserklæring er et dokument, som din arbejdsgiver kan bede om fra dag 1 af dit sygefravær. Den beskriver dine muligheder for at arbejde helt eller delvist under sygdommen og udfyldes af dig, din arbejdsgiver og din læge." },
       { question: "Hvor længe kan jeg få sygedagpenge?", answer: "Kommunen revurderer din sag efter 22 uger inden for de seneste 9 måneder. Sygedagpengene kan forlænges, f.eks. hvis du afventer behandling, er under revalidering, eller der afventes afklaring til fleksjob eller førtidspension." },
