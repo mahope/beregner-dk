@@ -60,12 +60,13 @@ describe("Header", () => {
     expect(document.activeElement).toBe(focusable[0]);
   });
 
-  test("search is available on every page from the header", () => {
+  test("search is available on every page from the header", async () => {
     renderHeader();
     const toggle = screen.getAllByRole("button", { name: "Søg" })[0];
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getAllByRole("combobox").length).toBeGreaterThan(0);
+    // The search box is loaded on first use (next/dynamic).
+    expect((await screen.findAllByRole("combobox")).length).toBeGreaterThan(0);
   });
 
   test("desktop category menus expose aria-expanded and close on Escape", () => {

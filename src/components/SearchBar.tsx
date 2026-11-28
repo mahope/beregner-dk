@@ -35,7 +35,7 @@ export default function SearchBar({ beregnere, variant = "hero", autoFocus, onNa
 
   const loadIndex = useCallback(() => {
     if (items) return;
-    import("@/lib/search-index").then((m) => setItems(m.buildSearchIndex(locale as Locale)));
+    import("@/lib/search-index-light").then((m) => setItems(m.buildLightSearchIndex(locale as Locale)));
   }, [items, locale]);
 
   useEffect(() => {
@@ -176,7 +176,7 @@ export default function SearchBar({ beregnere, variant = "hero", autoFocus, onNa
                 <CalcIcon href={b.href} className="h-5 w-5 flex-shrink-0 text-ink-3" />
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-ink">{b.title}</span>
-                  <span className="block truncate text-sm text-ink-3">{b.category}</span>
+                  <span className="block truncate text-sm text-ink-3">{b.category || b.description}</span>
                 </span>
               </Link>
             </li>

@@ -5,7 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, Search, X } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
-import SearchBar from "./SearchBar";
+import dynamic from "next/dynamic";
+
+// The search box (and its synonym table) loads on first use, so it adds no
+// JavaScript to a page until someone actually searches.
+const SearchBar = dynamic(() => import("./SearchBar"), { ssr: false });
 import { useLocale } from "./LocaleProvider";
 import { getNavigation, type NavItem } from "@/lib/navigation";
 import { CalcIcon } from "@/components/ui/icons";
@@ -218,6 +222,7 @@ export default function Header() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [desktopSearch, setDesktopSearch] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
@@ -229,6 +234,7 @@ export default function Header() {
   useEffect(() => {
     setMenuOpen(false);
     setSearchOpen(false);
+    setDesktopSearch(false);
     setOpenDropdown(null);
   }, [pathname]);
 
@@ -279,7 +285,19 @@ export default function Header() {
         </nav>
 
         <div className="hidden w-56 xl:block">
-          <SearchBar variant="header" />
+          {desktopSearch ? (
+            <SearchBar variant="header" autoFocus onNavigate={() => setDesktopSearch(false)} />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setDesktopSearch(true)}
+              onFocus={() => setDesktopSearch(true)}
+              className="flex min-h-11 w-full items-center gap-2 rounded-md border border-line bg-surface px-3 text-left text-base text-ink-3 hover:border-line-strong"
+            >
+              <Search aria-hidden="true" className="h-[18px] w-[18px]" />
+              <span className="truncate">{t.ui.searchPlaceholder}</span>
+            </button>
+          )}
         </div>
 
         <div role="group" aria-label={l.tools} className="flex shrink-0 items-center gap-1">
