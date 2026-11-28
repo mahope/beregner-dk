@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
@@ -45,6 +46,25 @@ vi.mock("@/components/TidsBeregner", () => ({
   default: () => <div>Tidsværktøj</div>,
 }));
 vi.mock("@/components/PlusTidBeregner", () => ({
+  default: () => <div>Plus-tidsværktøj</div>,
+}));
+// next/dynamic renders nothing in static markup; resolve the loader at
+// import time instead, so the mocked components below show up.
+vi.mock("next/dynamic", () => ({
+  default: (loader: () => Promise<{ default: (p: object) => ReactNode }>) => {
+    let Loaded: ((p: object) => ReactNode) | null = null;
+    void loader().then((m) => {
+      Loaded = m.default;
+    });
+    return (props: object) => (Loaded ? Loaded(props) : null);
+  },
+}));
+
+// The frozen Swedish branch renders the pre-redesign copies.
+vi.mock("@/components/legacy/TidsBeregner", () => ({
+  default: () => <div>Tidsværktøj</div>,
+}));
+vi.mock("@/components/legacy/PlusTidBeregner", () => ({
   default: () => <div>Plus-tidsværktøj</div>,
 }));
 vi.mock("@/components/MinutterTilTimerBeregner", () => ({

@@ -186,7 +186,7 @@ export function Checkbox({ label, checked, onChange, description, disabled, id: 
   const autoId = useId();
   const id = idProp ?? autoId;
   return (
-    // The whole 44 px row is a <label>, so a tap on its padding toggles too.
+    // The whole 44 px row is the label element, so a tap on its padding toggles too.
     // The name comes from the label text only (aria-labelledby), the
     // description is read as a description.
     <label

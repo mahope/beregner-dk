@@ -106,7 +106,9 @@ describe("forsidens genvej til beregnerne", () => {
       expect(top.length, `${locale} top count`).toBeGreaterThan(3);
 
       for (const beregner of getHomeCalculators(locale)) {
-        const ventet = top.some((t) => t.href === beregner.href) ? 2 : 1;
+        // The frozen non-Danish homepage keeps its old lists: popular ones in
+        // the grid only, the rest in the category sections, each exactly once.
+        const ventet = locale === "da" && top.some((t) => t.href === beregner.href) ? 2 : 1;
         expect(
           linkForekomster(lister, beregner.href),
           `${locale}: ${beregner.href} skal stå i oversigten${ventet === 2 ? " og i top-listen" : ""}`,
