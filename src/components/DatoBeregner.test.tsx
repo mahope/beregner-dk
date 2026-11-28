@@ -41,22 +41,17 @@ function renderDato(startDato: string, slutDato: string, locale: "da" | "se") {
   );
 }
 
-/** Reads a result tile: a label <p> with exactly one sibling <p> holding the value. */
+/** Reads a breakdown row of the ResultCard: the <dt> label and its <dd> value. */
 function tile(label: RegExp): number {
-  const felt = screen
-    .getAllByText(label)
-    .find(
-      (node) =>
-        node.tagName === "P" && node.parentElement?.querySelectorAll("p").length === 2
-    );
-  const value = felt?.parentElement?.querySelectorAll("p")[1]?.textContent ?? "";
-  return Number(value.trim());
+  const dt = screen.getAllByText(label).find((node) => node.tagName === "DT");
+  return Number(dt?.nextElementSibling?.textContent?.trim() ?? "");
 }
 
-/** Reads the big headline, whose block holds the day count plus a weeks/days line. */
+/** Reads the big number of the ResultCard whose heading matches . */
 function antalDage(label: RegExp): number {
   const overskrift = screen.getByText(label);
-  return Number(overskrift.parentElement?.children[1]?.textContent?.trim());
+  const vaerdi = overskrift.closest("section")?.querySelector("[data-result-value]");
+  return Number(vaerdi?.firstChild?.textContent?.trim());
 }
 
 describe("DatoBeregner — dage mellem", () => {
@@ -172,7 +167,7 @@ describe("DatoBeregner — alder", () => {
       beregningsdato: tilIsoDato(new Date()),
     });
     await waitFor(() => {
-      expect(screen.getByText(new RegExp(`^${forventet?.aar} år$`))).toBeTruthy();
+      expect(document.querySelector("[data-result-value]")?.textContent).toBe(`${forventet?.aar} år`);
     });
     expect(
       screen.getByText(`${forventet?.maaneder} måneder og ${forventet?.dage} dage`)

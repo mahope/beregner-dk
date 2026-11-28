@@ -24,6 +24,14 @@ vi.mock("@/lib/get-locale", () => ({
   getCurrentDomainConfig: vi.fn(),
 }));
 
+/**
+ * The Danish page folds its sections into <details> whose <summary> holds a
+ * styled <h2>; the assertions compare heading text, not classes.
+ */
+function markup(page: Awaited<ReturnType<typeof DatoPage>>): string {
+  return renderToStaticMarkup(page).replace(/<h([23]) class="[^"]*">/g, "<h$1>");
+}
+
 describe("dato page", () => {
   beforeEach(() => {
     vi.mocked(getLocale).mockResolvedValue("da");
@@ -45,7 +53,7 @@ describe("dato page", () => {
     vi.mocked(getLocale).mockResolvedValue(locale);
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale(locale));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain(`>${heading}</h1>`);
     expect(html).toContain(answer);
@@ -57,7 +65,7 @@ describe("dato page", () => {
   // `/dato` var sidens største indgang (963 indgangssider) og linkede til
   // ingen dage-til-side, selv om `/nedtaelling` gør (C7).
   test("da linker til alle dage-til-sider og videre til /nedtaelling", async () => {
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("Hvor mange dage er der til …?");
     for (const slug of getDageTilSlugs("da")) {
@@ -72,7 +80,7 @@ describe("dato page", () => {
     vi.mocked(getLocale).mockResolvedValue("se");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("se"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("Hur många dagar är det till …?");
     for (const slug of getDageTilSlugs("se")) {
@@ -86,7 +94,7 @@ describe("dato page", () => {
     vi.mocked(getLocale).mockResolvedValue("no");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("no"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).not.toContain("/dage-til/");
     expect(html).not.toContain("/dagar-till/");
@@ -106,7 +114,7 @@ describe("dato page — dage tilbage i året", () => {
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("<h2>Hvor mange dage er der tilbage af 2026?</h2>");
     expect(html).toContain("<strong>95 dage tilbage af 2026</strong>");
@@ -120,7 +128,7 @@ describe("dato page — dage tilbage i året", () => {
     vi.mocked(getLocale).mockResolvedValue("se");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("se"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("<h2>Hur många dagar är det kvar av 2026?</h2>");
     expect(html).toContain("<strong>95 dagar kvar av 2026</strong>");
@@ -136,7 +144,7 @@ describe("dato page — dage tilbage i året", () => {
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     // 95 dage = 13 uger og 4 dage: 4 er flertal på begge sprog.
     expect(html).toContain("13 uger og 4 dage");
@@ -150,7 +158,7 @@ describe("dato page — dage tilbage i året", () => {
     // den eneste i december, der giver netop 1.
     vi.setSystemTime(new Date("2026-12-30T12:00:00Z"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("<strong>1 dag kvar av 2026</strong>");
     expect(html).toContain("0 veckor och 1 dag.");
@@ -165,7 +173,7 @@ describe("dato page — dage tilbage i året", () => {
     // 27. september: 95 dage tilbage = 13 uger og 4 dagar.
     vi.setSystemTime(new Date("2026-09-27T12:00:00Z"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("13 veckor och 4 dagar.");
     expect(html).not.toContain("4 dag.");
@@ -176,7 +184,7 @@ describe("dato page — dage tilbage i året", () => {
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("<h2>Hvor mange dage er der tilbage af 2026?</h2>");
     expect(html).toContain("<strong>0 dage tilbage af 2026</strong>");
@@ -194,7 +202,7 @@ describe("dato page — antal dagar mellan datum (svar-först)", () => {
     vi.mocked(getLocale).mockResolvedValue("se");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("se"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("<h2>Antal dagar mellan datum</h2>");
     expect(html).toContain("<strong>366 dagar</strong>");
@@ -207,7 +215,7 @@ describe("dato page — antal dagar mellan datum (svar-först)", () => {
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).not.toContain("<h2>Antal dagar mellan datum</h2>");
   });
@@ -237,7 +245,7 @@ describe("dato page — antal dagar mellan datum i Excel", () => {
       vi.mocked(getLocale).mockResolvedValue(locale);
       vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale(locale));
 
-      const html = renderToStaticMarkup(await DatoPage());
+      const html = markup(await DatoPage());
 
       expect(html).toContain(heading);
       expect(html).toContain("<code>=B1-A1</code>");
@@ -262,7 +270,7 @@ describe("dato page — antal dagar mellan datum i Excel", () => {
       vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale(locale));
       const liste = getHelligdage(2026, locale);
       const navne = liste.map((h) => h.name);
-      const html = renderToStaticMarkup(await DatoPage());
+      const html = markup(await DatoPage());
       const faq = getPageData("dato", locale)!.faqItems;
       const svar = faq.find((i) => /helligdage|helgdagar/i.test(i.question))!.answer;
 
@@ -349,7 +357,7 @@ describe("dato page — antal dagar mellan datum i Excel", () => {
       vi.mocked(getLocale).mockResolvedValue(t.locale);
       vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale(t.locale));
 
-      const html = renderToStaticMarkup(await DatoPage());
+      const html = markup(await DatoPage());
 
       expect(html).toContain(`<h2>${t.monthHeading}</h2>`);
       expect(html).toContain(`<h2>${t.yearHeading}</h2>`);
@@ -393,7 +401,7 @@ describe("dato page — antal dagar mellan datum i Excel", () => {
     for (const locale of ["da", "se"] as const) {
       vi.mocked(getLocale).mockResolvedValue(locale);
       vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale(locale));
-      const html = renderToStaticMarkup(await DatoPage());
+      const html = markup(await DatoPage());
       const raekker = maanederITaar(2026, locale);
       const sumDage = raekker.reduce((s, r) => s + r.dage, 0);
       const sumArbejdsdage = raekker.reduce((s, r) => s + r.arbejdsdage, 0);
@@ -421,7 +429,7 @@ describe("dato page — antal dagar mellan datum i Excel", () => {
     for (const locale of ["da", "se"] as const) {
       vi.mocked(getLocale).mockResolvedValue(locale);
       vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale(locale));
-      const html = renderToStaticMarkup(await DatoPage());
+      const html = markup(await DatoPage());
       const raekker = maanederITaar(2026, locale);
       const forventet = raekker
         .map((r) => `<th scope="row">${r.name}</th><td>${r.dage}</td><td>${r.arbejdsdage}</td><td>${r.weekenddage}</td>`)
@@ -455,7 +463,7 @@ describe("dato page — antal dagar mellan datum i Excel", () => {
     for (const [locale, fejl] of [["da", "februari"], ["se", "februar"]] as const) {
       vi.mocked(getLocale).mockResolvedValue(locale);
       vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale(locale));
-      const html = renderToStaticMarkup(await DatoPage());
+      const html = markup(await DatoPage());
       expect(html).not.toContain(`>${fejl}</th>`);
     }
   });
@@ -479,7 +487,7 @@ describe("dato page — dage-til-listen svarer selv", () => {
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("Tallet nedenfor er dagens antal dage");
     for (const event of getDageTilEvents("da")) {
@@ -506,7 +514,7 @@ describe("dato page — dage-til-listen svarer selv", () => {
     const answer = getDageTilAnswer(december, "da", today);
     expect(answer.days).toBe(63);
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
     expect(html).toContain("<strong>63 dage</strong>");
     expect(html).toContain("9 uger");
   });
@@ -515,9 +523,9 @@ describe("dato page — dage-til-listen svarer selv", () => {
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
 
-    const foer = renderToStaticMarkup(await DatoPage());
+    const foer = markup(await DatoPage());
     vi.setSystemTime(new Date("2026-09-30T12:00:00Z"));
-    const senere = renderToStaticMarkup(await DatoPage());
+    const senere = markup(await DatoPage());
 
     expect(foer).toContain("<strong>63 dage</strong>");
     expect(senere).toContain("<strong>62 dage</strong>");
@@ -528,7 +536,7 @@ describe("dato page — dage-til-listen svarer selv", () => {
     vi.mocked(getLocale).mockResolvedValue("se");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("se"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("Talet nedan är dagens antal dagar");
     expect(html).toMatch(/href="\/dagar-till\/1-december"[\s\S]*?1 december 63 dagar/);
@@ -541,7 +549,7 @@ describe("dato page — dage-til-listen svarer selv", () => {
     vi.mocked(getLocale).mockResolvedValue("no");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("no"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).not.toContain("/dage-til/");
     expect(html).not.toContain("Tallet nedenfor er dagens antal dage");
@@ -557,13 +565,13 @@ describe("dato page — dage-til-listen svarer selv", () => {
   test("begge overskrifter bruger den rigtige form for sit sprog", async () => {
     vi.mocked(getLocale).mockResolvedValue("se");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("se"));
-    const svensk = renderToStaticMarkup(await DatoPage());
+    const svensk = markup(await DatoPage());
     expect(svensk).toContain("Hur många dagar är det till …?");
     expect(svensk).not.toContain("Datum som folk oftast räknar ner till");
 
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
-    const dansk = renderToStaticMarkup(await DatoPage());
+    const dansk = markup(await DatoPage());
     expect(dansk).toContain("Hvor mange dage er der til …?");
     expect(dansk).not.toContain("Datoer folk oftest tæller ned til");
     expect(dansk).not.toContain("Datum");
@@ -582,7 +590,7 @@ describe("dato page — dage-til-listen svarer selv", () => {
     for (const locale of ["da", "se"] as const) {
       vi.mocked(getLocale).mockResolvedValue(locale);
       vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale(locale));
-      const html = renderToStaticMarkup(await DatoPage());
+      const html = markup(await DatoPage());
 
       // Kun rækkerne i selve listen: de ligger efter overskriften og før
       // afsnittet om ofte stillede spørgsmål, så de øvrige månedstal på
@@ -631,7 +639,7 @@ describe("dato page — dage-til-listen svarer selv", () => {
     for (const locale of ["da", "se"] as const) {
       vi.mocked(getLocale).mockResolvedValue(locale);
       vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale(locale));
-      const html = renderToStaticMarkup(await DatoPage());
+      const html = markup(await DatoPage());
       const s = SPROG[locale];
 
       for (const event of getDageTilEvents(locale)) {
@@ -667,7 +675,7 @@ describe("dato page — pinse-intervallerne", () => {
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("Hvor mange dage er der fra påske til pinse?");
     expect(html).toContain("Hvor mange dage er der i pinsen?");
@@ -686,7 +694,7 @@ describe("dato page — pinse-intervallerne", () => {
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     // Næste pinse efter 30. september 2026 er 2027: påskedagen 28. marts.
     const pinse = pinseInterval(2027, "da");
@@ -709,7 +717,7 @@ describe("dato page — pinse-intervallerne", () => {
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain('href="/dage-til/kristi-himmelfartsdag"');
     expect(html).toContain('href="/dage-til/2-pinsedag"');
@@ -719,7 +727,7 @@ describe("dato page — pinse-intervallerne", () => {
     vi.mocked(getLocale).mockResolvedValue("se");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("se"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("Hur många dagar är det mellan påsk och pingst?");
     expect(html).toContain("Hur många dagar är det i pingsten?");
@@ -736,7 +744,7 @@ describe("dato page — pinse-intervallerne", () => {
     vi.mocked(getLocale).mockResolvedValue("no");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("no"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).not.toContain("fra påske til pinse");
     expect(html).not.toContain("mellan påsk och pingst");
@@ -748,12 +756,12 @@ describe("dato page — pinse-intervallerne", () => {
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     // Går pinseintervallet over i 2028, må tabellen sige 2028 — ellers står der
     // et gammelt årstal på en side, der regner om hver dag.
     vi.setSystemTime(new Date("2027-09-30T12:00:00Z"));
-    const næste = renderToStaticMarkup(await DatoPage());
+    const næste = markup(await DatoPage());
     expect(næste).toContain("Påskedagen i 2028 er 16. april");
     expect(næste).not.toContain("Påskedagen i 2027 er");
   });
@@ -763,7 +771,7 @@ describe("dato page — pinse-intervallerne", () => {
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
     vi.setSystemTime(new Date("2026-07-21T12:00:00Z"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     // Autocomplete: "hvor mange dage er der i juli 2026" og "hvor mange dage
     // er der i den her m\u00e5ned". Tabellen svarer kun indirecte, s\u00e5 dette
@@ -784,7 +792,7 @@ describe("dato page — pinse-intervallerne", () => {
     // m\u00e5neden.
     vi.setSystemTime(new Date("2026-06-30T22:30:00Z"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("juli 2026 har <strong>31 dage</strong>");
     expect(html).toContain("m\u00e5nedens 1. dag");
@@ -805,7 +813,7 @@ describe("dato page — pinse-intervallerne", () => {
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("se"));
     vi.setSystemTime(new Date("2026-07-21T12:00:00Z"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("Hur m\u00e5nga dagar \u00e4r det i den h\u00e4r m\u00e5naden?");
     expect(html).toContain("juli 2026 har <strong>31 dagar</strong>");
@@ -833,7 +841,7 @@ describe("dato page — pinse-intervallerne", () => {
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale(locale));
     vi.setSystemTime(new Date("2026-09-29T12:00:00Z"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain(en);
     expect(html).not.toContain(to);
@@ -848,7 +856,7 @@ describe("dato page — pinse-intervallerne", () => {
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale(locale));
     vi.setSystemTime(new Date("2026-07-21T12:00:00Z"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain(s);
   });
@@ -865,7 +873,7 @@ describe("dato page — pinse-intervallerne", () => {
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale(locale));
     vi.setSystemTime(new Date("2026-12-30T12:00:00Z"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain(en);
     expect(html).not.toContain("1 dage tilbage");
@@ -879,7 +887,7 @@ describe("dato page — pinse-intervallerne", () => {
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("<h2>Hvor mange dage er der tilbage af 2026?</h2>");
     expect(html).toContain("<strong>0 dage tilbage af 2026</strong>");
@@ -893,7 +901,7 @@ describe("dato page — pinse-intervallerne", () => {
     // danske side \u2014 men kun den danske havde porten.
     vi.setSystemTime(new Date("2026-06-30T22:30:00Z"));
 
-    const html = renderToStaticMarkup(await DatoPage());
+    const html = markup(await DatoPage());
 
     expect(html).toContain("juli 2026 har <strong>31 dagar</strong>");
     expect(html).toContain("m\u00e5nadens 1. dag");

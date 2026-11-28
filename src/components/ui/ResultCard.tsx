@@ -94,7 +94,8 @@ export function ResultCard({
           <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
             <p data-result-value="" className="mb-total inline-block text-[2.5rem] font-semibold leading-none tracking-tight text-ink sm:text-5xl">
               {value}
-              {unit && <span className="ml-2 text-xl font-medium tracking-normal text-ink-2 sm:text-2xl">{unit}</span>}
+              {unit && " "}
+              {unit && <span className="text-xl font-medium tracking-normal text-ink-2 sm:text-2xl">{unit}</span>}
             </p>
             {status && (
               <span className={`mb-1 inline-flex items-center rounded-sm px-2 py-0.5 text-sm font-medium ${toneClass[statusTone]}`}>
