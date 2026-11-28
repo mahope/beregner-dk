@@ -110,8 +110,9 @@ describe("pension-eksempler", () => {
     // Mutation: sæt «8.729» tilbage i et svar som en konstant, så porten er rød
     // på præcis det beløb, der ikke læses fra `folkepension.ts`.
     expect(usourcede).toEqual([]);
-    // Og porten skal se mindst lige så mange beløb, som siden skriver i alt.
-    expect(tekster.flatMap(belob).length).toBeGreaterThanOrEqual(30);
+    // Og porten skal faktisk se beløbene: titler og FAQ skriver 29 i alt efter
+    // CTR-titlerne (#68), så et fald til under 25 betyder, at belob() er holdt op med at matche.
+    expect(tekster.flatMap(belob).length).toBeGreaterThanOrEqual(25);
   });
 
   test("folkepensionsalder-svaret følger alderSkala trin for trin", () => {
