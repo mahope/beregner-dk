@@ -1,3 +1,4 @@
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
@@ -49,7 +50,7 @@ export default async function BarselsplanlaeggerPage() {
 
       <article>
         <header className="barsel-side-indhold mb-6 max-w-3xl print:hidden">
-          <h1 className="mb-3 text-3xl font-bold text-gray-900 dark:text-white md:text-4xl">Barselsplanlægger 2026</h1>
+          <h1 className="mb-3 text-3xl font-bold text-gray-900 dark:text-white md:text-4xl">Barselsplanlægger {AKTIVT_AAR}</h1>
           <p className="text-base leading-relaxed text-gray-700 dark:text-gray-300 sm:text-lg">
             Se jeres barsel uge for uge, hvad I får udbetalt, og hvornår I skal give arbejdsgiveren besked. Vælg familie og dato, så står planen klar.
           </p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
 import Link from "next/link";
 import { ChevronDown, Menu, X, Calculator } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
@@ -73,12 +73,29 @@ function DropdownMenu({ item }: { item: NavItem }) {
 function MobileNav({
   navigation,
   allCalculatorsLabel,
+  alignToHeader,
 }: {
   navigation: NavItem[];
   allCalculatorsLabel: string;
+  alignToHeader: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [openCategory, setOpenCategory] = useState<string | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const header = panel?.closest("header");
+    if (!alignToHeader || !panel || !header) return;
+
+    const positionPanel = () => {
+      panel.style.top = `${header.getBoundingClientRect().bottom}px`;
+    };
+    positionPanel();
+    const observer = new ResizeObserver(positionPanel);
+    observer.observe(header, { box: "border-box" });
+    return () => observer.disconnect();
+  }, [alignToHeader, isOpen]);
 
   return (
     <>
@@ -91,7 +108,7 @@ function MobileNav({
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 top-[65px] z-40 bg-white dark:bg-gray-900 overflow-y-auto">
+        <div ref={panelRef} className="fixed inset-0 top-[65px] z-40 bg-white dark:bg-gray-900 overflow-y-auto">
           <nav className="p-4 space-y-2">
             <Link
               href="/"
@@ -169,11 +186,11 @@ export default function Header() {
           {/* Logo */}
           <Link
             href="/"
-            className="flex items-center gap-2 text-xl font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+            className={`flex items-center gap-2 text-xl font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors ${locale === "da" ? "min-w-0" : ""}`}
           >
-            <Calculator className="w-6 h-6" />
+            <Calculator className={`w-6 h-6 ${locale === "da" ? "shrink-0" : ""}`} />
             <span className="hidden sm:inline">{domainConfig.siteName}</span>
-            <span className="sm:hidden">{domainConfig.siteName.split(".")[0]}</span>
+            <span className={`sm:hidden ${locale === "da" ? "[overflow-wrap:anywhere]" : ""}`}>{domainConfig.siteName.split(".")[0]}</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -187,11 +204,12 @@ export default function Header() {
           </nav>
 
           {/* Mobile Navigation */}
-          <div className="flex items-center gap-2 lg:hidden">
+          <div className={`flex items-center gap-2 lg:hidden ${locale === "da" ? "shrink-0" : ""}`}>
             <ThemeToggle />
             <MobileNav
               navigation={navigation}
               allCalculatorsLabel={t.nav.allCalculators}
+              alignToHeader={locale === "da"}
             />
           </div>
         </div>

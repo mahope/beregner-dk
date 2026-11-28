@@ -1,6 +1,6 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
+import { captureException } from "@/lib/fejlspor-browser";
 import { useEffect, useState } from "react";
 import { useLocaleOptional } from "@/components/LocaleProvider";
 import { getDomainConfig } from "@/lib/domain-config";
@@ -36,7 +36,7 @@ export default function Error({
   }, []);
 
   useEffect(() => {
-    Sentry.captureException(error);
+    captureException(error);
   }, [error]);
 
   const locale = ctx?.locale ?? browserLocale ?? "da";

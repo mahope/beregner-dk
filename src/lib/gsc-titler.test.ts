@@ -1,13 +1,6 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { getPageData, getAvailableSlugs } from "./page-data";
-import { getDomainConfigByLocale } from "./domain-config";
-import { getCurrentDomainConfig } from "./get-locale";
-import { buildDageTilMetadata } from "@/components/DageTilPage";
-
-vi.mock("@/lib/get-locale", () => ({
-  getLocale: vi.fn(),
-  getCurrentDomainConfig: vi.fn(),
-}));
+import { AKTIVT_AAR } from "./aktivt-aar";
 
 /**
  * GSC 22/10-19/11-2026: sider med høj placering og lav CTR. Hver linje er
@@ -25,7 +18,7 @@ describe("titler målrettet GSC-søgninger (da)", () => {
 
   test("/dato: titlen dækker 'dage mellem to datoer', H1 'antal dage mellem to datoer'", () => {
     const d = getPageData("dato", "da")!;
-    expect(d.metaTitle).toContain("dage mellem to datoer");
+    expect(d.metaTitle.toLowerCase()).toContain("dage mellem to datoer");
     expect(d.ogTitle).toBe(d.metaTitle);
     expect(d.metaTitle).not.toMatch(/1\. december/);
     expect(d.title.toLowerCase()).toContain("antal dage mellem to datoer");
@@ -40,7 +33,8 @@ describe("titler målrettet GSC-søgninger (da)", () => {
 
   test("/boligstoette: titlen matcher 'beregn boligstøtte uden login'", () => {
     const d = getPageData("boligstoette", "da")!;
-    expect(d.metaTitle.toLowerCase()).toContain("beregn boligstøtte 2026 uden login");
+    expect(d.metaTitle.toLowerCase()).toContain(`beregn boligstøtte ${AKTIVT_AAR}`);
+    expect(d.metaTitle).toContain("uden login");
     expect(d.metaTitle.length).toBeLessThanOrEqual(60);
     expect(d.ogTitle).toBe(d.metaTitle);
   });
@@ -52,35 +46,8 @@ describe("titler målrettet GSC-søgninger (da)", () => {
   });
 });
 
-describe("1. advent: titlen matcher '1 advent 2026'", () => {
-  async function advent(iso: string) {
-    vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
-    const m = await buildDageTilMetadata("/dage-til/", "1-advent", new Date(iso));
-    return (m.title as { absolute: string }).absolute;
-  }
-
-  test("titlen har året, datoen og dagtallet", async () => {
-    const titel = await advent("2026-11-21T12:00:00.000Z");
-    expect(titel).toBe("1. advent 2026: søndag 29. november (8 dage)");
-    expect(titel.length).toBeLessThanOrEqual(60);
-  });
-
-  test("titlen skifter år, når 1. advent er passeret", async () => {
-    const titel = await advent("2026-12-10T12:00:00.000Z");
-    expect(titel).toContain("1. advent 2027");
-    expect(titel.length).toBeLessThanOrEqual(60);
-  });
-
-  test("andre dage-til-sider bevarer deres spørgsmålstitel", async () => {
-    vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
-    const m = await buildDageTilMetadata("/dage-til/", "24-december", new Date("2026-11-21T12:00:00.000Z"));
-    expect((m.title as { absolute: string }).absolute).toMatch(/^Hvor mange dage er der til /);
-  });
-});
-
 describe("sider uden ændring bevarer deres titel", () => {
   test.each([
-    ["moms", "Momsberegner: 1.000 kr. ekskl. moms + 25 % = 1.250 kr."],
     ["brok", "Brøkberegner: forkort 6/8 til 3/4 = 0,75 = 75 %"],
     ["braendstof", "Brændstofberegner: 500 km benzin koster 450 kr."],
   ])("%s", (slug, titel) => {

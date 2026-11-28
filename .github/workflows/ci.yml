@@ -8,23 +8,121 @@ on:
     branches: [ master, main ]
   pull_request:
 jobs:
-  build:
+  checks:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [lint, typecheck, test]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Forgejo only accepts a literal bool in step continue-on-error, so lint stays
+      # non-blocking through the shell instead.
+      - run: pnpm run "$CHECK" || test "$CHECK" = lint
+        env:
+          CHECK: ${{ matrix.check }}
+
+  compile:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
-          cache: npm
-      - name: Install deps
-        run: npm ci
-      - name: Build (if present)
-        run: npm run build --if-present
-      - name: Lint (non-blocking)
-        run: npm run lint --if-present
-        continue-on-error: true
-      # Højst to workers og 30 s i stedet for standardens 5 s: runneren har 8 kerner, der deles
-      # med andre jobs, og vitest starter som standard en jsdom-worker pr. kerne minus én. Under belastning løb
-      # tests ind i 5 s-grænsen (regnestykker, MomsBeregner) uden at være fejlbehæftede.
-      - name: Test
-        run: npm test --if-present -- --maxWorkers=2 --testTimeout=30000
+          node-version: 26
+          cache: pnpm
+      - uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: next-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        env:
+          NEXT_PUBLIC_FEJLSPOR_DSN: ""
+          NEXT_PUBLIC_FEJLSPOR_RELEASE: ${{ github.sha }}
+        run: pnpm run build
+      - name: Pack standalone server
+        if: github.event_name == 'pull_request'
+        run: |
+          cp -a public .next/standalone/
+          cp -a .next/static .next/standalone/.next/
+          tar -czf standalone.tar.gz -C .next/standalone .
+      - name: Upload standalone server
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v3
+        with:
+          name: standalone
+          path: standalone.tar.gz
+          if-no-files-found: error
+
+  build:
+    # Preserve the existing required check name and make typecheck part of it.
+    if: always()
+    needs: [checks, compile]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require checks and build
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          COMPILE_RESULT: ${{ needs.compile.result }}
+        run: test "$CHECKS_RESULT" = success && test "$COMPILE_RESULT" = success
+
+  lhci:
+    if: github.event_name == 'pull_request' && (github.base_ref == 'master' || github.base_ref == 'main')
+    needs: compile
+    runs-on: ubuntu-latest
+    steps:
+      # LHCI reads the commit hash with git rev-parse HEAD when it uploads.
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v3
+        with:
+          name: standalone
+      # The Forgejo runner image does not include Chrome.
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+        with:
+          install-dependencies: true
+      - name: Start standalone server
+        run: |
+          mkdir standalone
+          tar -xzf standalone.tar.gz -C standalone
+          HOSTNAME=127.0.0.1 PORT=3000 node standalone/server.js > standalone.log 2>&1 &
+          echo "$!" > .lhci.pid
+      - name: Wait for server
+        run: |
+          for i in {1..60}; do
+            curl -fsS http://127.0.0.1:3000/api/health && exit 0
+            sleep 2
+          done
+          cat standalone.log
+          exit 1
+      - name: Run Lighthouse
+        uses: treosh/lighthouse-ci-action@v12
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          # The existing Forgejo runner runs Chrome as root in a job container.
+          LHCI_COLLECT__SETTINGS__CHROME_FLAGS: "--no-sandbox --headless=new --disable-dev-shm-usage"
+        with:
+          urls: |
+            http://127.0.0.1:3000/
+            http://127.0.0.1:3000/bmi
+            http://127.0.0.1:3000/barselsdagpenge
+            http://127.0.0.1:3000/dato
+          runs: 1
+          uploadArtifacts: false
+          temporaryPublicStorage: true
+      - name: Stop server
+        if: always()
+        run: |
+          if test -f .lhci.pid; then kill "$(cat .lhci.pid)" || true; fi

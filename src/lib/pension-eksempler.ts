@@ -19,6 +19,7 @@
  * built from the scale by {@link folkepensionsalderFaqSprog}.
  */
 
+import { AKTIVT_AAR } from "./aktivt-aar";
 import { formatBelob, formatNumber } from "./format";
 import { FOLKEPENSION_2026, folkepensionsalder, formatFolkepensionsalder } from "./folkepension";
 import { SATSER_2026 } from "./satser-2026";
@@ -72,13 +73,13 @@ export interface PensionOverskrifter {
 export function pensionOverskrifter(): PensionOverskrifter {
   const enlig = kr(FOLKEPENSION_2026.iAlt.enlig);
   const samlevende = kr(FOLKEPENSION_2026.iAlt.samlevende);
-  const metaTitle = `Pensionsberegner 2026: folkepension ${enlig} kr/md`;
+  const metaTitle = `Pensionsberegner ${AKTIVT_AAR}: folkepension og opsparing`;
   return {
     metaTitle,
     ogTitle: metaTitle,
-    description: `Beregn din pension 2026. Folkepensionen er ${enlig} kr/md for enlige og ${samlevende} kr/md for gifte før skat. Se hvad arbejdsmarkedspension og ATP ændrer, og hvor meget du skal opspare.`,
-    metaDescription: `Beregn din pension 2026. Folkepensionen er ${enlig} kr/md for enlige og ${samlevende} kr/md for gifte før skat. Se hvad du skal opspare ved siden af.`,
-    ogDescription: `Beregn din pension 2026. Folkepensionen er ${enlig} kr/md for enlige og ${samlevende} kr/md for gifte før skat.`,
+    description: `Beregn din pension ${AKTIVT_AAR}. Folkepensionen er ${enlig} kr/md for enlige og ${samlevende} kr/md for gifte før skat. Se hvad arbejdsmarkedspension og ATP ændrer, og hvor meget du skal opspare.`,
+    metaDescription: `Beregn din pension i ${AKTIVT_AAR}. Se folkepension før skat for enlige og samlevende, og beregn, hvad din egen opsparing giver pr. måned.`,
+    ogDescription: `Beregn din pension i ${AKTIVT_AAR}. Se folkepension før skat for enlige og samlevende, og beregn, hvad din egen opsparing giver pr. måned.`,
   };
 }
 

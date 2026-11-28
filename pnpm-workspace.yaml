@@ -1,0 +1,6 @@
+minimumReleaseAge: 1440
+# Keep dependencies at paths Next.js can trace and copy into the standalone image.
+nodeLinker: hoisted
+overrides:
+  postcss: ^8.5.26
+  vite: ~8.1.7

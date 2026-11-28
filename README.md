@@ -2,6 +2,48 @@
 
 Next.js-beregnere til minberegner.dk, beraknare.se og beregner.no.
 
+## Udvikling
+
+Projektet bruger Node.js 26 LTS, Next.js 16.4, React 19.3, TypeScript 7 og
+Tailwind CSS 4.3. Kør `nvm use`, installér pnpm-versionen fra `package.json`,
+og kør `pnpm install --frozen-lockfile` efterfulgt af `pnpm run dev`.
+pnpm bruger den låste Node 26-runtime til projektscripts, også hvis
+værtsmaskinen starter pnpm med en anden Node-version.
+
+Kør `pnpm run lint`, `pnpm run typecheck`, `pnpm test` og `pnpm run build` før
+en pull request. Typecheck genererer Next.js-rutetyper. Vitest kører almindelige
+tests i Node og komponenttests med browser-DOM i jsdom. Browser- og
+tidszoneundtagelser står i `vitest.config.ts`. Docker-buildet kræver desuden
+`pnpm run typecheck:app`, som tjekker appen og de genererede rutetyper.
+Locale-scannerens fixtures bruger sidernes fulde importgraf og scanner kun
+den ændrede fil. CLI-testene kører den fulde scanning på arbejdsområdet og på
+en midlertidig kopi med en indsat lækage.
+
+## Fejlrapportering
+
+Produktionsbuilds sender JavaScript-fejl til fejlspor. De bruger projekt 22 som
+standard. Sæt build-variablen eller Docker-argumentet
+`NEXT_PUBLIC_FEJLSPOR_DSN=""` for at slå rapportering fra, eller giv det et
+testprojekts DSN ved lokal afprøvning. Udvikling, Vitest og CI-builds har
+rapportering slået fra.
+
+Giv `NEXT_PUBLIC_FEJLSPOR_RELEASE` commitens git-SHA ved build for at knytte fejl
+fra både browser og server til en udgivelse. Serveren kan også læse
+`FEJLSPOR_RELEASE` ved kørsel. Fejlhændelser indeholder fejltype, tekniske
+stackframes, sidesti og sprog. Fejlbeskrivelsen er fast, så fritekst fra
+undtagelser og afviste promises ikke kan sende beregningsdata videre.
+Cachede V8-stacks udelades, når deres overskrift afviger fra fejlens aktuelle
+navn og besked.
+Sidestien kommer fra en publiceret side eller en rutedefinition. Query,
+fragment, cookies, request-body og traces indsamles ikke. Browseren sender højst
+ti forskellige fejl pr. sidesti ved navigation, også ved tilbage og frem.
+Serveren sender fejl asynkront, så et forsinket svar fra fejlspor ikke
+forsinker brugerens fejlsvar.
+
+Browseren bruger `fetch` med `keepalive` og uden cookies. Ved lukning kan
+`NEXT_PUBLIC_FEJLSPOR_COOKIE_FREE_INGEST=1` aktivere `sendBeacon` for ventende
+events, hvis ingest-værten med sikkerhed er cookiefri.
+
 ## Låneplan (annuitetslån og forbrugslån)
 
 `src/components/LaaneplanBeregner.tsx` er den fælles låneberegner på
@@ -35,8 +77,10 @@ statistik pr. sub-id står i [docs/affiliate-subid.md](docs/affiliate-subid.md).
 Annoncer er slået fra som standard. Ved build tænder
 `NEXT_PUBLIC_ADSENSE_ENABLED=1` eller `true` for den manuelle annonceenhed,
 hvis `NEXT_PUBLIC_ADSENSE_SLOT_RESULT` indeholder dens numeriske slot-id.
-Sæt flaget til `0` og byg igen for at slå annoncerne fra. Brugere kan ændre
-deres gemte valg under Cookieindstillinger i footeren.
+Det danske samtykkebanner og Cookieindstillinger i sidefoden vises kun, når
+både flaget og det numeriske slot-id er sat. Brugere kan ændre deres gemte valg
+under Cookieindstillinger. Sæt flaget til `0` og byg igen for at slå annoncerne
+fra og skjule banneret og linket.
 
 Se [.env.example](.env.example) og [annonceopsætningen](docs/annoncer.md)
 for placering, samtykke og Docker-build.
@@ -100,6 +144,15 @@ direkte svar øverst (kun minberegner.dk; beraknare.se er urørt):
 - `/dato`: titel dækker "dage mellem to datoer"; sæsonlinket til 1. december står i brødteksten.
 - `/ugenummer`: titel "Hvilken uge er vi i?" og dagens ugenummer øverst (regnet pr. kald).
 - `/boligstoette` ("uden login") og `/promille` ("promille beregner"): kun titel/beskrivelse.
-- `/dage-til/1-advent`: titel med år, ugedag og dato (`buildDageTilMetadata`).
+- `/dage-til/1-advent`: fik oprindeligt en titel med år, ugedag og dato. Se CTR-opdateringen nedenfor.
 
 Tests: `src/lib/gsc-titler.test.ts`, `src/app/ugenummer/page.test.tsx`, `src/app/tidszone/page.test.tsx`.
+
+## Danske CTR-titler (28/11-2026)
+
+20 prioriterede beregnersider har nye sidetitler og metabeskrivelser. Titlerne
+på `/dage-til/*` ligger fast, mens nedtællingen opdateres på siden. Satsåret i
+beregnermetadata styres via `AKTIVT_AAR` i `src/lib/aktivt-aar.ts`. Skift først
+året, når beregnerne har satserne for det nye år.
+
+[Se titelændringer og måleplan for Search Console](docs/audit-2026-11/ctr-titler.md).

@@ -44,9 +44,9 @@ describe("buildPageMetadata", () => {
   test.each([
     {
       locale: "da" as const,
-      title: "Procentberegner: 10 % af 1.600 kr. = 160 kr.",
+      title: "Procentberegner: beregn procent, rabat og stigning",
       description:
-        "Hvad er 10 % af et tal, og hvor stor er rabatten i procent? Se regnestykket bag svaret: 9.000 kr. → 7.875 kr. = 12,5 %. Beregn også stigning og fald.",
+        "Find procent af et tal, beregn rabatten fra en før- og efterpris, eller se, hvor meget et beløb er steget eller faldet i procent.",
     },
     {
       locale: "se" as const,
@@ -54,7 +54,7 @@ describe("buildPageMetadata", () => {
       description:
         "Beräkna procent av ett tal, rabattprocent och procentuell ändring mellan två tal. T. ex. rabatten på 1125 kr ned från 9000 kr.",
     },
-  ])("builds answer-first percentage metadata for $locale", ({ locale, title, description }) => {
+  ])("builds localized percentage metadata for $locale", ({ locale, title, description }) => {
     const metadata = buildPageMetadata("procent", getDomainConfigByLocale(locale));
 
     expect(metadata).toMatchObject({
@@ -68,8 +68,8 @@ describe("buildPageMetadata", () => {
     {
       slug: "tidsberegner" as const,
       locale: "da" as const,
-      title: "Tidsberegner: 08:30 til 16:45 = 8 t 15 min. Mellem datoer",
-      description: "Beregn tid mellem to klokkeslæt eller to datoer. 08:30 til 16:45 er 8 timer og 15 minutter. Se dage, arbejdsdage, sekunder og decimaltimer.",
+      title: "Tidsberegner: timer og minutter mellem to klokkeslæt",
+      description: "Beregn tid mellem to klokkeslæt eller datoer. Træk en pause fra, og se resultatet i timer og minutter eller som decimaltimer til din timeseddel.",
     },
     {
       slug: "tidsberegner" as const,
@@ -80,8 +80,8 @@ describe("buildPageMetadata", () => {
     {
       slug: "moms" as const,
       locale: "da" as const,
-      title: "Momsberegner: 1.000 kr. ekskl. moms + 25 % = 1.250 kr.",
-      description: "Beregn dansk moms på 25 %. Læg moms til 1.000 kr. og få 1.250 kr. Træk også moms fra en pris inkl. moms, eller find momsandelen.",
+      title: "Momsberegner: læg moms til, eller træk den fra",
+      description: "Regn mellem priser med og uden dansk moms. Indtast et beløb, og se, hvor meget momsen udgør i kroner.",
     },
     {
       slug: "moms" as const,
@@ -89,7 +89,7 @@ describe("buildPageMetadata", () => {
       title: "Momskalkylator: 1 000 kr. exkl. moms + 25 % = 1 250 kr.",
       description: "Beräkna svensk moms på 25 %, 12 % eller 6 %. Lägg till 1 000 kr. och få 1 250 kr. Dra av moms eller hitta momsandelen.",
     },
-  ])("builds answer-first metadata for $slug in $locale", ({ slug, locale, title, description }) => {
+  ])("builds localized metadata for $slug in $locale", ({ slug, locale, title, description }) => {
     const metadata = buildPageMetadata(slug, getDomainConfigByLocale(locale));
 
     expect(metadata).toMatchObject({

@@ -10,6 +10,8 @@ Independent review of minberegner.dk on 28/11-2026, used as the shared brief for
 | `claude-satser.md` | Claude Opus | every year-dependent rate, official 2027 values with sources |
 | `agy-satser.md` | AGY (Gemini 4) | same brief, independent cross-check |
 | `seo.md` | Claude Sonnet + OpenSEO/GSC | CTR quick wins, new calculators, 2027 seasonality |
+| `ctr-titler.md` | Implementation | Danish title inventory and 14- and 28-day GSC measurement plan |
+| `tech-radar.md` | Technology audit | CI, rendering and framework measurements |
 
 Where the two rate reports disagree, the official source decides. Never pick a number because one report says so.
 
@@ -36,3 +38,20 @@ Where the two rate reports disagree, the official source decides. Never pick a n
    - new pages
    - trust/affiliate cleanup (/om, privacy, badges)
 3. **AdSense:** the consent solution, then ad slots in the new layout.
+
+## SEO and mobile hotfixes
+
+Danish crawler rules allow Next.js rendering assets. The chat widget's Danish
+synonyms now work in the existing homepage search. Exact synonym matches
+appear before partial matches.
+
+Danish cookie settings, the consent banner and the AdSense sections in the
+policies require both an enabled AdSense flag and a numeric result slot ID.
+The policies explain how to withdraw consent when ads are enabled.
+
+The SU form and default estimate are available in the server HTML. The time
+calculator formats Danish seconds with an explicit locale, and the percentage
+page places its embedded calculator outside the paragraph. Danish headings and
+the mobile header can wrap when text is enlarged. The Danish mobile menu opens
+below the header, and the Danish root font size follows the browser's text
+preference.

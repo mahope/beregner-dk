@@ -384,7 +384,7 @@ export default function FeriepengeGuidePage() {
 
       <NaesteSkridt
         href="/dato"
-        handling="Tæll dagene til din ferie"
+        handling="Tæl dagene til din ferie"
         beskrivelse="Find datoen for din ferie, og se hvor mange dage der er til den."
         sekundaer={{
           href: "/feriepenge",

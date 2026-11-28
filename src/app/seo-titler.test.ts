@@ -13,7 +13,7 @@
  *
  * Danske slugs på svenske sider dømmes i `lib/locale-slugs.test.ts`.
  */
-import { describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 import { getAllCategorySlugs } from "@/lib/categories";
 import { getDageTilPrefix, getDageTilSlugs } from "@/lib/dage-til";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
@@ -208,4 +208,33 @@ describe.each(["se"] as const)("beskrivelser på målsiderne, %s", (locale) => {
     expect(uden, "sider uden beskrivelse").toEqual([]);
     expect(forkerte, "beskrivelser uden for 140-155 tegn").toEqual([]);
   }, 60000);
+});
+
+const CTR_SIDER = [
+  "/dato", "/tidsberegner", "/procent", "/afstand-mellem-adresser", "/valuta",
+  "/barselsdagpenge", "/rentefradrag", "/su", "/kvadratmeter", "/bmi", "/boligstoette",
+  "/termin", "/studielaan", "/loen-efter-skat", "/loen-konverter", "/befordringsfradrag",
+  "/moms", "/boernepenge", "/dagpenge", "/pension",
+];
+
+describe("danske CTR-sider", () => {
+  let sider: Map<string, Side>;
+
+  beforeAll(async () => {
+    sider = new Map((await samlSider("da")).map((side) => [side.rute, side]));
+  }, 60000);
+
+  test("har korte titler og beskrivelser", () => {
+    for (const rute of CTR_SIDER) {
+      const side = sider.get(rute);
+      expect(side?.titel.length, rute).toBeLessThan(60);
+      expect(side?.beskrivelse?.length, rute).toBeLessThan(155);
+    }
+  });
+
+  test("værktøjstitler indeholder ingen eksempelresultater", () => {
+    for (const rute of ["/procent", "/bmi", "/kvadratmeter", "/dato", "/tidsberegner"]) {
+      expect(sider.get(rute)?.titel, rute).toMatch(/^[^0-9=]+$/);
+    }
+  });
 });

@@ -133,7 +133,7 @@ export default function BarselGuidePage() {
             Det svarer til {maxHourlyRate} kr. pr. time ved {BARSEL_2026.fullTimeHours} timer. Hvis din timeløn er lavere, udbetales din normale timeløn for de timer, du holder orlov.
           </p>
           <p className="mt-3">
-            <Link href="/barselsdagpenge" className="font-medium text-blue-700 underline dark:text-blue-300">Beregn din barselsdagpenge</Link>
+            <Link href="/barselsdagpenge" className="font-medium text-blue-700 underline dark:text-blue-300">Beregn dine barselsdagpenge</Link>
           </p>
         </div>
 
@@ -386,7 +386,7 @@ export default function BarselGuidePage() {
 
       <NaesteSkridt
         href="/barselsdagpenge"
-        handling="Beregn din barselsdagpenge"
+        handling="Beregn dine barselsdagpenge"
         beskrivelse="Se dagpengen for hver uge ud fra din timeløn og dine orlovsuger. Beregningen er et estimat, og Udbetaling Danmark træffer den endelige afgørelse."
         sekundaer={{
           href: "/barselsplanlaegger",
