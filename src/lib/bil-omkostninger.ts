@@ -53,6 +53,9 @@ export interface BilDriftsomkostninger {
  * HTTP 500). Derfor står der kun, hvad beregneren faktisk regner med, og
  * teksten siger det samme. Se ❓ i `IMPLEMENTATION_PLAN.md`.
  */
+// TODO(usikker): elbiler betaler CO2-ejerafgift efter laveste sats. Sekundære
+// kilder (FDM, mobilsiden.dk) skriver 460 kr. pr. halvår i 2026, men motorst.dk
+// kunne ikke læses 28/11-2026, så `DRIFT.da.vaegt.el` står stadig til 0.
 export const BIL_ESTIMATER = {
   daekHoldelighedKm: { fra: 30000, til: 50000 },
   vaegtafgiftEl: 0,

@@ -178,12 +178,12 @@ export default function BiloekonomiPage() {
           Når du køber en ny bil i Danmark, skal du betale registreringsafgift. Den er progressiv, hvilket betyder at jo dyrere bilen er, jo højere er afgiftsprocenten. I 2026 er satserne <strong>(vejledende, baseret på gældende lovgivning)</strong>:
         </p>
         <ul>
-          <li><strong>0 %</strong> af de første ca. 71.500 kr af bilens værdi (bundfradrag)</li>
-          <li><strong>Ca. 20 %</strong> af værdien fra ca. 71.500 kr til ca. 221.200 kr</li>
-          <li><strong>Ca. 150 %</strong> af værdien over ca. 221.200 kr</li>
+          <li><strong>25 %</strong> af de første 76.400 kr af den afgiftspligtige værdi</li>
+          <li><strong>85 %</strong> af værdien fra 76.400 kr til 237.400 kr</li>
+          <li><strong>150 %</strong> af værdien over 237.400 kr</li>
         </ul>
         <p>
-          Det betyder, at en bil til 300.000 kr har en registreringsafgift på cirka 140.000-170.000 kr afhængigt af brændstoftype og energieffektivitet. Elbiler og brændstoføkonomiske biler har gunstigere afgiftsberegning.
+          Oveni kommer et CO2-tillæg, og der trækkes et bundfradrag fra. Den afgiftspligtige værdi er bilens pris uden registreringsafgift, så en bil med en værdi på 300.000 kr får en afgift på ca. 250.000 kr før CO2-tillæg og bundfradrag (kilde: Skatteministeriet, regnemetode ved afgiftsændringer for personbiler). Elbiler og brændstoføkonomiske biler har gunstigere afgiftsberegning.
         </p>
         <p>
           <em>Kilde: skat.dk — registreringsafgift (satser kan ændre sig ved finanslov).</em>

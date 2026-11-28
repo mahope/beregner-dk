@@ -117,11 +117,11 @@ const hoejesteKommuneskat = KOMMUNER.reduce((hoejeste, k) =>
   k.kommuneskat > hoejeste.kommuneskat ? k : hoejeste
 );
 
-/** «fra ca. 22,5 % (Rundersdal)» — samme sætning hver gang siden skriver den. */
+/** «ca. 23,4 % (København)» — samme sætning hver gang siden skriver den. */
 export const KOMMUNESKAT_LAVESTE =
   `ca. ${formatBelob(lavsteKommuneskat.kommuneskat, DA, 1)} % (${lavsteKommuneskat.navn})`;
 
-/** «til 27,8 % (Langeland)» */
+/** Fx «26,3 % (Brønderslev)»: den første af de kommuner, der har den højeste sats. */
 export const KOMMUNESKAT_HOEJESTE =
   `${formatBelob(hoejesteKommuneskat.kommuneskat, DA, 1)} % (${hoejesteKommuneskat.navn})`;
 

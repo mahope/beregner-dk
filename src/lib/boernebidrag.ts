@@ -167,6 +167,11 @@ export function niveauForIndomst(aarligIndomst: number, antalBorn: number): Bind
  * 1.483 kr.; er bidraget aftalt i stedet, er fradraget beløbet minus tillægget
  * på 192 kr. Begge regler er dækket af én formel, fordi normalbidraget minus
  * tillægget netop er grundbeløbet.
+ *
+ * TODO(usikker): AGY-rapporten mener, at hele et forhøjet bidrag minus
+ * tillægget kan trækkes fra (LL § 10), mens andre kilder siger, at fradraget
+ * højst er grundbeløbet. skat.dk's side kunne ikke læses maskinelt 28/11-2026,
+ * så loftet ved grundbeløbet er bevaret uændret.
  */
 export function skattefradragFor(bidragMaaned: number): number {
   const fradrag = Math.min(bidragMaaned - SKATTEFRADRAG_TILLAEGSFRADRAG_MAANED, SKATTEFRADRAG_NORMALBIDRAG_MAANED);
