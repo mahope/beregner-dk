@@ -23,8 +23,11 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run ${{ matrix.check }}
-        continue-on-error: ${{ matrix.check == 'lint' }}
+      # Forgejo only accepts a literal bool in step continue-on-error, so lint stays
+      # non-blocking through the shell instead.
+      - run: pnpm run "$CHECK" || test "$CHECK" = lint
+        env:
+          CHECK: ${{ matrix.check }}
 
   compile:
     runs-on: ubuntu-latest
