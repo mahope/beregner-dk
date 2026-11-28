@@ -1,113 +1,215 @@
 @import "tailwindcss";
 
-/* Dark mode via class */
+/* Dark mode via class (set before first paint by the inline script in layout.tsx) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Font configuration */
-:root {
-  --font-inter: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, sans-serif;
+/* ==========================================================================
+   MinBeregner design tokens (see docs/design-system.md)
 
-  /* Design System — Color Palette */
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-primary-light: #dbeafe;
-  --color-primary-text: #1e40af;
+   Identity: a quiet petrol ink on cool paper, with the result as the one loud
+   element. Every colour a component uses is a token below; light values live
+   in @theme, dark values are swapped in under .dark.
+   ========================================================================== */
+@theme {
+  /* Type: the platform's own UI font. No web font request at all. */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
 
-  --color-surface: #ffffff;
-  --color-surface-elevated: #f9fafb;
-  --color-background: #f9fafb;
+  /* Petrol scale. Overrides Tailwind's blue and indigo so every legacy
+     `text-blue-600`/`bg-blue-50` on unmigrated pages inherits the new
+     identity without touching those files. */
+  --color-petrol-50: #eef6f6;
+  --color-petrol-100: #d5ebeb;
+  --color-petrol-200: #aed6d6;
+  --color-petrol-300: #7cbabb;
+  --color-petrol-400: #4a9a9c;
+  --color-petrol-500: #2a7e81;
+  --color-petrol-600: #13666a;
+  --color-petrol-700: #0e5357;
+  --color-petrol-800: #0c4245;
+  --color-petrol-900: #0a3437;
+  --color-petrol-950: #062123;
 
-  --color-text: #111827;
-  --color-text-secondary: #4b5563;
-  --color-text-muted: #9ca3af;
+  --color-blue-50: #eef6f6;
+  --color-blue-100: #d5ebeb;
+  --color-blue-200: #aed6d6;
+  --color-blue-300: #7cbabb;
+  --color-blue-400: #4a9a9c;
+  --color-blue-500: #2a7e81;
+  --color-blue-600: #13666a;
+  --color-blue-700: #0e5357;
+  --color-blue-800: #0c4245;
+  --color-blue-900: #0a3437;
+  --color-blue-950: #062123;
+  --color-indigo-50: #eef6f6;
+  --color-indigo-100: #d5ebeb;
+  --color-indigo-200: #aed6d6;
+  --color-indigo-300: #7cbabb;
+  --color-indigo-400: #4a9a9c;
+  --color-indigo-500: #2a7e81;
+  --color-indigo-600: #13666a;
+  --color-indigo-700: #0e5357;
+  --color-indigo-800: #0c4245;
+  --color-indigo-900: #0a3437;
+  --color-indigo-950: #062123;
 
-  --color-border: #e5e7eb;
-  --color-border-hover: #d1d5db;
+  /* Cool neutral scale (slightly toward petrol). Overrides Tailwind's gray. */
+  --color-gray-50: #f5f7f7;
+  --color-gray-100: #ebefef;
+  --color-gray-200: #d9e0df;
+  --color-gray-300: #bdc7c6;
+  --color-gray-400: #8e9c9a;
+  --color-gray-500: #61706e;
+  --color-gray-600: #4d5b59;
+  --color-gray-700: #3a4645;
+  --color-gray-800: #252f2e;
+  --color-gray-900: #172020;
+  --color-gray-950: #0d1414;
 
-  --color-success: #22c55e;
-  --color-success-light: #f0fdf4;
-  --color-success-text: #15803d;
+  /* Semantic tokens (light). Use these in new components. */
+  --color-canvas: #f5f7f7;          /* page background */
+  --color-surface: #ffffff;         /* panels, inputs */
+  --color-surface-2: #ebefef;       /* sunken: table heads, segmented track */
+  --color-ink: #172020;             /* headings, values: 16.6:1 on surface */
+  --color-ink-2: #3a4645;           /* body copy: 9.8:1 */
+  --color-ink-3: #5a6866;           /* help text, captions: 5.8:1 */
+  --color-line: #d9e0df;            /* dividers, card borders (decorative) */
+  --color-line-strong: #808f8d;     /* input borders: 3.4:1 (WCAG 1.4.11) */
+  --color-accent: #13666a;          /* primary actions, links: 6.7:1 */
+  --color-accent-hover: #0e5357;
+  --color-accent-soft: #e3f0f0;     /* selected states, result panel tint */
+  --color-accent-ink: #0c4245;      /* text on accent-soft */
+  --color-on-accent: #ffffff;       /* text on accent */
+  --color-focus: #13666a;
+  --color-good: #1c6e41;
+  --color-good-soft: #e6f3ea;
+  --color-warn: #845400;
+  --color-warn-soft: #fbf0d9;
+  --color-bad: #b3261e;
+  --color-bad-soft: #fbe9e7;
 
-  --color-warning: #f59e0b;
-  --color-warning-light: #fffbeb;
-  --color-warning-text: #b45309;
+  /* Legacy aliases (globals.css prose, Card, design-system page). */
+  --color-primary: var(--color-accent);
+  --color-primary-hover: var(--color-accent-hover);
+  --color-primary-light: var(--color-accent-soft);
+  --color-primary-text: var(--color-accent-ink);
+  --color-surface-elevated: var(--color-surface-2);
+  --color-background: var(--color-canvas);
+  --color-text: var(--color-ink);
+  --color-text-secondary: var(--color-ink-2);
+  --color-text-muted: var(--color-ink-3);
+  --color-border: var(--color-line);
+  --color-border-hover: var(--color-line-strong);
 
-  --color-error: #ef4444;
-  --color-error-light: #fef2f2;
-  --color-error-text: #b91c1c;
+  /* Radius: small for controls, larger for panels. A child never rounds more
+     than its parent. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
 
-  --color-info: #3b82f6;
-  --color-info-light: #eff6ff;
-  --color-info-text: #1e40af;
-
-  /* Spacing & Radius */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
+  /* Shadows: only two, used sparingly. Borders carry most structure. */
+  --shadow-raised: 0 1px 2px rgb(13 20 20 / 0.06), 0 6px 16px -4px rgb(13 20 20 / 0.08);
+  --shadow-overlay: 0 4px 8px rgb(13 20 20 / 0.08), 0 16px 40px -8px rgb(13 20 20 / 0.18);
 }
 
 .dark {
-  --color-primary: #60a5fa;
-  --color-primary-hover: #93c5fd;
-  --color-primary-light: rgba(37, 99, 235, 0.2);
-  --color-primary-text: #93c5fd;
-
-  --color-surface: #1f2937;
-  --color-surface-elevated: #374151;
-  --color-background: #030712;
-
-  --color-text: #f9fafb;
-  --color-text-secondary: #d1d5db;
-  --color-text-muted: #9ca3af; /* Upgraded from #6b7280 for better contrast */
-
-  --color-border: #374151;
-  --color-border-hover: #4b5563;
-
-  --color-success: #4ade80;
-  --color-success-light: rgba(34, 197, 94, 0.15);
-  --color-success-text: #86efac;
-
-  --color-warning: #fbbf24;
-  --color-warning-light: rgba(245, 158, 11, 0.15);
-  --color-warning-text: #fcd34d;
-
-  --color-error: #f87171;
-  --color-error-light: rgba(239, 68, 68, 0.15);
-  --color-error-text: #fca5a5;
-
-  --color-info: #60a5fa;
-  --color-info-light: rgba(59, 130, 246, 0.15);
-  --color-info-text: #93c5fd;
+  color-scheme: dark;
+  --color-canvas: #0d1414;
+  --color-surface: #162020;
+  --color-surface-2: #1f2b2a;
+  --color-ink: #edf2f1;             /* 14.7:1 on surface */
+  --color-ink-2: #c3cecc;           /* 10.3:1 */
+  --color-ink-3: #9aa8a6;           /* 6.8:1 */
+  --color-line: #2c3a39;
+  --color-line-strong: #6c7d7b;     /* 3.9:1 on surface */
+  --color-accent: #5cc0bd;          /* 7.7:1 on surface */
+  --color-accent-hover: #86d3d0;
+  --color-accent-soft: #143534;
+  --color-accent-ink: #b9e6e4;
+  --color-on-accent: #062123;
+  --color-focus: #86d3d0;
+  --color-good: #6fd19a;
+  --color-good-soft: #13301f;
+  --color-warn: #f0bd57;
+  --color-warn-soft: #33270d;
+  --color-bad: #ff8f85;
+  --color-bad-soft: #3a1a17;
 }
 
-/* Typography — better readability */
-html {
-  font-size: 17px;
-  scroll-behavior: smooth;
+:root {
+  color-scheme: light;
 }
 
-body {
-  line-height: 1.65;
-  /* Theme-aware base text color so content without an explicit text-color
-     utility (e.g. the SEO prose blocks) stays readable in dark mode. */
-  color: var(--color-text);
-  background-color: var(--color-background);
+/* ==========================================================================
+   Base
+   ========================================================================== */
+@layer base {
+  /* Tailwind v4 defaults border-color to currentColor, which painted black
+     lines wherever a component wrote `border` without a colour. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-line);
+  }
+
+  /* 106.25 % = 17 px at the browser default, but follows the reader's own
+     font-size setting (a px value ignored it). */
+  html {
+    font-size: 106.25%;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    line-height: 1.6;
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-ink);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  /* Long Danish compounds ("Kvadratmeterberegner") must break, not clip. */
+  h1 {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  p,
+  li,
+  dd,
+  blockquote {
+    max-width: 70ch;
+  }
+
+  input,
+  select,
+  textarea {
+    color: inherit;
+  }
+
+  ::placeholder {
+    color: var(--color-ink-3);
+    opacity: 1;
+  }
+
+  [id] {
+    scroll-margin-top: 5rem;
+  }
 }
 
-/* Optimal reading width for prose text */
-p, li, dd, blockquote {
-  max-width: 70ch;
-}
-
-/* Headings tighter line-height */
-h1, h2, h3, h4, h5, h6 {
-  line-height: 1.25;
-}
-
-/* Mobile touch target minimum — 44×44px per WCAG 2.5.5 */
+/* Mobile touch target minimum: 44×44 px (WCAG 2.5.5, beyond 2.5.8's 24 px) */
 @media (pointer: coarse) {
   button,
   [role="button"],
@@ -119,50 +221,58 @@ h1, h2, h3, h4, h5, h6 {
   input[type="number"],
   input[type="text"],
   input[type="email"],
-  input[type="search"] {
+  input[type="search"],
+  input[type="date"],
+  input[type="time"] {
     min-height: 44px;
   }
 }
 
-/* Better focus styles */
+/* Focus: always visible, always the focus token, 3:1 against both themes. */
 *:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-/* Custom scrollbar */
+/* ==========================================================================
+   Legacy dark-mode repair (unmigrated pages only; delete per page as it moves
+   to the shell). Many old templates set a light-mode text or background
+   colour with no `dark:` partner, which left dark headings on a dark page and
+   white cards in dark mode. These rules only touch elements whose class list
+   has no dark variant of the same property.
+   ========================================================================== */
+.dark :is(.text-gray-900, .text-gray-800, .text-black):not([class*="dark:text-"]) {
+  color: var(--color-ink);
+}
+.dark :is(.text-gray-700, .text-gray-600):not([class*="dark:text-"]) {
+  color: var(--color-ink-2);
+}
+.dark .text-gray-500:not([class*="dark:text-"]) {
+  color: var(--color-ink-3);
+}
+.dark :is(.bg-white, .bg-gray-50):not([class*="dark:bg-"]) {
+  background-color: var(--color-surface);
+}
+.dark :is(.bg-blue-50, .bg-blue-100):not([class*="dark:bg-"]) {
+  background-color: var(--color-accent-soft);
+}
+
+/* Scrollbars follow the theme */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--color-surface-2);
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
+  background: var(--color-line-strong);
   border-radius: 4px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #a1a1a1;
-}
-
-/* Dark mode scrollbar */
-.dark ::-webkit-scrollbar-track {
-  background: #1f2937;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: #4b5563;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #6b7280;
-}
-
-/* Animations — subtle micro-interactions */
+/* ==========================================================================
+   Motion. Only reaction to user action; all of it off for reduced motion.
+   ========================================================================== */
 @keyframes fade-in-up {
   from {
     opacity: 0;
@@ -175,30 +285,163 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .animate-fade-in {
-  animation: fade-in-up 0.4s ease-out both;
+  animation: fade-in-up 0.3s ease-out both;
 }
 
-/* Staggered children animation */
+/* Kept for unmigrated pages; no longer staggered. */
 .animate-stagger > * {
-  animation: fade-in-up 0.4s ease-out both;
+  animation: none;
 }
-.animate-stagger > *:nth-child(1) { animation-delay: 0ms; }
-.animate-stagger > *:nth-child(2) { animation-delay: 60ms; }
-.animate-stagger > *:nth-child(3) { animation-delay: 120ms; }
-.animate-stagger > *:nth-child(4) { animation-delay: 180ms; }
-.animate-stagger > *:nth-child(5) { animation-delay: 240ms; }
-.animate-stagger > *:nth-child(6) { animation-delay: 300ms; }
 
-/* Card hover lift effect */
 .hover-lift {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.15s ease;
 }
-.hover-lift:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
-.dark .hover-lift:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+
+/* ==========================================================================
+   Components that are easier in CSS than in utilities
+   ========================================================================== */
+
+/* Result total: the double rule under a sum, as in a ledger. The one loud
+   element on every calculator page. */
+.mb-total {
+  border-bottom: 4px double var(--color-accent);
+  padding-bottom: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* <details> used for long page content. The summary holds a real heading so
+   the outline survives; the marker is ours. */
+.mb-details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.mb-details > summary::-webkit-details-marker {
+  display: none;
+}
+.mb-details > summary .mb-chevron {
+  transition: transform 0.15s ease;
+}
+.mb-details[open] > summary .mb-chevron {
+  transform: rotate(180deg);
+}
+
+/* Responsive table: scroll container with edge shadows that show there is
+   more to scroll (background-attachment trick, no JS). */
+.mb-scroll-x {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  background:
+    linear-gradient(to right, var(--color-surface) 30%, transparent) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-surface) 30%, transparent) right / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(13 20 20 / 0.18), transparent) left / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(13 20 20 / 0.18), transparent) right / 0.75rem 100% no-repeat scroll;
+}
+.dark .mb-scroll-x {
+  background:
+    linear-gradient(to right, var(--color-surface) 30%, transparent) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-surface) 30%, transparent) right / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.6), transparent) left / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.6), transparent) right / 0.75rem 100% no-repeat scroll;
+}
+
+/* Stacked table: below 480 px each row becomes a small card; the column name
+   comes from data-label on the cell. */
+@media (max-width: 479px) {
+  .mb-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .mb-stack,
+  .mb-stack tbody,
+  .mb-stack tr,
+  .mb-stack td,
+  .mb-stack th[scope="row"] {
+    display: block;
+    width: 100%;
+  }
+  .mb-stack tr {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .mb-stack td,
+  .mb-stack th[scope="row"] {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border: 0 !important;
+    padding: 0.25rem 0 !important;
+    text-align: right;
+  }
+  .mb-stack td::before {
+    content: attr(data-label);
+    color: var(--color-ink-3);
+    text-align: left;
+  }
+  .mb-stack th[scope="row"] {
+    text-align: left;
+    font-weight: 600;
+  }
+}
+
+/* Range input with a large, 44 px-friendly thumb */
+.mb-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+.mb-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--color-accent) var(--mb-range-fill, 50%), var(--color-surface-2) var(--mb-range-fill, 50%));
+}
+.mb-range::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-surface-2);
+}
+.mb-range::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-accent);
+}
+.mb-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 2px solid var(--color-accent);
+  box-shadow: var(--shadow-raised);
+}
+.mb-range::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 2px solid var(--color-accent);
 }
 
 /* Prose typography.
@@ -326,7 +569,8 @@ h1, h2, h3, h4, h5, h6 {
   .prose :where(table):not(:where(.not-prose *)) {
     display: block;
     overflow-x: auto;
-    white-space: nowrap;
+    white-space: normal;
+    max-width: 100%;
     -webkit-overflow-scrolling: touch;
   }
 }

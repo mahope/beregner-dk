@@ -69,7 +69,7 @@ describe("BMIBeregner", () => {
   test("viser norske labels på beregner.no", () => {
     renderBMI("no");
 
-    expect(screen.getByLabelText("Vekt (kg)")).toHaveValue(75);
+    expect(screen.getByLabelText("Vekt (kg)")).toHaveValue("75");
     expect(screen.getByText(/BMI for voksne \(18\+\)/)).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Velg måleenhet" })).toBeInTheDocument();
     expect(screen.queryByText("Vægt (kg)")).not.toBeInTheDocument();
@@ -78,7 +78,7 @@ describe("BMIBeregner", () => {
   test("viser svenska labels på beraknare.se", () => {
     renderBMI("se");
 
-    expect(screen.getByLabelText("Vikt (kg)")).toHaveValue(75);
+    expect(screen.getByLabelText("Vikt (kg)")).toHaveValue("75");
     expect(screen.getByText(/BMI för vuxna \(18\+\)/)).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Välj måtenhet" })).toBeInTheDocument();
     expect(screen.queryByText("Vægt (kg)")).not.toBeInTheDocument();
@@ -110,8 +110,8 @@ describe("BMIBeregner", () => {
     const { container } = renderBMI();
 
     await waitFor(() => {
-      expect(screen.getByLabelText("Vægt (kg)")).toHaveValue(45);
-      expect(screen.getByLabelText("Højde (cm)")).toHaveValue(140);
+      expect(screen.getByLabelText("Vægt (kg)")).toHaveValue("45");
+      expect(screen.getByLabelText("Højde (cm)")).toHaveValue("140");
     });
     expect(screen.getByRole("alert")).toHaveTextContent("Delelinken indeholder en alder under 18");
     expect(container.querySelector(".text-5xl")).not.toBeInTheDocument();
@@ -134,14 +134,14 @@ describe("BMIBeregner", () => {
     const { container } = renderBMI();
 
     await waitFor(() => {
-      expect(screen.getByLabelText("Vægt (kg)")).toHaveValue(80);
-      expect(screen.getByLabelText("Højde (cm)")).toHaveValue(180);
+      expect(screen.getByLabelText("Vægt (kg)")).toHaveValue("80");
+      expect(screen.getByLabelText("Højde (cm)")).toHaveValue("180");
     });
     expect(container.querySelector(".text-5xl")?.textContent).toBe("24,7");
     // Det kodede delelink indeholder `alder: 30`. Før `ceo/bmi-alder` var der intet
     // felt at vise den i, så den blev silently tabt; nu indlæses den i feltet.
     await waitFor(() => {
-      expect(screen.getByLabelText(/Alder/)).toHaveValue(30);
+      expect(screen.getByLabelText(/Alder/)).toHaveValue("30");
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Del beregning" }));
@@ -157,8 +157,8 @@ describe("BMIBeregner", () => {
     const firstRender = renderBMI();
 
     fireEvent.click(screen.getByRole("button", { name: "lbs / inches" }));
-    expect(screen.getByLabelText("Vægt (lbs)")).toHaveValue(165.35);
-    expect(screen.getByLabelText("Højde (inches)")).toHaveValue(68.9);
+    expect(screen.getByLabelText("Vægt (lbs)")).toHaveValue("165,35");
+    expect(screen.getByLabelText("Højde (inches)")).toHaveValue("68,9");
 
     fireEvent.click(screen.getByRole("button", { name: "Del beregning" }));
     const shareUrl = screen.getByLabelText("Link til beregning").getAttribute("value") ?? "";
@@ -169,8 +169,8 @@ describe("BMIBeregner", () => {
     const { container } = renderBMI();
 
     await waitFor(() => {
-      expect(screen.getByLabelText("Vægt (lbs)")).toHaveValue(165.35);
-      expect(screen.getByLabelText("Højde (inches)")).toHaveValue(68.9);
+      expect(screen.getByLabelText("Vægt (lbs)")).toHaveValue("165,35");
+      expect(screen.getByLabelText("Højde (inches)")).toHaveValue("68,9");
     });
     expect(container.querySelector(".text-5xl")?.textContent).toBe("24,5");
   });
@@ -185,13 +185,13 @@ describe("BMIBeregner", () => {
 
     const imperialWeight = screen.getByLabelText("Vægt (lbs)");
 
-    expect(imperialWeight).toHaveValue(198.42);
+    expect(imperialWeight).toHaveValue("198,42");
 
     fireEvent.focus(imperialWeight);
     fireEvent.click(screen.getByRole("button", { name: "Nulstil" }));
 
-    expect(screen.getByLabelText("Vægt (kg)")).toHaveValue(75);
-    expect(screen.getByLabelText("Højde (cm)")).toHaveValue(175);
+    expect(screen.getByLabelText("Vægt (kg)")).toHaveValue("75");
+    expect(screen.getByLabelText("Højde (cm)")).toHaveValue("175");
     expect(container.querySelector(".text-5xl")?.textContent).toBe("24,5");
   });
 
@@ -203,8 +203,8 @@ describe("BMIBeregner", () => {
     fireEvent.change(screen.getByLabelText("Hoftemål (inches)"), { target: { value: "79" } });
     fireEvent.click(screen.getByRole("button", { name: "kg / cm" }));
 
-    expect(screen.getByLabelText("Taljemål (cm)")).toHaveValue(200.66);
-    expect(screen.getByLabelText("Hoftemål (cm)")).toHaveValue(200.66);
+    expect(screen.getByLabelText("Taljemål (cm)")).toHaveValue("200,66");
+    expect(screen.getByLabelText("Hoftemål (cm)")).toHaveValue("200,66");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(container.querySelector(".text-2xl")?.textContent).toBe("1,00");
   });
@@ -218,13 +218,13 @@ describe("BMIBeregner", () => {
     expect(container.querySelector(".text-2xl")?.textContent).toBe("1,13");
 
     fireEvent.click(screen.getByRole("button", { name: "kg / cm" }));
-    expect(screen.getByLabelText("Taljemål (cm)")).toHaveValue(200.66);
-    expect(screen.getByLabelText("Hoftemål (cm)")).toHaveValue(177.8);
+    expect(screen.getByLabelText("Taljemål (cm)")).toHaveValue("200,66");
+    expect(screen.getByLabelText("Hoftemål (cm)")).toHaveValue("177,8");
     expect(container.querySelector(".text-2xl")?.textContent).toBe("1,13");
 
     fireEvent.click(screen.getByRole("button", { name: "lbs / inches" }));
-    expect(screen.getByLabelText("Taljemål (inches)")).toHaveValue(79);
-    expect(screen.getByLabelText("Hoftemål (inches)")).toHaveValue(70);
+    expect(screen.getByLabelText("Taljemål (inches)")).toHaveValue("79");
+    expect(screen.getByLabelText("Hoftemål (inches)")).toHaveValue("70");
     expect(container.querySelector(".text-2xl")?.textContent).toBe("1,13");
   });
 
@@ -256,8 +256,8 @@ describe("BMIBeregner", () => {
     const imperialHeight = screen.getByLabelText("Højde (inches)") as HTMLInputElement;
 
     expect(firstRender.container.querySelector(".text-5xl")?.textContent).toBe("19,5");
-    expect(imperialWeight).toHaveValue(88.18);
-    expect(imperialHeight).toHaveValue(56.46);
+    expect(imperialWeight).toHaveValue("88,18");
+    expect(imperialHeight).toHaveValue("56,46");
 
     fireEvent.blur(imperialWeight);
     fireEvent.blur(imperialHeight);
@@ -287,8 +287,8 @@ describe("BMIBeregner", () => {
     const secondRender = renderBMI();
 
     await waitFor(() => {
-      expect(screen.getByLabelText("Vægt (lbs)")).toHaveValue(88.18);
-      expect(screen.getByLabelText("Højde (inches)")).toHaveValue(56.46);
+      expect(screen.getByLabelText("Vægt (lbs)")).toHaveValue("88,18");
+      expect(screen.getByLabelText("Højde (inches)")).toHaveValue("56,46");
     });
     expect(
       Number(secondRender.container.querySelector(".text-5xl")?.textContent?.replace(",", ".")),
@@ -305,8 +305,8 @@ describe("BMIBeregner", () => {
     renderBMI();
 
     await waitFor(() => {
-      expect(screen.getByLabelText("Vægt (kg)")).toHaveValue(80.12);
-      expect(screen.getByLabelText("Højde (cm)")).toHaveValue(180.46);
+      expect(screen.getByLabelText("Vægt (kg)")).toHaveValue("80,12");
+      expect(screen.getByLabelText("Højde (cm)")).toHaveValue("180,46");
     });
     expect((screen.getByLabelText("Vægt (kg)") as HTMLInputElement).validity.stepMismatch).toBe(false);
     expect((screen.getByLabelText("Højde (cm)") as HTMLInputElement).validity.stepMismatch).toBe(false);
@@ -322,8 +322,8 @@ describe("BMIBeregner", () => {
     const { container } = renderBMI();
 
     await waitFor(() => {
-      expect(screen.getByLabelText("Vægt (kg)")).toHaveValue(75);
-      expect(screen.getByLabelText("Højde (cm)")).toHaveValue(175);
+      expect(screen.getByLabelText("Vægt (kg)")).toHaveValue("75");
+      expect(screen.getByLabelText("Højde (cm)")).toHaveValue("175");
     });
     expect(screen.getByRole("button", { name: "kg / cm" })).toHaveAttribute("aria-pressed", "true");
     expect(container.querySelector(".text-5xl")?.textContent).toBe("24,5");
@@ -339,8 +339,8 @@ describe("BMIBeregner", () => {
     const { container } = renderBMI();
 
     await waitFor(() => {
-      expect(screen.getByLabelText("Vægt (kg)")).toHaveValue(80);
-      expect(screen.getByLabelText("Højde (cm)")).toHaveValue(180);
+      expect(screen.getByLabelText("Vægt (kg)")).toHaveValue("80");
+      expect(screen.getByLabelText("Højde (cm)")).toHaveValue("180");
     });
     expect(container.querySelector(".text-5xl")?.textContent).toBe("24,7");
   });
@@ -355,8 +355,8 @@ describe("BMIBeregner", () => {
     const { container } = renderBMI();
 
     await waitFor(() => {
-      expect(screen.getByLabelText("Vægt (kg)")).toHaveValue(40);
-      expect(screen.getByLabelText("Højde (cm)")).toHaveValue(180);
+      expect(screen.getByLabelText("Vægt (kg)")).toHaveValue("40");
+      expect(screen.getByLabelText("Højde (cm)")).toHaveValue("180");
     });
     expect(container.querySelector(".text-5xl")?.textContent).toBe("12,3");
   });
@@ -374,8 +374,8 @@ describe("BMIBeregner", () => {
     const { container } = renderBMI();
 
     await waitFor(() => {
-      expect(screen.getByLabelText("Vægt (kg)")).toHaveValue(75);
-      expect(screen.getByLabelText("Højde (cm)")).toHaveValue(175);
+      expect(screen.getByLabelText("Vægt (kg)")).toHaveValue("75");
+      expect(screen.getByLabelText("Højde (cm)")).toHaveValue("175");
     });
     expect(container.querySelector(".text-5xl")?.textContent).toBe("24,5");
   });
@@ -386,8 +386,8 @@ describe("BMIBeregner", () => {
     const { container } = renderBMI();
 
     await waitFor(() => {
-      expect(screen.getByLabelText("Vægt (lbs)")).toHaveValue(165.35);
-      expect(screen.getByLabelText("Højde (inches)")).toHaveValue(68.9);
+      expect(screen.getByLabelText("Vægt (lbs)")).toHaveValue("165,35");
+      expect(screen.getByLabelText("Højde (inches)")).toHaveValue("68,9");
     });
     expect(container.querySelector(".text-5xl")?.textContent).toBe("24,5");
   });
@@ -402,8 +402,8 @@ describe("BMIBeregner", () => {
     const { container } = renderBMI();
 
     await waitFor(() => {
-      expect(screen.getByLabelText("Vægt (lbs)")).toHaveValue(66.14);
-      expect(screen.getByLabelText("Højde (inches)")).toHaveValue(39.37);
+      expect(screen.getByLabelText("Vægt (lbs)")).toHaveValue("66,14");
+      expect(screen.getByLabelText("Højde (inches)")).toHaveValue("39,37");
     });
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(container.querySelector(".text-5xl")?.textContent).toBe("30,0");
@@ -447,8 +447,8 @@ describe("BMIBeregner", () => {
     fireEvent.change(screen.getByLabelText("Højde (cm)"), { target: { value: "250" } });
     fireEvent.click(screen.getByRole("button", { name: "lbs / inches" }));
 
-    expect(screen.getByLabelText("Vægt (lbs)")).toHaveValue(661.38);
-    expect(screen.getByLabelText("Højde (inches)")).toHaveValue(98.42);
+    expect(screen.getByLabelText("Vægt (lbs)")).toHaveValue("661,38");
+    expect(screen.getByLabelText("Højde (inches)")).toHaveValue("98,42");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(container.querySelector(".text-5xl")).toBeInTheDocument();
 
@@ -462,16 +462,16 @@ describe("BMIBeregner", () => {
     const reloaded = renderBMI();
 
     await waitFor(() => {
-      expect(screen.getByLabelText("Vægt (lbs)")).toHaveValue(661.38);
-      expect(screen.getByLabelText("Højde (inches)")).toHaveValue(98.42);
+      expect(screen.getByLabelText("Vægt (lbs)")).toHaveValue("661,38");
+      expect(screen.getByLabelText("Højde (inches)")).toHaveValue("98,42");
     });
     fireEvent.click(screen.getByRole("button", { name: "kg / cm" }));
     const metricWeight = screen.getByLabelText("Vægt (kg)");
     const metricHeight = screen.getByLabelText("Højde (cm)");
     fireEvent.blur(metricWeight);
     fireEvent.blur(metricHeight);
-    expect(metricWeight).toHaveValue(300);
-    expect(metricHeight).toHaveValue(250);
+    expect(metricWeight).toHaveValue("300");
+    expect(metricHeight).toHaveValue("250");
     expect(metricWeight).toHaveAttribute("aria-invalid", "false");
     expect(metricHeight).toHaveAttribute("aria-invalid", "false");
     expect(reloaded.container.querySelector(".text-5xl")?.textContent).toBe("48,0");
@@ -507,10 +507,13 @@ describe.each([
   test("feltet har enheden i etiketten og en fornuftig startværdi", () => {
     renderBMI(locale);
     const felt = screen.getByLabelText(etiket);
-    expect(felt).toHaveAttribute("type", "number");
-    expect(felt).toHaveValue(40);
-    expect(felt).toHaveAttribute("min", "0");
-    expect(felt).toHaveAttribute("max", "120");
+    expect(felt).toHaveAttribute("type", "text");
+    expect(felt).toHaveAttribute("inputmode", "decimal");
+    expect(felt).toHaveValue("40");
+    // Text field now (no min/max attributes): the calculator clamps to 0-120.
+    fireEvent.change(felt, { target: { value: "130" } });
+    fireEvent.blur(felt);
+    expect(felt).toHaveValue("120");
   });
 
   test("alder under 18 siger at voksenbåndene ikke gælder", () => {
@@ -537,7 +540,7 @@ describe.each([
 
     renderBMI(locale);
     await waitFor(() => {
-      expect(screen.getByLabelText(etiket)).toHaveValue(41);
+      expect(screen.getByLabelText(etiket)).toHaveValue("41");
     });
   });
 });

@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { OrganizationSchema, WebSiteSchema } from "@/components/StructuredData";
@@ -13,14 +12,9 @@ import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import BeregnerAssistent from "@/components/BeregnerAssistent";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { calculationStatePrivacyScript } from "@/lib/calculation-state-privacy";
+import { themeInitScript } from "@/lib/theme-script";
 import { getSiteTranslations } from "@/lib/i18n";
 import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/page-helpers";
-
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-inter",
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const domainConfig = await getCurrentDomainConfig();
@@ -77,7 +71,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#2563eb",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f7f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d1414" },
+  ],
 };
 
 export default async function RootLayout({
@@ -93,8 +90,12 @@ export default async function RootLayout({
     // smooth }`) makes Next restore instant scroll-to-top during SPA navigation.
     // Next 16 stopped overriding scroll-behavior on its own, so without this
     // attribute every route change would animate slowly down the new page.
-    <html lang={htmlLang} data-scroll-behavior="smooth">
+    // suppressHydrationWarning: themeInitScript sets the theme class on <html>
+    // before React hydrates, so the attribute differs from the server render.
+    <html lang={htmlLang} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        {/* Must run before first paint: sets the dark class so there is no theme flash. */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: calculationStatePrivacyScript }} />
 
         {/* Plausible Analytics - Self-hosted */}
@@ -127,7 +128,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} font-sans min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col antialiased transition-colors`}
+        className="font-sans min-h-screen bg-canvas text-ink flex flex-col antialiased"
       >
         <ThemeProvider>
           <LocaleProvider locale={locale} domainConfig={domainConfig}>
@@ -137,7 +138,7 @@ export default async function RootLayout({
             <main
               id="main-content"
               tabIndex={-1}
-              className="flex-1 max-w-6xl mx-auto px-4 py-8 w-full outline-none"
+              className="flex-1 max-w-6xl mx-auto px-4 pt-4 pb-10 sm:pt-6 w-full min-w-0 outline-none"
             >
               {children}
             </main>
