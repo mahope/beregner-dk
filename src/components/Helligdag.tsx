@@ -81,7 +81,7 @@ const COPY: Record<
       `${aar} har ${total} helligdage. ${paaHverdag} af dem falder på en hverdag og giver en ekstra fri dag — de øvrige ligger i weekenden.`,
     typeOverskrift: "Faste og påskeafhængige helligdage",
     typeFastTekst:
-      "De faste helligdage falder på samme dato hvert år: nytårsdag, grundlovsdag, juleaftensdag, juledag og 2. juledag.",
+      "De faste dage falder på samme dato hvert år: nytårsdag, juledag og 2. juledag er helligdage. Grundlovsdag og juleaftensdag er ikke officielle helligdage, men står med, fordi de fleste har fri.",
     typeFlydendeTekst:
       "De øvrige følger påsken, som bevæger sig mellem 22. marts og 25. april. Palmesøndag, skærtorsdag, langfredag, påskedag, 2. påskedag, kristi himmelfartsdag, pinsedag og 2. pinsedag ligger derfor på forskellige ugedage fra år til år.",
     linkDageTil: "Hvor mange dage er der til …?",
@@ -112,7 +112,7 @@ const COPY: Record<
       {
         question: "Hvad med store bededag?",
         answer: () =>
-          "Store bededag var dansk helligdag frem til 2023, men blev afskaffet fra 2024 og er ikke længere en fridag. Grundlovsdag (5. juni) havde status af halvhelligdag frem til 2025, men er nu en fuld helligdag med fridag.",
+          "Store bededag var dansk helligdag frem til 2023, men blev afskaffet fra 2024 og er ikke længere en fridag. Grundlovsdag (5. juni) er ikke en officiel helligdag. Mange har fri eller fri fra middag efter deres overenskomst eller kontrakt, men der er ingen lovfæstet ret til fri.",
       },
     ],
   },
