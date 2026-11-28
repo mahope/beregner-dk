@@ -8,6 +8,7 @@ import { formatNumber } from "@/lib/format";
 import { SATSER_2026, SKATTEFRADRAG_2026 } from "@/lib/satser-2026";
 import { beregnSkat } from "@/lib/skattefordeling";
 import { KOMMUNER } from "@/lib/kommuner";
+import { marginalSkatPct, TOPTOPSKAT_GRAENSE } from "@/lib/topskat-eksempler";
 import { OG_IMAGE } from "@/lib/page-helpers";
 
 /**
@@ -44,12 +45,16 @@ const KOMMUNESKAT_MIN = Math.min(...KOMMUNER.map((k) => k.kommuneskat));
 const KOMMUNESKAT_MAX = Math.max(...KOMMUNER.map((k) => k.kommuneskat));
 const pctTal = (procent: number) => formatNumber(procent, "da", { maximumFractionDigits: 2 });
 
-/** Øverste statslige marginalskat: bundskat + mellemskat + topskat + top-topskat. */
-const MAKS_STATSSKAT =
-  SATSER_2026.bundskat + SATSER_2026.mellemskat + SATSER_2026.topskat + SATSER_2026.topTopskat;
-/** Højeste samlede marginalskat med gennemsnitlig kommune- og kirkeskat. */
-const MAKS_MARGINALSKAT =
-  MAKS_STATSSKAT + SATSER_2026.kommuneskatSnit + SATSER_2026.kirkeskatSnit;
+/**
+ * Højeste marginalskat af ekstra bruttoløn over top-topskattegrænsen, med
+ * AM-bidrag, gennemsnitlig kommuneskat og kirkeskat for folkekirkemedlemmer.
+ * Samme funktion som topskatteberegneren, så skatteloftet også er med.
+ */
+const MAKS_MARGINALSKAT_PCT = marginalSkatPct(
+  TOPTOPSKAT_GRAENSE + 1,
+  SATSER_2026.kommuneskatSnit,
+  SATSER_2026.kirkeskatSnitMedlemmer,
+);
 
 const ARTIKEL_TITEL = `Skat 2026: personfradrag ${da(SATSER_2026.personfradrag)} kr, bundskat ${pct(SATSER_2026.bundskat)} %`;
 const ARTIKEL_BESKRIVELSE = `Skattesatser 2026: AM-bidrag ${pct(SATSER_2026.amBidrag)} %, personfradrag ${da(SATSER_2026.personfradrag)} kr, bundskat ${pct(SATSER_2026.bundskat)} %, topskat fra ${da(SATSER_2026.topskatGraense)} kr og beskæftigelsesfradrag ${pct(SATSER_2026.beskaeftigelsesfradragPct)} %. Med regneeksempel.`;
@@ -299,9 +304,9 @@ export default function Skat2026GuidePage() {
           {pct(SATSER_2026.mellemskat)} % over {da(SATSER_2026.mellemskatGraense)} kr efter
           AM-bidrag), <strong>topskat</strong> ({pct(SATSER_2026.topskat)} % over{" "}
           {da(SATSER_2026.topskatGraense)} kr) og <strong>top-topskat</strong> (
-          {pct(SATSER_2026.topTopskat)} % over           {da(SATSER_2026.topTopskatGraense)} kr). Med gennemsnitlig kommune- og
-          kirkeskat er den højeste marginalskat dermed ca.{" "}
-          {pct(Math.round(MAKS_MARGINALSKAT * 1000) / 1000)} %. I de dyreste kommuner holder
+          {pct(SATSER_2026.topTopskat)} % over           {da(SATSER_2026.topTopskatGraense)} kr). Med AM-bidrag, gennemsnitlig
+          kommuneskat og kirkeskat for medlemmer af folkekirken er den højeste marginalskat
+          dermed ca. {pctTal(MAKS_MARGINALSKAT_PCT)} % af den ekstra bruttoløn. I de dyreste kommuner holder
           skatteloftet ({pct(SATSER_2026.skatteloft)} % for bund-, mellem- og kommuneskat)
           den nede, så forskellen mest kommer fra kirkeskatten.
 

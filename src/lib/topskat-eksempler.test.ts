@@ -394,3 +394,17 @@ describe("/topskat — dansk tekst", () => {
     );
   });
 });
+describe("højeste marginalskat i skat-2026-artiklen", () => {
+  test("tager AM-bidrag og medlemmernes kirkeskat med", () => {
+    // 8 + 0,92 × (12,01 + 25,049 + 0,867 + 7,5 + 7,5 + 5) = 61,3 %. Den gamle
+    // artikel lagde satserne sammen uden AM og med alle skatteyderes kirkeskat: 57,7 %.
+    const pct = marginalSkatPct(
+      SATSER_2026.topTopskatGraense + 1,
+      SATSER_2026.kommuneskatSnit,
+      SATSER_2026.kirkeskatSnitMedlemmer,
+    );
+    expect(pct).toBe(61.3);
+    const artikel = readFileSync(join(__dirname, "..", "app", "blog", "skat-2026-alt-du-skal-vide", "page.tsx"), "utf8");
+    expect(artikel).toContain("marginalSkatPct(");
+  });
+});
