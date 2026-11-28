@@ -12,6 +12,7 @@ beregner-dk is a Danish calculator website (MinBeregner.dk) — a large collecti
 ## Commands
 
 Install the pnpm version pinned in `package.json`, then run `pnpm install --frozen-lockfile`.
+pnpm uses the locked Node 26 runtime for project scripts.
 
 - `pnpm run dev` — start the dev server
 - `pnpm run build` — production build (`next build`)

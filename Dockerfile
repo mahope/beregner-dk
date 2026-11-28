@@ -5,6 +5,8 @@ ARG CACHE_BUST=2026-02-13-v2
 
 FROM base AS toolchain
 WORKDIR /app
+# Use the Node 26 runtime supplied by the Alpine image.
+ENV PNPM_CONFIG_RUNTIME=false
 COPY package.json ./
 RUN npm install --global --ignore-scripts "$(node -p 'require("./package.json").packageManager')"
 
