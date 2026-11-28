@@ -48,25 +48,76 @@ export function shouldShowStickyResult({ interacted, hasResult, resultInView, ed
 
 const EDITABLE = "input, select, textarea";
 
+function depthOf(el: Node): number {
+  let d = 0;
+  for (let n: Node | null = el; n; n = n.parentNode) d++;
+  return d;
+}
+
+/**
+ * The result that belongs to the control the user last touched: the one that
+ * shares the deepest ancestor with it (same calculator), and among equals the
+ * first one after it in the page. Without a touched control, the first result.
+ */
+export function pickActiveResult(results: ActiveResult[], target: HTMLElement | null): ActiveResult | null {
+  if (results.length === 0) return null;
+  const live = results.filter((r) => r.el.isConnected);
+  const list = live.length > 0 ? live : results;
+  const ordered = [...list].sort((a, b) =>
+    a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+  );
+  if (!target || !target.isConnected) return ordered[0];
+  const ancestors = new Set<Node>();
+  for (let n: Node | null = target; n; n = n.parentNode) ancestors.add(n);
+  let best: ActiveResult | null = null;
+  let bestDepth = -1;
+  let bestFollows = false;
+  for (const r of ordered) {
+    let n: Node | null = r.el;
+    while (n && !ancestors.has(n)) n = n.parentNode;
+    const depth = n ? depthOf(n) : 0;
+    const follows = Boolean(target.compareDocumentPosition(r.el) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (depth > bestDepth || (depth === bestDepth && follows && !bestFollows)) {
+      best = r;
+      bestDepth = depth;
+      bestFollows = follows;
+    }
+  }
+  return best;
+}
+
 export function CalculatorArea({ children, stickyLabel = "Se resultat" }: { children: ReactNode; stickyLabel?: string }) {
-  const [active, setActive] = useState<ActiveResult | null>(null);
+  // Every result card that currently has a value, keyed by its element.
+  const results = useRef(new Map<HTMLElement, ActiveResult>());
+  const [resultsVersion, setResultsVersion] = useState(0);
+  // The element the user last typed in or clicked. Pages like /tidsberegner
+  // hold several calculators; the bar follows the one being used, not the one
+  // that happened to mount last.
+  const lastTarget = useRef<HTMLElement | null>(null);
+  const [targetVersion, setTargetVersion] = useState(0);
   const [interacted, setInteracted] = useState(false);
   const [editing, setEditing] = useState(false);
   const [inView, setInView] = useState(true);
   const [above, setAbove] = useState(false);
-  const activeEl = useRef<HTMLElement | null>(null);
 
   const report = useCallback((result: ActiveResult | null, el: HTMLElement) => {
+    const map = results.current;
+    const prev = map.get(el);
     if (result) {
-      activeEl.current = result.el;
-      setActive((prev) =>
-        prev && prev.el === result.el && prev.text === result.text && prev.label === result.label ? prev : result,
-      );
-    } else if (activeEl.current === el) {
-      activeEl.current = null;
-      setActive(null);
+      if (prev && prev.el === result.el && prev.text === result.text && prev.label === result.label) return;
+      map.set(el, result);
+    } else {
+      if (!prev) return;
+      map.delete(el);
     }
+    setResultsVersion((v) => v + 1);
   }, []);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the versions stand in for the mutable refs.
+  const active = useMemo(
+    () => pickActiveResult([...results.current.values()], lastTarget.current),
+    [resultsVersion, targetVersion],
+  );
 
   const registry = useMemo(() => ({ report }), [report]);
 
@@ -84,7 +135,11 @@ export function CalculatorArea({ children, stickyLabel = "Se resultat" }: { chil
     return () => observer.disconnect();
   }, [active?.el]);
 
-  const markInteracted = () => {
+  const markInteracted = (target: EventTarget | null) => {
+    if (target instanceof HTMLElement && target !== lastTarget.current) {
+      lastTarget.current = target;
+      setTargetVersion((v) => v + 1);
+    }
     if (!interacted) setInteracted(true);
   };
 
@@ -99,10 +154,10 @@ export function CalculatorArea({ children, stickyLabel = "Se resultat" }: { chil
     <ResultRegistryContext.Provider value={registry}>
       <div
         data-calculator-area=""
-        onInputCapture={markInteracted}
-        onChangeCapture={markInteracted}
+        onInputCapture={(e) => markInteracted(e.target)}
+        onChangeCapture={(e) => markInteracted(e.target)}
         onClickCapture={(e) => {
-          if ((e.target as HTMLElement).closest("button, [role=tab], label")) markInteracted();
+          if ((e.target as HTMLElement).closest("button, [role=tab], label")) markInteracted(e.target);
         }}
         onFocusCapture={(e) => {
           if ((e.target as HTMLElement).matches(EDITABLE)) setEditing(true);

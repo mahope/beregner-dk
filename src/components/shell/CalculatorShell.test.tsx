@@ -90,6 +90,30 @@ describe("CalculatorArea sticky result bar", () => {
     expect(screen.queryByTestId("sticky-result")).toBeNull();
   });
 
+  test("follows the calculator the user touched, not the one that mounted last", () => {
+    // /tidsberegner: two calculators, both with a default result. Touching an
+    // input in the top one must not surface the bottom one's result.
+    render(
+      <CalculatorArea>
+        <section>
+          <input aria-label="Startdato" />
+          <ResultCard label="Varighed" value="8 timer" />
+        </section>
+        <section>
+          <input aria-label="Klokken" />
+          <ResultCard label="Klokken bliver" value="17:00" />
+        </section>
+      </CalculatorArea>,
+    );
+    fireEvent.change(screen.getByLabelText("Startdato"), { target: { value: "2026-11-28" } });
+    scrollResult(false);
+    expect(screen.getByTestId("sticky-result").textContent).toContain("8 timer");
+
+    fireEvent.change(screen.getByLabelText("Klokken"), { target: { value: "9:00" } });
+    scrollResult(false);
+    expect(screen.getByTestId("sticky-result").textContent).toContain("17:00");
+  });
+
   test("scrolls back to the result when tapped", () => {
     const scrollIntoView = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoView;
