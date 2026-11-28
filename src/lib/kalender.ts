@@ -14,6 +14,7 @@
 import { easterSunday, isoUgeMandag, sommerferieStart } from "./dage-til";
 import { helligdagRaekker, taellArbejdsdage } from "./helligdage";
 import { iDagISidensTidszone } from "./lokal-dato";
+import { SKOLEFERIE_SATS } from "./skoleferie-sats";
 import { antalUgerIIsoAar, isoUge } from "./ugenummer";
 
 const MS_PER_DAG = 86_400_000;
@@ -101,20 +102,7 @@ export const FLAGDAGE_SATS = {
   ],
 } as const;
 
-/**
- * Skoleferier. Kun sommerferiens start står i loven (folkeskoleloven § 14 a,
- * den sidste lørdag i juni); resten fastsætter hver kommune. Ugerne her er de
- * typiske, og siden skriver det ved hver ferie.
- */
-export const SKOLEFERIE_SATS = {
-  source: "https://www.retsinformation.dk/eli/lta/2025/1100",
-  sourceLabel: "Folkeskoleloven (LBK nr. 1100 af 2025), § 14 a",
-  verifiedAt: "2026-11-28",
-  /** De fleste kommuner holder vinterferie i uge 7, nogle i uge 8. */
-  vinterferieUge: 7,
-  vinterferieAlternativUge: 8,
-  efteraarsferieUge: 42,
-} as const;
+export { SKOLEFERIE_SATS };
 
 // ─── Datoer ─────────────────────────────────────────────────────────────
 
@@ -393,6 +381,60 @@ const datoUdenAarFormat = new Intl.DateTimeFormat("da-DK", {
   month: "long",
   timeZone: "UTC",
 });
+
+export interface AarsTabel {
+  overskrift: string;
+  kolonner: [string, string, string];
+  raekker: Array<{ aar: number; a: string; b: string }>;
+}
+
+const FERIE_FOR_DAGE_TIL: Record<string, Skoleferie["id"]> = {
+  vinterferien: "vinterferie",
+  paaskeferien: "paaskeferie",
+  sommerferien: "sommerferie",
+  efteraarsferien: "efteraarsferie",
+};
+
+/**
+ * Datoerne for `KALENDER_AAR` til en dage-til-side, så «påske 2027» og
+ * «vinterferie 2027» har et svar på siden, også når nedtællingen går til et
+ * andet år. `null` for de begivenheder, der ikke har en årstabel.
+ */
+export function dageTilAarsTabel(eventId: string): AarsTabel | null {
+  if (eventId === "paskedag") {
+    return {
+      overskrift: `Påske ${KALENDER_AAR[0]}-${KALENDER_AAR[KALENDER_AAR.length - 1]}`,
+      kolonner: ["År", "Påskedag", "Påskens helligdage"],
+      raekker: KALENDER_AAR.map((aar) => {
+        const p = easterSunday(aar);
+        const skaertorsdag = isoFraUtc(plusDage(p, -3));
+        const andenPaaskedag = isoFraUtc(plusDage(p, 1));
+        return {
+          aar,
+          a: `Søndag ${formatKalenderDato(isoFraUtc(p))}`,
+          b: `Skærtorsdag ${formatKalenderDato(skaertorsdag, false)} til 2. påskedag ${formatKalenderDato(andenPaaskedag, false)}`,
+        };
+      }),
+    };
+  }
+  const ferieId = FERIE_FOR_DAGE_TIL[eventId];
+  if (!ferieId) return null;
+  const navn = skoleferier(KALENDER_AAR[0]).find((s) => s.id === ferieId)?.navn ?? "";
+  return {
+    overskrift: `${navn} ${KALENDER_AAR[0]}-${KALENDER_AAR[KALENDER_AAR.length - 1]}`,
+    kolonner: ["År", ferieId === "sommerferie" ? "Første feriedag" : "Typisk periode", "Uge"],
+    raekker: KALENDER_AAR.map((aar) => {
+      const s = skoleferier(aar).find((x) => x.id === ferieId);
+      if (!s) return { aar, a: "", b: "" };
+      const periode = formatPeriode(s.fra, s.til);
+      return {
+        aar,
+        a: periode.charAt(0).toUpperCase() + periode.slice(1),
+        b: String(s.uge ?? isoUge(s.fra)?.uge ?? ""),
+      };
+    }),
+  };
+}
 
 /** "4. januar 2027". */
 export function formatKalenderDato(iso: string, medAar = true): string {

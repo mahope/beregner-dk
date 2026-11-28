@@ -18,6 +18,7 @@ import { getTimerIAaretPath } from "@/lib/timer-i-aret";
 import { getArbejdsdagePath } from "@/lib/arbejdsdage";
 import { getHelligdagPath } from "@/lib/helligdage";
 import { getUgerIAaretPath } from "@/lib/uger-i-aret";
+import { KALENDER_AAR } from "@/lib/kalender";
 
 // The sitemap route is rendered per request (it resolves the host from
 // headers), so a wall-clock default would stamp every URL with the moment
@@ -31,8 +32,10 @@ export function buildSitemap(
   now = new Date()
 ): MetadataRoute.Sitemap {
   const { locale, baseUrl } = domainConfig;
-  const availableSlugs = getAvailableSlugs(locale).filter((slug) =>
-    isCalculatorAvailable(`/${slug}`, locale)
+  // `/kalender` har årssiden som canonical, så kun `/kalender/<år>` står i
+  // sitemap (se `kalenderEntries`).
+  const availableSlugs = getAvailableSlugs(locale).filter(
+    (slug) => slug !== "kalender" && isCalculatorAvailable(`/${slug}`, locale)
   );
   const highPriority = new Set([
     "bmi", "moms", "procent", "valuta", "boliglaan", "laaneberegner",
@@ -254,6 +257,17 @@ export function buildSitemap(
       ]
     : [];
 
+  // «Kalender 2027» og de andre år. `/kalender` selv er udeladt: den viser et
+  // af årene og har årssiden som kanonisk URL. Årssiderne ændrer sig ikke med
+  // dagens dato, så de står uden `lastmod`.
+  const kalenderEntries: MetadataRoute.Sitemap = locale === "da"
+    ? KALENDER_AAR.map((aar) => ({
+        url: `${baseUrl}/kalender/${aar}`,
+        changeFrequency: "monthly" as const,
+        priority: 0.8,
+      }))
+    : [];
+
   return [
     {
       url: baseUrl,
@@ -273,6 +287,7 @@ export function buildSitemap(
     ...arbejdsdageEntries,
     ...ugerIAaretEntries,
     ...helligdagEntries,
+    ...kalenderEntries,
     ...klokkenEntries,
     ...infoEntries,
   ];

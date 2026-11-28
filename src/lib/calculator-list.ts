@@ -157,6 +157,7 @@ const calculatorDefs: CalculatorDef[] = [
   { href: "/termin", titles: { da: "Terminsdato", no: "Termindato", se: "Beräknat datum" }, descriptions: { da: "Beregn terminsdato", no: "Beregn termindato", se: "Beräkna förlossningsdatum" } },
   { href: "/aegloesning", titles: { da: "Ægløsning", no: "Eggløsning", se: "Ägglossning" }, descriptions: { da: "Find dine frugtbare dage", no: "Finn dine fruktbare dager", se: "Hitta dina fertila dagar" } },
   { href: "/ugenummer", daOnly: true, titles: { da: "Ugenummer", no: "Ukenummer", se: "Veckonummer" }, descriptions: { da: "Hvilken uge er det?", no: "Hvilken uke er det?", se: "Vilken vecka är det?" } },
+  { href: "/kalender", daOnly: true, titles: { da: "Kalender med ugenumre", no: "Kalender med ukenumre", se: "Kalender med veckonummer" }, descriptions: { da: "Ugenumre, helligdage og flagdage", no: "Ukenumre, helligdager og flaggdager", se: "Veckonummer, helgdagar och flaggdagar" } },
   { href: "/flyttebudget", daOnly: true, titles: { da: "Flyttebudget", no: "Flyttebudsjett", se: "Flyttbudget" }, descriptions: { da: "Beregn dit samlede flyttebudget", no: "Beregn flyttebudsjettet ditt", se: "Beräkna din flyttbudget" } },
   { href: "/boligsalg", daOnly: true, titles: { da: "Boligsalg", no: "Boligsalg", se: "Bostadsförsäljning" }, descriptions: { da: "Beregn nettoprovenu ved salg af bolig", no: "Beregn nettoproveny ved boligsalg", se: "Beräkna netto vid bostadsförsäljning" } },
 ];
@@ -345,7 +346,8 @@ const relatedMap: Record<string, string[]> = {
   "/aktieskat": ["/opsparing", "/loen-efter-skat", "/pension", "/renteberegner", "/procent"],
   "/andelsbolig": ["/boliglaan", "/husleje", "/laaneberegner", "/rentefradrag", "/ejendomsvaerdiskat", "/boligsalg"],
   "/studielaan": ["/su", "/laaneberegner", "/forbrugslaan", "/renteberegner", "/opsparing"],
-  "/ugenummer": ["/dato", "/alder", "/nedtaelling", "/tidsberegner", "/termin"],
+  "/ugenummer": ["/kalender", "/dato", "/alder", "/nedtaelling", "/tidsberegner", "/termin"],
+  "/kalender": ["/ugenummer", "/dato", "/nedtaelling", "/alder", "/tidsberegner"],
   "/flyttebudget": ["/husleje", "/budget", "/boliglaan", "/boligstoette", "/kvadratmeter"],
   "/boligsalg": ["/ejendomsvaerdiskat", "/andelsbolig", "/kvadratmeter", "/flyttebudget", "/boliglaan"],
   "/nutidskroner": ["/loen-efter-skat", "/husleje", "/rentefradrag", "/opsparing", "/moms"],

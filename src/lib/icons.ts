@@ -246,6 +246,7 @@ const calculatorIcons: Record<string, LucideIcon> = {
   "/rygestop": CigaretteOff,
   "/alkoholenheder": Beer,
   "/ugenummer": CalendarDays,
+  "/kalender": CalendarDays,
   "/flyttebudget": Truck,
   "/boligsalg": DollarSign,
   "/nutidskroner": TrendingUp,

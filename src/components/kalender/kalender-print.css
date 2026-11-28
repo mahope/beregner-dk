@@ -1,0 +1,79 @@
+/*
+ * Print for /kalender: A4 landscape, the year on one page or the chosen
+ * month on one page. Everything on the page except the calendar section is
+ * hidden; the site header and footer are already hidden by globals.css.
+ */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
+  [data-kalender-side] article > :not([data-kalender-print-omraade]):not(:has([data-kalender-print-omraade])) {
+    display: none !important;
+  }
+
+  [data-kalender-side] [data-kalender-print-omraade] {
+    border: 0 !important;
+    padding: 0 !important;
+    break-inside: avoid;
+  }
+
+  [data-kalender-side] .kalender-print-titel {
+    font-size: 16pt;
+    margin: 0 0 3mm;
+  }
+
+  /* Year: 4 x 3 months on one page. */
+  [data-kalender-side] .kalender-aar {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4mm 7mm !important;
+  }
+
+  [data-kalender-side] .kalender-mini {
+    font-size: 8pt !important;
+    break-inside: avoid;
+  }
+
+  [data-kalender-side] .kalender-mini caption {
+    font-size: 10pt !important;
+    margin-bottom: 1mm;
+  }
+
+  [data-kalender-side] .kalender-mini td,
+  [data-kalender-side] .kalender-mini th {
+    padding-top: 0.6mm !important;
+    padding-bottom: 0.6mm !important;
+    font-size: 8pt !important;
+  }
+
+  /* Month: big cells that fill the page. */
+  [data-kalender-side] .kalender-maaned h3 {
+    font-size: 18pt !important;
+    margin-bottom: 3mm;
+  }
+
+  [data-kalender-side] .kalender-celle {
+    height: 24mm !important;
+  }
+
+  [data-kalender-side] .kalender-noter {
+    font-size: 9pt !important;
+    columns: 2;
+  }
+
+  [data-kalender-side] .kalender-forklaring {
+    font-size: 8pt !important;
+  }
+
+  [data-kalender-side] .kalender-flag {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  [data-kalender-side] .bg-surface-2 {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
