@@ -7,6 +7,16 @@ Next.js-beregnere til minberegner.dk, beraknare.se og beregner.no.
 Projektet bruger Node.js 26 LTS, Next.js 16.4, React 19.3, TypeScript 6.0 og
 Tailwind CSS 4.3. Kør `nvm use`, `npm ci` og `npm run dev` for at starte lokalt.
 
+## Designsystem
+
+Farver, typografi og komponenter er beskrevet i `docs/design-system.md` og vist
+live på `/design-system`. Alle farver er tokens i `@theme` i
+`src/app/globals.css`. Nye beregnersider bygges i `CalculatorShell`
+(`src/components/shell/`) med `NumberInput`, `ResultCard` og kontrollerne i
+`src/components/ui/`. Dokumentet slutter med en guide til at flytte en
+beregner over i skallen. Talfelter parser dansk komma og tusindtalspunktum med
+`src/lib/parse-number.ts`.
+
 ## Låneplan (annuitetslån og forbrugslån)
 
 `src/components/LaaneplanBeregner.tsx` er den fælles låneberegner på

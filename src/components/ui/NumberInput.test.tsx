@@ -93,16 +93,17 @@ describe("NumberInput", () => {
   });
 });
 
+function Legacy() {
+  const [v, setV] = useState(82);
+  return (
+    <>
+      <InputField label="Vægt" value={v} onChange={setV} min={0} max={300} unit="kg" />
+      <output data-testid="legacy">{v}</output>
+    </>
+  );
+}
+
 describe("InputField on NumberInput", () => {
-  function Legacy() {
-    const [v, setV] = useState(82);
-    return (
-      <>
-        <InputField label="Vægt" value={v} onChange={setV} min={0} max={300} unit="kg" />
-        <output data-testid="legacy">{v}</output>
-      </>
-    );
-  }
 
   test("parses a decimal comma for the 11 legacy callers", () => {
     render(<Legacy />);
