@@ -5,25 +5,26 @@ import path from "path";
 // Date uses the parent process's time zone in worker threads.
 process.env.TZ = "Europe/Copenhagen";
 
+// Component tests that inspect server-rendered markup or source need no DOM.
+const serverComponentTests = [
+  "BlogNaesteSkridt",
+  "Breadcrumbs",
+  "HuslejeNettoprisindeks",
+  "KlokkenIPage",
+  "StructuredData",
+  "heading-outline",
+  "inline-markdown",
+  "procent-i-synlig-tekst",
+];
+
 const browserTests = [
-  "src/components/**/*.test.tsx",
   "src/app/embed/moms/page.test.tsx",
   "src/app/error.test.tsx",
   "src/app/privatlivspolitik/page.test.tsx",
   "src/lib/analytics.test.ts",
   "src/lib/calculation-state.test.ts",
-];
-
-// Component tests that inspect server-rendered markup or source need no DOM.
-const serverComponentTests = [
-  "src/components/BlogNaesteSkridt.test.tsx",
-  "src/components/Breadcrumbs.test.tsx",
-  "src/components/HuslejeNettoprisindeks.test.tsx",
-  "src/components/KlokkenIPage.test.tsx",
-  "src/components/StructuredData.test.tsx",
-  "src/components/heading-outline.test.tsx",
-  "src/components/inline-markdown.test.tsx",
-  "src/components/procent-i-synlig-tekst.test.tsx",
+  "src/components/*/**/*.test.tsx",
+  `src/components/!(${serverComponentTests.join("|")}).test.tsx`,
 ];
 
 // These tests change TZ during execution, which only affects Date in forks.
@@ -63,15 +64,6 @@ export default defineConfig({
           environment: "jsdom",
           setupFiles: ["./vitest.setup.ts"],
           include: browserTests,
-          exclude: serverComponentTests,
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: "server-components",
-          environment: "node",
-          include: serverComponentTests,
         },
       },
       {

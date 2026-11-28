@@ -30,7 +30,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: 'standalone',
-  // CI requires the separate pnpm run typecheck job, including generated route types.
+  // CI and the Docker builder require TypeScript checks with generated route types.
   typescript: { ignoreBuildErrors: true },
   reactStrictMode: true,
   poweredByHeader: false,

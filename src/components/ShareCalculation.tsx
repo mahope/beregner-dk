@@ -309,8 +309,8 @@ export function ShareCalculation({
                     rel="noopener noreferrer"
                     onClick={() => trackShare(calculatorName, 'twitter')}
                     className="flex items-center justify-center w-12 h-12 rounded-full bg-[#1DA1F2] text-white hover:opacity-90 transition-opacity"
+                    aria-label={l.twitter}
                   >
-                    <span className="sr-only">{l.twitter}</span>
                     <span aria-hidden="true" className="text-lg font-bold leading-none">X</span>
                   </a>
                   <a
@@ -319,8 +319,8 @@ export function ShareCalculation({
                     rel="noopener noreferrer"
                     onClick={() => trackShare(calculatorName, 'facebook')}
                     className="flex items-center justify-center w-12 h-12 rounded-full bg-[#1877F2] text-white hover:opacity-90 transition-opacity"
+                    aria-label={l.facebook}
                   >
-                    <span className="sr-only">{l.facebook}</span>
                     <span aria-hidden="true" className="text-xl font-bold leading-none">f</span>
                   </a>
                   <a

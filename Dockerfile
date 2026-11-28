@@ -30,7 +30,7 @@ ENV NEXT_PUBLIC_ADSENSE_ENABLED=${NEXT_PUBLIC_ADSENSE_ENABLED}
 ENV NEXT_PUBLIC_ADSENSE_SLOT_RESULT=${NEXT_PUBLIC_ADSENSE_SLOT_RESULT}
 ARG NEXT_PUBLIC_MOMS_CVR=0
 ENV NEXT_PUBLIC_MOMS_CVR=${NEXT_PUBLIC_MOMS_CVR}
-RUN pnpm run build
+RUN pnpm run typecheck:app && pnpm run build
 
 # Production image, copy all the files and run next
 FROM base AS runner

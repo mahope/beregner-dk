@@ -110,6 +110,7 @@ jobs:
             http://127.0.0.1:3000/bmi
             http://127.0.0.1:3000/barselsdagpenge
             http://127.0.0.1:3000/dato
+          runs: 1
           uploadArtifacts: false
           temporaryPublicStorage: true
       - name: Stop server

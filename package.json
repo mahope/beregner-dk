@@ -19,7 +19,8 @@
     "lint": "biome lint ./src",
     "lint:fix": "biome lint --write ./src",
     "test": "vitest run",
-    "typecheck": "next typegen && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.test.json",
+    "typecheck": "pnpm run typecheck:app && tsc --noEmit -p tsconfig.test.json",
+    "typecheck:app": "next typegen && tsc --noEmit -p tsconfig.app.json",
     "test:watch": "vitest"
   },
   "dependencies": {

@@ -54,7 +54,8 @@ source are listed in `serverComponentTests`. Tests that change the process time 
 run in forks.
 
 CI requires `pnpm run typecheck` to check the app, generated Next.js route
-types, and tests with TypeScript 7.
+types, and tests with TypeScript 7. The Docker builder runs
+`pnpm run typecheck:app` before building, including for direct deploys from master.
 
 - Run `pnpm run test` before pushing. It must pass.
 - Run the **whole** suite, never a single test file, as proof that a fix works. A

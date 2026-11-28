@@ -13,7 +13,8 @@ værtsmaskinen starter pnpm med en anden Node-version.
 Kør `pnpm run lint`, `pnpm run typecheck`, `pnpm test` og `pnpm run build` før
 en pull request. Typecheck genererer Next.js-rutetyper. Vitest kører almindelige
 tests i Node og komponenttests med browser-DOM i jsdom. Browser- og
-tidszoneundtagelser står i `vitest.config.ts`.
+tidszoneundtagelser står i `vitest.config.ts`. Docker-buildet kræver desuden
+`pnpm run typecheck:app`, som tjekker appen og de genererede rutetyper.
 
 ## Låneplan (annuitetslån og forbrugslån)
 
