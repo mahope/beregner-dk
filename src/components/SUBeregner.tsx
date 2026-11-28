@@ -3,6 +3,9 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { AarVaelger, CopyResultButton, ForeloebigSats, ResetButton } from "@/components/ui";
+import { NumberInput } from "@/components/ui/NumberInput";
+import { ResultCard } from "@/components/ui/ResultCard";
+import { Checkbox } from "@/components/ui/controls";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from "@/components/LocaleProvider";
@@ -192,16 +195,16 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
         {resultStatus}
       </p>
       {!beregning ? null : (
-        <div className="space-y-8">
+        <div className="space-y-6">
       <div>
         <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} />
         <ForeloebigSats aar={aar} felter={["su.loan.afterGraduationRate"]} />
       </div>
       <fieldset>
-        <legend className="block text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">
+        <legend className="mb-2 block text-[0.9375rem] font-medium text-ink">
           Uddannelsestype
         </legend>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <button
             type="button"
             aria-pressed={uddannelse === "videregaaende"}
@@ -209,15 +212,15 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
               setUddannelse("videregaaende");
               if (disabilityType === "erhverv") setDisabilityType("none");
             }}
-            className={`p-4 rounded-lg border-2 text-left transition-colors ${
+            className={`min-h-11 min-w-0 rounded-md border-2 px-3 py-2.5 text-left hyphens-auto wrap-anywhere transition-colors ${
               uddannelse === "videregaaende"
-                ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400"
-                : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
+                ? "border-accent bg-accent-soft"
+                : "border-line hover:border-line-strong"
             }`}
           >
-            <div className="font-medium text-gray-900 dark:text-white">Videregående uddannelse</div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">
-              Universitet, professionsbachelor og erhvervsakademi
+            <div className="font-medium leading-snug text-ink">Videregående uddannelse</div>
+            <div className="mt-0.5 text-sm leading-snug text-ink-3">
+              Universitet, professions&shy;bachelor og erhvervs&shy;akademi
             </div>
           </button>
           <button
@@ -227,15 +230,15 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
               setUddannelse("ungdom");
               if (disabilityType === "videregaaende") setDisabilityType("none");
             }}
-            className={`p-4 rounded-lg border-2 text-left transition-colors ${
+            className={`min-h-11 min-w-0 rounded-md border-2 px-3 py-2.5 text-left hyphens-auto wrap-anywhere transition-colors ${
               uddannelse === "ungdom"
-                ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400"
-                : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
+                ? "border-accent bg-accent-soft"
+                : "border-line hover:border-line-strong"
             }`}
           >
-            <div className="font-medium text-gray-900 dark:text-white">Ungdomsuddannelse</div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">
-              Gymnasium, HF, EUX og erhvervsuddannelse
+            <div className="font-medium leading-snug text-ink">Ungdoms&shy;uddannelse</div>
+            <div className="mt-0.5 text-sm leading-snug text-ink-3">
+              Gymnasium, HF, EUX og erhvervs&shy;uddannelse
             </div>
           </button>
         </div>
@@ -243,10 +246,10 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
 
       {uddannelse === "ungdom" && (
         <fieldset>
-          <legend className="block text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">
+          <legend className="mb-2 block text-[0.9375rem] font-medium text-ink">
             Alder
           </legend>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
             <button
               type="button"
               aria-pressed={youthAgeGroup === "18to19"}
@@ -254,99 +257,85 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
                 setYouthAgeGroup("18to19");
                 setYouthAwayApproved(false);
               }}
-              className={`p-4 rounded-lg border-2 text-left transition-colors ${
+              className={`min-h-11 min-w-0 rounded-md border-2 px-3 py-2.5 text-left hyphens-auto wrap-anywhere transition-colors ${
                 youthAgeGroup === "18to19"
-                  ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400"
-                  : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
+                  ? "border-accent bg-accent-soft"
+                  : "border-line hover:border-line-strong"
               }`}
             >
-              <div className="font-medium text-gray-900 dark:text-white">18-19 år</div>
-              <div className="text-sm text-gray-500 dark:text-gray-400">Udeboendesats kræver som udgangspunkt godkendelse</div>
+              <div className="font-medium leading-snug text-ink">18-19 år</div>
+              <div className="mt-0.5 text-sm leading-snug text-ink-3">Udeboendesats kræver som udgangspunkt godkendelse</div>
             </button>
             <button
               type="button"
               aria-pressed={youthAgeGroup === "20plus"}
               onClick={() => setYouthAgeGroup("20plus")}
-              className={`p-4 rounded-lg border-2 text-left transition-colors ${
+              className={`min-h-11 min-w-0 rounded-md border-2 px-3 py-2.5 text-left hyphens-auto wrap-anywhere transition-colors ${
                 youthAgeGroup === "20plus"
-                  ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400"
-                  : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
+                  ? "border-accent bg-accent-soft"
+                  : "border-line hover:border-line-strong"
               }`}
             >
-              <div className="font-medium text-gray-900 dark:text-white">20+ år</div>
-              <div className="text-sm text-gray-500 dark:text-gray-400">Fuld udeboendesats ved godkendt bopæl</div>
+              <div className="font-medium leading-snug text-ink">20+ år</div>
+              <div className="mt-0.5 text-sm leading-snug text-ink-3">Fuld udeboendesats ved godkendt bopæl</div>
             </button>
           </div>
         </fieldset>
       )}
 
       <fieldset>
-        <legend className="block text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">
+        <legend className="mb-2 block text-[0.9375rem] font-medium text-ink">
           Boligsituation
         </legend>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <button
             type="button"
             aria-pressed={boligstatus === "udeboende"}
             onClick={() => setBoligstatus("udeboende")}
-            className={`p-4 rounded-lg border-2 text-left transition-colors ${
+            className={`min-h-11 min-w-0 rounded-md border-2 px-3 py-2.5 text-left hyphens-auto wrap-anywhere transition-colors ${
               boligstatus === "udeboende"
-                ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400"
-                : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
+                ? "border-accent bg-accent-soft"
+                : "border-line hover:border-line-strong"
             }`}
           >
-            <div className="font-medium text-gray-900 dark:text-white">Udeboende</div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">Bor ikke hos forældre</div>
+            <div className="font-medium leading-snug text-ink">Udeboende</div>
+            <div className="mt-0.5 text-sm leading-snug text-ink-3">Bor ikke hos forældre</div>
           </button>
           <button
             type="button"
             aria-pressed={boligstatus === "hjemmeboende"}
             onClick={() => setBoligstatus("hjemmeboende")}
-            className={`p-4 rounded-lg border-2 text-left transition-colors ${
+            className={`min-h-11 min-w-0 rounded-md border-2 px-3 py-2.5 text-left hyphens-auto wrap-anywhere transition-colors ${
               boligstatus === "hjemmeboende"
-                ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400"
-                : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
+                ? "border-accent bg-accent-soft"
+                : "border-line hover:border-line-strong"
             }`}
           >
-            <div className="font-medium text-gray-900 dark:text-white">Hjemmeboende</div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">Bor hos forældre</div>
+            <div className="font-medium leading-snug text-ink">Hjemme&shy;boende</div>
+            <div className="mt-0.5 text-sm leading-snug text-ink-3">Bor hos forældre</div>
           </button>
         </div>
       </fieldset>
 
       {boligstatus === "hjemmeboende" && (
-        <div className="flex items-start gap-2">
-          <input
-            type="checkbox"
-            id="legacy-homeward"
-            checked={homewardScheme === "legacy"}
-            onChange={(event) =>
-              setHomewardScheme(event.target.checked ? "legacy" : "current")
-            }
-            className="mt-1 w-4 h-4"
-          />
-          <label htmlFor="legacy-homeward" className="text-sm text-gray-700 dark:text-gray-300">
-            Jeg er omfattet af en ordning, der startede før {SU.currentHomewardSchemeStart}
-          </label>
-        </div>
+        <Checkbox
+          id="legacy-homeward"
+          label={<>Jeg er omfattet af en ordning, der startede før {SU.currentHomewardSchemeStart}</>}
+          checked={homewardScheme === "legacy"}
+          onChange={(checked) => setHomewardScheme(checked ? "legacy" : "current")}
+        />
       )}
 
       {uddannelse === "ungdom" &&
         youthAgeGroup === "18to19" &&
         boligstatus === "udeboende" &&
         !harBarnUnder18 && (
-          <div className="flex items-start gap-2">
-            <input
-              type="checkbox"
-              id="youth-away-approved"
-              checked={youthAwayApproved}
-              onChange={(event) => setYouthAwayApproved(event.target.checked)}
-              className="mt-1 w-4 h-4"
-            />
-            <label htmlFor="youth-away-approved" className="text-sm text-gray-700 dark:text-gray-300">
-              Jeg har godkendelse til udeboendesats
-            </label>
-          </div>
+          <Checkbox
+            id="youth-away-approved"
+            label="Jeg har godkendelse til udeboendesats"
+            checked={youthAwayApproved}
+            onChange={setYouthAwayApproved}
+          />
         )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -357,27 +346,14 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
           >
             Forventet arbejdsindkomst (pr. måned, før skat og AM-bidrag)
           </label>
-          <div className="relative">
-            <input
-              id="monthly-work-income"
-              type="number"
-              min="0"
-              step="500"
-              value={arbejdsindkomst}
-              onChange={(event) => {
-                const value = parseFloat(event.target.value);
-                setArbejdsindkomst(Number.isFinite(value) ? Math.max(0, value) : 0);
-              }}
-              className="w-full px-4 py-3 pr-12 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              aria-describedby="monthly-work-income-help"
-            />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
-              {getCurrencySuffix(locale)}
-            </span>
-          </div>
-          <p id="monthly-work-income-help" className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Fribeløbet sammenlignes med indkomsten efter AM-bidrag.
-          </p>
+          <NumberInput
+            id="monthly-work-income"
+            value={arbejdsindkomst}
+            emptyValue={0}
+            onValueChange={(value) => setArbejdsindkomst(value !== null && Number.isFinite(value) ? Math.max(0, value) : 0)}
+            unit={getCurrencySuffix(locale)}
+            helpText="Fribeløbet sammenlignes med indkomsten efter AM-bidrag."
+          />
         </div>
         <div>
           <label
@@ -386,41 +362,25 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
           >
             Antal SU-måneder i år
           </label>
-          <div className="relative">
-            <input
-              id="su-months"
-              type="number"
-              min="0"
-              max="12"
-              value={antalMaaneder}
-              onChange={(event) =>
-                setAntalMaaneder(
-                  Math.min(12, Math.max(0, parseInt(event.target.value) || 0)),
-                )
-              }
-              className="w-full px-4 py-3 pr-14 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-              mdr
-            </span>
-          </div>
+          <NumberInput
+            id="su-months"
+            decimal={false}
+            value={antalMaaneder}
+            emptyValue={0}
+            onValueChange={(value) => setAntalMaaneder(Math.min(12, Math.max(0, Math.round(value ?? 0))))}
+            min={0}
+            max={12}
+            unit="mdr"
+          />
         </div>
       </div>
 
-      <div className="flex items-start gap-2">
-        <input
-          type="checkbox"
-          id="non-su-enrolled"
-          checked={nonSuStatus === "enrolled"}
-          onChange={(event) =>
-            setNonSuStatus(event.target.checked ? "enrolled" : "notStudying")
-          }
-          className="mt-1 w-4 h-4"
-        />
-        <label htmlFor="non-su-enrolled" className="text-sm text-gray-700 dark:text-gray-300">
-          Jeg er fortsat indskrevet i de øvrige måneder
-        </label>
-      </div>
+      <Checkbox
+        id="non-su-enrolled"
+        label="Jeg er fortsat indskrevet i de øvrige måneder"
+        checked={nonSuStatus === "enrolled"}
+        onChange={(checked) => setNonSuStatus(checked ? "enrolled" : "notStudying")}
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
@@ -449,36 +409,23 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
             Vælg kun det tillæg, der passer til din uddannelse.
           </p>
         </div>
-        <div className="space-y-3 pt-1">
-          <div className="flex items-start gap-2">
-            <input
-              type="checkbox"
-              id="child-under-18"
-              checked={harBarnUnder18}
-              onChange={(event) => {
-                const checked = event.target.checked;
-                setHarBarnUnder18(checked);
-                if (!checked) setErEnligForsorger(false);
-              }}
-              className="mt-1 w-4 h-4"
-            />
-            <label htmlFor="child-under-18" className="text-sm text-gray-700 dark:text-gray-300">
-              Jeg har ét barn under 18 år
-            </label>
-          </div>
-          <div className="flex items-start gap-2">
-            <input
-              type="checkbox"
-              id="single-parent"
-              checked={erEnligForsorger}
-              disabled={!harBarnUnder18}
-              onChange={(event) => setErEnligForsorger(event.target.checked)}
-              className="mt-1 w-4 h-4 disabled:opacity-50"
-            />
-            <label htmlFor="single-parent" className="text-sm text-gray-700 dark:text-gray-300">
-              Forsørgertillæg til enlige forsørgere
-            </label>
-          </div>
+        <div className="pt-1">
+          <Checkbox
+            id="child-under-18"
+            label="Jeg har ét barn under 18 år"
+            checked={harBarnUnder18}
+            onChange={(checked) => {
+              setHarBarnUnder18(checked);
+              if (!checked) setErEnligForsorger(false);
+            }}
+          />
+          <Checkbox
+            id="single-parent"
+            label="Forsørgertillæg til enlige forsørgere"
+            checked={erEnligForsorger}
+            disabled={!harBarnUnder18}
+            onChange={setErEnligForsorger}
+          />
         </div>
       </div>
       <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -486,49 +433,52 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
         <a href={SU.sources.singleParentEligibility} target="_blank" rel="noopener noreferrer" className="underline">Se betingelserne på su.dk</a>.
       </p>
 
-      <div className="flex justify-end">
-        <ResetButton onReset={handleReset} />
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-6 bg-green-100 dark:bg-green-900/30 rounded-xl text-center">
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-            {antalMaaneder > 0 ? "Månedlig SU (før skat)" : "Ingen SU valgt i år"}
-          </p>
-          <p className="text-3xl font-bold text-green-700 dark:text-green-400">
-            {antalMaaneder > 0 ? formatKr(beregning.monthlyGross) : "0 kr."}
-          </p>
-        </div>
-        <div className="p-6 bg-blue-50 dark:bg-blue-900/20 rounded-xl text-center">
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-            Årlig SU før skat ({antalMaaneder} mdr)
-          </p>
-          <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">
-            {formatKr(beregning.annualGross)}
-          </p>
-        </div>
-        <div className="p-6 bg-purple-50 dark:bg-purple-900/20 rounded-xl text-center">
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">            Maks. SU-lån</p>
-          <p className="text-3xl font-bold text-purple-600 dark:text-purple-400">
-            {formatKr(beregning.studyLoan)}
-          </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            {harBarnUnder18
-              ? `Inkl. ${formatKr(SU.loan.parentMonthly)} forældrelån`
-              : `pr. måned fra ${SU.rules.minimumLoanAge} år`}
-          </p>
-        </div>
-      </div>
-
+      <ResultCard
+        label={antalMaaneder > 0 ? "Månedlig SU (før skat)" : "Ingen SU valgt i år"}
+        value={antalMaaneder > 0 ? formatKr(beregning.monthlyGross) : "0 kr."}
+        summary={antalMaaneder > 0 ? `${formatKr(beregning.monthlyGross)} om måneden før skat` : "Ingen SU valgt i år"}
+        status={beregning.excess > 0 ? "Fribeløbet er overskredet" : "Under fribeløbet"}
+        statusTone={beregning.excess > 0 ? "bad" : "good"}
+        breakdown={
+          [
+                { label: `Årlig SU før skat (${antalMaaneder} mdr)`, value: formatKr(beregning.annualGross) },
+                {
+                  label: (
+                    <>
+                      Maks. SU-lån
+                      <span className="block text-sm text-ink-3">
+                        {harBarnUnder18
+                          ? `Inkl. ${formatKr(SU.loan.parentMonthly)} forældrelån`
+                          : `pr. måned fra ${SU.rules.minimumLoanAge} år`}
+                      </span>
+                    </>
+                  ),
+                  value: formatKr(beregning.studyLoan),
+                },
+              ]
+        }
+        actions={
+            <>
+              <CopyResultButton text={`${formatKr(beregning.monthlyGross)}/md før skat`} />
+              <ShareCalculation
+                getShareableLink={getShareableLink}
+                calculatorName="SU-beregner"
+                resultSummary={`${formatKr(beregning.monthlyGross)}/md før skat`}
+              />
+              <ResetButton onReset={handleReset} className="ml-auto" />
+            </>
+        }
+      >
+        <div className="mt-5 space-y-3">
       {beregning.youthAwayApprovalMissing && (
         <div
           role="note"
-          className="p-4 bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-400 dark:border-amber-500 rounded-lg"
+          className="rounded-md border-l-4 border-warn bg-warn-soft p-4 text-[0.9375rem]"
         >
-          <p className="font-medium text-amber-900 dark:text-amber-200">
+          <p className="font-semibold text-ink">
             Udeboendesats kræver godkendelse
           </p>
-          <p className="text-amber-800 dark:text-amber-300">
+          <p className="text-ink-2">
             En 18-19-årig får normalt hjemmeboende SU uden godkendelse. Beregningen bruger derfor den aktuelle hjemmeboende grundsats på {formatKr(SU.homewardBase)}. Med godkendelse vises den godkendte ungdomssats på {formatKr(SU.youthAway18To19Base)} før skat.
           </p>
         </div>
@@ -537,12 +487,12 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
       {beregning.isParentalIncomeEstimate && !beregning.youthAwayApprovalMissing && (
         <div
           role="note"
-          className="p-4 bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-400 dark:border-amber-500 rounded-lg"
+          className="rounded-md border-l-4 border-warn bg-warn-soft p-4 text-[0.9375rem]"
         >
-          <p className="font-medium text-amber-900 dark:text-amber-200">
+          <p className="font-semibold text-ink">
             Forældreindkomst påvirker satsen
           </p>
-          <p className="text-amber-800 dark:text-amber-300">
+          <p className="text-ink-2">
             Den valgte sats er et grundbeløb før skat. Det samlede beløb afhænger af forældrenes indkomstgrundlag i {SU.parentalIncomeYear} og ligger mellem {formatKr(beregning.basisSU)} og {formatKr(beregning.maximumParentalIncomeSU ?? beregning.basisSU)} pr. måned. Beregningen bruger grundbeløbet og tilhørende fribeløbsscenario.
           </p>
         </div>
@@ -551,12 +501,12 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
       {beregning.isLegacyEstimate && (
         <div
           role="note"
-          className="p-4 bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-400 dark:border-amber-500 rounded-lg"
+          className="rounded-md border-l-4 border-warn bg-warn-soft p-4 text-[0.9375rem]"
         >
-          <p className="font-medium text-amber-900 dark:text-amber-200">
+          <p className="font-semibold text-ink">
             Sats fra den ældre ordning
           </p>
-          <p className="text-amber-800 dark:text-amber-300">
+          <p className="text-ink-2">
             {uddannelse === "ungdom" && youthAgeGroup === "18to19" && !harBarnUnder18
               ? `18-19-årige i den gamle ordning har en grundsats på ${formatKr(SU.youthLegacy18To19Base)} og kan få et indkomstafhængigt tillæg op til ${formatKr(SU.homewardLegacy)} før skat.`
               : `Visse studerende, hvis uddannelse startede før ${SU.currentHomewardSchemeStart}, beholder den faste sats på ${formatKr(SU.homewardLegacy)} Fribeløbet følger den normale status, fordi den faste sats ikke er en indkomstreduktion.`}
@@ -567,12 +517,12 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
       {harBarnUnder18 && (
         <div
           role="note"
-          className="p-4 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 dark:border-blue-500 rounded-lg"
+          className="rounded-md border-l-4 border-accent bg-accent-soft p-4 text-[0.9375rem]"
         >
-          <p className="font-medium text-blue-900 dark:text-blue-200">
+          <p className="font-semibold text-ink">
             Barnets påvirkning på SU og fribeløb
           </p>
-          <p className="text-blue-800 dark:text-blue-300">
+          <p className="text-ink-2">
             Et barn under 18 år giver i den aktuelle ordning automatisk det maksimale indkomstafhængige SU-tillæg. I en ordning fra før {SU.currentHomewardSchemeStart} bevares den ældre faste sats. Barnet hæver også årsfribeløbet med {formatKr(SU.freeAllowance.childUnder18Annual)}. Det er ikke det samme som forsørgertillægget.
           </p>
         </div>
@@ -581,12 +531,12 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
       {erEnligForsorger && (
         <div
           role="note"
-          className="p-4 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 dark:border-blue-500 rounded-lg"
+          className="rounded-md border-l-4 border-accent bg-accent-soft p-4 text-[0.9375rem]"
         >
-          <p className="font-medium text-blue-900 dark:text-blue-200">
+          <p className="font-semibold text-ink">
             Forsørgertillæg
           </p>
-          <p className="text-blue-800 dark:text-blue-300">
+          <p className="text-ink-2">
             Det separate forsørgertillæg er {formatKr(SU.singleParentSupplement)} pr. måned før skat, når du er berettiget. Det er en beregnet sum sammen med den valgte SU og ikke én enkelt offentlig sats.
           </p>
         </div>
@@ -594,57 +544,63 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
 
       <div aria-live="polite" aria-atomic="true">
         {beregning.excess > 0 ? (
-          <div className="p-4 bg-red-50 dark:bg-red-900/20 border-l-4 border-red-400 dark:border-red-500 rounded-lg">
-            <p className="font-medium text-red-800 dark:text-red-300">
+          <div className="rounded-md border-l-4 border-bad bg-bad-soft p-4 text-[0.9375rem]">
+            <p className="font-semibold text-ink">
               Dit beregnede fribeløb er overskredet
             </p>
-            <p className="text-red-700 dark:text-red-400">
+            <p className="text-ink-2">
               Din bruttoarbejdsindkomst svarer til {formatKr(beregning.annualWorkIncomeAfterAM)} efter AM-bidrag for året. Det overstiger det beregnede årlige fribeløb på {formatKr(beregning.annualFreeAllowance)} med {formatKr(beregning.excess)}.
             </p>
-            <p className="text-red-700 dark:text-red-400 mt-1">
+            <p className="mt-1 text-ink-2">
               Overskridelsen kan føre til nedsættelse eller tilbagebetaling af SU og SU-lån. Udbetaling Danmark beregner det endelige beløb ud fra den enkelte situation.
             </p>
           </div>
         ) : (
-          <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-            <p className="text-green-800 dark:text-green-300">
+          <div className="rounded-md bg-good-soft p-4 text-[0.9375rem]">
+            <p className="text-ink">
               Du er under det beregnede fribeløb. Resterende efter AM-bidrag: {formatKr(beregning.annualFreeAllowance - beregning.annualWorkIncomeAfterAM)}
             </p>
           </div>
         )}
       </div>
 
-      <div className="flex justify-center">
-        <CopyResultButton text={`${formatKr(beregning.monthlyGross)}/md før skat`} />
-        <ShareCalculation
-          getShareableLink={getShareableLink}
-          calculatorName="SU-beregner"
-          resultSummary={`${formatKr(beregning.monthlyGross)}/md før skat`}
-        />
-      </div>
+        </div>
+      </ResultCard>
 
-      <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
-        <h2 className="text-lg font-medium mb-3 text-gray-900 dark:text-white">
-          Officielle SU-satser 2026
-        </h2>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The official rate overview and the partner box: page content, below the calculator. */
+export function SuSatser({ aar = 2026 }: { aar?: number } = {}) {
+  const SU = satserFor(aar).su;
+  const formatKr = (beloeb: number) => formatCurrency(beloeb, "da", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  return (
+    <div className="space-y-6">
+      <div className="not-prose rounded-md bg-surface-2 p-4">
+        <h3 className="mb-3 text-lg font-semibold text-ink">
+          Officielle SU-satser {aar}
+        </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div className="space-y-1">
             <p className="font-medium text-gray-700 dark:text-gray-300 mb-2">Videregående</p>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Udeboende</span>
               <span>{formatKr(SU.udeboende)}/md</span>
             </div>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Hjemmeboende, samlet sats</span>
               <span>
                 {formatKr(SU.homewardBase)}-{formatKr(SU.homewardMaximum)}
               </span>
             </div>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Fribeløb med SU</span>
               <span>{formatKr(SU.freeAllowance.videregaaendeWithSu)}/md</span>
             </div>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Handicaptillæg</span>
               <span>{formatKr(SU.disabilitySupplement.videregaaende)}/md</span>
             </div>
@@ -653,23 +609,23 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
             <p className="font-medium text-gray-700 dark:text-gray-300 mb-2">
               Ungdomsuddannelse og fælles satser
             </p>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Udeboende (20+)</span>
               <span>{formatKr(SU.udeboende)}/md</span>
             </div>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Udeboende (18-19, godkendt)</span>
               <span>{formatKr(SU.youthAway18To19Base)} + tillæg</span>
             </div>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Fribeløb med handicaptillæg</span>
               <span>{formatKr(SU.freeAllowance.disabilityMonth)}/md</span>
             </div>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>Forsørgertillæg</span>
               <span>{formatKr(SU.singleParentSupplement)}/md</span>
             </div>
-            <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap justify-between gap-x-4 text-gray-700 dark:text-gray-300">
               <span>SU-lån</span>
               <span>{formatKr(SU.loan.ordinaryMonthly)}/md</span>
             </div>
@@ -695,10 +651,7 @@ export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUB
         title="Spar på studiebøgerne"
         subtitle="Køb dit pensum billigere"
         links={[{ name: "Plusbog", description: "Stort udvalg af fag- og studiebøger til skarpe priser og hurtig levering.", url: partnerAdsLink("100622"), cta: "Se studiebøger hos Plusbog", highlight: true }]}
-        className="mt-6"
       />
-        </div>
-      )}
-    </>
+    </div>
   );
 }

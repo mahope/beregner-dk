@@ -1,17 +1,19 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Gift, ShieldCheck } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { FAQSchema } from "@/components/StructuredData";
 import SearchBar from "@/components/SearchBar";
-import { CalcIcon, CategoryIcon, getCategoryColor } from "@/components/ui/icons";
+import { CalcIcon, CategoryIcon } from "@/components/ui/icons";
+import { ContentSection } from "@/components/shell/CalculatorShell";
 import { getTrendingHrefs } from "@/lib/trending";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getAllDomainConfigs } from "@/lib/domain-config";
-import { getDageTilKort, getHomePageData, getHomeCalculators } from "@/lib/home-data";
-import { getSearchContent } from "@/lib/search-content";
+import { getDageTilKort, getHomePageData, getHomeCalculators, type HomeCalculator } from "@/lib/home-data";
+import { buildSearchIndex } from "@/lib/search-index";
 import { HomeContent } from "@/components/HomeContent";
-import CountryFlag from "@/components/CountryFlag";
 import { OG_IMAGE } from "@/lib/page-helpers";
+import { getMestBrugte } from "@/lib/forside";
+import { LegacyHome } from "@/components/home/LegacyHome";
 
 export async function generateMetadata(): Promise<Metadata> {
   const domainConfig = await getCurrentDomainConfig();
@@ -44,232 +46,161 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const homeLabels = {
+  da: { all: "Alle beregnere", count: "beregnere", about: "Om siden og beregnerne", faq: "Ofte stillede spørgsmål" },
+  no: { all: "Alle kalkulatorer", count: "kalkulatorer", about: "Om siden og kalkulatorene", faq: "Ofte stilte spørsmål" },
+  se: { all: "Alla kalkylatorer", count: "kalkylatorer", about: "Om sidan och kalkylatorerna", faq: "Vanliga frågor" },
+} as const;
+
 export default async function Home() {
   const locale = await getLocale();
   const domainConfig = await getCurrentDomainConfig();
+  // The Swedish site is frozen: it keeps the pre-redesign homepage.
+  if (locale !== "da") return <LegacyHome locale={locale} domainConfig={domainConfig} />;
   const data = getHomePageData(locale);
   const beregnere = getHomeCalculators(locale);
   const trendingHrefs = getTrendingHrefs(new Date(), locale);
+  const l = homeLabels[locale] ?? homeLabels.da;
 
-  const popularBeregnere = beregnere.filter((b) => b.popular);
-  const oevrigeBeregnere = beregnere.filter((b) => !b.popular);
+  const mestBrugte = getMestBrugte(locale, beregnere);
   const dageTilKort = getDageTilKort(locale, new Date());
 
-  const grouped = new Map<string, typeof beregnere>();
-  for (const b of oevrigeBeregnere) {
+  const grouped = new Map<string, HomeCalculator[]>();
+  for (const b of beregnere) {
     const list = grouped.get(b.category) || [];
     list.push(b);
     grouped.set(b.category, list);
   }
 
-  const searchData = [
-    ...beregnere.map(({ title, description, href, category }) => ({
-      title,
-      description,
-      href,
-      category,
-    })),
-    ...getSearchContent(locale),
-  ];
-
-  // Parse trust signals (format: "value|label")
-  const parseSignal = (s: string) => {
-    const [value, label] = s.split("|");
-    return { value, label };
-  };
-  const ts = {
-    calculators: parseSignal(data.trustSignals.calculators),
-    rates: parseSignal(data.trustSignals.rates),
-    price: parseSignal(data.trustSignals.price),
-    privacy: parseSignal(data.trustSignals.privacy),
-  };
+  const badge = (href: string) =>
+    trendingHrefs.includes(href) ? (
+      <span data-trending="" className="shrink-0 rounded-sm bg-warn-soft px-1.5 py-0.5 text-xs font-semibold text-warn">
+        {data.sections.trending}
+      </span>
+    ) : null;
 
   return (
-    <div>
+    <div className="mx-auto max-w-5xl">
       <FAQSchema items={data.faqItems} />
 
-      {/* Hero */}
-      <section className="-mx-4 px-4 pt-4 pb-8 mb-8 md:pb-12 md:mb-12 bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-gray-900 dark:via-gray-950 dark:to-blue-950">
-        <div className="max-w-3xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent">
-            {data.hero.title}
-          </h1>
-          <p className="text-lg md:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto mb-8">
-            {data.hero.subtitle}
-          </p>
-          <SearchBar beregnere={searchData} />
+      {/* Search first: the visitor came for one calculator. */}
+      <section aria-labelledby="forside-titel" className="pb-8 pt-2 sm:pb-10 sm:pt-6">
+        <h1 id="forside-titel" className="text-[2rem] font-bold leading-tight tracking-tight text-ink sm:text-5xl">
+          {data.hero.title}
+        </h1>
+        <p className="mt-2 max-w-2xl text-base text-ink-2 sm:mt-3 sm:text-lg">{data.hero.subtitle}</p>
+        <div className="mt-5 sm:mt-6">
+          <SearchBar beregnere={buildSearchIndex(locale)} />
         </div>
       </section>
 
-      {/* Popular calculators — the site's measured top pages, directly under
-          the hero. They used to sit below the trust bar with a compact strip
-          of the same links above it, which showed a Danish reader eight of the
-          fourteen twice and a Swedish reader the same six twice. One list, one
-          place, on the first screen. */}
-      <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-6 dark:text-white">{data.sections.popular}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-stagger">
-          {popularBeregnere.map((beregner) => {
-            const isTrending = trendingHrefs.includes(beregner.href);
-            return (
-              <Link
-                key={beregner.href}
-                href={beregner.href}
-                className="group relative block p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border-2 border-transparent hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-lg transition-all"
-              >
-                {isTrending && (
-                  <span className="absolute -top-2 -right-2 bg-orange-500 text-white text-xs font-semibold px-2.5 py-0.5 rounded-full shadow">
-                    {data.sections.trending}
+      <section aria-labelledby="mest-brugte" className="mb-10">
+        <h2 id="mest-brugte" className="mb-3 text-xl font-semibold text-ink">
+          {data.sections.popular}
+        </h2>
+        <ul className="grid overflow-hidden rounded-lg border border-line bg-line [gap:1px] sm:grid-cols-2 lg:grid-cols-3">
+          {mestBrugte.map((b) => (
+            <li key={b.href} className="bg-surface">
+              <Link href={b.href} className="group flex h-full min-h-16 items-start gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2">
+                <CalcIcon href={b.href} className="mt-0.5 h-6 w-6 shrink-0 text-accent" />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className="font-semibold text-ink group-hover:underline">{b.title}</span>
+                    {badge(b.href)}
                   </span>
-                )}
-                <div className="text-center">
-                  <CalcIcon
-                    href={beregner.href}
-                    className={`mx-auto block h-12 w-12 mb-3 ${getCategoryColor(beregner.category)}`}
-                  />
-                  <span className="inline-block text-xs text-blue-600 dark:text-blue-400 font-medium uppercase tracking-wide bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 rounded-full mb-2">
-                    {beregner.category}
-                  </span>
-                  <h3 className="text-xl font-semibold group-hover:text-blue-600 dark:group-hover:text-blue-400 dark:text-white transition-colors">
-                    {beregner.title}
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-300 mt-2 text-sm">
-                    {beregner.description}
-                  </p>
-                </div>
+                  <span className="mt-0.5 block text-[0.9375rem] text-ink-3">{b.description}</span>
+                </span>
               </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Countdown pages: the second largest query cluster. Compact chips. */}
+      {data.sections.dageTil && dageTilKort.length > 0 && (
+        <section aria-labelledby="dage-til" className="mb-10">
+          <h2 id="dage-til" className="mb-3 text-xl font-semibold text-ink">
+            {data.sections.dageTil}
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {dageTilKort.map((kort) => (
+              <li key={kort.href}>
+                <Link
+                  href={kort.href}
+                  title={kort.description}
+                  className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-3.5 text-[0.9375rem] text-ink-2 transition-colors hover:border-accent hover:text-ink"
+                >
+                  {kort.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Every calculator, by category. Folded, but every link is in the HTML. */}
+      <section aria-labelledby="alle-beregnere" className="mb-10">
+        <h2 id="alle-beregnere" className="mb-3 text-xl font-semibold text-ink">
+          {l.all}
+        </h2>
+        <div className="overflow-hidden rounded-lg border border-line bg-surface">
+          {data.categoryOrder.map(({ key }) => {
+            const items = grouped.get(key);
+            if (!items || items.length === 0) return null;
+            return (
+              <details key={key} className="mb-details border-b border-line last:border-b-0">
+                <summary className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-surface-2">
+                  <CategoryIcon name={key} className="h-5 w-5 shrink-0 text-accent" />
+                  <h3 className="min-w-0 flex-1 font-semibold text-ink">{key}</h3>
+                  <span className="text-sm text-ink-3">
+                    {items.length} {l.count}
+                  </span>
+                  <ChevronDown aria-hidden="true" className="mb-chevron h-5 w-5 shrink-0 text-ink-3" />
+                </summary>
+                <ul className="grid gap-x-6 px-4 pb-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {items.map((b) => (
+                    <li key={b.href}>
+                      <Link href={b.href} className="flex min-h-11 items-center gap-2 text-ink-2 underline-offset-2 hover:text-accent hover:underline">
+                        <span>{b.title}</span>
+                        {/* One badge per calculator: the top list already carries it. */}
+                        {!mestBrugte.some((m) => m.href === b.href) && badge(b.href)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             );
           })}
         </div>
       </section>
 
-      {/* Trust signals */}
-      <section className="flex flex-wrap justify-center gap-6 md:gap-10 mb-12 text-center">
-        <div>
-          <div className="text-2xl md:text-3xl font-bold text-blue-600 dark:text-blue-400">{ts.calculators.value}</div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">{ts.calculators.label}</div>
-        </div>
-        <div>
-          <div className="text-2xl md:text-3xl font-bold text-blue-600 dark:text-blue-400">{ts.rates.value}</div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">{ts.rates.label}</div>
-        </div>
-        <div>
-          <div className="text-2xl md:text-3xl font-bold text-blue-600 dark:text-blue-400">{ts.price.value}</div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">{ts.price.label}</div>
-        </div>
-        <div>
-          <div className="text-2xl md:text-3xl font-bold text-blue-600 dark:text-blue-400">{ts.privacy.value}</div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">{ts.privacy.label}</div>
-        </div>
-      </section>
-
-      {/* Countdown pages — the site's second largest query cluster, which the
-          homepage did not link at all before this section existed. */}
-      {data.sections.dageTil && dageTilKort.length > 0 && (
-        <section className="mb-16">
-          <h2 className="text-2xl font-bold mb-6 dark:text-white">
-            {data.sections.dageTil}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {dageTilKort.map((kort) => (
-              <Link
-                key={kort.href}
-                href={kort.href}
-                className="group block p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border-2 border-transparent hover:border-blue-500 dark:hover:border-blue-400 transition-all"
-              >
-                <h3 className="text-xl font-semibold group-hover:text-blue-600 dark:group-hover:text-blue-400 dark:text-white transition-colors">
-                  {kort.title}
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300 mt-2 text-sm">
-                  {kort.description}
-                </p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Categorized sections */}
-      {data.categoryOrder.map(({ key }) => {
-        const items = grouped.get(key);
-        if (!items || items.length === 0) return null;
-        return (
-          <section key={key} className="mb-12">
-            <h2 className="text-xl font-bold mb-4 dark:text-white flex items-center gap-2">
-              <CategoryIcon name={key} className="h-6 w-6" />
-              {key}
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {items.map((beregner) => {
-                const isTrending = trendingHrefs.includes(beregner.href);
-                return (
-                  <Link
-                    key={beregner.href}
-                    href={beregner.href}
-                    className="group relative flex items-center gap-4 p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md border border-transparent hover:border-blue-500 dark:hover:border-blue-400 transition-all"
-                  >
-                    <CalcIcon
-                      href={beregner.href}
-                      className={`h-6 w-6 flex-shrink-0 ${getCategoryColor(beregner.category)}`}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-semibold group-hover:text-blue-600 dark:group-hover:text-blue-400 dark:text-white transition-colors truncate">
-                        {beregner.title}
-                      </h3>
-                      <p className="text-gray-600 dark:text-gray-300 text-sm truncate">
-                        {beregner.description}
-                      </p>
-                    </div>
-                    {isTrending && (
-                      <span className="flex-shrink-0 bg-orange-500 text-white text-xs font-semibold px-2 py-0.5 rounded-full">
-                        {data.sections.trending}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
-
-      {/* Features */}
-      <section className="bg-white dark:bg-gray-800 rounded-2xl p-8 mb-16">
-        <h2 className="text-2xl font-bold mb-8 text-center dark:text-white">
+      <section aria-labelledby="why-use" className="mb-10">
+        <h2 id="why-use" className="mb-3 text-xl font-semibold text-ink">
           {data.sections.whyUse}
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="text-center">
-            <Gift className="mx-auto h-10 w-10 mb-4 text-blue-600 dark:text-blue-400" strokeWidth={1.75} aria-hidden="true" />
-            <h3 className="font-semibold text-lg mb-2 dark:text-white">{data.sections.features.free.title}</h3>
-            <p className="text-gray-600 dark:text-gray-300">{data.sections.features.free.description}</p>
-          </div>
-          <div className="text-center">
-            <ShieldCheck className="mx-auto h-10 w-10 mb-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} aria-hidden="true" />
-            <h3 className="font-semibold text-lg mb-2 dark:text-white">{data.sections.features.private.title}</h3>
-            <p className="text-gray-600 dark:text-gray-300">{data.sections.features.private.description}</p>
-          </div>
-          <div className="text-center">
-            <div className="text-4xl mb-4"><CountryFlag locale={domainConfig.locale} className="w-10 h-7 inline-block" /></div>
-            <h3 className="font-semibold text-lg mb-2 dark:text-white">{data.sections.features.local.title}</h3>
-            <p className="text-gray-600 dark:text-gray-300">{data.sections.features.local.description}</p>
-          </div>
-        </div>
+        <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-3">
+          {[data.sections.features.free, data.sections.features.private, data.sections.features.local].map((f) => (
+            <div key={f.title} className="border-t-2 border-accent pt-3">
+              <dt className="font-semibold text-ink">{f.title}</dt>
+              <dd className="mt-1 text-[0.9375rem] text-ink-2">{f.description}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      {/* SEO content - locale-specific */}
-      <HomeContent locale={locale} siteName={domainConfig.siteName} />
-
-      {/* FAQ */}
-      <section className="prose dark:prose-invert max-w-none mb-16">
-        <h2>{locale === "se" ? "Vanliga frågor" : "Ofte stillede spørgsmål"}</h2>
-        {data.faqItems.map((item, index) => (
-          <div key={index}>
-            <h3>{item.question}</h3>
-            <p>{item.answer}</p>
-          </div>
-        ))}
-      </section>
+      <div className="border-t border-line">
+        <ContentSection title={l.about}>
+          <HomeContent locale={locale} siteName={domainConfig.siteName} />
+        </ContentSection>
+        <ContentSection title={l.faq}>
+          {data.faqItems.map((item) => (
+            <div key={item.question}>
+              <h3>{item.question}</h3>
+              <p>{item.answer}</p>
+            </div>
+          ))}
+        </ContentSection>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
+import { ContentSection, NextCalculations, SourcesNote } from "@/components/shell/CalculatorShell";
 import { DesignSystemShowcase } from "./DesignSystemShowcase";
 
 export const metadata: Metadata = {
@@ -6,144 +8,109 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+/*
+ * Living reference for docs/design-system.md. Every swatch reads the token
+ * itself, so the page shows the real value in light and dark mode.
+ */
+
+const farver: Array<{ token: string; brug: string; border?: boolean }> = [
+  { token: "canvas", brug: "Sidens baggrund", border: true },
+  { token: "surface", brug: "Paneler, felter, resultat", border: true },
+  { token: "surface-2", brug: "Nedsænket: tabelhoveder, segmentspor" },
+  { token: "ink", brug: "Overskrifter og tal" },
+  { token: "ink-2", brug: "Brødtekst" },
+  { token: "ink-3", brug: "Hjælpetekst, enheder" },
+  { token: "line", brug: "Skillelinjer (pynt)" },
+  { token: "line-strong", brug: "Feltkanter (3:1)" },
+  { token: "accent", brug: "Handlinger, links, dobbeltstreg" },
+  { token: "accent-soft", brug: "Valgt tilstand" },
+  { token: "good", brug: "Positivt resultat" },
+  { token: "warn", brug: "Advarsel" },
+  { token: "bad", brug: "Fejl" },
+];
+
+const typer: Array<[string, string, string]> = [
+  ["Sidetitel (H1)", "text-[1.75rem] sm:text-4xl font-bold", "28 / 36 px"],
+  ["Sektion (H2)", "text-lg sm:text-xl font-semibold", "19 / 21 px"],
+  ["Brødtekst", "text-base", "17 px"],
+  ["Label", "text-[0.9375rem] font-medium", "16 px"],
+  ["Hjælpetekst", "text-sm", "15 px"],
+];
+
 export default function DesignSystemPage() {
   return (
-    <div>
-      <h1 className="text-3xl font-bold mb-2 dark:text-white">Design System</h1>
-      <p className="text-[var(--color-text-secondary)] mb-8">
-        Intern reference for MinBeregner.dk UI-komponenter, farver og styling.
+    <div className="mx-auto max-w-4xl">
+      <h1 className="text-[1.75rem] font-bold tracking-tight text-ink sm:text-4xl">Designsystem</h1>
+      <p className="mt-2 max-w-2xl text-ink-2">
+        Tokens og komponenter for MinBeregner. Beslutningerne og begrundelserne står i{" "}
+        <code>docs/design-system.md</code>. Skift tema i headeren for at se mørk tilstand.
       </p>
 
-      {/* Colors */}
-      <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-4 dark:text-white">Farvepalette</h2>
-        <p className="text-[var(--color-text-secondary)] mb-6">
-          Alle farver er defineret som CSS custom properties i <code className="text-sm bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded">globals.css</code> og
-          skifter automatisk i dark mode.
-        </p>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
-          <ColorSwatch name="Primary" var="--color-primary" />
-          <ColorSwatch name="Primary Hover" var="--color-primary-hover" />
-          <ColorSwatch name="Primary Light" var="--color-primary-light" />
-          <ColorSwatch name="Primary Text" var="--color-primary-text" />
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
-          <ColorSwatch name="Surface" var="--color-surface" border />
-          <ColorSwatch name="Surface Elevated" var="--color-surface-elevated" border />
-          <ColorSwatch name="Background" var="--color-background" border />
-          <ColorSwatch name="Border" var="--color-border" border />
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
-          <ColorSwatch name="Text" var="--color-text" />
-          <ColorSwatch name="Text Secondary" var="--color-text-secondary" />
-          <ColorSwatch name="Text Muted" var="--color-text-muted" />
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          <ColorSwatch name="Success" var="--color-success" />
-          <ColorSwatch name="Warning" var="--color-warning" />
-          <ColorSwatch name="Error" var="--color-error" />
-          <ColorSwatch name="Info" var="--color-info" />
-        </div>
+      <section className="mt-10">
+        <h2 className="mb-4 text-xl font-semibold text-ink">Farver</h2>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {farver.map((f) => (
+            <li key={f.token} className="flex items-center gap-3">
+              <span
+                className={`h-12 w-12 shrink-0 rounded-md ${f.border ? "border border-line" : ""}`}
+                style={{ background: `var(--color-${f.token})` }}
+              />
+              <span>
+                <code className="text-sm text-ink">{f.token}</code>
+                <span className="block text-sm text-ink-3">{f.brug}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* Interactive components (client) */}
+      <section className="mt-10">
+        <h2 className="mb-4 text-xl font-semibold text-ink">Typografi</h2>
+        <p className="mb-4 text-ink-2">Platformens egen systemfont. Ingen webfont, ingen ekstra request.</p>
+        <dl className="divide-y divide-line border-y border-line">
+          {typer.map(([navn, klasse, str]) => (
+            <div key={navn} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
+              <dt className={`${klasse} text-ink`}>{navn}</dt>
+              <dd className="text-sm text-ink-3">{str}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       <DesignSystemShowcase />
 
-      {/* Input Fields */}
-      <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-4 dark:text-white">Input-felter</h2>
-        <p className="text-[var(--color-text-secondary)] mb-6">
-          Brug <code className="text-sm bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded">InputField</code> komponenten
-          fra <code className="text-sm bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded">src/components/InputField.tsx</code>.
-          Den håndterer validering, fejlbeskeder, enheder og dark mode.
-        </p>
-
-        <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl p-6">
-          <h3 className="font-semibold mb-4 dark:text-white">Standard styling</h3>
-          <div className="space-y-2 text-sm text-[var(--color-text-secondary)]">
-            <p><strong>Højde:</strong> <code>py-3</code> (48px med text-lg)</p>
-            <p><strong>Font:</strong> <code>text-lg</code> (18px)</p>
-            <p><strong>Border:</strong> <code>border rounded-lg</code> — grå, grøn ved valid, rød ved fejl</p>
-            <p><strong>Fokus:</strong> <code>focus:ring-2</code> med blå ring</p>
-            <p><strong>Enhed:</strong> Valgfrit <code>unit</code> prop viser enheds-label i højre side</p>
-          </div>
-        </div>
+      <section className="mt-10">
+        <h2 className="mb-4 text-xl font-semibold text-ink">Tabel</h2>
+        <ResponsiveTable
+          caption="Eksempel: WHO's BMI-kategorier for voksne"
+          columns={[
+            { key: "bmi", header: "BMI" },
+            { key: "kategori", header: "Kategori" },
+          ]}
+          rows={[
+            { bmi: "Under 18,5", kategori: "Undervægt" },
+            { bmi: "18,5 - 24,9", kategori: "Normalvægt" },
+            { bmi: "25,0 - 29,9", kategori: "Overvægt" },
+          ]}
+        />
+        <p className="mt-2 text-sm text-ink-3">Under 480 px bliver hver række til et lille kort. Brede taltabeller bruger mode=&quot;scroll&quot;.</p>
       </section>
 
-      {/* Spacing */}
-      <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-4 dark:text-white">Spacing & Border Radius</h2>
-        <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl p-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div>
-              <h3 className="font-semibold mb-3 dark:text-white">Border Radius</h3>
-              <div className="space-y-2 text-sm text-[var(--color-text-secondary)]">
-                <p><code>--radius-sm</code>: 6px — badges, tags</p>
-                <p><code>--radius-md</code>: 8px — inputs, small buttons</p>
-                <p><code>--radius-lg</code>: 12px — cards, buttons</p>
-                <p><code>--radius-xl</code>: 16px — large cards</p>
-                <p><code>--radius-2xl</code>: 24px — hero sections</p>
-              </div>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-3 dark:text-white">Konventioner</h3>
-              <div className="space-y-2 text-sm text-[var(--color-text-secondary)]">
-                <p><strong>Sektioner:</strong> <code>space-y-8</code> mellem sektioner</p>
-                <p><strong>Kort-padding:</strong> <code>p-4</code> compact, <code>p-6</code> standard, <code>p-8</code> large</p>
-                <p><strong>Grid gap:</strong> <code>gap-4</code> tight, <code>gap-6</code> standard</p>
-                <p><strong>Label margin:</strong> <code>mb-2</code> under labels</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Usage */}
-      <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-4 dark:text-white">Brug</h2>
-        <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl p-6">
-          <pre className="text-sm overflow-x-auto text-[var(--color-text-secondary)]">
-{`import { Button } from "@/components/ui";
-import { Card, CardHeader, CardTitle } from "@/components/ui";
-
-// Knapper
-<Button variant="primary">Beregn</Button>
-<Button variant="secondary" size="sm">Nulstil</Button>
-<Button variant="ghost">Annuller</Button>
-<Button variant="danger" size="sm">Slet</Button>
-
-// Kort
-<Card>Standard kort med p-6</Card>
-<Card variant="elevated" padding="lg">Elevated kort med p-8</Card>
-<Card variant="success" padding="sm">Succes kort med p-4</Card>
-
-// CSS custom properties
-style={{ color: "var(--color-primary)" }}
-className="bg-[var(--color-surface)]"
-className="border-[var(--color-border)]"
-className="text-[var(--color-text-secondary)]"`}
-          </pre>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function ColorSwatch({ name, var: cssVar, border }: { name: string; var: string; border?: boolean }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <div
-        className={`h-16 rounded-lg ${border ? "border border-[var(--color-border)]" : ""}`}
-        style={{ backgroundColor: `var(${cssVar})` }}
+      <NextCalculations
+        items={[
+          { href: "/barselsplanlaegger", title: "Barselsplanlægger", description: "Fordel ugerne mellem jer" },
+          { href: "/boernepenge", title: "Børnepenge", description: "Se børne- og ungeydelsen" },
+          { href: "/loen-efter-skat", title: "Løn efter skat", description: "Sammenlign med din normale løn" },
+        ]}
       />
-      <div>
-        <p className="text-sm font-medium dark:text-white">{name}</p>
-        <p className="text-xs text-[var(--color-text-muted)]">{cssVar}</p>
+
+      <div className="mt-10 border-t border-line">
+        <ContentSection title="Sammenklappet fagindhold">
+          <p>Lang tekst, tabeller og FAQ ligger i &lt;details&gt;. Indholdet står stadig i HTML&apos;en.</p>
+        </ContentSection>
       </div>
+
+      <SourcesNote verifiedAt="2026-09-26" items={[{ label: "Borger.dk: lønmodtager på barsel", url: "https://www.borger.dk" }]} />
     </div>
   );
 }

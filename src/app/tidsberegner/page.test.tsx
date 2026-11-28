@@ -47,6 +47,13 @@ vi.mock("@/components/TidsBeregner", () => ({
 vi.mock("@/components/PlusTidBeregner", () => ({
   default: () => <div>Plus-tidsværktøj</div>,
 }));
+// The frozen Swedish branch renders the pre-redesign copies through lazy
+// next/dynamic wrappers. Mock the wrapper module itself, so no real legacy
+// module is imported after the test run has finished.
+vi.mock("@/components/legacy/lazy", () => ({
+  LegacyTidsBeregner: () => <div>Tidsværktøj</div>,
+  LegacyPlusTidBeregner: () => <div>Plus-tidsværktøj</div>,
+}));
 vi.mock("@/components/MinutterTilTimerBeregner", () => ({
   default: () => <div>Minutter-til-timer-værktøj</div>,
 }));
@@ -65,15 +72,21 @@ describe("tidsberegner page", () => {
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
   });
 
-  test("viser annoncen efter alle værktøjer", async () => {
+  test("den reserverede annonceplads står under de to værktøjer og over brødteksten", async () => {
+    // CalculatorShell renders the slot only with AdSense on.
+    vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
+    vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", "1234567890");
     const html = renderToStaticMarkup(await TidsberegnerPage());
+    vi.unstubAllEnvs();
     const annonce = html.indexOf("<p>Annonce</p>");
 
     expect(annonce).toBeGreaterThan(-1);
-    for (const værktøj of ["Tidsværktøj", "Plus-tidsværktøj", "Minutter-til-timer-værktøj"]) {
+    for (const værktøj of ["Tidsværktøj", "Plus-tidsværktøj"]) {
       expect(html.indexOf(værktøj)).toBeGreaterThan(-1);
       expect(html.indexOf(værktøj)).toBeLessThan(annonce);
     }
+    // The minutes converter lives in its own content section, after the ad.
+    expect(html.indexOf("Minutter-til-timer-værktøj")).toBeGreaterThan(annonce);
   });
 
   test.each([

@@ -5,15 +5,16 @@ import { getPageData } from "@/lib/page-data";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { satserFor, valgbareAar } from "@/lib/satser";
 import { ForeloebigSats } from "@/components/ui";
-
-/** SU-satserne for det viste år. */
-const SU_VIST = satserFor(AKTIVT_AAR).su;
-import SUBeregner from "@/components/SUBeregner";
+import SUBeregner, { SuSatser } from "@/components/SUBeregner";
 import SuIndtaegtsgraense from "@/components/SuIndtaegtsgraense";
 import FAQ from "@/components/FAQ";
+import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
+
+/** SU-satserne for det viste år. */
+const SU_VIST = satserFor(AKTIVT_AAR).su;
 
 export async function generateMetadata() {
   return generatePageMetadata("su");
@@ -26,40 +27,37 @@ export default async function SUPage() {
   const domainConfig = await getCurrentDomainConfig();
   const pageData = getPageData("su", locale) || getPageData("su", "da")!;
 
-  return (
-    <div>
-      <CalculatorSchema
-        name={pageData.schemaName}
-        description={pageData.schemaDescription}
-        url={`${domainConfig.baseUrl}/su`}
-        category={pageData.schemaCategory}
-        siteName={domainConfig.siteName}
-        currency={domainConfig.currency}
-      />
-      <FAQSchema items={pageData.faqItems} />
-      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/su" }]} />
-
-      <h1 className="text-3xl font-bold mb-2">{pageData.title}</h1>
-      <p className="text-gray-600 mb-8">
-        {pageData.description}
-      </p>
-
-      <SUBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
-
-      {locale === "da" && (
-        <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-100">
-          <Link href="/blog/su-2026-satser-og-regler" className="font-medium underline">
-            Læs guide til SU 2026
-          </Link>{" "}
-          med aldersgrænser, forældreindkomst, fribeløb og officielle kilder.
-        </div>
-      )}
-
-      {locale === "da" && <SuIndtaegtsgraense />}
-
-      {locale === "da" && (
-        <div className="mt-12 prose max-w-none dark:prose-invert">
-          <h2>Om SU (Statens Uddannelsesstøtte)</h2>
+  if (locale === "da") {
+    return (
+      <>
+        <CalculatorSchema
+          name={pageData.schemaName}
+          description={pageData.schemaDescription}
+          url={`${domainConfig.baseUrl}/su`}
+          category={pageData.schemaCategory}
+          siteName={domainConfig.siteName}
+          currency={domainConfig.currency}
+        />
+        <FAQSchema items={pageData.faqItems} />
+        <CalculatorShell
+          breadcrumbs={<Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/su" }]} />}
+          title={pageData.title}
+          intro="Vælg uddannelse og boform, så får du din SU før skat."
+          next={[
+            { href: "/studielaan", title: "SU-lån", description: "Se hvad et SU-lån koster, når det skal betales tilbage" },
+            { href: "/loen-efter-skat", title: "Løn efter skat", description: "Hvad giver dit studiejob efter skat?" },
+            { href: "/boligstoette", title: "Boligstøtte", description: "Tjek om du kan få hjælp til huslejen" },
+          ]}
+          content={
+            <>
+            <p className="py-5 text-ink-2">
+              <Link href="/blog/su-2026-satser-og-regler" className="font-medium text-accent underline underline-offset-2">
+                Læs guiden til SU 2026
+              </Link>{" "}
+              med aldersgrænser, forældreindkomst, fribeløb og officielle kilder.
+            </p>
+            <SuIndtaegtsgraense />
+            <ContentSection title={<>Om SU (Statens Uddannelsesstøtte)</>}>
           <p>
             <strong>SU</strong> er statens månedlige støtte til godkendte videregående uddannelser,
             ungdomsuddannelser og visse andre uddannelser. På ungdomsuddannelse starter SU i
@@ -68,7 +66,8 @@ export default async function SUPage() {
           </p>
 
           <h3>SU-satser {AKTIVT_AAR}</h3>
-          <div className="overflow-x-auto">
+          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
+          <div className="mb-scroll-x" role="region" aria-label="Tabel" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -162,8 +161,8 @@ export default async function SUPage() {
             <a href={SU_VIST.sources.parentalIncome} target="_blank" rel="noopener noreferrer">forældreindkomst</a> og{" "}
             <a href={SU_VIST.sources.disability} target="_blank" rel="noopener noreferrer">handicaptillæg</a>.
           </p>
-
-          <h2>Hjemmeboende SU: forældrenes indkomst i {SU_VIST.parentalIncomeYear}</h2>
+            </ContentSection>
+            <ContentSection title={<>Hjemmeboende SU: forældrenes indkomst i {SU_VIST.parentalIncomeYear}</>}>
           <p>
             I den aktuelle ordning er hjemmeboende SU ikke én fast sats. Den består af{" "}
             {kr(SU_VIST.homewardBase)} kr. i grundsats og et indkomstafhængigt tillæg på højst{" "}
@@ -171,7 +170,8 @@ export default async function SUPage() {
             forældrenes indkomstgrundlag to år tidligere, så SU for {AKTIVT_AAR} bruger normalt
             forældreindkomsten fra {SU_VIST.parentalIncomeYear}.
           </p>
-          <div className="overflow-x-auto">
+          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
+          <div className="mb-scroll-x" role="region" aria-label="Tabel" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -205,13 +205,14 @@ export default async function SUPage() {
             pågældende måned. Se su.dk's{" "}
             <a href={SU_VIST.sources.parentalIncome} target="_blank" rel="noopener noreferrer">regler for tilfælde med kun én forælder</a>.
           </p>
-
-          <h2>Fribeløb {AKTIVT_AAR}</h2>
+            </ContentSection>
+            <ContentSection title={<>Fribeløb {AKTIVT_AAR}</>}>
           <p>
             Fribeløbet er din egen indkomstgrænse og beregnes måned for måned. I {AKTIVT_AAR} gælder
             disse beløb for indkomst efter AM-bidrag:
           </p>
-          <div className="overflow-x-auto">
+          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
+          <div className="mb-scroll-x" role="region" aria-label="Tabel" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -262,8 +263,8 @@ export default async function SUPage() {
             og{" "}
             <a href={SU_VIST.sources.enhancedFreeAllowance} target="_blank" rel="noopener noreferrer">regler for forhøjet årsfribeløb</a>.
           </p>
-
-          <h2>SU-klip</h2>
+            </ContentSection>
+            <ContentSection title={<>SU-klip</>}>
           <p>
             Videregående uddannelser har i 2026 normalt en samlet ramme på {SU_VIST.suKlip} SU-klip.
             {SU_VIST.suKlipExtraSupportMonths} ekstra klip kan gives som forlænget støttetid, men
@@ -271,8 +272,8 @@ export default async function SUPage() {
             antallet efter den enkelte uddannelses længde. Se{" "}
             <a href={SU_VIST.sources.suKlip} target="_blank" rel="noopener noreferrer">SU-klippekortet</a>.
           </p>
-
-          <h2>SU-lån</h2>
+            </ContentSection>
+            <ContentSection title={<>SU-lån</>}>
           <ul>
             <li>Almindeligt SU-lån: op til {kr(SU_VIST.loan.ordinaryMonthly)} kr. pr. måned.</li>
             <li>SU-lån til forældre: op til {kr(SU_VIST.loan.parentMonthly)} kr. pr. måned.</li>
@@ -295,8 +296,8 @@ export default async function SUPage() {
             <a href={SU_VIST.sources.finalLoan} target="_blank" rel="noopener noreferrer">slutlånsreglerne</a> og de aktuelle{" "}
             <a href={SU_VIST.sources.loanInterest} target="_blank" rel="noopener noreferrer">rentesatser</a>.
           </p>
-
-          <h2>SU og skat</h2>
+            </ContentSection>
+            <ContentSection title={<>SU og skat</>}>
           <p>
             SU og handicaptillæg er skattepligtige. Den konkrete skat afhænger af din samlede
             indkomst, fradrag, skattekort og kommune. Beregneren viser derfor kun beløb før skat.
@@ -319,8 +320,56 @@ export default async function SUPage() {
               <Link href="/blog/su-2026-satser-og-regler" className="underline">komplette guide til SU 2026</Link>.
             </p>
           </div>
-        </div>
-      )}
+            </ContentSection>
+            <FaqSection items={pageData.faqItems} />
+            <div className="mt-8">
+              <SuSatser aar={AKTIVT_AAR} />
+            </div>
+            <RelatedCalculators current="/su" />
+            </>
+          }
+          sources={{
+            verifiedAt: SU_VIST.verifiedAt,
+            items: [
+              { label: "SU.dk: satser for SU til udeboende, videregående uddannelser", url: SU_VIST.sources.udeboendeVideregaaende },
+              { label: "SU.dk: satser for SU til hjemmeboende, videregående uddannelser", url: SU_VIST.sources.homewardVideregaaende },
+              { label: "SU.dk: satser for månedsfribeløb", url: SU_VIST.sources.freeAllowance },
+              { label: "SU.dk: forældrenes indkomst", url: SU_VIST.sources.parentalIncome },
+              { label: "SU.dk: satser for SU-lån", url: SU_VIST.sources.loan },
+            ],
+          }}
+        >
+          <SUBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
+        </CalculatorShell>
+      </>
+    );
+  }
+
+  return (
+    <div>
+      <CalculatorSchema
+        name={pageData.schemaName}
+        description={pageData.schemaDescription}
+        url={`${domainConfig.baseUrl}/su`}
+        category={pageData.schemaCategory}
+        siteName={domainConfig.siteName}
+        currency={domainConfig.currency}
+      />
+      <FAQSchema items={pageData.faqItems} />
+      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/su" }]} />
+
+      <h1 className="text-3xl font-bold mb-2">{pageData.title}</h1>
+      <p className="text-gray-600 mb-8">
+        {pageData.description}
+      </p>
+
+      <SUBeregner />
+      <div className="mt-8">
+        <SuSatser />
+      </div>
+
+
+
 
       <FAQ items={pageData.faqItems} />
 

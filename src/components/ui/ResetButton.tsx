@@ -22,9 +22,9 @@ export function ResetButton({ onReset, label, className }: ResetButtonProps) {
     <button
       type="button"
       onClick={onReset}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors ${className || ""}`}
+      className={`inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-[0.9375rem] text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink ${className || ""}`}
     >
-      <RotateCcw size={14} />
+      <RotateCcw aria-hidden="true" size={16} />
       {text}
     </button>
   );
