@@ -40,12 +40,18 @@ function stripUrlState(url: string): string {
   return url.split(/[?#]/, 1)[0];
 }
 
-export function parseStack(stack: string): Frame[] {
+export function parseStack(stack: string, heading?: string): Frame[] {
+  // V8 prefixes the stack with the exception text, which can span multiple lines.
+  if (stack === heading) return [];
+  const hasHeading = heading !== undefined && stack.startsWith(`${heading}\n`);
+  const trace = hasHeading ? stack.slice(heading.length + 1) : stack;
   const frames: Frame[] = [];
-  for (const line of stack.split("\n")) {
+  for (const line of trace.split("\n")) {
     const text = line.trim();
     const v8 = text.startsWith("at ") ? text.slice(3) : undefined;
-    const named = v8 === undefined ? /^([^@]*)@(.+)$/.exec(text) : /^(.*?) \((.+)\)$/.exec(v8);
+    const named = v8 === undefined
+      ? (hasHeading ? null : /^([^@]*)@(.+)$/.exec(text))
+      : /^(.*?) \((.+)\)$/.exec(v8);
     const location = named?.[2] ?? v8;
     const match = location && (
       /^(\S.*):(\d+):(\d+)$/.exec(location) ?? /^(\S.*):(\d+)$/.exec(location)
@@ -79,7 +85,6 @@ const ERROR_TYPES = new Set([
 
 export function createClient(options: ClientOptions) {
   const endpoint = options.environment === "production" ? parseDsn(options.dsn) : null;
-  let page: string | undefined;
   const seen = new Set<string>();
   const pending = new Set<string>();
   const canUseBeacon = endpoint && options.browser && options.beacon &&
@@ -124,16 +129,13 @@ export function createClient(options: ClientOptions) {
       const currentPage = context.page ?? url?.replace(/^https?:\/\/[^/]+/i, "");
       const type = error && ERROR_TYPES.has(error.name) ? error.name : "Error";
       if (options.browser) {
-        if (currentPage !== page) {
-          page = currentPage;
-          seen.clear();
-        }
         const key = JSON.stringify([type, message.slice(0, 512), stack.slice(0, 4096)]);
         if (seen.has(key) || seen.size >= 10) return;
         seen.add(key);
       }
 
-      const frames = parseStack(stack).map((frame) => {
+      const heading = error && Error.prototype.toString.call(error);
+      const frames = parseStack(stack, heading).map((frame) => {
         const filename = options.frameFilename?.(frame.filename) ?? frame.filename;
         return {
           ...frame,

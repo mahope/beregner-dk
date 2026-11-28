@@ -1,3 +1,4 @@
+import { getDomainConfig } from "./domain-config";
 import { createAppFejlspor } from "./fejlspor-config";
 
 const client = createAppFejlspor(true);
@@ -19,7 +20,7 @@ export function captureException(error: unknown) {
   const url = dynamicRoute
     ? `/${dynamicRoute[1]}/[param]`
     : publishedPath === path ? path : undefined;
-  void client.captureException(error, { url, locale: document.documentElement.lang || undefined });
+  void client.captureException(error, { url, locale: getDomainConfig(window.location.hostname).locale });
 }
 
 export function initFejlspor() {

@@ -90,13 +90,13 @@ export function register() {
     });
 }
 
-export const onRequestError: Instrumentation.onRequestError = async (
+export const onRequestError: Instrumentation.onRequestError = (
   error,
   request,
   { routePath },
 ) => {
   const host = request.headers.host;
-  await createAppFejlspor().captureException(error, {
+  void createAppFejlspor().captureException(error, {
     url: routePath,
     locale: getDomainConfig(typeof host === "string" ? host : "").locale,
   });

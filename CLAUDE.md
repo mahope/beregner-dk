@@ -47,9 +47,11 @@ A deploy is not done until it is verified on production.
 `src/lib/fejlspor/` is a standalone JavaScript error client. Next.js wires browser
 listeners through `src/instrumentation-client.ts`, React boundaries through
 `src/app/error.tsx`, and server exceptions through `onRequestError`.
-Keep event data limited to technical fields. Use an isolated test project or
-local collector for production-build smoke tests. See README for the DSN and
-release build arguments.
+The browser resets its error budget on route transitions independently of
+event metadata. The self-hosted Next.js server starts ingestion without
+awaiting it in the request error hook. Keep event data limited to technical
+fields. Use an isolated test project or local collector for production-build
+smoke tests. See README for the DSN and release build arguments.
 
 ## Test
 

@@ -21,7 +21,9 @@ fra både browser og server til en udgivelse. Serveren kan også læse
 stackframes, sidesti og sprog. Fejlbeskrivelsen er fast, så fritekst fra
 undtagelser og afviste promises ikke kan sende beregningsdata videre.
 Sidestien kommer fra en publiceret side eller en rutedefinition. Query,
-fragment, cookies, request-body og traces indsamles ikke.
+fragment, cookies, request-body og traces indsamles ikke. Browseren sender højst
+ti forskellige fejl pr. sidevisning. Serveren sender fejl asynkront, så et
+forsinket svar fra fejlspor ikke forsinker brugerens fejlsvar.
 
 Browseren bruger `fetch` med `keepalive` og uden cookies. Ved lukning kan
 `NEXT_PUBLIC_FEJLSPOR_COOKIE_FREE_INGEST=1` aktivere `sendBeacon` for ventende

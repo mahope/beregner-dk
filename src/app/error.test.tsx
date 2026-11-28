@@ -6,6 +6,7 @@ import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { t } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
 import ErrorPage from "./error";
+import GlobalError from "./global-error";
 
 vi.mock("@/lib/fejlspor-browser", () => ({
   captureException: vi.fn(),
@@ -83,4 +84,19 @@ describe("root error page", () => {
       expect(html).not.toContain("Noget gik galt");
     }
   });
+});
+
+test("matches the global error document language to its Swedish content", () => {
+  vi.stubGlobal("location", new URL("https://beraknare.se/"));
+  try {
+    render(<GlobalError error={new Error("boom")} reset={vi.fn()} />, {
+      container: document,
+    });
+
+    expect(screen.getByRole("heading", { name: t("se", "ui.error") })).toBeInTheDocument();
+    expect(document.documentElement).toHaveAttribute("lang", "sv");
+  } finally {
+    cleanup();
+    vi.unstubAllGlobals();
+  }
 });

@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { createAppFejlspor } from "../fejlspor-config";
 import { buildEnvelope, createClient, parseDsn, parseStack } from "./index";
 
 const dsn = "https://public@example.com/prefix/42";
@@ -72,6 +73,10 @@ test("deduplicates browser errors and limits each page to ten events", async () 
     await client.captureException(error, { url: "/dato" });
   }
   expect(fetchMock).toHaveBeenCalledTimes(10);
+  await client.captureException(new Error("same page"), { url: "/su" });
+  expect(fetchMock).toHaveBeenCalledTimes(10);
+
+  client.resetPage();
   await client.captureException(new Error("second page"), { url: "/su" });
   expect(fetchMock).toHaveBeenCalledTimes(11);
 });
@@ -110,4 +115,40 @@ test.each([true, false])("flushes pending events once on pagehide (beacon opt-in
   expect(sendBeacon).toHaveBeenCalledTimes(beacon ? 1 : 0);
   expect(fetchMock).toHaveBeenCalledTimes(beacon ? 0 : 1);
   if (!beacon) expect(fetchMock.mock.calls[0][1]).toMatchObject({ credentials: "omit", keepalive: true });
+});
+
+test("canonical metadata can arrive without resetting browser deduplication", async () => {
+  const fetchMock = vi.fn().mockResolvedValue(new Response());
+  vi.stubGlobal("fetch", fetchMock);
+  const client = createClient({ dsn, environment: "production", browser: true });
+  const error = new Error("same error");
+
+  await client.captureException(error);
+  await client.captureException(error, { url: "/dato" });
+
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test.each([true, false])("excludes stack-shaped message lines (with V8 frames: %s)", async (withFrames) => {
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("NEXT_PUBLIC_FEJLSPOR_DSN", dsn);
+  try {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response());
+    vi.stubGlobal("fetch", fetchMock);
+    const message = `input
+500000@${filename}:12:7
+    at 500001 (${filename}:13:8)`;
+    const error = new Error(message);
+    error.stack = `Error: ${message}`;
+    if (withFrames) error.stack += "\n    at calculate (.next/server/chunks/route.js:1:6494)";
+
+    await createAppFejlspor().captureException(error);
+
+    const event = JSON.parse(String(fetchMock.mock.calls[0][1]?.body).split("\n")[2]);
+    expect(event.exception.values[0].stacktrace.frames).toEqual(withFrames ? [
+      { filename: "/.next/server/chunks/route.js", function: "calculate", lineno: 1, colno: 6494 },
+    ] : []);
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

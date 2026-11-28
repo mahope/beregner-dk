@@ -14,7 +14,9 @@ export function createAppFejlspor(browser = false) {
     browser,
     // Keep compiled code locations without including the origin or filesystem prefix.
     frameFilename: (filename) =>
-      /(?:\/_next\/static\/|\/\.next\/server\/)[\w.-][\w./-]*$|^node:[\w/.-]+$/.exec(filename)?.[0] ?? "[redacted]",
+      /(?:\/_next\/static\/|\/\.next\/server\/)[\w.-][\w./-]*$|^node:[\w/.-]+$/.exec(
+        filename.startsWith(".next/server/") ? `/${filename}` : filename,
+      )?.[0] ?? "[redacted]",
     ignoreError: (message) => /router state header/i.test(message),
     beacon: process.env.NEXT_PUBLIC_FEJLSPOR_COOKIE_FREE_INGEST === "1",
   });
