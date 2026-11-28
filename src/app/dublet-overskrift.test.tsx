@@ -60,6 +60,7 @@ vi.mock("@/components/RentefradragBeregner", () => ({
   default: () => <div>Rentefradragsværktøj</div>,
 }));
 vi.mock("@/components/BarselBeregner", () => ({
+  BarselPartnere: () => null,
   default: () => <div>Barselsværktøj</div>,
 }));
 vi.mock("@/components/Breadcrumbs", () => ({ default: () => null }));

@@ -24,8 +24,9 @@ export async function generateMetadata() {
 
 export default async function BMIPage() {
   const locale = await getLocale();
-  if (locale === "da") return <DanishBmiPage />;
-  return <LegacyBmiPage />;
+  // Awaited calls, not <Async /> elements, so the page also renders in tests.
+  if (locale === "da") return DanishBmiPage();
+  return LegacyBmiPage();
 }
 
 const DA_BMI_PROSE = (

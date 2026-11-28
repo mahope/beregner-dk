@@ -85,7 +85,8 @@ export function ResultCard({
       aria-label={label}
       className={`rounded-lg border border-line bg-surface p-5 shadow-raised sm:p-6 ${className ?? ""}`}
     >
-      <p className="text-[0.9375rem] font-medium text-ink-2">{label}</p>
+      {/* A real heading, so the result sits in the page outline (h1 > h2). */}
+      <h2 className="text-[0.9375rem] font-medium leading-snug text-ink-2">{label}</h2>
       <div aria-live="polite" aria-atomic="true" className="mt-2">
         {value === null ? (
           <p className="text-base text-ink-3">{emptyText}</p>
