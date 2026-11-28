@@ -5,6 +5,9 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { OG_IMAGE } from "@/lib/page-helpers";
+import { EJENDOMSVAERDISKAT } from "@/lib/ejendomsvaerdiskat";
+
+const PROGRESSIONSGRAENSE = EJENDOMSVAERDISKAT.progressionsgraense.toLocaleString("da-DK");
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -52,7 +55,7 @@ const faqItems = [
   {
     question: "Hvad er ejendomsværdiskatten i 2026?",
     answer:
-      "Ejendomsværdiskatten i 2026 er 0,51 % (5,1 promille) af beskatningsgrundlaget op til 9.007.000 kr og 1,4 % (14 promille) af grundlaget derover. Beskatningsgrundlaget er vurderingen fratrukket et forsigtighedsfradrag på 20 %.",
+      `Ejendomsværdiskatten i 2026 er 0,51 % (5,1 promille) af beskatningsgrundlaget op til ${PROGRESSIONSGRAENSE} kr og 1,4 % (14 promille) af grundlaget derover. Beskatningsgrundlaget er vurderingen fratrukket et forsigtighedsfradrag på 20 %.`,
   },
 ];
 
@@ -233,8 +236,8 @@ export default function BoligkoebGuidePage() {
           Som boligejer betaler du ejendomsværdiskat. I 2026 er satserne:
         </p>
         <ul>
-          <li><strong>0,51 %</strong> (5,1 promille) af beskatningsgrundlaget op til 9.007.000 kr</li>
-          <li><strong>1,4 %</strong> (14 promille) af beskatningsgrundlaget over 9.007.000 kr</li>
+          <li><strong>0,51 %</strong> (5,1 promille) af beskatningsgrundlaget op til {PROGRESSIONSGRAENSE} kr</li>
+          <li><strong>1,4 %</strong> (14 promille) af beskatningsgrundlaget over {PROGRESSIONSGRAENSE} kr</li>
           <li>Beskatningsgrundlaget er vurderingen fratrukket et <strong>forsigtighedsfradrag på 20 %</strong></li>
         </ul>
         <p>

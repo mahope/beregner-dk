@@ -110,10 +110,14 @@ export default async function RentefradragPage() {
                 </tbody>
               </table>
               <p className="text-sm text-gray-700 mt-2">
-                Fradragsværdien afhænger af beløbsgrænsen — <strong>ikke af din kommune</strong> og
-                ikke af om du betaler topskat. Rentefradraget er et kapitalindkomstfradrag, så
-                topskat på din øvrige indkomst hæver ikke værdien. Er der både renteudgifter og
-                renteindtægter, nettinges de først, så det er det samlede beløb, der tæller.
+                Fradragsværdien består af to dele. Renterne trækkes fra i din skattepligtige
+                indkomst, så du sparer <strong>kommune- og kirkeskat</strong>, og de første{" "}
+                {RENTEFRADRAG_2026.highRateLimitSingle.toLocaleString("da-DK")} kr. giver
+                desuden et nedslag på {(RENTEFRADRAG_2026.compensationPct * 100).toLocaleString("da-DK")} %.
+                Satserne her er gennemsnit, så din egen værdi er lidt højere i en kommune med
+                høj skat og lidt lavere i en kommune med lav skat. Topskat på din øvrige
+                indkomst hæver ikke værdien. Er der både renteudgifter og renteindtægter,
+                nettinges de først, så det er det samlede beløb, der tæller.
               </p>
               <p className="text-sm text-gray-500 mt-2">
                 * Kilde:{" "}
@@ -132,11 +136,11 @@ export default async function RentefradragPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Borgerhåndbog, rentefradrag
+                  Skatteministeriet, personskatteloven § 11
                 </a>{" "}
-                for beløbsgrænsen på {RENTEFRADRAG_2026.highRateLimitSingle.toLocaleString("da-DK")} kr. /{" "}
+                for kompensationen på 8 % og beløbsgrænsen på {RENTEFRADRAG_2026.highRateLimitSingle.toLocaleString("da-DK")} kr. /{" "}
                 {RENTEFRADRAG_2026.highRateLimitCouple.toLocaleString("da-DK")} kr. Verificeret{" "}
-                {RENTEFRADRAG_2026.verifiedAt}.
+                {RENTEFRADRAG_2026.sourcesVerifiedAt}.
               </p>
 
               <h3 className="text-xl font-semibold mt-6 mb-3">
@@ -211,9 +215,9 @@ export default async function RentefradragPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Borgerhåndbog, rentefradrag
+                  Skatteministeriet, personskatteloven § 11
                 </a>{" "}
-                — "Der er ikke et loft på selve renteudgiften, du kan indberette — kun på,
+                — kompensationen gælder kun op til grænsen. "Der er ikke et loft på selve renteudgiften, du kan indberette — kun på,
                 hvor stor en andel af beløbet der giver den høje fradragsværdi."
               </p>
 

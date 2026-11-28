@@ -67,7 +67,7 @@ const faqItems = [
       RENTEFRADRAG_2026.highRateLimitCouple
     )} for par) har en fradragsværdi på ${pct(
       RENTEFRADRAG_2026.highRate
-    )}, og beløbet over grænsen ${pct(RENTEFRADRAG_2026.lowRate)}. Værdien afhænger altså af beløbsgrænsen, ikke af din kommune.`,
+    )}, og beløbet over grænsen ${pct(RENTEFRADRAG_2026.lowRate)}. Satserne er gennemsnit: værdien er din kommune- og kirkeskat plus 8 % af beløbet under grænsen, så den afhænger også af din kommune.`,
   },
 ];
 
@@ -190,8 +190,9 @@ export default function FradragGuidePage() {
           </li>
         </ul>
         <p>
-          Renterne indberettes automatisk af din bank. Fradragsværdien afhænger af beløbsgrænsen
-          — ikke af din kommune og ikke af om du betaler topskat, fordi rentefradraget er et
+          Renterne indberettes automatisk af din bank. Fradragsværdien er din kommune- og
+          kirkeskat plus et nedslag på 8 % af beløbet under grænsen, så den afhænger lidt af
+          din kommune, men ikke af om du betaler topskat, fordi rentefradraget er et
           kapitalindkomstfradrag. Beregn din besparelse med vores{" "}
           <Link href="/rentefradrag" className="text-blue-600 hover:underline">rentefradrag-beregner</Link>.
         </p>

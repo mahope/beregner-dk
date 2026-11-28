@@ -87,9 +87,9 @@ const faqItems = [
   {
     question: "Påvirker topskat mit rentefradrag?",
     answer:
-      `Nej. Rentefradraget er et kapitalindkomstfradrag, så fradragsværdien afhænger udelukkende af, ` +
-      `om dine samlede renteudgifter er over eller under ${da(ENLIG_GRAENSE)} kr. ` +
-      `(${da(PAR_GRAENSE)} kr. for par) — ikke af din kommunes skatteprocent og ikke af, om du betaler topskat.`,
+      `Nej. Rentefradraget er et kapitalindkomstfradrag, så topskat ændrer ikke fradragsværdien. ` +
+      `Værdien afhænger af, om dine samlede renteudgifter er over eller under ${da(ENLIG_GRAENSE)} kr. ` +
+      `(${da(PAR_GRAENSE)} kr. for par), og af din kommune- og kirkeskat, fordi renterne trækkes fra i den skattepligtige indkomst.`,
   },
   {
     question: "Kan vi fordele renteudgifter mellem os, når vi er par?",
@@ -133,14 +133,15 @@ export default function RentefradragBlogPage() {
         <p className="lead">
           Rentefradrag er en skattebesparelse på <strong>{pct(HOEJ)}</strong> af de første{" "}
           {da(ENLIG_GRAENSE)} kr. i årlige renteudgifter — {da(PAR_GRAENSE)} kr., hvis du er par med
-          fælles økonomi. Det er et kapitalindkomstfradrag, så værdien afhænger ikke af din kommune
-          og ikke af, om du betaler topskat, og banken indberetter renterne automatisk til Skattestyrelsen.
+          fælles økonomi. Det er et kapitalindkomstfradrag, så topskat ændrer ikke værdien, men din
+          kommune- og kirkeskat gør, fordi satsen er et gennemsnit. Banken indberetter renterne automatisk
+          til Skattestyrelsen.
         </p>
 
         <h2>Satsen i 2026</h2>
         <p>
-          Fradragsværdinen er delt i to trin, og grænsen afhænger af din civilstand — ikke af,
-          hvor meget lånet ejer i byen eller hvor høj din indkomst er.
+          Fradragsværdien er delt i to trin, og grænsen afhænger af din civilstand, ikke af,
+          hvor høj din indkomst er.
         </p>
         <table>
           <thead>

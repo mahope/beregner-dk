@@ -304,23 +304,29 @@ export const BOLIGSTOETTE_2026 = {
 /**
  * Rentefradragets fradragsværdi.
  *
- * Reglen er et beløbsgrænsebaseret to-trinssats: de første 50.000 kr.
- * (100.000 kr. for ægtepar/samlevende med fælles økonomi) i årlige
- * renteudgifter giver 33,6 %, og beløbet over grænsen giver 25,6 %.
- * Værdien afhænger altså af beløbsgrænsen — ikke af din kommune, og
- * ikke af om du betaler topskat (rentefradraget er et kapitalindkomstfradrag).
+ * Renteudgifter er negativ kapitalindkomst. De trækkes fra i den skattepligtige
+ * indkomst, så de sparer **kommune- og kirkeskat**, og de første 50.000 kr.
+ * (100.000 kr. for ægtepar) giver desuden en kompensation på 8 % (PSL § 11,
+ * `compensationSource`). Værdien afhænger derfor af din kommune: ca. 25 %
+ * plus 8 procentpoint under grænsen. Topskat på anden indkomst ændrer den ikke.
  *
- * `officialRules` dokumenterer hvilke renter der kan fradrages, og at banken
- * indberetter dem automatisk. Selve procenttallet er dokumenteret via
- * `ratesReference`; se IMPLEMENTATION_PLAN.md (opgave R1) for, at den
- * primære procenttabel endnu ikke er fundet i en myndighedskilde.
+ * `highRate` og `lowRate` er sitets gennemsnitssatser.
+ * TODO(usikker): 33,6 % og 25,6 % er afrundede gennemsnit uden en direkte
+ * myndighedskilde. Med svmn.dk's 2026-gennemsnit (kommuneskat 25,049 % +
+ * kirkeskat 0,639 %) bliver de 25,7 % og 33,7 %. Tallene er ladet stå, indtil
+ * det er besluttet, om sitet skal vise det beregnede gennemsnit.
  */
 export const RENTEFRADRAG_2026 = {
   verifiedAt: "2026-09-25",
   officialRules:
     "https://skat.dk/borger/fradrag/fradrag-for-renter",
+  // PSL § 11: kompensation 8 % af negativ nettokapitalindkomst op til 50.000 kr.
   ratesReference:
-    "https://borgerhaandbog.dk/skat-og-personlig-oekonomi/rentefradrag",
+    "https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/personskatteloven",
+  compensationSource:
+    "https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/personskatteloven",
+  compensationPct: 0.08,
+  sourcesVerifiedAt: "2026-11-28",
   highRate: 0.336,
   lowRate: 0.256,
   highRateLimitSingle: 50000,
