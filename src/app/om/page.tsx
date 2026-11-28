@@ -10,13 +10,13 @@ import { OG_IMAGE } from "@/lib/page-helpers";
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
   const locale = await getLocale();
-  const title = locale === "se" ? `Om ${dc.siteName}` : `Om ${dc.siteName}`;
+  const title = `Om ${dc.siteName}`;
   const desc =
     locale === "se"
       ? `Läs om ${dc.siteName} - gratis beräkningsverktyg online för ekonomi, hälsa och vardag. 100% gratis, ingen inloggning, inga inmatningar sparas i vår databas.`
       : `Læs om ${dc.siteName} - gratis online beregnere til økonomi, sundhed og hverdag. 100% gratis, ingen login, og dine input gemmes ikke i vores database.`;
   return {
-    title,
+    title: locale === "da" ? { absolute: title } : title,
     description: desc,
     openGraph: {
       images: OG_IMAGE,

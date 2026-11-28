@@ -374,7 +374,7 @@ describe("dage-til titler", () => {
   // on the live site they were 61-67 characters in both languages. The test
   // calls the real producer instead of rebuilding the string, so it cannot
   // pass on a copy of the old rule (C44's lesson).
-  // Titlen er `${question} ${count}`, så længden afhænger af dagens dato: de
+  // Den svenske titel er `${question} ${count}`, så længden afhænger af dagens dato: de
   // faste dato-heleds (juleaften, nytårsaften) har tre-cifrede dag-tal i
   // store dele af året, mens påskehelgen altid har to-cifrede. En port der kun
   // så ét referencedato var grøn med 61 tegne i live — 27/9-reviewen fandt
@@ -418,25 +418,22 @@ describe("dage-til titler", () => {
     });
   }
 
-  // Samme fejl, låst direkte: et fast datoheleds dag-tal er tre-cifret i store
-  // dele af året, og det er præcis de dage titlen bliver ét tegn for lang.
-  test("de laengste dage-til-sporgsmaal holder 60 tegn med et tresifret dag-tal", async () => {
-    const juleaften = getDageTilEvents("da").find((e) => e.da.slug === "24-december")!;
-    for (const iso of ["2026-12-25T12:00:00.000Z", "2027-01-01T12:00:00.000Z", "2027-06-01T12:00:00.000Z"]) {
-      const titel = await titelFor("da", juleaften.da.slug, new Date(iso));
-      expect(titel, iso).toMatch(/ \d{3} dage$/);
-      expect(titel.length, `${iso}: "${titel}"`).toBeLessThanOrEqual(60);
+  test("danske titler er stabile på tværs af dage, begivenheder og årsskift", async () => {
+    const datoer = [
+      ...AARS_GAMLE_DATOER,
+      new Date("2026-11-30T12:00:00.000Z"),
+      new Date("2026-12-01T12:00:00.000Z"),
+      new Date("2026-12-02T12:00:00.000Z"),
+    ];
+    for (const event of getDageTilEvents("da")) {
+      const { slug } = event.da;
+      const titel = await titelFor("da", slug, datoer[0]);
+      expect(titel, slug).toContain("Nedtælling");
+      expect(titel, slug).not.toMatch(/\b\d+ dage?\b/);
+      for (const dato of datoer.slice(1)) {
+        expect(await titelFor("da", slug, dato), slug).toBe(titel);
+      }
     }
-  });
-
-  test("titlen har stadig spoergsmaalet og dage-tallet, og ingen brand i halen", async () => {
-    // Uden denne kunne titlen blive kortere ved at miste svaret — det er den
-    // del, der skiller den fra de andre otte dage-til-sider i et resultat.
-    const grundlovsdag = getDageTilEvents("da").find((e) => e.da.slug === "grundlovsdag")!;
-    const titel = await titelFor("da", grundlovsdag.da.slug);
-    expect(titel).toBe("Hvor mange dage er der til grundlovsdag? 251 dage");
-    expect(titel).toContain(grundlovsdag.da.copy.question);
-    expect(titel).not.toContain("MinBeregner.dk");
   });
 
   // GSC 2026-08-30 → 2026-09-27: "hvor mange dage er der til den 24 december"
@@ -461,7 +458,7 @@ describe("dage-til titler", () => {
     );
     expect(juleaften.da.copy.short).toBe("juleaften");
     const titel = await titelFor("da", juleaften.da.slug);
-    expect(titel).toBe("Hvor mange dage er der til juleaften 24. december? 88 dage");
+    expect(titel).toBe("Dage til juleaften 24. december? Nedtælling og uger");
     expect(titel.length).toBeLessThanOrEqual(60);
   });
 
@@ -533,11 +530,11 @@ describe("dage-til meta descriptions", () => {
     )!;
     const description = String((await metadataFor("da", "grundlovsdag")).description);
     expect(description).toBe(
-      "Der er 251 dage til grundlovsdag. 5. juni 2027 er en lørdag. Tallet opdateres hver dag."
+      "Der er 251 dage til grundlovsdag. 5. juni 2027 er en lørdag. Se nedtællingen i dage og uger."
     );
   });
 
-  test("dagens svar giver en description uden '0 dage'", async () => {
+  test("dagens svar giver en sammenhængende description", async () => {
     // The isToday branch builds a different headline; it must still be a
     // complete sentence rather than an empty or doubled one. The reference
     // date is an argument, not the clock — the producer is given "today" so a
@@ -545,7 +542,7 @@ describe("dage-til meta descriptions", () => {
     const juleaften = await metadataFor("da", "24-december", new Date("2026-12-24T09:00:00.000Z"));
     const description = String(juleaften.description);
     expect(description).toBe(
-      "Det er juleaften — 0 dage. 24. december 2026 er en torsdag. Tallet opdateres hver dag."
+      "Det er juleaften, 0 dage. 24. december 2026 er en torsdag. Se nedtællingen i dage og uger."
     );
     expect(description.length).toBeLessThanOrEqual(160);
   });

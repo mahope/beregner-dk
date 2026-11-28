@@ -1,3 +1,4 @@
+import { AKTIVT_AAR } from "./aktivt-aar";
 import { describe, expect, test } from "vitest";
 import { getPageData } from "@/lib/page-data";
 import { formatBelob } from "@/lib/format";
@@ -153,7 +154,7 @@ describe("/loen-efter-skat — beløbsform", () => {
 });
 
 describe("/loen-efter-skat — dansk tekst", () => {
-  test("de fire sætninger med tal er uændret bortset fra mellemrummet før %", () => {
+  test("brødtekst og FAQ viser skattesatser, metadata beskriver beregningen", () => {
     const side = getPageData("loen-efter-skat", "da");
     const svar = new Map(
       loenEfterSkatFaqItems("25,049").map((f) => [f.question, f.answer])
@@ -166,8 +167,7 @@ describe("/loen-efter-skat — dansk tekst", () => {
         "og pension. Gratis lønberegner."
     );
     expect(side?.metaDescription).toBe(
-      "Beregn din nettoløn 2026 med mellemskat og topskat. Personfradrag 54.100 kr. " +
-        "Se hvad du får udbetalt efter skat, AM-bidrag (8 %) og pension."
+      `Beregn din nettoløn pr. måned i ${AKTIVT_AAR}. Se, hvordan AM-bidrag, pension, fradrag, kommuneskat, mellemskat og topskat påvirker din udbetaling.`
     );
     expect(svar.get("Hvad er AM-bidrag?")).toBe(
       "AM-bidrag (arbejdsmarkedsbidrag) er 8 % af din bruttoløn før andre fradrag. " +

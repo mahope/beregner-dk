@@ -21,6 +21,7 @@
  * the same pair of examples all along, so the FAQ contradicted its own page.
  */
 
+import { AKTIVT_AAR } from "./aktivt-aar";
 import { formatBelob } from "./format";
 import { beregnRentefradrag } from "./rentefradrag";
 import { RENTEFRADRAG_2026 } from "./satser-2026";
@@ -56,11 +57,11 @@ const enligLoft = beregnRentefradrag(RENTEFRADRAG_LOFT_EKSEMPEL, "single");
 const parLoft = beregnRentefradrag(RENTEFRADRAG_LOFT_EKSEMPEL, "couple");
 
 export function rentefradragDescription(): string {
-  return `Hvad sparer du i skat? Fradragsværdi 2026: ${pct(HOEJ)} på de første ${krDot(ENLIG_GRÆNSE)} renter. Eksempel: ${krBare(ENLIG_GRÆNSE)} renter = ${krBare(vedGrænsen.besparelse)} i skattebesparelse. Beregn dit rentefradrag på boliglån og andre lån.`;
+  return `Hvad sparer du i skat? Fradragsværdi ${AKTIVT_AAR}: ${pct(HOEJ)} på de første ${krDot(ENLIG_GRÆNSE)} renter. Eksempel: ${krBare(ENLIG_GRÆNSE)} renter = ${krBare(vedGrænsen.besparelse)} i skattebesparelse. Beregn dit rentefradrag på boliglån og andre lån.`;
 }
 
 export function rentefradragMetaDescription(): string {
-  return `Hvad sparer du i skat? Fradragsværdi 2026: ${pct(HOEJ)} på de første ${krDot(ENLIG_GRÆNSE)} renter. ${krBare(ENLIG_GRÆNSE)} renter sparer ${krBare(vedGrænsen.besparelse)} i skat. Beregn dit rentefradrag.`;
+  return `Beregn dit rentefradrag i ${AKTIVT_AAR}. Se, hvor meget du sparer i skat på renter af boliglån og andre lån, og hvordan fradraget afhænger af beløbsgrænsen.`;
 }
 
 /**
