@@ -240,7 +240,9 @@ export function rangeFill(value: number | string, min: number | string, max: num
   const v = Number(value);
   const lo = Number(min);
   const hi = Number(max);
-  const pct = hi > lo ? Math.min(100, Math.max(0, ((v - lo) / (hi - lo)) * 100)) : 0;
+  const raw = hi > lo ? ((v - lo) / (hi - lo)) * 100 : 0;
+  // A hand-edited share link can carry a non-number; show no fill then.
+  const pct = Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : 0;
   // Unitless; globals.css turns it into a percentage of the track.
   return { "--mb-range-pct": pct } as React.CSSProperties;
 }

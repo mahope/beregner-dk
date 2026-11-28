@@ -15,10 +15,11 @@ describe("rangeFill", () => {
     expect(fill(-7, -13, 13)).toBe((6 / 26) * 100);
   });
 
-  test("clamps and survives an empty range", () => {
+  test("clamps and survives an empty range or a non-number", () => {
     expect(fill(99, 0, 10)).toBe(100);
     expect(fill(-5, 0, 10)).toBe(0);
     expect(fill(3, 5, 5)).toBe(0);
+    expect((rangeFill("abc", 1, 52) as Record<string, number>)["--mb-range-pct"]).toBe(0);
   });
 });
 
@@ -32,13 +33,18 @@ function tsxFiles(dir: string): string[] {
 
 test("every .mb-range input sets its fill", () => {
   const missing: string[] = [];
+  let found = 0;
   for (const file of tsxFiles("src")) {
     const src = readFileSync(file, "utf8");
     // `[^>]` would stop at the `=>` of an onChange arrow, so take the whole tag.
     for (const m of src.matchAll(/<input\b[\s\S]*?\/>/g)) {
-      if (!m[0].includes('className="mb-range"')) continue;
-      if (!/style=\{/.test(m[0])) missing.push(`${file}: ${m[0].slice(0, 60)}`);
+      // Any className form that carries the mb-range token.
+      if (!/className=[^\n]*\bmb-range\b/.test(m[0])) continue;
+      found += 1;
+      if (!m[0].includes("rangeFill(")) missing.push(`${file}: ${m[0].slice(0, 60)}`);
     }
   }
   expect(missing).toEqual([]);
+  // Three barsel sliders plus Slider: if this drops, the scan went blind.
+  expect(found).toBeGreaterThanOrEqual(4);
 });
