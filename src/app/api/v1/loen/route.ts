@@ -22,6 +22,24 @@ const endeligEllers = (raa: string | null, standard: number): number => {
   return Number.isFinite(n) && n !== 0 ? n : standard;
 };
 
+/**
+ * Afrunder delbeløb til hele kroner, så de summerer præcist til `total`
+ * (største-rest-metoden). Ligger `total` mellem summen af floor og summen af
+ * ceil, ender hvert delbeløb på floor eller ceil af sin værdi.
+ */
+function fordelAfrundet(vaerdier: number[], total: number): number[] {
+  const ud = vaerdier.map(Math.floor);
+  let rest = total - ud.reduce((a, b) => a + b, 0);
+  const orden = vaerdier
+    .map((v, i) => ({ i, brok: v - ud[i] }))
+    .sort((a, b) => b.brok - a.brok);
+  for (let k = 0; rest > 0; k = (k + 1) % orden.length, rest--) ud[orden[k].i] += 1;
+  for (let k = orden.length - 1; rest < 0; k = (k - 1 + orden.length) % orden.length, rest++) {
+    ud[orden[k].i] -= 1;
+  }
+  return ud;
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
   const brutto = Number(searchParams.get("brutto"));
@@ -49,13 +67,16 @@ export async function GET(req: NextRequest) {
   });
   if (!s) return fejl();
 
-  const bundSkat = Math.round(s.bundSkat);
-  const kommuneSkat = Math.round(s.kommuneSkat);
-  const kirkeSkat = Math.round(s.kirkeSkat);
-  const mellemSkat = Math.round(s.mellemSkat);
-  const topSkat = Math.round(s.topSkat + s.topTopSkat);
-  // Total er summen af de afrundede delbeløb, så delbeløbene altid summerer til den.
-  const totalSkat = bundSkat + kommuneSkat + kirkeSkat + mellemSkat + topSkat;
+  // Afrundede tal, der hænger sammen: netto er sitets afrundede netto, total er
+  // løn efter AM minus netto, og delbeløbene fordeles efter største rest, så de
+  // summerer præcist til total.
+  const loenEfterAm = Math.round(s.indkomstEfterAm);
+  const nettoAarlig = Math.round(s.nettoAar);
+  const totalSkat = loenEfterAm - nettoAarlig;
+  const [bundSkat, kommuneSkat, kirkeSkat, mellemSkat, topSkat] = fordelAfrundet(
+    [s.bundSkat, s.kommuneSkat, s.kirkeSkat, s.mellemSkat, s.topSkat + s.topTopSkat],
+    totalSkat
+  );
 
   return NextResponse.json({
     input: {
@@ -64,7 +85,7 @@ export async function GET(req: NextRequest) {
       kirkeskat,
     },
     am_bidrag: Math.round(s.amBidrag),
-    loen_efter_am: Math.round(s.indkomstEfterAm),
+    loen_efter_am: loenEfterAm,
     beskaeftigelsesfradrag: Math.round(s.beskFradrag),
     // Grundlaget for kommuneskat: efter beskæftigelses-, job- og personfradrag.
     skattepligtig_indkomst: Math.round(s.skattepligtig),
@@ -76,7 +97,7 @@ export async function GET(req: NextRequest) {
       topskat: topSkat,
       total: totalSkat,
     },
-    netto_aarlig: Math.round(s.nettoAar),
+    netto_aarlig: nettoAarlig,
     netto_maanedlig: Math.round(s.nettoAar / 12),
     effektiv_skatteprocent: Math.round((s.samletSkat / aarlig) * 1000) / 10,
     satser_aar: 2026,

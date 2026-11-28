@@ -59,9 +59,9 @@ describe("/api/v1/loen", () => {
     const { body } = await hent("brutto=4000000");
     const s = beregnSkat({ bruttoloen: 4_000_000, kommuneskat: 0.25049 })!;
     expect(s.topTopSkat).toBeGreaterThan(0);
-    expect(body.skat.topskat).toBe(Math.round(s.topSkat + s.topTopSkat));
-    // Højst 1 kr. fra den uafrundede total, fordi total er summen af afrundede delbeløb.
-    expect(Math.abs(body.skat.total - (s.samletSkat - s.amBidrag))).toBeLessThanOrEqual(2.5);
+    // Delbeløbene fordeles efter største rest: højst 1 kr. fra det uafrundede.
+    expect(Math.abs(body.skat.topskat - (s.topSkat + s.topTopSkat))).toBeLessThan(1);
+    expect(Math.abs(body.skat.total - (s.samletSkat - s.amBidrag))).toBeLessThanOrEqual(1);
   });
 
   it("afviser manglende brutto med 400", async () => {
@@ -83,5 +83,16 @@ describe("/api/v1/loen", () => {
       const k = body.skat;
       expect(k.bundskat + k.kommuneskat + k.kirkeskat + k.mellemskat + k.topskat).toBe(k.total);
     }
+  });
+
+  it("lader løn efter AM minus total give den viste nettoløn", async () => {
+    // 500.004 kr. med kirkeskat: 460.004 − 136.734 gav 323.270 mod vist netto 323.269.
+    for (const q of ["brutto=500004&kirkeskat=true", "brutto=480000", "brutto=4000000"]) {
+      const { body } = await hent(q);
+      expect(body.loen_efter_am - body.skat.total).toBe(body.netto_aarlig);
+    }
+    const { body } = await hent("brutto=500004&kirkeskat=true");
+    expect(body.netto_aarlig).toBe(323_269);
+    expect(body.skat.total).toBe(136_735);
   });
 });
