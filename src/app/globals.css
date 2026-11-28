@@ -280,6 +280,11 @@
 .dark :is(.bg-blue-50, .bg-blue-100):not([class*="dark:bg-"]) {
   background-color: var(--color-accent-soft);
 }
+/* The blue scale is remapped to the (light-mode) teal ramp, so dark-blue text
+   without a dark partner would sit at ~1.5:1 on the dark accent-soft above. */
+.dark :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900):not([class*="dark:text-"]) {
+  color: var(--color-accent-ink);
+}
 
 /* Scrollbars follow the theme */
 ::-webkit-scrollbar {
