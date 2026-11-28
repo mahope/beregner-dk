@@ -80,6 +80,8 @@ jobs:
     needs: compile
     runs-on: ubuntu-latest
     steps:
+      # LHCI reads the commit hash with git rev-parse HEAD when it uploads.
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 26
