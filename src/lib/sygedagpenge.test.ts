@@ -32,6 +32,28 @@ describe("sygedagpenge 2026", () => {
     expect(r.ugeSats).toBeCloseTo((5085 / 37) * 20, 6);
   });
 
+  it("giver selvstændige hele ugeloftet uanset timetal", () => {
+    // 300.000 kr. om året (25.000 kr./md.), 20 timer: 300.000 / 52 = 5.769 kr.
+    // → 5.085 kr. Lønmodtagerens 20/37-loft gav 2.748,65 kr.
+    const r = beregnSygedagpengeUge(25_000, 20, "selvstaendig")!;
+    expect(r.ugeSats).toBe(5085);
+    expect(r.loft).toBe(5085);
+    expect(r.erMaxSats).toBe(true);
+  });
+
+  it("regner selvstændige af arbejdsfortjenesten pr. uge under loftet", () => {
+    // 15.000 kr./md. = 180.000 kr./år → 180.000 / 52 = 3.461,54 kr./uge.
+    const r = beregnSygedagpengeUge(15_000, 20, "selvstaendig")!;
+    expect(r.ugeSats).toBeCloseTo(180_000 / 52, 6);
+    expect(r.erMaxSats).toBe(false);
+  });
+
+  it("melder deltidsloftet, ikke maksimumsatsen", () => {
+    const r = beregnSygedagpengeUge(30_000, 20)!;
+    expect(r.loft).toBeCloseTo((5085 / 37) * 20, 6);
+    expect(r.erMaxSats).toBe(true);
+  });
+
   it("afviser tal, der ikke er positive", () => {
     expect(beregnSygedagpengeUge(0, 37)).toBeNull();
     expect(beregnSygedagpengeUge(20_000, 0)).toBeNull();

@@ -65,10 +65,11 @@ export default function SygedagpengeBeregner() {
 
     // 100 % af timelønnen efter AM-bidrag, højst ugesatsen
     const ugerPrMaaned = UGER_PR_MAANED;
-    const uge = beregnSygedagpengeUge(loen, timer);
+    const uge = beregnSygedagpengeUge(loen, timer, ansaettelse);
     if (!uge) return null;
     const ugeSats = uge.ugeSats;
     const erMaxSats = uge.erMaxSats;
+    const loft = uge.loft;
 
     const dagSats = ugeSats / 5; // 5 hverdage
     const maanedSats = ugeSats * ugerPrMaaned;
@@ -107,6 +108,8 @@ export default function SygedagpengeBeregner() {
       dagSats: Math.round(dagSats),
       maanedSats: Math.round(maanedSats),
       erMaxSats,
+      loft,
+      timer,
       procentAfLoen: Math.round(procentAfLoen * 10) / 10,
       arbejdsgiverDage,
       kommuneDage,
@@ -256,7 +259,9 @@ export default function SygedagpengeBeregner() {
 
             {resultat.erMaxSats && (
               <p className="mt-3 text-sm text-blue-700 dark:text-blue-300 bg-blue-200/50 dark:bg-blue-800/50 rounded-lg px-3 py-2">
-                Du rammer maksimumsatsen på {formatKr(SATSER_2026.maxUgeSats)}/uge. Din beregnede sats er højere.
+                {resultat.loft < SATSER_2026.maxUgeSats
+                  ? `Du rammer loftet på ${formatKr(resultat.loft)}/uge for ${resultat.timer} timer om ugen (maksimumsatsen ${formatKr(SATSER_2026.maxUgeSats)}/uge gælder ved 37 timer). Din beregnede sats er højere.`
+                  : `Du rammer maksimumsatsen på ${formatKr(SATSER_2026.maxUgeSats)}/uge. Din beregnede sats er højere.`}
               </p>
             )}
 

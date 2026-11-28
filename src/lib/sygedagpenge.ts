@@ -65,21 +65,44 @@ export interface SygedagpengeUge {
   beregnetUgeSats: number;
   /** Udbetalt ugesats efter loftet. */
   ugeSats: number;
+  /** Det loft, der gælder for netop dette input, pr. uge. */
+  loft: number;
   erMaxSats: boolean;
 }
 
 /**
  * Ugesatsen for en månedsløn (brutto) og et ugentligt timetal.
  * `null` for tal, der ikke er positive.
+ *
+ * Lønmodtager: 100 % af timelønnen efter AM-bidrag gange timerne, højst
+ * ugeloftet delt med 37 timer pr. time (sygedagpengeloven § 47 og § 50).
+ *
+ * Selvstændig: arbejdsfortjenesten ved virksomheden (overskuddet på
+ * årsopgørelsen) omregnet til en uge, højst hele ugeloftet. Timetallet
+ * nedsætter hverken grundlag eller loft (§ 52, stk. 1, og bekendtgørelse
+ * 2025/768 §§ 23-24). Månedsbeløbet er derfor det gennemsnitlige overskud.
  */
 export function beregnSygedagpengeUge(
   maanedsloen: number,
-  timerPrUge: number
+  timerPrUge: number,
+  ansaettelse: Ansaettelse = "loenmodtager"
 ): SygedagpengeUge | null {
   if (!(maanedsloen > 0) || !(timerPrUge > 0) || !Number.isFinite(maanedsloen)) return null;
   const s = SYGEDAGPENGE_2026;
   const timeloen = maanedsloen / (timerPrUge * UGER_PR_MAANED);
   const timeloenEfterAm = timeloen * (1 - SATSER_2026.amBidrag);
+  if (ansaettelse === "selvstaendig") {
+    const beregnetUgeSats = maanedsloen / UGER_PR_MAANED;
+    const loft = s.maxUgeSats;
+    return {
+      timeloen,
+      timeloenEfterAm,
+      beregnetUgeSats,
+      ugeSats: Math.min(beregnetUgeSats, loft),
+      loft,
+      erMaxSats: beregnetUgeSats >= loft,
+    };
+  }
   const beregnetUgeSats = timeloenEfterAm * timerPrUge;
   // Timeloftet er ugeloftet delt med 37 timer (137,43 kr. er det afrundede tal).
   const loft = s.maxUgeSats * Math.min(1, timerPrUge / s.normalArbejdstimer);
@@ -89,6 +112,7 @@ export function beregnSygedagpengeUge(
     timeloenEfterAm,
     beregnetUgeSats,
     ugeSats,
+    loft,
     erMaxSats: beregnetUgeSats >= loft,
   };
 }
