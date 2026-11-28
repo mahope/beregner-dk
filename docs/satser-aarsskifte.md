@@ -1,0 +1,73 @@
+# Rates at the turn of the year: checklist
+
+How to add next year's rates (e.g. `2028.ts`) and keep the Danish site right
+across 1 December and 1 January. Written 28/11-2026 while adding 2027.
+
+## How the year is chosen
+
+- `src/lib/satser/<år>.ts` holds one `DanskeSatser` object per year.
+- `satsAarFor(ydelse, dato)` gives the year **in force**: tax, SU, dagpenge,
+  folkepension, boligstøtte and family benefits switch on 1 January;
+  barsels- and sygedagpenge on the first Monday in January (4/1-2027,
+  3/1-2028); the holiday year (`ferieaarFor`) on 1 September.
+- `visningsAarFor(dato)` gives the year **shown** (`AKTIVT_AAR`): next year from
+  1 December, if its file exists. Titles, FAQ, schema and the default in the
+  year selector follow it.
+- The date is `SATS_DATO`, set to the build date in `next.config.ts`. Static
+  pages change year only when the site is rebuilt. **Deploy on or just after
+  1 December and 1 January** (and after the first Monday in January for barsel).
+
+## Sources and when they come out
+
+| What | Source | Usually published |
+|---|---|---|
+| Personfradrag, mellem-/top-/toptopskat, beskæftigelses- og jobfradrag, aktie, ASK, arv, gave, ratepension, aldersopsparing, BoligJob, velgørenhed | svmn.dk, "Beløbsgrænser … PSL § 20 - <år>-<år+1>", plus the Ligningsloven and Personskatteloven rate sheets | mid November |
+| Kørselsfradrag 25-120 km / over 120 km / yderkommuner, kørselsgodtgørelse | Skatterådets bekendtgørelse om befordring (retsinformation.dk, BEK nr. 1008 af 17/11-2026 for 2027) | mid November |
+| Ekstra kørselsfradrag (maks., aftrapning) | skat.dk, "Beregn dit kørselsfradrag", and svmn.dk Ligningsloven § 9 C | November |
+| Kommuneskat og kirkeskat, landsgennemsnit | svmn.dk, "Kommuneskatteændringer i <år>" and "gennemsnitsprocenten i <år>" | late October |
+| Dagpenge, beskæftigelsestillæg, indkomstkrav, G-dage, efterlønspræmie | BM, "Vejledning om satser … arbejdsløshedsforsikringens område <år>" (VEJ 10295 af 16/11-2026) | mid November |
+| Folkepension, boligsikring/boligydelse, børnetilskud, normalbidrag | BM, "Vejledning om regulering pr. 1. januar <år> af satser" (VEJ 10334 af 25/11-2026) | late November |
+| Børne- og ungeydelse | svmn.dk, Børne- og ungeydelsesloven rate sheet | August-November |
+| SU, fribeløb, SU-lån | su.dk/satser | early November |
+| Barsels- og sygedagpenge, max uge- og timesats | borger.dk and BM's "Satser for <år>" | December |
+| SU-lånerente efter studiet | su.dk, "Renter på dit SU-lån" (diskonto + tillæg fra finansloven) | January |
+| Børnebidrag, vejledende indkomstniveauer | Familieretshuset / retsinformation.dk | around New Year |
+| Elafgift | skat.dk, afgiftsnyhed (0,8 øre/kWh til og med 2027; fra 2028 normal sats) | with the finance act |
+
+Political agreements (fx skattereformen 12/11-2026) do not count until the bill
+is passed. Use current law and mark the field `art: "afventer-lov"`.
+
+## Steps for `2028.ts`
+
+1. Copy `src/lib/satser/2027.ts` to `2028.ts`, rename the export to
+   `SATSER_2028_DATA`, set `aar: 2028`, and register it in `AARGANGE` in
+   `src/lib/satser/index.ts`.
+2. Read every source above and fill in the 2028 values. Put the URL in `source`
+   and today's date in `verifiedAt` for each group. Where the two audit reports
+   disagree, the source decides.
+3. Replace `kommuneAendringer.aendringer` with the list for 2028 (changes
+   against 2027 only).
+4. For each value that is not published yet: keep the 2027 value and add it to
+   `foreloebige` with `art: "ikke-offentliggjort"` and the expected date. Make
+   sure every calculator that shows it has the field in a `<ForeloebigSats>`;
+   `satser.test.ts` fails otherwise.
+5. Remove 2027 entries from `foreloebige` in `2027.ts` once the final value is
+   known, and correct the value.
+6. Extend `src/lib/satser/satser.test.ts`: the field comparison and the
+   "regulerede beløb" list run per year pair, and add an official example per
+   benefit for 2028.
+7. Copy `src/lib/satser/visning-2027.test.ts` to a 2028 version (mock
+   `AKTIVT_AAR` to 2028 and list the 2027-only amounts).
+8. `valgbareAar()` then offers 2027 / 2028 automatically. Remove `2026.ts` only
+   when no page or blog post still reads it.
+9. Blog posts with year slugs (`-2026-`) keep their URL. They show
+   `<SatsAarNote />` ("Satserne gælder for 2026"). Write a new post for the new
+   year instead of renaming a slug.
+10. Run the gates (`pnpm run lint`, `pnpm run typecheck`, `pnpm test`,
+    `pnpm run build`) and deploy on or after 1 December.
+
+## After deploy
+
+- Check `/befordringsfradrag`, `/loen-efter-skat` and `/su` show the new year
+  in the title and the year selector.
+- Rebuild again on 1 January and after the first Monday in January.
