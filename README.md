@@ -2,6 +2,11 @@
 
 Next.js-beregnere til minberegner.dk, beraknare.se og beregner.no.
 
+## Udvikling
+
+Projektet bruger Node.js 26 LTS, Next.js 16.4, React 19.3, TypeScript 6.0 og
+Tailwind CSS 4.3. Kør `nvm use`, `npm ci` og `npm run dev` for at starte lokalt.
+
 ## Låneplan (annuitetslån og forbrugslån)
 
 `src/components/LaaneplanBeregner.tsx` er den fælles låneberegner på
@@ -35,8 +40,10 @@ statistik pr. sub-id står i [docs/affiliate-subid.md](docs/affiliate-subid.md).
 Annoncer er slået fra som standard. Ved build tænder
 `NEXT_PUBLIC_ADSENSE_ENABLED=1` eller `true` for den manuelle annonceenhed,
 hvis `NEXT_PUBLIC_ADSENSE_SLOT_RESULT` indeholder dens numeriske slot-id.
-Sæt flaget til `0` og byg igen for at slå annoncerne fra. Brugere kan ændre
-deres gemte valg under Cookieindstillinger i footeren.
+Det danske samtykkebanner og Cookieindstillinger i sidefoden vises kun, når
+både flaget og det numeriske slot-id er sat. Brugere kan ændre deres gemte valg
+under Cookieindstillinger. Sæt flaget til `0` og byg igen for at slå annoncerne
+fra og skjule banneret og linket.
 
 Se [.env.example](.env.example) og [annonceopsætningen](docs/annoncer.md)
 for placering, samtykke og Docker-build.

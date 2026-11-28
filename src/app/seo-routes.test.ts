@@ -137,6 +137,12 @@ describe("blog articles in the sitemap", () => {
 });
 
 describe("host-aware robots", () => {
+  test("allows crawlers to fetch Danish rendering assets", () => {
+    expect(buildRobots(getDomainConfigByLocale("da")).rules).toEqual([
+      { userAgent: "*", allow: "/", disallow: ["/api/", "/embed/", "/design-system"] },
+    ]);
+  });
+
   test("points each live host to its own sitemap", () => {
     expect(buildRobots(getDomainConfigByLocale("da")).sitemap).toBe(
       "https://minberegner.dk/sitemap.xml"

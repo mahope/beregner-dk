@@ -82,6 +82,12 @@ const NON_COPY_ATTRS = [
  */
 const REVIEWED = [
   {
+    file: "src/components/shell/CalculatorShell.tsx",
+    verdict: "DØD",
+    reason:
+      "Redesign 2026-11: CalculatorShell (og dens danske overskrifter «Næste beregning», «Ofte stillede spørgsmål», «Kilder og senest kontrolleret») monteres kun under {locale === \"da\" && …} i /bmi, /dato og /tidsberegner; de svenske sider renderer det gamle layout uændret. /afstand-mellem-adresser, /barselsdagpenge og /su er daOnly.",
+  },
+  {
     file: "src/components/ForbrugslaanBeregner.tsx",
     verdict: "DØD",
     reason:

@@ -7,6 +7,7 @@ import { CalcIcon } from "@/components/ui/icons";
 import { useLocale } from "@/components/LocaleProvider";
 import { getTranslations, type Locale } from "@/lib/i18n";
 import type { SearchItem } from "@/lib/search-index";
+import { getCalculatorSearchKeywords } from "@/lib/search-content";
 
 interface SearchBarProps {
   /** Pre-built index (homepage). Without it the index loads on first focus. */
@@ -45,16 +46,24 @@ export default function SearchBar({ beregnere, variant = "hero", autoFocus, onNa
   }, [autoFocus, loadIndex]);
 
   const normalizedQuery = query.toLowerCase().trim();
-  const results =
-    normalizedQuery.length > 0 && items
-      ? items
-          .filter((b) =>
-            [b.title, b.description, b.category, ...(b.keywords ?? [])].some((value) =>
-              value.toLowerCase().includes(normalizedQuery),
-            ),
-          )
-          .slice(0, 8)
-      : [];
+  // Exact synonym hits first ("barsel" -> /barselsdagpenge), then partial matches.
+  const exactMatches: SearchItem[] = [];
+  const partialMatches: SearchItem[] = [];
+  if (normalizedQuery.length > 0 && items) {
+    for (const calculator of items) {
+      const synonyms = getCalculatorSearchKeywords(locale as Locale, calculator.href);
+      if (synonyms.some((synonym) => synonym.toLowerCase() === normalizedQuery)) {
+        exactMatches.push(calculator);
+      } else if (
+        [calculator.title, calculator.description, calculator.category, ...(calculator.keywords ?? []), ...synonyms].some(
+          (value) => value.toLowerCase().includes(normalizedQuery),
+        )
+      ) {
+        partialMatches.push(calculator);
+      }
+    }
+  }
+  const results = [...exactMatches, ...partialMatches].slice(0, 8);
 
   const showDropdown = open && results.length > 0;
   // Danish only: the frozen Swedish site keeps its current behaviour.

@@ -9,7 +9,6 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { SkipLink } from "@/components/SkipLink";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
-import BeregnerAssistent from "@/components/BeregnerAssistent";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { calculationStatePrivacyScript } from "@/lib/calculation-state-privacy";
 import { themeInitScript } from "@/lib/theme-script";
@@ -90,7 +89,7 @@ export default async function RootLayout({
     // smooth }`) makes Next restore instant scroll-to-top during SPA navigation.
     // Next 16 stopped overriding scroll-behavior on its own, so without this
     // attribute every route change would animate slowly down the new page.
-    // suppressHydrationWarning: themeInitScript sets the theme class on <html>
+    // suppressHydrationWarning: themeInitScript sets the theme class on the html element
     // before React hydrates, so the attribute differs from the server render.
     <html lang={htmlLang} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
@@ -145,7 +144,6 @@ export default async function RootLayout({
 
             <CookieConsent />
             <ServiceWorkerRegistration />
-            <BeregnerAssistent />
           </LocaleProvider>
         </ThemeProvider>
 

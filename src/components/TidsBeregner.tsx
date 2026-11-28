@@ -262,7 +262,7 @@ export default function TidsBeregner() {
               { label: l.decimalTimer, value: `${f2(beregning.decimalTimer)} ${l.timerWord}` },
               { label: l.arbejdsdage8t, value: `${f2(beregning.arbejdsdage)} ${l.dageWord}` },
               { label: l.minutterWord, value: beregning.totalMinutter },
-              { label: l.sekunderWord, value: beregning.sekunder.toLocaleString() },
+              { label: l.sekunderWord, value: locale === "da" ? formatNumber(beregning.sekunder, locale) : beregning.sekunder.toLocaleString() },
               { label: l.doegnWord, value: f2(beregning.heleDoegn) },
             ]}
             actions={

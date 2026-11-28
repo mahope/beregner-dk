@@ -5,6 +5,8 @@ import { getTranslations } from "@/lib/i18n";
 import { localizedPath } from "@/lib/locale-slugs";
 import { getRouteDecision } from "@/lib/routing";
 
+const NAV_LABEL: Record<string, string> = { da: "Brødkrumme", no: "Brødsmuler", se: "Brödsmulor" };
+
 interface BreadcrumbItem {
   name: string;
   href: string;
@@ -54,7 +56,7 @@ export default async function Breadcrumbs({ items }: BreadcrumbsProps) {
   return (
     <>
       <BreadcrumbSchema items={schemaItems} />
-      <nav aria-label={{ da: "Brødkrumme", no: "Brødsmuler", se: "Brödsmulor" }[domainConfig.locale] ?? "Brødkrumme"} className="mb-3 text-sm text-ink-3">
+      <nav aria-label={NAV_LABEL[domainConfig.locale] ?? NAV_LABEL.da} className="mb-3 text-sm text-ink-3">
         <ol className="flex flex-wrap items-center gap-1">
           {allItems.map((item, index) => (
             // On phones the current page is the H1 right below; showing it twice

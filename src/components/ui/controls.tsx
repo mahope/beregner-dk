@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 
 /*
  * Form controls for the calculator shell. All of them:
- * - have a real <label> or <legend>,
+ * - have a real label element or a legend,
  * - are at least 44 px tall on every pointer (not only coarse),
  * - use tokens only (see globals.css @theme).
  */
@@ -86,6 +86,7 @@ export interface SegmentedProps<T extends string> {
  */
 export function Segmented<T extends string>({ label, value, onChange, options, hideLabel, name, className }: SegmentedProps<T>) {
   const autoName = useId();
+  const groupId = name ?? autoName;
   return (
     <fieldset className={className}>
       <legend className={hideLabel ? "sr-only" : labelClass}>{label}</legend>
@@ -95,11 +96,13 @@ export function Segmented<T extends string>({ label, value, onChange, options, h
           return (
             <label
               key={o.value}
+              htmlFor={`${groupId}-${o.value}`}
               className={`relative flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-sm px-3 text-center text-[0.9375rem] font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-focus ${
                 checked ? "bg-surface text-ink shadow-raised" : "text-ink-2 hover:text-ink"
               }`}
             >
               <input
+                id={`${groupId}-${o.value}`}
                 type="radio"
                 className="sr-only"
                 name={name ?? autoName}
@@ -131,6 +134,7 @@ export interface RadioGroupProps<T extends string> {
 /** Choice cards: a radio per option with an optional description line. */
 export function RadioGroup<T extends string>({ label, value, onChange, options, name, columns = 1, className }: RadioGroupProps<T>) {
   const autoName = useId();
+  const groupId = name ?? autoName;
   return (
     <fieldset className={className}>
       <legend className={labelClass}>{label}</legend>
@@ -140,11 +144,13 @@ export function RadioGroup<T extends string>({ label, value, onChange, options, 
           return (
             <label
               key={o.value}
+              htmlFor={`${groupId}-${o.value}`}
               className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-md border px-3.5 py-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
                 checked ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-line-strong"
               }`}
             >
               <input
+                id={`${groupId}-${o.value}`}
                 type="radio"
                 name={name ?? autoName}
                 value={o.value}

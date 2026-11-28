@@ -18,9 +18,9 @@ import { getTranslations } from "@/lib/i18n";
  */
 
 const headerLabels = {
-  da: { menu: "Menu", closeMenu: "Luk menu", search: "Søg", closeSearch: "Luk søgning", main: "Hovedmenu" },
-  no: { menu: "Meny", closeMenu: "Lukk meny", search: "Søk", closeSearch: "Lukk søk", main: "Hovedmeny" },
-  se: { menu: "Meny", closeMenu: "Stäng meny", search: "Sök", closeSearch: "Stäng sök", main: "Huvudmeny" },
+  da: { menu: "Menu", closeMenu: "Luk menu", search: "Søg", closeSearch: "Luk søgning", main: "Hovedmenu", tools: "Søg, tema og menu" },
+  no: { menu: "Meny", closeMenu: "Lukk meny", search: "Søk", closeSearch: "Lukk søk", main: "Hovedmeny", tools: "Søk, tema og meny" },
+  se: { menu: "Meny", closeMenu: "Stäng meny", search: "Sök", closeSearch: "Stäng sök", main: "Huvudmeny", tools: "Sök, tema och meny" },
 } as const;
 
 const iconButton =
@@ -282,37 +282,39 @@ export default function Header() {
           <SearchBar variant="header" />
         </div>
 
-        <button
-          ref={searchButtonRef}
-          type="button"
-          className={`${iconButton} xl:hidden`}
-          aria-expanded={searchOpen}
-          aria-controls={searchId}
-          aria-label={searchOpen ? l.closeSearch : l.search}
-          onClick={() => {
-            setMenuOpen(false);
-            setSearchOpen((o) => !o);
-          }}
-        >
-          {searchOpen ? <X aria-hidden="true" className="h-[22px] w-[22px]" /> : <Search aria-hidden="true" className="h-[22px] w-[22px]" />}
-        </button>
+        <div role="group" aria-label={l.tools} className="flex shrink-0 items-center gap-1">
+          <button
+            ref={searchButtonRef}
+            type="button"
+            className={`${iconButton} xl:hidden`}
+            aria-expanded={searchOpen}
+            aria-controls={searchId}
+            aria-label={searchOpen ? l.closeSearch : l.search}
+            onClick={() => {
+              setMenuOpen(false);
+              setSearchOpen((o) => !o);
+            }}
+          >
+            {searchOpen ? <X aria-hidden="true" className="h-[22px] w-[22px]" /> : <Search aria-hidden="true" className="h-[22px] w-[22px]" />}
+          </button>
 
-        <ThemeToggle />
+          <ThemeToggle />
 
-        <button
-          ref={menuButtonRef}
-          type="button"
-          className={`${iconButton} lg:hidden`}
-          aria-expanded={menuOpen}
-          aria-controls={menuId}
-          aria-label={menuOpen ? l.closeMenu : l.menu}
-          onClick={() => {
-            setSearchOpen(false);
-            setMenuOpen((o) => !o);
-          }}
-        >
-          {menuOpen ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
-        </button>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className={`${iconButton} lg:hidden`}
+            aria-expanded={menuOpen}
+            aria-controls={menuId}
+            aria-label={menuOpen ? l.closeMenu : l.menu}
+            onClick={() => {
+              setSearchOpen(false);
+              setMenuOpen((o) => !o);
+            }}
+          >
+            {menuOpen ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
 
       {searchOpen && (

@@ -450,15 +450,12 @@ export default function SUBeregner() {
 
       <ResultCard
         label={antalMaaneder > 0 ? "Månedlig SU (før skat)" : "Ingen SU valgt i år"}
-        value={hasLoadedUrlState ? (antalMaaneder > 0 ? formatKr(beregning.monthlyGross) : "0 kr.") : null}
-        emptyText="Henter din beregning …"
-        summary={hasLoadedUrlState ? `${formatKr(beregning.monthlyGross)} om måneden før skat` : undefined}
-        status={hasLoadedUrlState ? (beregning.excess > 0 ? "Fribeløbet er overskredet" : "Under fribeløbet") : undefined}
+        value={antalMaaneder > 0 ? formatKr(beregning.monthlyGross) : "0 kr."}
+        summary={`${formatKr(beregning.monthlyGross)} om måneden før skat`}
+        status={beregning.excess > 0 ? "Fribeløbet er overskredet" : "Under fribeløbet"}
         statusTone={beregning.excess > 0 ? "bad" : "good"}
-        className="min-h-[15rem]"
         breakdown={
-          hasLoadedUrlState
-            ? [
+          [
                 { label: `Årlig SU før skat (${antalMaaneder} mdr)`, value: formatKr(beregning.annualGross) },
                 {
                   label: (
@@ -474,10 +471,8 @@ export default function SUBeregner() {
                   value: formatKr(beregning.studyLoan),
                 },
               ]
-            : undefined
         }
         actions={
-          hasLoadedUrlState ? (
             <>
               <CopyResultButton text={`${formatKr(beregning.monthlyGross)}/md før skat`} />
               <ShareCalculation
@@ -487,10 +482,8 @@ export default function SUBeregner() {
               />
               <ResetButton onReset={handleReset} className="ml-auto" />
             </>
-          ) : undefined
         }
       >
-        {hasLoadedUrlState && (
         <div className="mt-5 space-y-3">
       {beregning.youthAwayApprovalMissing && (
         <div
@@ -587,7 +580,6 @@ export default function SUBeregner() {
       </div>
 
         </div>
-        )}
       </ResultCard>
 
         </div>

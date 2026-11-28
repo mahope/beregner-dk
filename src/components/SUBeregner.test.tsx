@@ -55,18 +55,16 @@ describe("SUBeregner", () => {
     cleanup();
   });
 
-  test("renderer formularen på serveren, men intet resultat før URL-state er kontrolleret", () => {
+  test("server-renderer formularen og standardresultatet", () => {
     const markup = renderToString(
       <LocaleProvider locale="da" domainConfig={domainConfig}>
         <SUBeregner />
       </LocaleProvider>,
     );
 
-    // The form is in the server HTML (no CLS from a loading box); only the
-    // number waits, so a shared link never flashes the default result.
-    expect(markup).toContain("Antal SU-måneder i år");
-    expect(markup).not.toContain("data-result-value");
-    expect(markup).toContain("Henter din beregning");
+    expect(markup).toContain("Uddannelsestype");
+    expect(markup).toContain("Månedlig SU (før skat)");
+    expect(markup).toContain("data-result-value");
   });
 
   test("viser kun dokumenterede beløb før skat", () => {

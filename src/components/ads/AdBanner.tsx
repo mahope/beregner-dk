@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useLocaleOptional } from "@/components/LocaleProvider";
-import { ADSENSE_PAGES, isAdSenseEnabled, reloadAfterAdConsentWithdrawal } from "@/lib/ads";
+import { ADSENSE_PAGES, getAdSenseResultSlot, reloadAfterAdConsentWithdrawal } from "@/lib/ads";
 import { hasAdConsent, subscribeToCookieConsent } from "@/lib/cookie-consent";
 
 const AD_CLIENT = "ca-pub-1902871361369866";
@@ -116,8 +116,8 @@ function AdUnit({ slot }: { slot: string }) {
 
 export function ResultAd({ page }: { page: string }) {
   const locale = useLocaleOptional()?.locale;
-  const slot = process.env.NEXT_PUBLIC_ADSENSE_SLOT_RESULT;
   if (locale !== "da" || !ADSENSE_PAGES.has(page)) return null;
-  if (!isAdSenseEnabled() || !slot || !/^\d+$/.test(slot)) return null;
+  const slot = getAdSenseResultSlot();
+  if (!slot) return null;
   return <AdUnit key={slot} slot={slot} />;
 }

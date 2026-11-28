@@ -16,7 +16,7 @@ import {
   copyToClipboard,
 } from '@/lib/calculation-state';
 import type { Locale } from '@/lib/i18n';
-import { Check, Copy, Facebook, Link2, Mail, QrCode, Share2, Twitter, X } from 'lucide-react';
+import { Check, Copy, Link2, Mail, QrCode, Share2, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 const shareLabels = {
@@ -311,7 +311,7 @@ export function ShareCalculation({
                     className="flex items-center justify-center w-12 h-12 rounded-full bg-[#1DA1F2] text-white hover:opacity-90 transition-opacity"
                     aria-label={l.twitter}
                   >
-                    <Twitter className="w-5 h-5" />
+                    <span aria-hidden="true" className="text-lg font-bold leading-none">X</span>
                   </a>
                   <a
                     href={socialLinks.facebook}
@@ -321,7 +321,7 @@ export function ShareCalculation({
                     className="flex items-center justify-center w-12 h-12 rounded-full bg-[#1877F2] text-white hover:opacity-90 transition-opacity"
                     aria-label={l.facebook}
                   >
-                    <Facebook className="w-5 h-5" />
+                    <span aria-hidden="true" className="text-xl font-bold leading-none">f</span>
                   </a>
                   <a
                     href={socialLinks.email}

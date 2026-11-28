@@ -177,6 +177,11 @@
     text-size-adjust: 100%;
   }
 
+  /* The frozen non-Danish locale keeps its fixed size (hotfix #67). */
+  html:not(:lang(da)) {
+    font-size: 17px;
+  }
+
   body {
     line-height: 1.6;
     color: var(--color-ink);

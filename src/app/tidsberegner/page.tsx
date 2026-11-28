@@ -210,9 +210,10 @@ export default async function TidsberegnerPage() {
   /** Svar-først-tabellen findes i de to sprog, der serverer kalkulatorer. */
   const daSe = locale === "se" ? "se" : "da";
 
-  if (locale === "da") {
-    return (
-      <>
+  return (
+    <>
+      {locale === "da" && (
+        <>
         <CalculatorSchema
           name={pageData.schemaName}
           description={pageData.schemaDescription}
@@ -681,11 +682,9 @@ export default async function TidsberegnerPage() {
             <PlusTidBeregner />
           </div>
         </CalculatorShell>
-      </>
-    );
-  }
-
-  return (
+        </>
+      )}
+      {locale !== "da" && (
     <div className="max-w-4xl mx-auto">
       <CalculatorSchema
         name={pageData.schemaName}
@@ -1194,5 +1193,7 @@ export default async function TidsberegnerPage() {
 
       <RelatedCalculators current="/tidsberegner" />
     </div>
+      )}
+    </>
   );
 }

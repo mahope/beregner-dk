@@ -24,38 +24,15 @@ export async function generateMetadata() {
 
 export default async function BMIPage() {
   const locale = await getLocale();
-  // Awaited calls, not <Async /> elements, so the page also renders in tests.
-  if (locale === "da") return DanishBmiPage();
-  return LegacyBmiPage();
-}
-
-const DA_BMI_PROSE = (
-  <>
-    <p>
-      BMI står for <strong>Body Mass Index</strong> og er et tal, der bruges til at vurdere, om din vægt er
-      passende i forhold til din højde. BMI beregnes ved at dividere din <strong>vægt i kilogram</strong> med din{" "}
-      <strong>højde i meter</strong> i anden potens. Formlen justeres ikke for alder.
-    </p>
-    <p>
-      <strong>Formlen er:</strong> BMI = vægt (kg) / højde² (m)
-    </p>
-  </>
-);
-
-/** Danish page on the new shell (see docs/design-system.md). */
-async function DanishBmiPage() {
   const domainConfig = await getCurrentDomainConfig();
-  const pageData = getPageData("bmi", "da")!;
-  const skala: Array<[string, string]> = [
-    ["Under 18,5", "Undervægt"],
-    ["18,5 - 24,9", "Normalvægt"],
-    ["25,0 - 29,9", "Overvægt"],
-    ["30,0 - 34,9", "Fedme klasse I"],
-    ["35,0 - 39,9", "Fedme klasse II"],
-    ["40+", "Fedme klasse III (svær fedme)"],
-  ];
+  const pageData = getPageData("bmi", locale) || getPageData("bmi", "da")!;
 
+  // Danish: the new shell (docs/design-system.md). Other locales: unchanged,
+  // the Swedish site is frozen. Both behind `locale` guards the
+  // locale-leak scanner can read.
   return (
+    <>
+      {locale === "da" && (
     <>
       <CalculatorSchema
         name={pageData.schemaName}
@@ -81,7 +58,16 @@ async function DanishBmiPage() {
         content={
           <>
             <ContentSection title="Hvad er BMI for voksne?">
-              {DA_BMI_PROSE}
+              <>
+    <p>
+      BMI står for <strong>Body Mass Index</strong> og er et tal, der bruges til at vurdere, om din vægt er
+      passende i forhold til din højde. BMI beregnes ved at dividere din <strong>vægt i kilogram</strong> med din{" "}
+      <strong>højde i meter</strong> i anden potens. Formlen justeres ikke for alder.
+    </p>
+    <p>
+      <strong>Formlen er:</strong> BMI = vægt (kg) / højde² (m)
+    </p>
+  </>
               <h3>BMI-skala for voksne ifølge WHO</h3>
               <ResponsiveTable
                 caption="WHO's BMI-kategorier for voksne"
@@ -90,7 +76,14 @@ async function DanishBmiPage() {
                   { key: "bmi", header: "BMI" },
                   { key: "kategori", header: "Kategori" },
                 ]}
-                rows={skala.map(([bmi, kategori]) => ({ bmi, kategori }))}
+                rows={[
+                  { bmi: "Under 18,5", kategori: "Undervægt" },
+                  { bmi: "18,5 - 24,9", kategori: "Normalvægt" },
+                  { bmi: "25,0 - 29,9", kategori: "Overvægt" },
+                  { bmi: "30,0 - 34,9", kategori: "Fedme klasse I" },
+                  { bmi: "35,0 - 39,9", kategori: "Fedme klasse II" },
+                  { bmi: "40+", kategori: "Fedme klasse III (svær fedme)" },
+                ]}
               />
               <p className="mt-4">
                 WHO's grænser gælder for voksne over 18 år og er de samme for mænd og kvinder.
@@ -179,16 +172,8 @@ async function DanishBmiPage() {
         <BMIBeregner shell />
       </CalculatorShell>
     </>
-  );
-}
-
-/** The Swedish page, unchanged (the Swedish locale is frozen). */
-async function LegacyBmiPage() {
-  const locale = await getLocale();
-  const domainConfig = await getCurrentDomainConfig();
-  const pageData = getPageData("bmi", locale) || getPageData("bmi", "da")!;
-
-  return (
+      )}
+      {locale !== "da" && (
     <div className="flex flex-col lg:flex-row gap-8">
       {/* Main Content - Left Column */}
       <div className="flex-1 min-w-0">
@@ -210,114 +195,7 @@ async function LegacyBmiPage() {
 
       <BMIBeregner />
 
-      {locale === "da" && (
-        <div className="mt-8 rounded-lg border border-blue-200 bg-blue-50 p-5 dark:border-blue-800 dark:bg-blue-900/20">
-          <h2 className="text-lg font-semibold text-blue-950 dark:text-blue-100">BMI for børn?</h2>
-          <p className="mt-2 text-sm text-blue-900 dark:text-blue-100">
-            Dette værktøj er en BMI-beregner for voksne. Det bruger kun vægt og højde og
-            beregner ikke børns percentil. Til børn skal BMI vurderes med alders- og
-            kønsspecifikke percentiltabeller.
-          </p>
-          <Link
-            href="/blog/bmi-for-boern-saadan-tjekker-du"
-            className="mt-3 inline-block font-medium text-blue-700 underline hover:text-blue-900 dark:text-blue-200 dark:hover:text-white"
-          >
-            Læs BMI for børn og se percentiltabeller →
-          </Link>
-        </div>
-      )}
 
-      {locale === "da" && (
-      <div className="mt-12 prose max-w-none">
-        <h2>Hvad er BMI for voksne?</h2>
-        <p>
-          BMI står for <strong>Body Mass Index</strong> og er et tal, der bruges
-          til at vurdere, om din vægt er passende i forhold til din højde. BMI
-          beregnes ved at dividere din <strong>vægt i kilogram</strong> med din <strong>højde i meter</strong> i
-          anden potens. Formlen justeres ikke for alder.
-        </p>
-        <p>
-          <strong>Formlen er:</strong> BMI = vægt (kg) / højde² (m)
-        </p>
-
-        <h2>BMI-skala for voksne ifølge WHO</h2>
-        <p>
-          Verdenssundhedsorganisationen (WHO) har defineret følgende BMI-skala
-          for voksne:
-        </p>
-        <ul>
-          <li>
-            <strong>Under 18,5:</strong> Undervægt
-          </li>
-          <li>
-            <strong>18,5 - 24,9:</strong> Normalvægt
-          </li>
-          <li>
-            <strong>25,0 - 29,9:</strong> Overvægt
-          </li>
-          <li>
-            <strong>30,0 - 34,9:</strong> Fedme klasse I
-          </li>
-          <li>
-            <strong>35,0 - 39,9:</strong> Fedme klasse II
-          </li>
-          <li>
-            <strong>40+:</strong> Fedme klasse III (svær fedme)
-          </li>
-        </ul>
-
-        <h2>Er BMI en pålidelig måling?</h2>
-        <p>BMI er et nyttigt screeningsværktøj, men det har begrænsninger:</p>
-        <ul>
-          <li>
-            <strong>Muskelmasse:</strong> Meget muskuløse personer kan have højt
-            BMI uden at være overvægtige
-          </li>
-          <li>
-            <strong>Alder:</strong> BMI-formlen justeres ikke for alder. Ældre voksne
-            kan have lavere muskelmasse, hvilket påvirker BMI
-          </li>
-          <li>
-            <strong>Fedtfordeling:</strong> BMI fortæller ikke hvor fedtet
-            sidder (mavefedme er mere risikabelt)
-          </li>
-          <li>
-            <strong>Køn:</strong> Køn indgår ikke i BMI-formlen. Værktøjet viser WHR som
-            et råt forholdstal uden kønsjustering
-          </li>
-        </ul>
-
-        <h2>Andre vigtige sundhedsmål</h2>
-        <p>
-          Ud over BMI kan disse målinger give et <strong>bedre billede af din sundhed</strong>:
-        </p>
-        <ul>
-          <li>
-            <strong>Taljemål:</strong> Under 94 cm for mænd, under 80 cm for
-            kvinder
-          </li>
-          <li>
-            <strong>Talje-hofte-ratio:</strong> Værktøjet viser WHR som et råt forholdstal
-            uden kønsjustering. Værdien erstatter ikke en samlet vurdering fra en læge
-          </li>
-          <li>
-            <strong>Fedtprocent:</strong> Måles med specialudstyr
-          </li>
-          <li>
-            <strong>Blodtryk og kolesterol:</strong> Vigtige for hjertesundhed
-          </li>
-        </ul>
-
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 dark:border-yellow-500 p-4 my-6 not-prose">
-          <p className="font-medium text-yellow-800">Vigtigt</p>
-          <p className="text-yellow-700">
-            Denne beregner er kun til informationsformål og erstatter ikke
-            professionel medicinsk rådgivning. Konsulter altid en læge ved
-            bekymringer om din vægt eller sundhed.
-          </p>
-        </div>
-      </div>
-      )}
 
       {locale === "se" && (
       <div className="mt-12 prose max-w-none">
@@ -420,5 +298,7 @@ async function LegacyBmiPage() {
       {/* Sidebar - Right Column (Desktop only) */}
       <Sidebar currentHref="/bmi" />
     </div>
+      )}
+    </>
   );
 }

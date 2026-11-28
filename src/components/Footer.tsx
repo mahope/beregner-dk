@@ -3,6 +3,7 @@ import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getTranslations } from "@/lib/i18n";
 import { getFooterCategories, getFooterBlogLinks } from "@/lib/footer-data";
 import { getAllDomainConfigs } from "@/lib/domain-config";
+import { showsCookieConsent } from "@/lib/ads";
 import { CookieSettingsButton } from "./CookieConsent";
 import CountryFlag from "./CountryFlag";
 import { CalcIcon, CategoryIcon } from "@/components/ui/icons";
@@ -93,9 +94,11 @@ export default async function Footer() {
                   {t.footer.cookieLink}
                 </Link>
               </li>
-              <li>
-                <CookieSettingsButton label={t.footer.cookieSettings} />
-              </li>
+              {showsCookieConsent(locale) && (
+                <li>
+                  <CookieSettingsButton label={t.footer.cookieSettings} />
+                </li>
+              )}
             </ul>
           </div>
 

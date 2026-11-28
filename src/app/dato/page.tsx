@@ -132,9 +132,10 @@ export default async function DatoPage() {
       timeZone: "UTC",
     }).format(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())));
 
-  if (locale === "da") {
-    return (
-      <>
+  return (
+    <>
+      {locale === "da" && (
+        <>
         <CalculatorSchema
           name={pageData.schemaName}
           description={pageData.schemaDescription}
@@ -508,11 +509,9 @@ export default async function DatoPage() {
         >
           <DatoBeregner />
         </CalculatorShell>
-      </>
-    );
-  }
-
-  return (
+        </>
+      )}
+      {locale !== "da" && (
     <div>
       <CalculatorSchema
         name={pageData.schemaName}
@@ -926,5 +925,7 @@ export default async function DatoPage() {
       {/* Returlink til indlægget om emnet (kun danske domæner) */}
       <RelateredeArtikler current="/dato" locale={locale} />
     </div>
+      )}
+    </>
   );
 }

@@ -171,8 +171,8 @@ export default async function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="hvorfor" className="mb-10">
-        <h2 id="hvorfor" className="mb-3 text-xl font-semibold text-ink">
+      <section aria-labelledby="why-use" className="mb-10">
+        <h2 id="why-use" className="mb-3 text-xl font-semibold text-ink">
           {data.sections.whyUse}
         </h2>
         <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-3">
