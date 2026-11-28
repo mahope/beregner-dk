@@ -26,7 +26,7 @@ const kr = (value: number) => value.toLocaleString("da-DK");
 export const beregnere: BeregnerItem[] = [
   { title: "Løn efter skat", description: "Se hvad du får udbetalt efter skat, AM-bidrag og pension", href: "/loen-efter-skat", category: "Økonomi" },
   { title: "Momsberegner", description: "Tillæg eller fratræk 25 % moms nemt og hurtigt", href: "/moms", category: "Økonomi" },
-  { title: "Valutaberegner", description: "Omregn mellem DKK, EUR, USD og andre valutaer", href: "/valuta", category: "Økonomi" },
+  { title: "Valutaomregner", description: "Omregn mellem DKK, EUR, USD og andre valutaer med Nationalbankens kurser", href: "/valuta", category: "Økonomi" },
   { title: "Renteberegner", description: "Beregn ydelse, rente og tilbagebetaling på lån", href: "/renteberegner", category: "Økonomi" },
   { title: "Renteprognose", description: "Se hvad et boliglån koster om 5, 10 og 30 år", href: "/renteprognose", category: "Økonomi" },
   { title: "Opsparingsberegner", description: "Beregn renters rente og se din opsparing vokse", href: "/opsparing", category: "Økonomi" },
@@ -114,6 +114,7 @@ export const beregnere: BeregnerItem[] = [
   { title: "Portoberegner", description: "Beregn hvad et brev koster hos dao", href: "/porto", category: "Hverdag" },
   { title: "Rabatberegner", description: "Beregn pris efter rabat og se din besparelse", href: "/rabat", category: "Hverdag" },
   { title: "Befordringsfradrag", description: "Beregn dit kørselsfradrag 2026 og se skattebesparelsen", href: "/befordringsfradrag", category: "Økonomi" },
+  { title: "Kørselsgodtgørelse", description: "Beregn skattefri kilometerpenge pr. tur, måned og år med statens takst", href: "/koerselsgodtgoerelse", category: "Økonomi" },
   { title: "Fartberegner", description: "Beregn fart, distance og tid — plus tempo i min/km", href: "/fart", category: "Hverdag" },
   { title: "Hjerterytme beregner", description: "Beregn max puls og dine fem træningszoner", href: "/hjerterytme", category: "Sundhed" },
   { title: "Hvor langt er jeg henne?", description: "Beregn din graviditetsuge ud fra den dato, du kender", href: "/graviditetsuge", category: "Familie" },

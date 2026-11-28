@@ -18,6 +18,7 @@ import { getTimerIAaretPath } from "@/lib/timer-i-aret";
 import { getArbejdsdagePath } from "@/lib/arbejdsdage";
 import { getHelligdagPath } from "@/lib/helligdage";
 import { getUgerIAaretPath } from "@/lib/uger-i-aret";
+import { VALUTA_PAR } from "@/lib/valuta";
 
 // The sitemap route is rendered per request (it resolves the host from
 // headers), so a wall-clock default would stamp every URL with the moment
@@ -254,6 +255,17 @@ export function buildSitemap(
       ]
     : [];
 
+  // The currency pair pages show today's rate, so they change every banking
+  // day, like /valuta itself. Danish only.
+  const valutaParEntries: MetadataRoute.Sitemap = locale === "da"
+    ? VALUTA_PAR.map((par) => ({
+        url: `${baseUrl}/valuta/${par.slug}`,
+        lastModified: now,
+        changeFrequency: "daily" as const,
+        priority: 0.8,
+      }))
+    : [];
+
   return [
     {
       url: baseUrl,
@@ -261,6 +273,7 @@ export function buildSitemap(
       priority: 1,
     },
     ...calculatorEntries,
+    ...valutaParEntries,
     ...categoryEntries,
     ...blogEntries,
     ...dageTilEntries,
