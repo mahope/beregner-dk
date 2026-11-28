@@ -68,6 +68,10 @@ vi.mock("@/components/StructuredData", () => ({
 vi.mock("@/components/DatoBeregner", () => ({
   default: () => <div data-testid="dato-beregner" />,
 }));
+// Den frosne svenske side beholder kalkulatoren fra før redesignet.
+vi.mock("@/components/legacy/lazy", () => ({
+  LegacyDatoBeregner: () => <div data-testid="dato-beregner-frossen" />,
+}));
 vi.mock("@/lib/get-locale", () => ({ getCurrentDomainConfig: vi.fn() }));
 
 const host = vi.hoisted(() => ({ locale: "da" as "da" | "se" }));
@@ -105,7 +109,13 @@ describe("dage mellem datoer: den peger på sit eget spørgsmål", () => {
         sprog === "da" ? "mellem to datoer" : "mellan två datum"
       );
       const html = await render(sprog);
-      expect(html, sprog).toContain('data-testid="dato-beregner"');
+      // Dansk får den nye kalkulator, den frosne svenske side den gamle.
+      expect(html, sprog).toContain(
+        sprog === "da" ? 'data-testid="dato-beregner"' : 'data-testid="dato-beregner-frossen"'
+      );
+      expect(html, sprog).not.toContain(
+        sprog === "da" ? 'data-testid="dato-beregner-frossen"' : 'data-testid="dato-beregner"'
+      );
       expect(html, sprog).toContain(`<h1`);
       // Ét h1 pr. side: dublet-overskrift-porten dømmer de svenske, men kun
       // fordi de findes i kilde.
