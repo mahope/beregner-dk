@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { headers } from "next/headers";
 import { getDomainConfig } from "@/lib/domain-config";
-import { getSiteTranslations } from "@/lib/i18n";
+import { getSiteTranslations } from "@/lib/site-translations";
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const headersList = await headers();

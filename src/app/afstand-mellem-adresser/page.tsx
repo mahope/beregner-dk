@@ -6,7 +6,7 @@ import AfstandsBeregner from "@/components/AfstandsBeregner";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RelatedCalculators from "@/components/RelatedCalculators";
-import Sidebar from "@/components/Sidebar";
+import { PopularRail } from "@/components/shell/PopularRail";
 import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
 import { ruteCacheSætning } from "@/lib/rute-cache";
 
@@ -41,7 +41,7 @@ export default async function AfstandMellemAdresserPage() {
         }
         title={pageData.title}
         intro="Vælg to adresser, så får du kørselsafstanden i km, én vej og tur/retur."
-        rail={<Sidebar currentHref={`/${SLUG}`} />}
+        rail={<PopularRail locale={locale} currentHref={`/${SLUG}`} />}
         next={[
           { href: "/befordringsfradrag", title: "Kørselsfradrag", description: "Læg afstanden ind og se dit fradrag" },
           { href: "/braendstof", title: "Brændstofberegner", description: "Hvad koster turen i benzin, diesel eller strøm?" },

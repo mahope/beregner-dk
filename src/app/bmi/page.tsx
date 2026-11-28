@@ -12,7 +12,7 @@ import {
   FAQSchema,
 } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import Sidebar from "@/components/Sidebar";
+import { PopularRail } from "@/components/shell/PopularRail";
 import { AffiliateBox } from "@/components/AffiliateBox";
 import { partnerAdsLink } from "@/lib/partner-ads";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
@@ -49,7 +49,7 @@ export default async function BMIPage() {
         }
         title={pageData.title}
         intro="Skriv vægt og højde. Du får dit BMI og kategorien på WHO's skala for voksne."
-        rail={<Sidebar currentHref="/bmi" />}
+        rail={<PopularRail locale="da" currentHref="/bmi" />}
         next={[
           { href: "/kalorier", title: "Kalorieberegner", description: "Se hvor mange kalorier du forbrænder om dagen" },
           { href: "/idealvaegt", title: "Idealvægt", description: "Find et vægtinterval, der passer til din højde" },
@@ -296,7 +296,7 @@ export default async function BMIPage() {
       </div>
 
       {/* Sidebar - Right Column (Desktop only) */}
-      <Sidebar currentHref="/bmi" />
+      <PopularRail locale={locale} currentHref="/bmi" />
     </div>
       )}
     </>

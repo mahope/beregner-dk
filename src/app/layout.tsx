@@ -12,7 +12,7 @@ import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { calculationStatePrivacyScript } from "@/lib/calculation-state-privacy";
 import { themeInitScript } from "@/lib/theme-script";
-import { getSiteTranslations } from "@/lib/i18n";
+import { getSiteTranslations } from "@/lib/site-translations";
 import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/page-helpers";
 
 export async function generateMetadata(): Promise<Metadata> {
