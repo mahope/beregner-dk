@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import { localizedPath } from "@/lib/locale-slugs";
 import { ResultAd } from "@/components/ads/AdBanner";
 import TidsBeregner from "@/components/TidsBeregner";
@@ -44,6 +45,9 @@ import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/
 import DageTilLinks from "@/components/DageTilLinks";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
+// Frozen pre-redesign versions for the non-Danish site, loaded only there.
+const LegacyTidsBeregner = dynamic(() => import("@/components/legacy/TidsBeregner"));
+const LegacyPlusTidBeregner = dynamic(() => import("@/components/legacy/PlusTidBeregner"));
 
 /**
  * De to sumelformler står som **tekst** i JSX, ikke som en klamme om
@@ -712,7 +716,7 @@ export default async function TidsberegnerPage() {
           /procent (beregneren direkte under H1). */}
 
       <div className="bg-white rounded-xl shadow-sm p-6 md:p-8 mb-8">
-        <TidsBeregner />
+        <LegacyTidsBeregner />
       </div>
 
       {/* Plus tid: «hvad er klokken om 8 timer». Målt 6/10 05:1x har dansk
@@ -727,7 +731,7 @@ export default async function TidsberegnerPage() {
           starttid”). Samme rækkefølge som /kvadratmeter og /braendstof:
           værktøjet over brødteksten, der spørger om det. */}
       <div className="bg-white rounded-xl shadow-sm p-6 md:p-8 mb-8">
-        <PlusTidBeregner />
+        <LegacyPlusTidBeregner />
       </div>
 
       {/* Svar-først: Search Console viser 790 visninger (pos. 6) på søgningen

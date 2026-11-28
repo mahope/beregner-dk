@@ -1,6 +1,8 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 const BMIBeregner = dynamic(() => import("@/components/BMIBeregner"));
+// Frozen pre-redesign version for the non-Danish site.
+const LegacyBMIBeregner = dynamic(() => import("@/components/legacy/BMIBeregner"));
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -193,7 +195,7 @@ export default async function BMIPage() {
         {pageData.description}
       </p>
 
-      <BMIBeregner />
+      <LegacyBMIBeregner />
 
 
 

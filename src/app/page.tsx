@@ -13,6 +13,7 @@ import { buildSearchIndex } from "@/lib/search-index";
 import { HomeContent } from "@/components/HomeContent";
 import { OG_IMAGE } from "@/lib/page-helpers";
 import { getMestBrugte } from "@/lib/forside";
+import { LegacyHome } from "@/components/home/LegacyHome";
 
 export async function generateMetadata(): Promise<Metadata> {
   const domainConfig = await getCurrentDomainConfig();
@@ -54,6 +55,8 @@ const homeLabels = {
 export default async function Home() {
   const locale = await getLocale();
   const domainConfig = await getCurrentDomainConfig();
+  // The Swedish site is frozen: it keeps the pre-redesign homepage.
+  if (locale !== "da") return <LegacyHome locale={locale} domainConfig={domainConfig} />;
   const data = getHomePageData(locale);
   const beregnere = getHomeCalculators(locale);
   const trendingHrefs = getTrendingHrefs(new Date(), locale);
