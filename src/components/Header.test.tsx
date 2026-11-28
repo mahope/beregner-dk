@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import Header from "./Header";
 import { LocaleProvider } from "./LocaleProvider";
@@ -47,6 +47,41 @@ describe("Header", () => {
     expect(document.body.style.overflow).toBe("hidden");
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(document.body.style.overflow).toBe("");
+  });
+
+  test("the dialog has its own close button", () => {
+    renderHeader();
+    const button = screen.getByRole("button", { name: "Menu" });
+    fireEvent.click(button);
+    const dialog = screen.getByRole("dialog");
+    const close = [...dialog.querySelectorAll("button")].find((b) => b.textContent === "Luk menu");
+    expect(close).toBeDefined();
+    fireEvent.click(close as HTMLButtonElement);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.body.style.overflow).toBe("");
+    expect(document.activeElement).toBe(button);
+  });
+
+  test("growing the window to desktop width closes the menu and unlocks scroll", () => {
+    let listener: ((e: { matches: boolean }) => void) | null = null;
+    vi.stubGlobal("matchMedia", () => ({
+      matches: false,
+      addEventListener: (_: string, cb: (e: { matches: boolean }) => void) => {
+        listener = cb;
+      },
+      removeEventListener: () => {},
+    }));
+    try {
+      renderHeader();
+      fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+      expect(document.body.style.overflow).toBe("hidden");
+      expect(listener).not.toBeNull();
+      act(() => listener?.({ matches: true }));
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(document.body.style.overflow).toBe("");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   test("Tab from the last item wraps to the first (focus trap)", () => {

@@ -100,6 +100,9 @@ function DesktopMenu({ item, open, onToggle, onClose }: { item: NavItem; open: b
   );
 }
 
+/** Tailwind's `lg` breakpoint, where the mobile menu is hidden. */
+const DESKTOP_QUERY = "(min-width: 64rem)";
+
 function useBodyScrollLock(locked: boolean) {
   useEffect(() => {
     if (!locked) return;
@@ -117,6 +120,7 @@ function MobileMenu({
   navigation,
   allCalculatorsLabel,
   label,
+  closeLabel,
   id,
 }: {
   open: boolean;
@@ -124,15 +128,33 @@ function MobileMenu({
   navigation: NavItem[];
   allCalculatorsLabel: string;
   label: string;
+  closeLabel: string;
   id: string;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const [openCategory, setOpenCategory] = useState<string | null>(null);
   useBodyScrollLock(open);
 
+  // The panel is lg:hidden. If the window grows to desktop width while it is
+  // open, close it, or the body would stay scroll-locked behind a menu that
+  // is no longer shown.
+  useEffect(() => {
+    if (!open || typeof window.matchMedia !== "function") return;
+    const desktop = window.matchMedia(DESKTOP_QUERY);
+    if (desktop.matches) {
+      onClose();
+      return;
+    }
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) onClose();
+    };
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, [open, onClose]);
+
   useEffect(() => {
     if (!open) return;
-    panelRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+    panelRef.current?.querySelector<HTMLElement>("a[href]")?.focus();
   }, [open]);
 
   // Focus trap: Tab and Shift+Tab cycle inside the panel; Escape closes.
@@ -171,6 +193,18 @@ function MobileMenu({
       className="absolute inset-x-0 top-full z-40 h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain border-t border-line bg-canvas lg:hidden"
     >
       <nav className="mx-auto max-w-6xl space-y-1 p-4">
+        {/* A close control inside the modal, for screen readers that keep the
+            reading cursor within aria-modal and for touch without Escape. */}
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 font-medium text-ink-2 hover:bg-surface-2 hover:text-ink"
+          >
+            <X aria-hidden="true" className="h-5 w-5" />
+            {closeLabel}
+          </button>
+        </div>
         <Link href="/" onClick={onClose} className="flex min-h-12 items-center rounded-md px-3 font-semibold text-ink hover:bg-surface-2">
           {allCalculatorsLabel}
         </Link>
@@ -349,6 +383,7 @@ export default function Header() {
         navigation={navigation}
         allCalculatorsLabel={t.nav.allCalculators}
         label={l.main}
+        closeLabel={l.closeMenu}
         id={menuId}
       />
     </header>
