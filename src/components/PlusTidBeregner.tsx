@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import { NumberInput } from "@/components/ui/NumberInput";
 import { ResultCard } from "@/components/ui/ResultCard";
-import { toNumberOrNull } from "@/lib/parse-number";
+import { CopyResultButton } from "@/components/ui";
+import { ShareCalculation } from "@/components/ShareCalculation";
+import { machineNumberOrNull } from "@/lib/parse-number";
 import { Clock, Minus, Plus, Timer } from "lucide-react";
 import { useLocale } from "@/components/LocaleProvider";
 import { formatNumber } from "@/lib/format";
@@ -92,6 +94,11 @@ type Modus = "foej" | "sum";
 const feltCls =
   "block min-h-12 w-full rounded-md border border-line-strong bg-surface px-3.5 py-2 text-lg text-ink focus:border-accent focus:outline-none";
 
+/** The page itself: this calculator keeps no URL state. */
+function pageLink() {
+  return { fullUrl: typeof window === "undefined" ? "" : `${window.location.origin}${window.location.pathname}` };
+}
+
 export default function PlusTidBeregner() {
   const { locale } = useLocale();
   const lang = (locale === "se" ? "se" : "da") as "da" | "se";
@@ -110,6 +117,8 @@ export default function PlusTidBeregner() {
 
   const f2 = (n: number) =>
     formatNumber(n, lang, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const sumTekst = (r: { timer: number; minutter: number; decimalTimer: number }) =>
+    `${l.sumIAlt}: ${r.timer}:${String(r.minutter).padStart(2, "0")} (${f2(r.decimalTimer)} ${l.timerEnhed})`;
 
   const foejResultat = useMemo(() => {
     const t = Number(timer);
@@ -232,7 +241,7 @@ export default function PlusTidBeregner() {
               <NumberInput
                 id="plus-tid-timer"
                 decimal={false}
-                value={toNumberOrNull(timer)}
+                value={machineNumberOrNull(timer)}
                 onValueChange={(v) => setTimer(v === null ? "" : String(v))}
                 min={0}
                 max={9999}
@@ -248,7 +257,7 @@ export default function PlusTidBeregner() {
               <NumberInput
                 id="plus-tid-minutter"
                 decimal={false}
-                value={toNumberOrNull(minutter)}
+                value={machineNumberOrNull(minutter)}
                 onValueChange={(v) => setMinutter(v === null ? "" : String(v))}
                 min={0}
                 max={59}
@@ -269,6 +278,16 @@ export default function PlusTidBeregner() {
                   },
                   { label: l.decimalTimer, value: f2(foejResultat.decimalTimer) },
                 ]}
+                actions={
+                  <>
+                    <CopyResultButton text={`${l.resultat}: ${foejResultat.klokkeslaet}`} />
+                    <ShareCalculation
+                      getShareableLink={pageLink}
+                      calculatorName={l.overskrift}
+                      resultSummary={`${l.resultat}: ${foejResultat.klokkeslaet}`}
+                    />
+                  </>
+                }
               />
             ) : (
               <p className="rounded-lg border border-dashed border-line px-4 py-5 text-ink-3">
@@ -343,6 +362,16 @@ export default function PlusTidBeregner() {
                 value={`${sumResultat.timer}:${String(sumResultat.minutter).padStart(2, "0")}`}
                 explanation={`${f2(sumResultat.decimalTimer)} ${l.timerEnhed}`}
                 breakdown={[{ label: l.sumDage, value: `${f2(sumResultat.heleDoegn)} ${l.timerEnhed}` }]}
+                actions={
+                  <>
+                    <CopyResultButton text={sumTekst(sumResultat)} />
+                    <ShareCalculation
+                      getShareableLink={pageLink}
+                      calculatorName={l.overskrift}
+                      resultSummary={sumTekst(sumResultat)}
+                    />
+                  </>
+                }
               >
                 {sumResultat.springteOver > 0 && (
                   <p className="mt-3 text-sm text-ink-3">

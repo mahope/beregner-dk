@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ResultCard } from "@/components/ui/ResultCard";
+import { CopyResultButton } from "@/components/ui";
+import { ShareCalculation } from "@/components/ShareCalculation";
 import { RuteAfstand } from "@/components/RuteAfstand";
 import { aarstal } from "@/lib/dato-eksempler";
 import { formatNumber } from "@/lib/format";
@@ -18,8 +20,15 @@ function km(tal: number): string {
   return formatNumber(tal, "da", { maximumFractionDigits: tal < 10 ? 1 : 0 });
 }
 
+/** The page itself, without inputs (no URL state, and no addresses in links). */
+function pageLink() {
+  return { fullUrl: typeof window === "undefined" ? "" : `${window.location.origin}${window.location.pathname}` };
+}
+
 export default function AfstandsBeregner() {
   const [kmEnVej, setKmEnVej] = useState<number | null>(null);
+  const resultatTekst =
+    kmEnVej === null ? "" : `Kørselsafstand: ${km(kmEnVej)} km én vej, ${km(kmEnVej * 2)} km tur/retur`;
 
   return (
     <div className="space-y-6">
@@ -42,12 +51,16 @@ export default function AfstandsBeregner() {
         }
         actions={
           kmEnVej === null ? undefined : (
+            <>
+            <CopyResultButton text={resultatTekst} />
+            <ShareCalculation getShareableLink={pageLink} calculatorName="Afstand mellem adresser" resultSummary={resultatTekst} />
             <Link
               href="/befordringsfradrag"
               className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 font-medium text-on-accent hover:bg-accent-hover"
             >
               Læg afstanden ind i dit kørselsfradrag
             </Link>
+            </>
           )
         }
       />
