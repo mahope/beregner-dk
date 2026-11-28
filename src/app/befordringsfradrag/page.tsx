@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -74,6 +75,13 @@ export default async function BefordringsfradragPage() {
               <strong>391.500 kr.</strong> før AM-bidrag, får du et ekstra fradrag på{" "}
               <strong>64 % af kørselsfradraget</strong>, dog højst <strong>30.800 kr.</strong> Over
               341.500 kr. nedtrappes det gradvist.
+            </p>
+            <h2>Kører du i arbejdet?</h2>
+            <p>
+              Kørselsfradraget gælder turen mellem hjem og fast arbejdsplads. Kører du i din egen bil
+              for arbejdsgiveren, fx ud til kunder, kan du i stedet få skattefri{" "}
+              <Link href="/koerselsgodtgoerelse">kørselsgodtgørelse</Link> efter statens takst. Du kan
+              ikke få både fradrag og godtgørelse for den samme kørsel.
             </p>
           </div>
         )}
