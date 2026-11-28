@@ -417,7 +417,7 @@ export default function SUBeregner() {
       <ResultCard
         label={antalMaaneder > 0 ? "Månedlig SU (før skat)" : "Ingen SU valgt i år"}
         value={antalMaaneder > 0 ? formatKr(beregning.monthlyGross) : "0 kr."}
-        summary={`${formatKr(beregning.monthlyGross)} om måneden før skat`}
+        summary={antalMaaneder > 0 ? `${formatKr(beregning.monthlyGross)} om måneden før skat` : "Ingen SU valgt i år"}
         status={beregning.excess > 0 ? "Fribeløbet er overskredet" : "Under fribeløbet"}
         statusTone={beregning.excess > 0 ? "bad" : "good"}
         breakdown={
