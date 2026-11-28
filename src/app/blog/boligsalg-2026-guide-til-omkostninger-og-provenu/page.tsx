@@ -300,7 +300,7 @@ export default function Boligsalg2026GuidePage() {
         </p>
         <ul>
           <li><strong>Skøde:</strong> 0,6 % af købesummen + ca. 1.850 kr i fast afgift</li>
-          <li><strong>Pantebrev (nyt lån):</strong> 1,45 % af lånebeløbet + ca. 1.825 kr i fast afgift</li>
+          <li><strong>Pantebrev (nyt lån):</strong> 1,25 % af lånebeløbet + 1.825 kr i fast afgift</li>
         </ul>
         <p>
           For en ny bolig til 3,5 mio. kr med 80 % realkreditlån er tinglysnings-

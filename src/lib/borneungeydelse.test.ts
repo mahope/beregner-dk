@@ -4,6 +4,7 @@ import {
   BOERNEUNGEYDELSE_2026,
   aarligBelob,
   beregnAftrapning,
+  beregnDinBoerneydelse,
   maanedligOmregnet,
   naesteUdbetalingsdato,
   satsForAlder,
@@ -277,5 +278,37 @@ describe("naesteUdbetalingsdato", () => {
     expect(iso(foer.betalingsdato)).toBe("2026-04-20");
     expect(iso(efter.betalingsdato)).toBe("2026-04-20");
     expect(efter.dage).toBe(foer.dage - 6);
+  });
+});
+
+describe("beregnDinBoerneydelse", () => {
+  // Ét barn på 5 år: 4.248 kr. × 4 = 16.992 kr. om året.
+  const samlet = 16_992;
+  const delt = { enlig: false, faellesForaeldremyndighed: true };
+
+  it("giver halvdelen hver og sætter ikke ned for et par på 550.000 kr. hver", () => {
+    // Den gamle beregner tog husstandens 1,1 mio. kr. og trak 2.778 kr. fra.
+    const r = beregnDinBoerneydelse(samlet, 550_000, delt);
+    expect(r.aftrapning).toBe(0);
+    expect(r.dinAndel).toBe(8_496);
+  });
+
+  it("sætter kun din egen halvdel ned ud fra din egen indkomst", () => {
+    // 1.100.000 kr.: (1.100.000 − 961.100) × 2 % = 2.778 kr. af din halvdel.
+    const r = beregnDinBoerneydelse(samlet, 1_100_000, delt);
+    expect(r.andelFoerNedsaettelse).toBe(8_496);
+    expect(r.aftrapning).toBeCloseTo(2_778, 6);
+    expect(r.dinAndel).toBeCloseTo(8_496 - 2_778, 6);
+  });
+
+  it("giver en enlig forsørger hele ydelsen", () => {
+    const r = beregnDinBoerneydelse(samlet, 400_000, { enlig: true, faellesForaeldremyndighed: true });
+    expect(r.delt).toBe(false);
+    expect(r.dinAndel).toBe(samlet);
+  });
+
+  it("lader aldrig nedsættelsen overstige din andel", () => {
+    const r = beregnDinBoerneydelse(samlet, 5_000_000, delt);
+    expect(r.dinAndel).toBe(0);
   });
 });

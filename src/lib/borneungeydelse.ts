@@ -224,3 +224,42 @@ export function beregnAftrapning(indtægtsgrundlag: number): number {
   if (over <= 0) return 0;
   return over * BOERNEUNGEYDELSE_2026.aftrapning.pct;
 }
+
+export interface DinBoerneydelse {
+  /** Hele familiens årlige ydelse før nedsættelse. */
+  samletAarlig: number;
+  /** Den del, du modtager før nedsættelse (halvdelen ved deling). */
+  andelFoerNedsaettelse: number;
+  /** Nedsættelsen af din andel ud fra din egen indkomst (højst hele andelen). */
+  aftrapning: number;
+  /** Din andel efter nedsættelse, pr. år. */
+  dinAndel: number;
+  /** Om ydelsen deles ligeligt med den anden forælder. */
+  delt: boolean;
+}
+
+/**
+ * Din del af børne- og ungeydelsen.
+ *
+ * Fra 1/1-2022 deles ydelsen som udgangspunkt lige mellem forældre med fælles
+ * forældremyndighed, og hver forælders del sættes kun ned ud fra den
+ * forælders egen indkomst (borger.dk, `nedsættelseSource`). En enlig
+ * forsørger får hele ydelsen.
+ */
+export function beregnDinBoerneydelse(
+  samletAarlig: number,
+  egenIndkomst: number,
+  { enlig, faellesForaeldremyndighed }: { enlig: boolean; faellesForaeldremyndighed: boolean }
+): DinBoerneydelse {
+  const samlet = Math.max(0, Number.isFinite(samletAarlig) ? samletAarlig : 0);
+  const delt = faellesForaeldremyndighed && !enlig;
+  const andelFoerNedsaettelse = delt ? samlet / 2 : samlet;
+  const aftrapning = Math.min(beregnAftrapning(egenIndkomst), andelFoerNedsaettelse);
+  return {
+    samletAarlig: samlet,
+    andelFoerNedsaettelse,
+    aftrapning,
+    dinAndel: andelFoerNedsaettelse - aftrapning,
+    delt,
+  };
+}

@@ -84,7 +84,16 @@ export const TINGLYSNING_PANTEBREVBELOB = 1825;
  * lånedelen er en del af pantesatsen, ikke en valgfri faktor.
  */
 export const TINGLYSNING_SKOEDEPROCENT = 0.006;
-export const TINGLYSNING_PANTEBREVPROCENT = 0.0145;
+/**
+ * Variabel tinglysningsafgift for pant i fast ejendom: 1,25 % fra 1/1-2026
+ * (nedsat fra 1,45 %). Den faste afgift er uændret 1.825 kr.
+ */
+export const TINGLYSNING_PANTEBREVPROCENT = 0.0125;
+export const TINGLYSNING_PANT_KILDE = {
+  source:
+    "https://skat.dk/erhverv/afgifter-paa-varer-og-ydelser-punktafgifter/nyhedsbrev-afgifter/tinglysningsafgift-ny-afgiftssats-pr-1-januar-2026",
+  verifiedAt: "2026-11-28",
+} as const;
 export const TINGLYSNING_PANTEBREVLAANEDEL = 0.8;
 
 function beregnTinglysning(input: BoligsalgInput): number {

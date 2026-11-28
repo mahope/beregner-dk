@@ -42,6 +42,14 @@ describe("beregnBoligsalg", () => {
     expect(result!.samledeOmkostninger).toBeGreaterThan(0);
   });
 
+  test("uses the 2026 pant rate of 1,25 % (down from 1,45 %)", () => {
+    // 3.500.000 kr: skøde 0,6 % + 1.850 = 22.850; pant 1,25 % af 80 % + 1.825 = 36.825.
+    // With the old 1,45 % the pant part would have been 42.425.
+    const result = beregnBoligsalg({ ...DEFAULT_VALUES, salgspris: 3000000, nyBoligPris: 3500000, tinglysningInkluderet: true });
+    const post = result!.poster.find((p) => p.navn.startsWith("Tinglysning"))!;
+    expect(post.beloeb).toBeCloseTo(22_850 + 36_825, 6);
+  });
+
   test("does not include tinglysning when nyBoligPris is 0", () => {
     const result = beregnBoligsalg({ ...DEFAULT_VALUES, salgspris: 3000000, nyBoligPris: 0, tinglysningInkluderet: true });
     expect(result!.poster.find((p) => p.navn.startsWith("Tinglysning"))).toBeUndefined();

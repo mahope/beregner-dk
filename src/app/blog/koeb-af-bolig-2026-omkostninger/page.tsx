@@ -52,7 +52,7 @@ const faqItems = [
   {
     question: "Hvad er ejendomsværdiskatten i 2026?",
     answer:
-      "Ejendomsværdiskatten i 2026 er 0,92 % af boligens vurderede værdi op til ca. 9,2 mio. kr og 3 % af værdien derover. Der gives et forsigtighedsfradrag på 20 % af vurderingen.",
+      "Ejendomsværdiskatten i 2026 er 0,51 % (5,1 promille) af beskatningsgrundlaget op til 9.007.000 kr og 1,4 % (14 promille) af grundlaget derover. Beskatningsgrundlaget er vurderingen fratrukket et forsigtighedsfradrag på 20 %.",
   },
 ];
 
@@ -115,8 +115,8 @@ export default function BoligkoebGuidePage() {
                 <td>19.850 kr</td>
               </tr>
               <tr>
-                <td>Tinglysning pant (1,45 % + 1.825 kr)</td>
-                <td>ca. 43.000 kr</td>
+                <td>Tinglysning pant (1,25 % + 1.825 kr)</td>
+                <td>ca. 37.500 kr</td>
               </tr>
               <tr>
                 <td>Advokat/køberrådgiver</td>
@@ -132,11 +132,11 @@ export default function BoligkoebGuidePage() {
               </tr>
               <tr>
                 <td><strong>Samlet ekstra omkostning</strong></td>
-                <td><strong>ca. 80.000-115.000 kr</strong></td>
+                <td><strong>ca. 72.000-107.000 kr</strong></td>
               </tr>
               <tr>
                 <td><strong>Total kontant behov</strong></td>
-                <td><strong>ca. 230.000-265.000 kr</strong></td>
+                <td><strong>ca. 222.000-257.000 kr</strong></td>
               </tr>
             </tbody>
           </table>
@@ -160,7 +160,7 @@ export default function BoligkoebGuidePage() {
         </p>
         <ul>
           <li><strong>Skøde:</strong> 0,6 % af købsprisen + fast afgift 1.850 kr</li>
-          <li><strong>Pantebrev:</strong> 1,45 % af lånebeløbet + fast afgift 1.825 kr</li>
+          <li><strong>Pantebrev:</strong> 1,25 % af lånebeløbet + fast afgift 1.825 kr (satsen blev sat ned fra 1,45 % 1. januar 2026)</li>
         </ul>
         <p>
           <strong>Tip:</strong> Har du et eksisterende pantebrev, kan du overføre stempel
@@ -233,9 +233,9 @@ export default function BoligkoebGuidePage() {
           Som boligejer betaler du ejendomsværdiskat. I 2026 er satserne:
         </p>
         <ul>
-          <li><strong>0,92 %</strong> af vurderingen op til ca. 9,2 mio. kr</li>
-          <li><strong>3 %</strong> af vurderingen over ca. 9,2 mio. kr</li>
-          <li>Der gives et <strong>forsigtighedsfradrag på 20 %</strong> af vurderingen</li>
+          <li><strong>0,51 %</strong> (5,1 promille) af beskatningsgrundlaget op til 9.007.000 kr</li>
+          <li><strong>1,4 %</strong> (14 promille) af beskatningsgrundlaget over 9.007.000 kr</li>
+          <li>Beskatningsgrundlaget er vurderingen fratrukket et <strong>forsigtighedsfradrag på 20 %</strong></li>
         </ul>
         <p>
           Beregn din ejendomsværdiskat med vores{" "}
