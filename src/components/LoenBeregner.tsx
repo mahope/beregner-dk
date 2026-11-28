@@ -53,7 +53,6 @@ export default function LoenBeregner({ standardAar = 2026, valgbareAar = [] }: L
   const SATSER = useMemo(() => satserFor(aar).skat, [aar]);
   const SKATTESATSER = useMemo(() => skattesatserFor(aar), [aar]);
   const KOMMUNER = useMemo(() => kommunerFor(aar), [aar]);
-  const KOMMUNESKAT_STANDARD = kommuneskatStandard(aar);
   const [bruttoLoen, setBruttoLoen] = useState<number>(40000);
   const [periode, setPeriode] = useState<"maaned" | "aar">("maaned");
   const [medKirkeskat, setMedKirkeskat] = useState(true);
