@@ -7,14 +7,15 @@ This file is a contract for Claude Code working in this repository. Follow it ex
 beregner-dk is a Danish calculator website (MinBeregner.dk) — a large collection of free financial, tax, loan, health and date calculators rendered as Next.js App Router pages, plus a public read-only JSON API under `/api/v1`.
 
 - Production URL: `minberegner.dk` (also serves the Swedish domain `beraknare.se`).
-- Stack: Next.js 15 (App Router, `output: "standalone"`), React 19, TypeScript, Tailwind CSS v4, npm.
+- Stack: Node.js 26 LTS, Next.js 16.4 (App Router, `output: "standalone"`), React 19.3, TypeScript 6.0, Tailwind CSS 4.3, npm.
 
 ## Commands
 
 - `npm run dev` — start the dev server
 - `npm run build` — production build (`next build`)
 - `npm run start` — run the built app (`next start`)
-- `npm run lint` — `next lint`
+- `npm run lint` — lint source files with Biome
+- `npm run typecheck` — type-check the app and tests
 - `npm run test` — run the test suite once (`vitest run`)
 - `npm run test:watch` — vitest in watch mode
 
