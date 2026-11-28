@@ -30,7 +30,7 @@
 
 import { formatBelob, getCurrencySuffix } from "./format";
 import { AKTIVT_AAR } from "./aktivt-aar";
-import { satserFor } from "./satser";
+import { foreloebigMarkering, satserFor } from "./satser";
 
 /** Satserne for det viste år (`AKTIVT_AAR`). */
 const SKAT_VIST = satserFor(AKTIVT_AAR).skat;
@@ -70,11 +70,15 @@ export const AKTIE_SATS_HOEJ_KOMPAKT = pctKompakt(SKAT_VIST.aktieSatsHoej);
 
 /** Maksimalt indskud på en aktiesparekonto (2026). */
 export const ASK_LOFT = SKAT_VIST.askLoft;
+/** " (foreløbig sats)" while `skat.aktieProgressionsgraense` is provisional in the shown year. */
+const AKTIE_FORELOEBIG = foreloebigMarkering(AKTIVT_AAR, "skat.aktieProgressionsgraense");
+/** " (foreløbig sats)" while `skat.askLoft` is provisional in the shown year. */
+const ASK_FORELOEBIG = foreloebigMarkering(AKTIVT_AAR, "skat.askLoft");
 
 /** Metadata-beskrivelsen, der både `description` og `metaDescription` læser. */
 export function aktieskatBeskrivelse(): string {
   return (
-    `Beregn aktieskat ${AKTIVT_AAR}: ${AKTIE_SATS_LAV} under ${kr(AKTIE_GRAENSE)}, ` +
+    `Beregn aktieskat ${AKTIVT_AAR}: ${AKTIE_SATS_LAV} under ${kr(AKTIE_GRAENSE)}${AKTIE_FORELOEBIG}, ` +
     `${AKTIE_SATS_HOEJ} over. Sammenlign frit depot vs. aktiesparekonto ` +
     `(ASK, ${ASK_SATS}). Se din skat og besparelse gratis.`
   );
@@ -108,7 +112,7 @@ export function aktieskatFaqItems(): { question: string; answer: string }[] {
       question: `Hvor meget skat betaler jeg af aktiegevinst i ${AKTIVT_AAR}?`,
       answer:
         `I ${AKTIVT_AAR} beskattes aktieindkomst i frit depot med ${AKTIE_SATS_LAV} af de ` +
-        `første ${kr(AKTIE_GRAENSE)} (${kr(AKTIE_GRAENSE_AEGTEPAR)} for ægtepar) ` +
+        `første ${kr(AKTIE_GRAENSE)}${AKTIE_FORELOEBIG} (${kr(AKTIE_GRAENSE_AEGTEPAR)} for ægtepar) ` +
         `og ${AKTIE_SATS_HOEJ} af beløb derover. I en aktiesparekonto (ASK) er ` +
         `satsen kun ${ASK_SATS}.`,
     },
@@ -118,15 +122,15 @@ export function aktieskatFaqItems(): { question: string; answer: string }[] {
         `I frit depot beskattes du ved realisationsbeskatning ` +
         `(${AKTIE_SATS_KOMPAKT}/${AKTIE_SATS_HOEJ_KOMPAKT} når du sælger). I en aktiesparekonto (ASK) beskattes du med ${ASK_SATS} ` +
         `lagerbeskatning (skat af urealiserede gevinster årligt). ASK har max ` +
-        `indskud på ${kr(ASK_LOFT)} i ${AKTIVT_AAR}.`,
+        `indskud på ${kr(ASK_LOFT)}${ASK_FORELOEBIG} i ${AKTIVT_AAR}.`,
     },
     {
       question: `Hvad er progressionsgrænsen for aktieskat i ${AKTIVT_AAR}?`,
       answer:
-        `Progressionsgrænsen er ${kr(AKTIE_GRAENSE)} i ${AKTIVT_AAR}. Aktieindkomst ` +
+        `Progressionsgrænsen er ${kr(AKTIE_GRAENSE)}${AKTIE_FORELOEBIG} i ${AKTIVT_AAR}. Aktieindkomst ` +
         `under denne grænse beskattes med ${AKTIE_SATS_LAV}, og beløb over ` +
         `grænsen beskattes med ${AKTIE_SATS_HOEJ}. For ægtepar er grænsen ` +
-        `${kr(AKTIE_GRAENSE_AEGTEPAR)} samlet.`,
+        `${kr(AKTIE_GRAENSE_AEGTEPAR)}${AKTIE_FORELOEBIG} samlet.`,
     },
     {
       question: "Kan jeg modregne tab i aktiegevinster?",

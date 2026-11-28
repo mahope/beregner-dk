@@ -38,7 +38,7 @@
 import { AKTIVT_AAR } from "./aktivt-aar";
 import { formatBelob, getCurrencySuffix } from "./format";
 import { kommunerFor } from "./kommuner";
-import { satserFor } from "./satser";
+import { foreloebigMarkering, satserFor } from "./satser";
 
 /** Satserne for det viste år (`AKTIVT_AAR`), så tal og årstal følges ad. */
 const SKAT_VIST = satserFor(AKTIVT_AAR).skat;
@@ -102,6 +102,8 @@ export const GAMMEL_TOPSKAT_PCT = "15 %";
 
 /** Grænsen for mellemskat, målt efter AM-bidrag. */
 export const MELLEMSKAT_GRAENSE = SKAT_VIST.mellemskatGraense;
+/** " (foreløbig sats)" while `skat.mellemskatGraense` is provisional in the shown year. */
+const MELLEMSKAT_FORELOEBIG = foreloebigMarkering(AKTIVT_AAR, "skat.mellemskatGraense");
 
 /** Grænsen for topskat, målt efter AM-bidrag. */
 export const TOPSKAT_GRAENSE = SKAT_VIST.topskatGraense;
@@ -140,7 +142,7 @@ export function loenEfterSkatOgBeskrivelse(): string {
   return (
     `Se hvad du får udbetalt efter skat. Gratis lønberegner med ${AKTIVT_AAR} satser: ` +
     `AM-bidrag ${AM_BIDRAG}, personfradrag ${kr(PERSONFRADRAG)} ` +
-    `mellemskat fra ${krI(MELLEMSKAT_GRAENSE)} og topskat fra ` +
+    `mellemskat fra ${krI(MELLEMSKAT_GRAENSE)}${MELLEMSKAT_FORELOEBIG} og topskat fra ` +
     `${kr(TOPSKAT_GRAENSE)}`
   );
 }
@@ -176,7 +178,7 @@ export function loenEfterSkatFaqItems(
       question: `Hvornår skal jeg betale mellemskat eller topskat i ${AKTIVT_AAR}?`,
       answer:
         `Siden 2026 gælder et nyt skattesystem. I ${AKTIVT_AAR}: Mellemskat på ` +
-        `${MELLEMSKAT} af indkomst over ${krI(MELLEMSKAT_GRAENSE)}, topskat på ` +
+        `${MELLEMSKAT} af indkomst over ${krI(MELLEMSKAT_GRAENSE)}${MELLEMSKAT_FORELOEBIG}, topskat på ` +
         `${TOPSKAT} over ${krI(TOPSKAT_GRAENSE)}, og top-topskat på ` +
         `${TOPTOPSKAT} over ${krI(TOPTOPSKAT_GRAENSE)} (alle efter AM-bidrag). ` +
         `Den gamle topskat på ${GAMMEL_TOPSKAT_PCT} er afskaffet.`,

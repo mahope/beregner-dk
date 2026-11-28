@@ -38,7 +38,7 @@
 
 import { AKTIVT_AAR } from "./aktivt-aar";
 import { formatBelob, getCurrencySuffix } from "./format";
-import { satserFor, type SkatSatser } from "./satser";
+import { foreloebigMarkering, satserFor, type SkatSatser } from "./satser";
 
 /** Satserne for det viste år (`AKTIVT_AAR`). */
 const SKAT_VIST = satserFor(AKTIVT_AAR).skat;
@@ -85,6 +85,8 @@ export const TOPTOPSKAT = pct(SKAT_VIST.topTopskat);
 
 /** Grænsen for mellemskat, målt efter AM-bidrag. */
 export const MELLEMSKAT_GRAENSE = SKAT_VIST.mellemskatGraense;
+/** " (foreløbig sats)" while `skat.mellemskatGraense` is provisional in the shown year. */
+const MELLEMSKAT_FORELOEBIG = foreloebigMarkering(AKTIVT_AAR, "skat.mellemskatGraense");
 
 /** Grænsen for topskat, målt efter AM-bidrag. */
 export const TOPSKAT_GRAENSE = SKAT_VIST.topskatGraense;
@@ -199,7 +201,7 @@ export const bruttoGraense = (graense: number, divider = 1, amBidrag = SKAT_VIST
 export function topskatBeskrivelse(): string {
   return (
     `Beregn om du betaler topskat i ${AKTIVT_AAR}. Ny skattemodel: mellemskat fra ` +
-    `${krI(MELLEMSKAT_GRAENSE)}, topskat fra ${kr(TOPSKAT_GRAENSE)} Se din ` +
+    `${krI(MELLEMSKAT_GRAENSE)}${MELLEMSKAT_FORELOEBIG}, topskat fra ${kr(TOPSKAT_GRAENSE)} Se din ` +
     `effektive og marginale skatteprocent gratis.`
   );
 }
@@ -215,7 +217,7 @@ export function topskatFaqItems(): { question: string; answer: string }[] {
       answer:
         `I ${AKTIVT_AAR} er den gamle topskat erstattet af tre trin. Du betaler ` +
         `mellemskat (${MELLEMSKAT}) når din indkomst efter AM-bidrag overstiger ` +
-        `${krI(MELLEMSKAT_GRAENSE)}, og topskat (yderligere ${TOPSKAT}) over ` +
+        `${krI(MELLEMSKAT_GRAENSE)}${MELLEMSKAT_FORELOEBIG}, og topskat (yderligere ${TOPSKAT}) over ` +
         `${kr(TOPSKAT_GRAENSE)} Det svarer til en bruttoindkomst på ca. ` +
         `${kr(bruttoGraense(MELLEMSKAT_GRAENSE))}/år (ca. ` +
         `${kr(bruttoGraense(MELLEMSKAT_GRAENSE, 12))}/md) for mellemskat og ` +
