@@ -85,8 +85,18 @@
 
 /* Typography — better readability */
 html {
-  font-size: 17px;
+  font-size: 106.25%;
   scroll-behavior: smooth;
+}
+
+html:not(:lang(da)) {
+  font-size: 17px;
+}
+
+@media (max-width: 639px) {
+  html:lang(da) main :is(h1, h2, h3) {
+    overflow-wrap: anywhere;
+  }
 }
 
 body {

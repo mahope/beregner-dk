@@ -10,7 +10,6 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { SkipLink } from "@/components/SkipLink";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
-import BeregnerAssistent from "@/components/BeregnerAssistent";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { calculationStatePrivacyScript } from "@/lib/calculation-state-privacy";
 import { getSiteTranslations } from "@/lib/i18n";
@@ -144,7 +143,6 @@ export default async function RootLayout({
 
             <CookieConsent />
             <ServiceWorkerRegistration />
-            <BeregnerAssistent />
           </LocaleProvider>
         </ThemeProvider>
 

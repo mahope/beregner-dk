@@ -2,7 +2,7 @@
   "name": "beregner-dk",
   "version": "0.1.0",
   "engines": {
-    "node": ">=22 <23"
+    "node": ">=26 <27"
   },
   "private": true,
   "scripts": {
@@ -16,26 +16,26 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@sentry/nextjs": "^11.1.0",
-    "lucide-react": "^0.577.0",
-    "next": "^16.4.5",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "@sentry/nextjs": "11.17.0",
+    "lucide-react": "1.78.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.0.0",
-    "@tailwindcss/postcss": "^4.0.0",
+    "@biomejs/biome": "^2.6.9",
+    "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/react": "^16.3.2",
-    "@types/node": "^22.0.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^5.1.4",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "26.6.7",
+    "@types/react": "19.3.1",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "husky": "^9.1.7",
-    "jsdom": "^28.1.0",
+    "jsdom": "^31.0.1",
     "lint-staged": "^16.2.7",
-    "tailwindcss": "^4.0.0",
-    "typescript": "^5.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
   "lint-staged": {
@@ -44,6 +44,7 @@
     ]
   },
   "overrides": {
-    "postcss": "^8.5.26"
+    "postcss": "^8.5.26",
+    "vite": "~8.1.7"
   }
 }

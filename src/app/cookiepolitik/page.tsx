@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { isAdSenseEnabled } from "@/lib/ads";
+import { getAdSenseResultSlot, showsCookieConsent } from "@/lib/ads";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { CONSENT_STORAGE_KEY } from "@/lib/cookie-consent";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const desc =
     locale === "se"
       ? `Läs om vår användning av cookies och localStorage på ${dc.siteName}. Vi använder Plausible och Umami (cookiefritt).`
-      : locale === "da" && isAdSenseEnabled()
+      : locale === "da" && getAdSenseResultSlot()
         ? `Læs om cookies og localStorage på ${dc.siteName}. Google AdSense bruges på udvalgte beregnersider efter samtykke.`
         : `Læs om vores brug af cookies og localStorage på ${dc.siteName}.`;
   const canonicalUrl = `${dc.baseUrl}/cookiepolitik`;
@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-function DaContent({ showAdPolicy }: { showAdPolicy: boolean }) {
+function DaContent({ showAdPolicy, showConsent }: { showAdPolicy: boolean; showConsent: boolean }) {
   return (
     <div className="prose dark:prose-invert max-w-3xl">
       <h1>Cookiepolitik</h1>
@@ -58,10 +58,12 @@ function DaContent({ showAdPolicy }: { showAdPolicy: boolean }) {
           <strong>Tema-præference</strong> (<code>theme</code>) — gemmer dit
           valg af lyst/mørkt tema, så det huskes mellem besøg.
         </li>
-        <li>
-          <strong>Cookie-samtykke</strong> (<code>{CONSENT_STORAGE_KEY}</code>) — gemmer
-          om du har accepteret eller afvist cookies, så du ikke bliver spurgt igen.
-        </li>
+        {showConsent && (
+          <li>
+            <strong>Cookiesamtykke</strong> (<code>{CONSENT_STORAGE_KEY}</code>) gemmer,
+            om du har accepteret eller afvist cookies, så du ikke bliver spurgt igen.
+          </li>
+        )}
       </ul>
       <p>
         Disse data forbliver i din browser og sendes ikke til vores servere.
@@ -115,10 +117,12 @@ function DaContent({ showAdPolicy }: { showAdPolicy: boolean }) {
       </p>
       <ul>
         <li>Blokere eller slette cookies via dine browserindstillinger</li>
-        <li>
-          Ændre dit valg under <strong>Cookieindstillinger</strong> i footeren.
-          Vælg Afvis for at trække dit samtykke tilbage.
-        </li>
+        {showConsent && (
+          <li>
+            Ændre dit valg under <strong>Cookieindstillinger</strong> nederst på siden.
+            Vælg Afvis for at trække dit samtykke tilbage.
+          </li>
+        )}
       </ul>
 
       <h2>{showAdPolicy ? 6 : 5}. Kontakt</h2>
@@ -229,7 +233,7 @@ export default async function CookiePolitikPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <Breadcrumbs items={[{ name: breadcrumbName, href: "/cookiepolitik" }]} />
-      {locale === "se" ? <SeContent /> : <DaContent showAdPolicy={locale === "da" && isAdSenseEnabled()} />}
+      {locale === "se" ? <SeContent /> : <DaContent showAdPolicy={locale === "da" && Boolean(getAdSenseResultSlot())} showConsent={showsCookieConsent(locale)} />}
     </div>
   );
 }

@@ -37,3 +37,20 @@ Where the two rate reports disagree, the official source decides. Never pick a n
    - new pages
    - trust/affiliate cleanup (/om, privacy, badges)
 3. **AdSense:** the consent solution, then ad slots in the new layout.
+
+## SEO and mobile hotfixes
+
+Danish crawler rules allow Next.js rendering assets. The chat widget's Danish
+synonyms now work in the existing homepage search. Exact synonym matches
+appear before partial matches.
+
+Danish cookie settings, the consent banner and the AdSense sections in the
+policies require both an enabled AdSense flag and a numeric result slot ID.
+The policies explain how to withdraw consent when ads are enabled.
+
+The SU form and default estimate are available in the server HTML. The time
+calculator formats Danish seconds with an explicit locale, and the percentage
+page places its embedded calculator outside the paragraph. Danish headings and
+the mobile header can wrap when text is enlarged. The Danish mobile menu opens
+below the header, and the Danish root font size follows the browser's text
+preference.
