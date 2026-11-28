@@ -58,6 +58,11 @@ function depthOf(el: Node): number {
  * The result that belongs to the control the user last touched: the one that
  * shares the deepest ancestor with it (same calculator), and among equals the
  * first one after it in the page. Without a touched control, the first result.
+ *
+ * Pages with several calculators wrap each one in `data-calculator`. Then
+ * only results inside the touched calculator count: if that calculator has
+ * no result right now (a field was cleared), there is no active result, so
+ * the bar never shows a neighbour's number.
  */
 export function pickActiveResult(results: ActiveResult[], target: HTMLElement | null): ActiveResult | null {
   if (results.length === 0) return null;
@@ -67,6 +72,13 @@ export function pickActiveResult(results: ActiveResult[], target: HTMLElement | 
     a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
   );
   if (!target || !target.isConnected) return ordered[0];
+  const owner = target.closest("[data-calculator]");
+  if (!owner) return pickByAncestor(ordered, target);
+  const own = ordered.filter((r) => owner.contains(r.el));
+  return own.length > 0 ? pickByAncestor(own, target) : null;
+}
+
+function pickByAncestor(ordered: ActiveResult[], target: HTMLElement): ActiveResult | null {
   const ancestors = new Set<Node>();
   for (let n: Node | null = target; n; n = n.parentNode) ancestors.add(n);
   let best: ActiveResult | null = null;
@@ -113,7 +125,7 @@ export function CalculatorArea({ children, stickyLabel = "Se resultat" }: { chil
     setResultsVersion((v) => v + 1);
   }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the versions stand in for the mutable refs.
+  // The versions stand in for the mutable refs.
   const active = useMemo(
     () => pickActiveResult([...results.current.values()], lastTarget.current),
     [resultsVersion, targetVersion],

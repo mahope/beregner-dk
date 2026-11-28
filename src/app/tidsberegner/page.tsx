@@ -680,8 +680,14 @@ export default async function TidsberegnerPage() {
           }
         >
           <div className="space-y-10">
-            <TidsBeregner />
-            <PlusTidBeregner />
+            {/* One data-calculator per calculator: the sticky bar only shows
+                the result of the calculator being used. */}
+            <div data-calculator="">
+              <TidsBeregner />
+            </div>
+            <div data-calculator="">
+              <PlusTidBeregner />
+            </div>
           </div>
         </CalculatorShell>
         </>

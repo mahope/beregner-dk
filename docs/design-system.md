@@ -136,6 +136,11 @@ and no input has focus (so it never covers the keyboard). Tapping it scrolls
 back to the result. The logic is `shouldShowStickyResult()` and is unit
 tested. It replaces the dead `ScrollToResult`.
 
+A page with several calculators in one shell (like `/tidsberegner`) wraps
+each one in `<div data-calculator="">`. The bar then only shows a result from
+the calculator the user touched, and hides when that calculator has no result,
+instead of falling back to a neighbour's number (`pickActiveResult()`).
+
 `ContentSection` is a `<details>` with a real `<h2>` in the `<summary>`, so
 folded content stays in the HTML and in the heading outline. `FaqSection`
 renders every answer in the HTML (the old `FAQ` only rendered an answer after

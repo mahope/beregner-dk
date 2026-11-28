@@ -114,6 +114,42 @@ describe("CalculatorArea sticky result bar", () => {
     expect(screen.getByTestId("sticky-result").textContent).toContain("17:00");
   });
 
+  test("hides instead of showing a neighbour's result when the touched calculator loses its result", () => {
+    // /tidsberegner: clearing the top start time removes the top result card.
+    // The bar must not fall back to the bottom calculator's "17:00".
+    function Top() {
+      const [start, setStart] = useState("08:00");
+      return (
+        <div data-calculator="">
+          <input aria-label="Starttid" value={start} onChange={(e) => setStart(e.target.value)} />
+          {start && <ResultCard label="Tid i alt" value="8t 0m" />}
+        </div>
+      );
+    }
+    render(
+      <CalculatorArea>
+        <Top />
+        <div data-calculator="">
+          <input aria-label="Klokken" />
+          <ResultCard label="Klokkeslættet bliver" value="17:00" />
+        </div>
+      </CalculatorArea>,
+    );
+    const start = screen.getByLabelText("Starttid");
+    fireEvent.change(start, { target: { value: "09:00" } });
+    scrollResult(false);
+    expect(screen.getByTestId("sticky-result").textContent).toContain("8t 0m");
+
+    fireEvent.change(start, { target: { value: "" } });
+    scrollResult(false);
+    expect(screen.queryByTestId("sticky-result")).toBeNull();
+
+    // Using the bottom calculator still brings its own result.
+    fireEvent.change(screen.getByLabelText("Klokken"), { target: { value: "9:00" } });
+    scrollResult(false);
+    expect(screen.getByTestId("sticky-result").textContent).toContain("17:00");
+  });
+
   test("scrolls back to the result when tapped", () => {
     const scrollIntoView = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoView;
