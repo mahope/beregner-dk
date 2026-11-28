@@ -111,7 +111,6 @@ export function ResultCard({
         <dl className="mt-5 text-[0.9375rem]">
           {breakdown.map((row, i) => (
             <div
-              // biome-ignore lint/suspicious/noArrayIndexKey: rows are positional
               key={i}
               className={`flex items-baseline justify-between gap-4 py-2 ${
                 row.total ? "border-t-4 border-double border-accent font-semibold text-ink" : "border-t border-line text-ink-2"

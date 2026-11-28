@@ -61,6 +61,7 @@ export default async function SUPage() {
           </p>
 
           <h3>SU-satser 2026</h3>
+          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
           <div className="mb-scroll-x" role="region" aria-label="Tabel" tabIndex={0}>
             <table>
               <thead>
@@ -164,6 +165,7 @@ export default async function SUPage() {
             forældrenes indkomstgrundlag to år tidligere, så SU for 2026 bruger normalt
             forældreindkomsten fra {SU_2026.parentalIncomeYear}.
           </p>
+          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
           <div className="mb-scroll-x" role="region" aria-label="Tabel" tabIndex={0}>
             <table>
               <thead>
@@ -204,6 +206,7 @@ export default async function SUPage() {
             Fribeløbet er din egen indkomstgrænse og beregnes måned for måned. I 2026 gælder
             disse beløb for indkomst efter AM-bidrag:
           </p>
+          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
           <div className="mb-scroll-x" role="region" aria-label="Tabel" tabIndex={0}>
             <table>
               <thead>

@@ -81,6 +81,7 @@ export default async function BarselPage() {
               <p>
                 Som lønmodtager på fuld tid rammer du maksimum ved en bruttoløn på ca. {kr(loenForMaksSats)} om måneden. Tjener du mindre, får du din egen løn efter AM-bidrag, og tjener du mere, får du stadig kun maksimum.
               </p>
+              {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
               <div className="mb-scroll-x not-prose mt-4" role="region" aria-label="Tabel" tabIndex={0}><table className="w-full min-w-[30rem] border-collapse text-[0.9375rem]">
                 <caption className="sr-only">Barselsdagpenge pr. uge og måned ved forskellig løn</caption>
                 <thead>
@@ -118,6 +119,7 @@ export default async function BarselPage() {
                 Timeprisen og ugesatsen peger altså samme vej: {BARSEL_2026.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr. × {BARSEL_2026.fullTimeHours} timer × 52 ÷ 12 giver {Math.round(timebaseretPerMaaned).toLocaleString("da-DK")} kr. — en forskel på under én krone.
               </p>
               <h3>Så meget er der tilbage efter skat</h3>
+              {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
               <div className="mb-scroll-x not-prose mt-4" role="region" aria-label="Tabel" tabIndex={0}><table className="w-full min-w-[30rem] border-collapse text-[0.9375rem]">
                 <thead>
                   <tr className="bg-surface-2">
@@ -186,6 +188,7 @@ export default async function BarselPage() {
               </p>
               <h3>Barselsoversigt 2026</h3>
               <p>Når forældrene bor sammen ved fødslen, har hver som udgangspunkt {BARSEL_2026.afterBirthWeeks} uger med barselsdagpenge efter fødslen:</p>
+              {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
               <div className="mb-scroll-x not-prose mt-4" role="region" aria-label="Tabel" tabIndex={0}><table className="w-full min-w-[30rem] border-collapse text-[0.9375rem]">
                 <thead>
                   <tr className="bg-surface-2">

@@ -226,7 +226,6 @@ export default function Header() {
   const searchId = useId();
 
   // Close everything on navigation.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger
   useEffect(() => {
     setMenuOpen(false);
     setSearchOpen(false);

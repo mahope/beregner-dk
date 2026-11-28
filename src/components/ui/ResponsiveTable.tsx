@@ -52,7 +52,6 @@ export function ResponsiveTable({
       </thead>
       <tbody>
         {rows.map((row, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: rows are positional
           <tr key={i} className="border-b border-line">
             {columns.map((c, ci) => {
               const align = c.align === "right" ? "text-right tabular-nums" : "text-left";

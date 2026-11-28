@@ -233,6 +233,7 @@ export default async function TidsberegnerPage() {
           content={
             <>
             <p className="py-5 text-ink-2">{pageData.description}</p>
+            {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
             <ContentSection title="Svar på de oftest søgte tidsrum">        <div className="mb-scroll-x not-prose" role="region" aria-label="Tabel" tabIndex={0}>
           <table className="w-full min-w-[36rem] border-collapse text-[0.9375rem] [&_td]:border-b [&_td]:border-line [&_td]:px-3 [&_td]:py-2 [&_th]:bg-surface-2 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left">
             <thead>

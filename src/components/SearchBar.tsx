@@ -71,7 +71,6 @@ export default function SearchBar({ beregnere, variant = "hero", autoFocus, onNa
   }, []);
 
   // Reset the highlighted row whenever the query changes.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: query is the trigger
   useEffect(() => {
     setActiveIndex(-1);
   }, [query]);
