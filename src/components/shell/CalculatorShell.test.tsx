@@ -1,0 +1,166 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { useState } from "react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { ResultCard } from "@/components/ui/ResultCard";
+import { NumberInput } from "@/components/ui/NumberInput";
+import { CalculatorArea, shouldShowStickyResult } from "./CalculatorArea";
+import { AdSlot, ContentSection, NextCalculations, SourcesNote, formatVerifiedAt } from "./CalculatorShell";
+
+type IOCallback = (entries: Array<{ isIntersecting: boolean; boundingClientRect: { top: number } }>) => void;
+let observers: IOCallback[] = [];
+
+beforeEach(() => {
+  observers = [];
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(cb: IOCallback) {
+        observers.push(cb);
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+function scrollResult(inView: boolean, top = 900) {
+  act(() => {
+    for (const cb of observers) cb([{ isIntersecting: inView, boundingClientRect: { top } }]);
+  });
+}
+
+function Doubler() {
+  const [n, setN] = useState<number | null>(null);
+  return (
+    <>
+      <NumberInput label="Tal" value={n} onValueChange={setN} />
+      <ResultCard label="Det dobbelte" value={n === null ? null : String(n * 2)} unit="stk." />
+    </>
+  );
+}
+
+describe("shouldShowStickyResult", () => {
+  const base = { interacted: true, hasResult: true, resultInView: false, editing: false };
+  test("shows only after interaction, with a result that is off screen, while not typing", () => {
+    expect(shouldShowStickyResult(base)).toBe(true);
+    expect(shouldShowStickyResult({ ...base, interacted: false })).toBe(false);
+    expect(shouldShowStickyResult({ ...base, hasResult: false })).toBe(false);
+    expect(shouldShowStickyResult({ ...base, resultInView: true })).toBe(false);
+    expect(shouldShowStickyResult({ ...base, editing: true })).toBe(false);
+  });
+});
+
+describe("CalculatorArea sticky result bar", () => {
+  test("stays hidden on first load even when the result is off screen", () => {
+    render(
+      <CalculatorArea>
+        <ResultCard label="Resultat" value="42" />
+      </CalculatorArea>,
+    );
+    scrollResult(false);
+    expect(screen.queryByTestId("sticky-result")).toBeNull();
+  });
+
+  test("appears after a calculation once the result scrolls out of view, and hides while typing", () => {
+    render(
+      <CalculatorArea>
+        <Doubler />
+      </CalculatorArea>,
+    );
+    const input = screen.getByLabelText("Tal");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "4,5" } });
+    scrollResult(false);
+    // Keyboard open: no bar on top of it.
+    expect(screen.queryByTestId("sticky-result")).toBeNull();
+
+    fireEvent.blur(input);
+    const bar = screen.getByTestId("sticky-result");
+    expect(bar.textContent).toContain("Det dobbelte");
+    expect(bar.textContent).toContain("9 stk.");
+
+    scrollResult(true);
+    expect(screen.queryByTestId("sticky-result")).toBeNull();
+  });
+
+  test("scrolls back to the result when tapped", () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    render(
+      <CalculatorArea>
+        <Doubler />
+      </CalculatorArea>,
+    );
+    const input = screen.getByLabelText("Tal");
+    fireEvent.change(input, { target: { value: "2" } });
+    scrollResult(false);
+    fireEvent.click(screen.getByTestId("sticky-result"));
+    expect(scrollIntoView).toHaveBeenCalled();
+  });
+
+  test("ResultCard announces changes and shows an empty state without a value", () => {
+    render(<ResultCard label="Resultat" value={null} emptyText="Skriv et tal først." />);
+    expect(screen.getByText("Skriv et tal først.").closest("[aria-live]")).toHaveAttribute("aria-live", "polite");
+  });
+});
+
+describe("NextCalculations", () => {
+  const items = [
+    { href: "/bmi", title: "BMI", description: "Se dit BMI" },
+    { href: "/kalorier", title: "Kalorier", description: "Dagligt behov" },
+    { href: "/vaegttab", title: "Vægttab", description: "Underskud pr. dag" },
+    { href: "/idealvaegt", title: "Idealvægt", description: "Ekstra" },
+  ];
+
+  test("renders exactly three contextual links under a 'Næste beregning' heading", () => {
+    const html = renderToStaticMarkup(<NextCalculations items={items} />);
+    expect(html).toContain("Næste beregning");
+    expect(html.match(/data-next-calculation/g)).toHaveLength(3);
+    expect(html).toContain('href="/kalorier"');
+    expect(html).not.toContain('href="/idealvaegt"');
+  });
+});
+
+describe("AdSlot", () => {
+  test("renders nothing while AdSense is off", () => {
+    vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "");
+    expect(renderToStaticMarkup(<AdSlot page="/dato" />)).toBe("");
+  });
+
+  test("reserves a fixed height when AdSense is on for the page", () => {
+    vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
+    vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", "1234567890");
+    const html = renderToStaticMarkup(<AdSlot page="/dato" />);
+    expect(html).toContain("data-ad-slot-reserved");
+    expect(html).toContain("h-[22rem]");
+    expect(renderToStaticMarkup(<AdSlot page="/bmi" />)).toBe("");
+  });
+});
+
+describe("content and sources", () => {
+  test("ContentSection keeps its content in the HTML while folded", () => {
+    const html = renderToStaticMarkup(
+      <ContentSection title="Sådan regner vi">
+        <p>Fagtekst der skal kunne indekseres.</p>
+      </ContentSection>,
+    );
+    expect(html).toMatch(/<details[^>]*>/);
+    expect(html).not.toMatch(/<details[^>]*open/);
+    expect(html).toContain("<h2");
+    expect(html).toContain("Fagtekst der skal kunne indekseres.");
+  });
+
+  test("SourcesNote shows the verification date in Danish", () => {
+    expect(formatVerifiedAt("2026-09-26")).toBe("26. september 2026");
+    const html = renderToStaticMarkup(<SourcesNote verifiedAt="2026-09-26" items={[{ label: "borger.dk", url: "https://www.borger.dk" }]} />);
+    expect(html).toContain("Kilder og senest kontrolleret");
+    expect(html).toContain('dateTime="2026-09-26"');
+  });
+});

@@ -201,7 +201,7 @@ export function ShareCalculation({
     <>
       <button type="button"
         onClick={handleOpen}
-        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+        className="inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 text-[0.9375rem] font-medium transition-colors border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink"
         aria-label={l.shareButton}
       >
         <Share2 className="w-4 h-4" />

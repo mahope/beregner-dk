@@ -100,6 +100,18 @@
   --color-text-muted: var(--color-ink-3);
   --color-border: var(--color-line);
   --color-border-hover: var(--color-line-strong);
+  --color-success: var(--color-good);
+  --color-success-light: var(--color-good-soft);
+  --color-success-text: var(--color-good);
+  --color-warning: var(--color-warn);
+  --color-warning-light: var(--color-warn-soft);
+  --color-warning-text: var(--color-warn);
+  --color-error: var(--color-bad);
+  --color-error-light: var(--color-bad-soft);
+  --color-error-text: var(--color-bad);
+  --color-info: var(--color-accent);
+  --color-info-light: var(--color-accent-soft);
+  --color-info-text: var(--color-accent-ink);
 
   /* Radius: small for controls, larger for panels. A child never rounds more
      than its parent. */

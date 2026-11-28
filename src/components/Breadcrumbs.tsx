@@ -54,27 +54,26 @@ export default async function Breadcrumbs({ items }: BreadcrumbsProps) {
   return (
     <>
       <BreadcrumbSchema items={schemaItems} />
-      <nav aria-label="Breadcrumb" className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+      <nav aria-label="Brødkrumme" className="mb-3 text-sm text-ink-3">
         <ol className="flex flex-wrap items-center gap-1">
           {allItems.map((item, index) => (
-            <li key={item.href} className="flex items-center gap-1">
+            // On phones the current page is the H1 right below; showing it twice
+            // made the trail wrap with a dangling slash.
+            <li key={item.href} className={index === lastIndex && index > 1 ? "hidden items-center gap-1 sm:flex" : "flex items-center gap-1"}>
               {index > 0 && (
-                <span className="text-gray-400 dark:text-gray-500" aria-hidden="true">/</span>
+                <span className="text-line-strong" aria-hidden="true">/</span>
               )}
               {isLinkable(item, index) ? (
                 <Link
                   href={item.href}
-                  className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                  className="inline-flex min-h-6 items-center underline-offset-2 transition-colors hover:text-accent hover:underline"
                 >
                   {item.name}
                 </Link>
               ) : (
                 <span
-                  className={
-                    index === lastIndex
-                      ? "text-gray-900 dark:text-gray-100"
-                      : "text-gray-500 dark:text-gray-400"
-                  }
+                  aria-current={index === lastIndex ? "page" : undefined}
+                  className={index === lastIndex ? "text-ink-2" : "text-ink-3"}
                 >
                   {item.name}
                 </span>

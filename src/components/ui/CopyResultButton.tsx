@@ -47,21 +47,21 @@ export function CopyResultButton({ text, className = "" }: CopyResultButtonProps
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+      className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 text-[0.9375rem] font-medium transition-colors ${
         copied
-          ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
-          : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+          ? "border-good bg-good-soft text-good"
+          : "border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink"
       } ${className}`}
       aria-label={copied ? t.copied : t.aria}
     >
       {copied ? (
         <>
-          <Check className="w-3.5 h-3.5" />
+          <Check aria-hidden="true" className="size-4" />
           {t.copied}
         </>
       ) : (
         <>
-          <Copy className="w-3.5 h-3.5" />
+          <Copy aria-hidden="true" className="size-4" />
           {t.copy}
         </>
       )}
