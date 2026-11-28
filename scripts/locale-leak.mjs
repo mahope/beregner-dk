@@ -1497,12 +1497,14 @@ function rel(file) {
 
 /**
  * Scan the checkout, optionally replacing source text at absolute paths.
+ * A focused scan still resolves reachability from the full mount graph.
  * @param {Map<string, string>} overrides
+ * @param {Set<string> | undefined} onlyFiles
  */
-export function scanLocaleLeaks(overrides = new Map()) {
+export function scanLocaleLeaks(overrides = new Map(), onlyFiles = undefined) {
   sourceFiles = new Map(overrides);
   try {
-    return collectFindings();
+    return collectFindings(onlyFiles);
   } finally {
     sourceFiles.clear();
     strippedFiles.clear();
@@ -1512,7 +1514,7 @@ export function scanLocaleLeaks(overrides = new Map()) {
   }
 }
 
-function collectFindings() {
+function collectFindings(onlyFiles) {
   graph = buildMountGraph();
   const seFiles = [...seMountedFiles()].sort();
   const sePages = seMountedPageFiles();
@@ -1524,6 +1526,7 @@ function collectFindings() {
 
   const all = [];
   for (const file of seFiles) {
+    if (onlyFiles && !onlyFiles.has(file)) continue;
     const raw = read(file) || "";
     for (const f of scanStrings(file, WEAK)) {
       const v = verdict(f, file);

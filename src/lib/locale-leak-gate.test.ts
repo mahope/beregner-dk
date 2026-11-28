@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { scanLocaleLeaks } from "../../scripts/locale-leak.mjs";
@@ -26,14 +27,12 @@ type ScanResult = {
   reviewed: { file: string; verdict: string; reviewNote: string }[];
 };
 
-// Exercise the CLI on the actual checkout once. The fixture scans use the same
-// scanner with one source file replaced in memory.
-function runScanner(): { failed: boolean; json: ScanResult } {
+function runScanner(root = ROOT): { failed: boolean; json: ScanResult } {
   let stdout: string;
   let failed = false;
   try {
-    stdout = execFileSync(process.execPath, [SCRIPT, "--gate", "--json"], {
-      cwd: ROOT,
+    stdout = execFileSync(process.execPath, [resolve(root, "scripts", "locale-leak.mjs"), "--gate", "--json"], {
+      cwd: root,
       encoding: "utf8",
     });
   } catch (error) {
@@ -46,7 +45,7 @@ function runScanner(): { failed: boolean; json: ScanResult } {
 }
 
 function scanFixture(file: string, source: string) {
-  const json = scanLocaleLeaks(new Map([[file, source]]));
+  const json = scanLocaleLeaks(new Map([[file, source]]), new Set([file]));
   return { failed: json.unreviewed.length > 0, json };
 }
 
@@ -143,12 +142,26 @@ describe("locale-leak scanner", () => {
     // red — otherwise the gate is a rubber stamp.
     const target = resolve(ROOT, "src", "components", "MomsBeregner.tsx");
     const original = readFileSync(target, "utf8");
-    const run = scanFixture(
-      target,
-      `${original}\nconst PLANTED = [{ titel: "Vaskemaskine (per vask)" }];\n`
-    );
-    expect(run.failed).toBe(true);
-    expect(JSON.stringify(run.json.unreviewed)).toContain("Vaskemaskine");
+    const root = mkdtempSync(resolve(tmpdir(), "locale-leak-"));
+    try {
+      cpSync(resolve(ROOT, "src"), resolve(root, "src"), { recursive: true });
+      mkdirSync(resolve(root, "scripts"));
+      cpSync(SCRIPT, resolve(root, "scripts", "locale-leak.mjs"));
+      writeFileSync(
+        resolve(root, "src", "components", "MomsBeregner.tsx"),
+        `${original}\nconst PLANTED = [{ titel: "Vaskemaskine (per vask)" }];\n`
+      );
+      const run = runScanner(root);
+      expect(run.failed).toBe(true);
+      expect(run.json.unreviewed).toContainEqual(
+        expect.objectContaining({
+          file: "src/components/MomsBeregner.tsx",
+          string: "Vaskemaskine (per vask)",
+        })
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("does not flag Swedish copy that merely contains å", () => {

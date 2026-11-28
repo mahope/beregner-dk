@@ -15,6 +15,9 @@ en pull request. Typecheck genererer Next.js-rutetyper. Vitest kører almindelig
 tests i Node og komponenttests med browser-DOM i jsdom. Browser- og
 tidszoneundtagelser står i `vitest.config.ts`. Docker-buildet kræver desuden
 `pnpm run typecheck:app`, som tjekker appen og de genererede rutetyper.
+Locale-scannerens fixtures bruger sidernes fulde importgraf og scanner kun
+den ændrede fil. CLI-testene kører den fulde scanning på arbejdsområdet og på
+en midlertidig kopi med en indsat lækage.
 
 ## Låneplan (annuitetslån og forbrugslån)
 
