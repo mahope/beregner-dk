@@ -18,6 +18,9 @@ jobs:
       - name: Install deps
         run: npm ci
       - name: Build
+        env:
+          NEXT_PUBLIC_FEJLSPOR_DSN: ""
+          NEXT_PUBLIC_FEJLSPOR_RELEASE: ${{ github.sha }}
         run: npm run build --if-present
       - name: Start server
         run: npm run start & echo $! > .lhci.pid
