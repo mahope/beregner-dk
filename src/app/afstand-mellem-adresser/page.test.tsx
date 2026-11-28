@@ -8,7 +8,6 @@ import AfstandMellemAdresserPage from "./page";
 
 vi.mock("@/components/AfstandsBeregner", () => ({ default: () => <div>Afstandsværktøj</div> }));
 vi.mock("@/components/Breadcrumbs", () => ({ default: () => null }));
-vi.mock("@/components/FAQ", () => ({ default: () => null }));
 vi.mock("@/components/RelatedCalculators", () => ({ default: () => null }));
 vi.mock("@/components/Sidebar", () => ({ default: () => null }));
 vi.mock("@/components/StructuredData", () => ({
@@ -48,7 +47,11 @@ describe("afstand mellem to adresser", () => {
 
   test("har præcis de tre spørgsmål i side-data", async () => {
     const markup = await html();
-    expect(markup.match(/<h2/g) ?? []).toHaveLength(3);
+    // Shell page: the three guide sections are open <details> with an <h2> each.
+    for (const titel of ["Sådan finder du afstanden mellem to adresser", "Kørselsafstand er ikke luftlinje", "Hvad du kan bruge afstanden til"]) {
+      expect(markup).toContain(titel);
+    }
+    expect(markup.match(/<details[^>]*open/g) ?? []).toHaveLength(3);
     const { faqItems } = getPageData("afstand-mellem-adresser", "da")!;
     expect(faqItems).toHaveLength(3);
     expect(faqItems.map((f) => f.question)).toEqual([
