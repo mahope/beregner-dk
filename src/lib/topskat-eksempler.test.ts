@@ -304,12 +304,12 @@ describe("/topskat — beløbsform", () => {
     // krones nøjagtighed (845.544), siden til hundrede (845.500) — så værktøjet
     // og brødteksten viste to tal for den samme grænse.
     const komponent = las("src/components/TopskatBeregner.tsx");
-    expect(komponent).toContain("bruttoGraense(TOPSKAT_GRAENSE)");
-    expect(komponent).toContain("bruttoGraense(MELLEMSKAT_GRAENSE)");
+    expect(komponent).toContain("bruttoGraense(TOPSKAT_GRAENSE, 1, SATSER.amBidrag)");
+    expect(komponent).toContain("bruttoGraense(MELLEMSKAT_GRAENSE, 1, SATSER.amBidrag)");
     expect(komponent).not.toMatch(/GRAENSE \/ \(1 - AM_BIDRAG\)/);
 
     const side = las("src/app/topskat/page.tsx");
-    expect(side).toContain("bruttoGraense(SATSER_2026.topskatGraense, 12)");
+    expect(side).toContain("bruttoGraense(SATSER_VIST.topskatGraense, 12)");
     expect(side).not.toContain("caBelob");
     // Svensk og norsk læser dansk `page-data`, så listen skal skrive den
     // danske sats — ellers skrev den «7,5%» med sin egen formatter.

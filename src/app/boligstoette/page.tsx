@@ -9,7 +9,11 @@ import { formatNumber } from "@/lib/format";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import { generatePageMetadata } from "@/lib/page-helpers";
-import { BOLIGSTOETTE_2026 } from "@/lib/satser-2026";
+import { ForeloebigSats } from "@/components/ui";
+import { satserFor } from "@/lib/satser";
+
+/** Satserne for det viste år, så tabellerne og årstallet i overskrifterne følges ad. */
+const BOLIGSTOETTE_VIST = satserFor(AKTIVT_AAR).boligstoette;
 
 export async function generateMetadata() {
   const metadata = await generatePageMetadata("boligstoette");
@@ -17,9 +21,9 @@ export async function generateMetadata() {
 }
 
 const kr = (value: number) => value.toLocaleString("da-DK");
-const tenPercent = formatNumber(BOLIGSTOETTE_2026.wealth.considerationRates.tenPercent * 100, "da");
+const tenPercent = formatNumber(BOLIGSTOETTE_VIST.wealth.considerationRates.tenPercent * 100, "da");
 const twentyPercent = formatNumber(
-  BOLIGSTOETTE_2026.wealth.considerationRates.twentyPercent * 100,
+  BOLIGSTOETTE_VIST.wealth.considerationRates.twentyPercent * 100,
   "da",
 );
 
@@ -58,7 +62,7 @@ export default async function BoligstoettePage() {
           indkomst, formue, beboere og areal med og giver et mere konkret udgangspunkt.
         </p>
         <a
-          href={BOLIGSTOETTE_2026.sources.officialCalculator}
+          href={BOLIGSTOETTE_VIST.sources.officialCalculator}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-3 inline-block rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
@@ -84,6 +88,7 @@ export default async function BoligstoettePage() {
           </p>
 
            <h2>Standardmaksimumsbeløb i {AKTIVT_AAR}</h2>
+           <ForeloebigSats aar={AKTIVT_AAR} felter={["boligstoette.maximumMonthly"]} />
            <p>
              Borger.dk oplyser følgende standardsatser pr. måned for almindelige lejere.
              Særlige ordninger og enkelte boligforhold kan give højere beløb, og tabellen er
@@ -117,39 +122,39 @@ export default async function BoligstoettePage() {
               <tbody>
                 <tr>
                   <th scope="row">Lejer, ikke-pensionist</th>
-                  <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.nonPensioner.noChildren)} kr.</td>
-                  <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.nonPensioner.oneToThreeChildren)} kr.</td>
-                  <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.nonPensioner.fourPlusChildren)} kr.</td>
+                  <td>{kr(BOLIGSTOETTE_VIST.maximumMonthly.nonPensioner.noChildren)} kr.</td>
+                  <td>{kr(BOLIGSTOETTE_VIST.maximumMonthly.nonPensioner.oneToThreeChildren)} kr.</td>
+                  <td>{kr(BOLIGSTOETTE_VIST.maximumMonthly.nonPensioner.fourPlusChildren)} kr.</td>
                 </tr>
                 <tr>
                   <th scope="row">Førtidspension efter nye regler</th>
-                  <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.newDisabilityPension.noChildren)} kr.</td>
-                  <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.newDisabilityPension.oneToThreeChildren)} kr.</td>
-                  <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.newDisabilityPension.fourPlusChildren)} kr.</td>
+                  <td>{kr(BOLIGSTOETTE_VIST.maximumMonthly.newDisabilityPension.noChildren)} kr.</td>
+                  <td>{kr(BOLIGSTOETTE_VIST.maximumMonthly.newDisabilityPension.oneToThreeChildren)} kr.</td>
+                  <td>{kr(BOLIGSTOETTE_VIST.maximumMonthly.newDisabilityPension.fourPlusChildren)} kr.</td>
                 </tr>
                 <tr>
                   <th scope="row">Folkepension eller førtidspension før 2003</th>
-                  <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.oldPension.noChildren)} kr.</td>
-                  <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.oldPension.oneToThreeChildren)} kr.</td>
-                  <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.oldPension.fourPlusChildren)} kr.</td>
+                  <td>{kr(BOLIGSTOETTE_VIST.maximumMonthly.oldPension.noChildren)} kr.</td>
+                  <td>{kr(BOLIGSTOETTE_VIST.maximumMonthly.oldPension.oneToThreeChildren)} kr.</td>
+                  <td>{kr(BOLIGSTOETTE_VIST.maximumMonthly.oldPension.fourPlusChildren)} kr.</td>
                 </tr>
               </tbody>
             </table>
           </div>
             <p>
               Kilder:{" "}
-              <a href={BOLIGSTOETTE_2026.sources.officialRules} target="_blank" rel="noopener noreferrer">
+              <a href={BOLIGSTOETTE_VIST.sources.officialRules} target="_blank" rel="noopener noreferrer">
                 Udbetaling Danmark på Borger.dk
               </a>
               ,{" "}
-              <a href={BOLIGSTOETTE_2026.sources.officialFormula} target="_blank" rel="noopener noreferrer">
+              <a href={BOLIGSTOETTE_VIST.sources.officialFormula} target="_blank" rel="noopener noreferrer">
                 VEJ nr. 9156 om husstandsindkomst
               </a>{" "}
               og{" "}
-              <a href={BOLIGSTOETTE_2026.sources.officialRates} target="_blank" rel="noopener noreferrer">
-                VEJ nr. 9336 om 2026-satser
+              <a href={BOLIGSTOETTE_VIST.sources.officialRates} target="_blank" rel="noopener noreferrer">
+                {`satsvejledningen for ${AKTIVT_AAR}`}
               </a>
-              , verificeret {BOLIGSTOETTE_2026.verifiedAt}.
+              , verificeret {BOLIGSTOETTE_VIST.verifiedAt}.
             </p>
            <p>
              Pensionsrækkerne er en ordningsafklaring, ikke et krav på boligstøtte. Nogle
@@ -195,21 +200,21 @@ export default async function BoligstoettePage() {
               <tbody>
                  <tr>
                    <th scope="row">Ikke-pensionister og førtidspensionister efter nye regler</th>
-                   <td>0–{kr(BOLIGSTOETTE_2026.wealth.nonPensioner.noEffect)} kr.</td>
+                   <td>0–{kr(BOLIGSTOETTE_VIST.wealth.nonPensioner.noEffect)} kr.</td>
                    <td>
-                     Over {kr(BOLIGSTOETTE_2026.wealth.nonPensioner.noEffect)} kr. til{" "}
-                     {kr(BOLIGSTOETTE_2026.wealth.nonPensioner.tenPercent)} kr.
+                     Over {kr(BOLIGSTOETTE_VIST.wealth.nonPensioner.noEffect)} kr. til{" "}
+                     {kr(BOLIGSTOETTE_VIST.wealth.nonPensioner.tenPercent)} kr.
                    </td>
-                   <td>{kr(BOLIGSTOETTE_2026.wealth.nonPensioner.tenPercent)} kr. og derover</td>
+                   <td>{kr(BOLIGSTOETTE_VIST.wealth.nonPensioner.tenPercent)} kr. og derover</td>
                  </tr>
                  <tr>
                    <th scope="row">Folkepensionister og førtidspensionister før 2003</th>
-                   <td>0–{kr(BOLIGSTOETTE_2026.wealth.pensioner.noEffect)} kr.</td>
+                   <td>0–{kr(BOLIGSTOETTE_VIST.wealth.pensioner.noEffect)} kr.</td>
                    <td>
-                     Over {kr(BOLIGSTOETTE_2026.wealth.pensioner.noEffect)} kr. til{" "}
-                     {kr(BOLIGSTOETTE_2026.wealth.pensioner.tenPercent)} kr.
+                     Over {kr(BOLIGSTOETTE_VIST.wealth.pensioner.noEffect)} kr. til{" "}
+                     {kr(BOLIGSTOETTE_VIST.wealth.pensioner.tenPercent)} kr.
                    </td>
-                   <td>{kr(BOLIGSTOETTE_2026.wealth.pensioner.tenPercent)} kr. og derover</td>
+                   <td>{kr(BOLIGSTOETTE_VIST.wealth.pensioner.tenPercent)} kr. og derover</td>
                  </tr>
               </tbody>
             </table>
@@ -221,7 +226,7 @@ export default async function BoligstoettePage() {
              Følgende skal derfor normalt trækkes fra, før du bruger beløbet i vores standardinterval:
           </p>
           <ul>
-            {BOLIGSTOETTE_2026.rentExcludes.map((item) => <li key={item}>{item}</li>)}
+            {BOLIGSTOETTE_VIST.rentExcludes.map((item) => <li key={item}>{item}</li>)}
           </ul>
           <p>
             Betaler du særskilt for forbedringer som et nyt køkken eller bad, skal beløbet
@@ -260,7 +265,7 @@ export default async function BoligstoettePage() {
           <div className="not-prose my-6 rounded-lg border-l-4 border-blue-400 bg-blue-50 p-4">
             <p className="font-medium text-blue-900">Få den officielle vurdering</p>
             <p className="mt-1 text-blue-800">
-              <a href={BOLIGSTOETTE_2026.sources.officialCalculator} target="_blank" rel="noopener noreferrer" className="underline">
+              <a href={BOLIGSTOETTE_VIST.sources.officialCalculator} target="_blank" rel="noopener noreferrer" className="underline">
                 Åbn Udbetaling Danmarks beregner
               </a>{" "}
               og fortsæt uden login, hvis du vil se den vejledende beregning.

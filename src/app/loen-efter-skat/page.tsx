@@ -12,15 +12,20 @@ import {
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Sidebar from "@/components/Sidebar";
 import { formatNumber } from "@/lib/format";
-import { KOMMUNER, KOMMUNER_ANTAL, KOMMUNER_SNIT } from "@/lib/kommuner";
-import { SATSER_2026, SATSER_2026_KILDER } from "@/lib/satser-2026";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { KOMMUNER_ANTAL, KOMMUNER_SNIT, kommunerFor } from "@/lib/kommuner";
+import { satserFor, valgbareAar } from "@/lib/satser";
+
+/** Satser og kommuner for det viste år, så tal og årstal i teksten følges ad. */
+const SATSER_VIST = satserFor(AKTIVT_AAR).skat;
+const KOMMUNER = kommunerFor(AKTIVT_AAR);
 import { parseIsoDato } from "@/lib/lokal-dato";
 
-const VERIFICERET = parseIsoDato(SATSER_2026_KILDER.verifiedAt)!.toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" });
+const VERIFICERET = parseIsoDato(satserFor(AKTIVT_AAR).skatKilder.verifiedAt)!.toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" });
 
 /**
  * Alle tallene i afsnittet "Sådan beregnes din skat i Danmark" læses fra
- * `SATSER_2026` — samme fil som beregneren og `/blog/skat-2026-alt-du-skal-vide`
+ * `SATSER_VIST` — samme fil som beregneren og `/blog/skat-2026-alt-du-skal-vide`
  * bruger. De stod tidligere som hårdkodede tal i brødteksten, så en
  * satsændring kunne ramme beregningen og ikke copyen (eller omvendt).
  *
@@ -33,11 +38,11 @@ const VERIFICERET = parseIsoDato(SATSER_2026_KILDER.verifiedAt)!.toLocaleDateStr
  * Sammenligninger med 2025 ("op fra 49.700 kr", "op fra 45.100 kr", "sat ned
  * fra 12,22 %") er fjernet i stedet for rettet: de 2025-tal har ingen kilde i
  * repoet, og skat.dk svarer HTTP 500 for både browser og hentning (1/10), så de
- * kunne ikke verificeres. `SATSER_2026` bærer de verificerede 2026-tal med
+ * kunne ikke verificeres. `SATSER_VIST` bærer de verificerede 2026-tal med
  * kilde — en påstand om et gammelt år uden kilde hører ikke der.
  *
  * Kommuneskat-afsnittet blandede to populationer (review-fund 29/9): det skrev
- * «Landsgennemsnittet er ca. 25,049 %» fra `SATSER_2026` og «den billigste
+ * «Landsgennemsnittet er ca. 25,049 %» fra `SATSER_VIST` og «den billigste
  * ligger på 22,5 %, 27,8 % er den dyreste» fra `KOMMUNER` i samme afsnit. De 98
  * rækkers eget middeltal er **25,626 %**, så de to tal kan ikke begge være
  * sande om de 98 kommuner. Afsnittet skriver nu tabellens middeltal
@@ -86,45 +91,45 @@ export default async function LoenPage() {
         {pageData.description}
       </p>
 
-      <LoenBeregner />
+      <LoenBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
 
       {locale === "da" && (
       <div className="mt-12 prose max-w-none dark:prose-invert">
         <h2>Sådan beregnes din skat i Danmark</h2>
         <p>
           I Danmark betaler vi skat af vores indkomst i flere lag. Her er en
-          oversigt over hvordan din løn beskattes i 2026:
+          oversigt over hvordan din løn beskattes i {AKTIVT_AAR}:
         </p>
 
-        <h3>1. AM-bidrag ({pct(SATSER_2026.amBidrag)} %)</h3>
+        <h3>1. AM-bidrag ({pct(SATSER_VIST.amBidrag)} %)</h3>
         <p>
           Først trækkes <strong>arbejdsmarkedsbidraget</strong> på{" "}
-          {pct(SATSER_2026.amBidrag)} % fra din bruttoløn. Dette bidrag går til
+          {pct(SATSER_VIST.amBidrag)} % fra din bruttoløn. Dette bidrag går til
           dagpenge, efterløn og andre arbejdsmarkedsordninger.
         </p>
 
-        <h3>2. Personfradrag ({da(SATSER_2026.personfradrag)} kr)</h3>
+        <h3>2. Personfradrag ({da(SATSER_VIST.personfradrag)} kr)</h3>
         <p>
           Alle har ret til et <strong>personfradrag</strong> på{" "}
-          {da(SATSER_2026.personfradrag)} kr i 2026. Du betaler ikke skat af dette
+          {da(SATSER_VIST.personfradrag)} kr i {AKTIVT_AAR}. Du betaler ikke skat af dette
           beløb.
         </p>
 
-        <h3>3. Beskæftigelsesfradrag ({pct(SATSER_2026.beskaeftigelsesfradragPct)} %)</h3>
+        <h3>3. Beskæftigelsesfradrag ({pct(SATSER_VIST.beskaeftigelsesfradragPct)} %)</h3>
         <p>
           Som lønmodtager får du et ekstra fradrag på{" "}
-          {pct(SATSER_2026.beskaeftigelsesfradragPct)} % af din lønindkomst (før
-          AM-bidrag), dog maks. {da(SATSER_2026.beskaeftigelsesfradragMax)} kr i
-          2026. Derudover får du et <strong>jobfradrag</strong> på{" "}
-          {pct(SATSER_2026.jobfradragPct)} % af lønindkomsten over{" "}
-          {da(SATSER_2026.jobfradragBundgraense)} kr, dog maks.{" "}
-          {da(SATSER_2026.jobfradragMax)} kr. Begge fradrag sænker kun kommune- og
+          {pct(SATSER_VIST.beskaeftigelsesfradragPct)} % af din lønindkomst (før
+          AM-bidrag), dog maks. {da(SATSER_VIST.beskaeftigelsesfradragMax)} kr i
+          {AKTIVT_AAR}. Derudover får du et <strong>jobfradrag</strong> på{" "}
+          {pct(SATSER_VIST.jobfradragPct)} % af lønindkomsten over{" "}
+          {da(SATSER_VIST.jobfradragBundgraense)} kr, dog maks.{" "}
+          {da(SATSER_VIST.jobfradragMax)} kr. Begge fradrag sænker kun kommune- og
           kirkeskatten.
         </p>
 
-        <h3>4. Bundskat ({pct(SATSER_2026.bundskat)} %)</h3>
+        <h3>4. Bundskat ({pct(SATSER_VIST.bundskat)} %)</h3>
         <p>
-          Alle betaler <strong>bundskat</strong> på {pct(SATSER_2026.bundskat)} %
+          Alle betaler <strong>bundskat</strong> på {pct(SATSER_VIST.bundskat)} %
           af den personlige indkomst (efter AM-bidrag) minus personfradraget.
           Beskæftigelses- og jobfradraget trækkes ikke fra her.
         </p>
@@ -140,34 +145,34 @@ export default async function LoenPage() {
         <p>
           <small>
             Beregnerens forudindstillede sats er et andet gennemsnit:{" "}
-            {pct(SATSER_2026.kommuneskatSnit)} % ifølge svmn.dk's
-            2026-gennemsnit. Det er ikke det samme som tabellens middeltal.
+            {pct(SATSER_VIST.kommuneskatSnit)} % ifølge svmn.dk's
+            {AKTIVT_AAR}-gennemsnit. Det er ikke det samme som tabellens middeltal.
           </small>
         </p>
 
         <h3>6. Kirkeskat (valgfri)</h3>
         <p>
           Medlemmer af folkekirken betaler <strong>kirkeskat</strong> på ca. 0,4-1,3 %
-          (gennemsnit for medlemmer {pct(SATSER_2026.kirkeskatSnitMedlemmer)} %).
+          (gennemsnit for medlemmer {pct(SATSER_VIST.kirkeskatSnitMedlemmer)} %).
         </p>
 
-        <h3>7. Nyt: Mellemskat, topskat og top-topskat (2026)</h3>
+        <h3>7. Nyt: Mellemskat, topskat og top-topskat ({AKTIVT_AAR})</h3>
         <p>
           Fra 2026 er den gamle topskat på 15% erstattet af tre nye skattebrackets:
         </p>
         <ul>
           <li>
-            <strong>Mellemskat ({pct(SATSER_2026.mellemskat)} %):</strong>{" "}
-            Indkomst over {da(SATSER_2026.mellemskatGraense)} kr/år (efter
+            <strong>Mellemskat ({pct(SATSER_VIST.mellemskat)} %):</strong>{" "}
+            Indkomst over {da(SATSER_VIST.mellemskatGraense)} kr/år (efter
             AM-bidrag)
           </li>
           <li>
-            <strong>Topskat ({pct(SATSER_2026.topskat)} %):</strong> Indkomst
-            over {da(SATSER_2026.topskatGraense)} kr/år (efter AM-bidrag)
+            <strong>Topskat ({pct(SATSER_VIST.topskat)} %):</strong> Indkomst
+            over {da(SATSER_VIST.topskatGraense)} kr/år (efter AM-bidrag)
           </li>
           <li>
-            <strong>Top-topskat ({pct(SATSER_2026.topTopskat)} %):</strong>{" "}
-            Indkomst over {da(SATSER_2026.topTopskatGraense)} kr/år (efter
+            <strong>Top-topskat ({pct(SATSER_VIST.topTopskat)} %):</strong>{" "}
+            Indkomst over {da(SATSER_VIST.topTopskatGraense)} kr/år (efter
             AM-bidrag)
           </li>
         </ul>
@@ -176,7 +181,7 @@ export default async function LoenPage() {
           mellemskattegrænsen er højere end den gamle topskattegrænse.
         </p>
 
-        <h2>Kommuner med lavest og højest skat (2026)</h2>
+        <h2>Kommuner med lavest og højest skat ({AKTIVT_AAR})</h2>
         <div className="overflow-x-auto">
           <table>
             <thead>
@@ -218,7 +223,7 @@ export default async function LoenPage() {
           </li>
           <li>
             <strong>Fagforeningskontingent:</strong> Op til 7.000 kr kan
-            fratrækkes (2026).
+            fratrækkes ({AKTIVT_AAR}).
           </li>
         </ul>
 

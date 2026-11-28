@@ -147,9 +147,15 @@ export function valgbareAar(dato: Date = satsDato()): SatsAar[] {
   return SATS_AAR.filter((a) => a >= aar - 1 && a <= aar + 1);
 }
 
-/** Provisional marker for `sti` in `aar`, or `undefined` when the value is final. */
+/**
+ * Provisional marker for `sti` in `aar`, or `undefined` when the value is
+ * final. A group path (`boligstoette.maximumMonthly`) matches provisional
+ * fields inside it, and a field inside a provisional group matches too.
+ */
 export function foreloebigFelt(aar: number, sti: string): ForeloebigFelt | undefined {
-  return satserFor(aar).foreloebige.find((f) => f.sti === sti || sti.startsWith(`${f.sti}.`));
+  return satserFor(aar).foreloebige.find(
+    (f) => f.sti === sti || sti.startsWith(`${f.sti}.`) || f.sti.startsWith(`${sti}.`)
+  );
 }
 
 export function erForeloebig(aar: number, sti: string): boolean {

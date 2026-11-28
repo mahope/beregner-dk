@@ -38,7 +38,7 @@
 
 import { AKTIVT_AAR } from "./aktivt-aar";
 import { formatBelob, getCurrencySuffix } from "./format";
-import { satserFor } from "./satser";
+import { satserFor, type SkatSatser } from "./satser";
 
 /** Satserne for det viste år (`AKTIVT_AAR`). */
 const SKAT_VIST = satserFor(AKTIVT_AAR).skat;
@@ -139,23 +139,24 @@ export function marginalSkatPct(
   indkomstEfterAm: number,
   kommuneskat: number,
   kirkeskat: number,
+  satser: SkatSatser = SKAT_VIST,
 ): number {
-  let indkomstSkat = SKAT_VIST.bundskat + kommuneskat + kirkeskat;
-  if (indkomstEfterAm > MELLEMSKAT_GRAENSE) {
+  let indkomstSkat = satser.bundskat + kommuneskat + kirkeskat;
+  if (indkomstEfterAm > satser.mellemskatGraense) {
     // Skatteloftet (PSL § 19) giver nedslag i mellemskatten, når bundskat,
     // mellemskat og kommuneskat tilsammen overstiger loftet. Samme regel som
     // skattemotoren i skattefordeling.ts.
     const nedslag = Math.max(
       0,
-      SKAT_VIST.bundskat + SKAT_VIST.mellemskat + kommuneskat - SKAT_VIST.skatteloft
+      satser.bundskat + satser.mellemskat + kommuneskat - satser.skatteloft
     );
-    indkomstSkat += Math.max(0, SKAT_VIST.mellemskat - nedslag);
+    indkomstSkat += Math.max(0, satser.mellemskat - nedslag);
   }
-  if (indkomstEfterAm > TOPSKAT_GRAENSE) indkomstSkat += SKAT_VIST.topskat;
-  if (indkomstEfterAm > TOPTOPSKAT_GRAENSE) indkomstSkat += SKAT_VIST.topTopskat;
+  if (indkomstEfterAm > satser.topskatGraense) indkomstSkat += satser.topskat;
+  if (indkomstEfterAm > satser.topTopskatGraense) indkomstSkat += satser.topTopskat;
 
   const marginalSkat =
-    SKAT_VIST.amBidrag + (1 - SKAT_VIST.amBidrag) * indkomstSkat;
+    satser.amBidrag + (1 - satser.amBidrag) * indkomstSkat;
   return Math.round(marginalSkat * 1000) / 10;
 }
 
@@ -191,8 +192,8 @@ export const SKATTELOFT_MED_AM_PCT = `${formatBelob(SKATTELOFT_MED_AM, DA, 1)} %
  * `divider` er 12 til månedsbeløbet. Runden følger årstallet: 58.079,7 → 58.100,
  * 70.461,9 → 70.500. Det er den samme afrunding, der lå bag den gamle fejl.
  */
-export const bruttoGraense = (graense: number, divider = 1) =>
-  Math.round((graense / (1 - SKAT_VIST.amBidrag)) / divider / 100) * 100;
+export const bruttoGraense = (graense: number, divider = 1, amBidrag = SKAT_VIST.amBidrag) =>
+  Math.round((graense / (1 - amBidrag)) / divider / 100) * 100;
 
 /** Beskrivelsen til søgeresultatet og metadaten, der læser de samme tal. */
 export function topskatBeskrivelse(): string {

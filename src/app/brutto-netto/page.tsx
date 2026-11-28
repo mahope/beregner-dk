@@ -1,8 +1,9 @@
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
-import { KOMMUNER } from "@/lib/kommuner";
-import { SATSER_2026 } from "@/lib/satser-2026";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { kommunerFor } from "@/lib/kommuner";
+import { satserFor, valgbareAar } from "@/lib/satser";
 import BruttoNettoBeregner from "@/components/BruttoNettoBeregner";
 import FAQ from "@/components/FAQ";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
@@ -11,6 +12,9 @@ import RelatedCalculators from "@/components/RelatedCalculators";
 import Sidebar from "@/components/Sidebar";
 
 const procent = (n: number, dec = 2) => n.toLocaleString("da-DK", { maximumFractionDigits: dec });
+/** Satser og kommuner for det viste år. */
+const SATSER_VIST = satserFor(AKTIVT_AAR).skat;
+const KOMMUNER = kommunerFor(AKTIVT_AAR);
 const KOMMUNESKAT_MIN = Math.min(...KOMMUNER.map((k) => k.kommuneskat));
 const KOMMUNESKAT_MAX = Math.max(...KOMMUNER.map((k) => k.kommuneskat));
 
@@ -40,7 +44,7 @@ export default async function BruttoNettoPage() {
           {pageData.description}
         </p>
 
-        <BruttoNettoBeregner />
+        <BruttoNettoBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
 
         {locale === "da" && (
         <div className="mt-12 prose dark:prose-invert max-w-none">
@@ -54,14 +58,14 @@ export default async function BruttoNettoPage() {
             Når du forhandler løn, er det nyttigt at vide præcis hvad en <strong>lønforhøjelse</strong> betyder for din udbetaling — og omvendt. Hvis du fx ønsker 2.000 kr. mere udbetalt om måneden, skal du typisk forhandle dig til <strong>3.500-4.000 kr. mere i bruttoløn</strong> (afhængigt af din skatteprocent).
           </p>
 
-          <h2>Hvad trækkes fra din løn?</h2>
+          <h2>Hvad trækkes fra din løn i {AKTIVT_AAR}?</h2>
           <ul>
-            <li><strong>AM-bidrag (8 %):</strong> Trækkes af bruttolønnen før skat</li>
-            <li><strong>Bundskat (12,01 %):</strong> Af indkomsten efter AM-bidrag minus personfradraget</li>
+            <li><strong>AM-bidrag ({procent(SATSER_VIST.amBidrag * 100)} %):</strong> Trækkes af bruttolønnen før skat</li>
+            <li><strong>Bundskat ({procent(SATSER_VIST.bundskat * 100)} %):</strong> Af indkomsten efter AM-bidrag minus personfradraget</li>
             <li><strong>Kommuneskat (ca. 25 %):</strong> Varierer fra {procent(KOMMUNESKAT_MIN)} % til {procent(KOMMUNESKAT_MAX)} % afhængigt af kommune</li>
-            <li><strong>Kirkeskat (ca. {procent(SATSER_2026.kirkeskatSnitMedlemmer * 100, 1)} %):</strong> Valgfri — kun for medlemmer af folkekirken</li>
-            <li><strong>Mellemskat (7,5 %):</strong> Over 641.200 kr./år efter AM-bidrag</li>
-            <li><strong>Topskat (7,5 %):</strong> Over 777.900 kr./år efter AM-bidrag</li>
+            <li><strong>Kirkeskat (ca. {procent(SATSER_VIST.kirkeskatSnitMedlemmer * 100, 1)} %):</strong> Valgfri — kun for medlemmer af folkekirken</li>
+            <li><strong>Mellemskat ({procent(SATSER_VIST.mellemskat * 100)} %):</strong> Over {SATSER_VIST.mellemskatGraense.toLocaleString("da-DK")} kr./år efter AM-bidrag</li>
+            <li><strong>Topskat ({procent(SATSER_VIST.topskat * 100)} %):</strong> Over {SATSER_VIST.topskatGraense.toLocaleString("da-DK")} kr./år efter AM-bidrag</li>
           </ul>
         </div>
         )}

@@ -156,7 +156,7 @@ describe("løn-efter-skat læser satserne fra modulerne", () => {
     formatNumber(sats * 100, "da", { maximumFractionDigits: 3 });
   const stigende = [...KOMMUNER].sort((a, b) => a.kommuneskat - b.kommuneskat);
 
-  test("hver sats i brødteksten læses fra SATSER_2026", () => {
+  test("hver sats i brødteksten læses fra årets sats-fil (SATSER_VIST)", () => {
     for (const felt of [
       "amBidrag",
       "personfradrag",
@@ -172,7 +172,7 @@ describe("løn-efter-skat læser satserne fra modulerne", () => {
       "topTopskat",
       "topTopskatGraense",
     ]) {
-      expect(rå).toContain(`SATSER_2026.${felt}`);
+      expect(rå).toContain(`SATSER_VIST.${felt}`);
     }
   });
 
@@ -210,8 +210,8 @@ describe("løn-efter-skat læser satserne fra modulerne", () => {
     expect(stigende[stigende.length - 1].kommuneskat).toBeCloseTo(26.3, 2);
   });
 
-  test("satsfilens gennemsnit er SATSER_2026.kommuneskatSnit, ikke et hårdkodet tal", () => {
-    expect(rå).toContain("SATSER_2026.kommuneskatSnit");
+  test("satsfilens gennemsnit er SATSER_VIST.kommuneskatSnit, ikke et hårdkodet tal", () => {
+    expect(rå).toContain("SATSER_VIST.kommuneskatSnit");
     expect(pct(SATSER_2026.kommuneskatSnit)).toBe("25,049");
   });
 

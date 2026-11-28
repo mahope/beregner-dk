@@ -1,7 +1,11 @@
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
-import { SATSER_2026 } from "@/lib/satser-2026";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { satserFor, valgbareAar } from "@/lib/satser";
+
+/** Satserne for det viste år. */
+const SATSER_VIST = satserFor(AKTIVT_AAR).skat;
 import {
   MELLEMSKAT,
   TOPSKAT,
@@ -50,23 +54,23 @@ export default async function TopskatPage() {
           {pageData.description}
         </p>
 
-        <TopskatBeregner />
+        <TopskatBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
 
         {locale === "da" && (
         <div className="mt-12 prose dark:prose-invert max-w-none">
-          <h2>Topskat i Danmark 2026 — ny skattemodel</h2>
+          <h2>{`Topskat i Danmark ${AKTIVT_AAR}: skattemodellen`}</h2>
           <p>
-            I 2026 er det danske skattesystem ændret med en ny skattemodel. Den gamle topskat er erstattet af <strong>tre progressive skattetrin</strong>:
+            Siden 2026 har Danmark en ny skattemodel. Den gamle topskat er erstattet af <strong>tre progressive skattetrin</strong>:
           </p>
           <ul>
-            <li><strong>Mellemskat ({MELLEMSKAT}):</strong> Betales af indkomst over {kr(SATSER_2026.mellemskatGraense)} (efter AM-bidrag)</li>
-            <li><strong>Topskat ({TOPSKAT}):</strong> Betales af indkomst over {kr(SATSER_2026.topskatGraense)} (efter AM-bidrag)</li>
-            <li><strong>Top-topskat ({TOPTOPSKAT}):</strong> Betales af indkomst over {kr(SATSER_2026.topTopskatGraense)} (efter AM-bidrag)</li>
+            <li><strong>Mellemskat ({MELLEMSKAT}):</strong> Betales af indkomst over {kr(SATSER_VIST.mellemskatGraense)} (efter AM-bidrag)</li>
+            <li><strong>Topskat ({TOPSKAT}):</strong> Betales af indkomst over {kr(SATSER_VIST.topskatGraense)} (efter AM-bidrag)</li>
+            <li><strong>Top-topskat ({TOPTOPSKAT}):</strong> Betales af indkomst over {kr(SATSER_VIST.topTopskatGraense)} (efter AM-bidrag)</li>
           </ul>
 
           <h2>Hvem betaler topskat?</h2>
           <p>
-            Omregnet til bruttoindkomst (før AM-bidrag) betaler du mellemskat fra ca. <strong>{kr(bruttoGraense(SATSER_2026.mellemskatGraense))}/år</strong> (ca. {kr(bruttoGraense(SATSER_2026.mellemskatGraense, 12))}/md) og topskat fra ca. <strong>{kr(bruttoGraense(SATSER_2026.topskatGraense))}/år</strong> (ca. {kr(bruttoGraense(SATSER_2026.topskatGraense, 12))}/md).
+            Omregnet til bruttoindkomst (før AM-bidrag) betaler du mellemskat fra ca. <strong>{kr(bruttoGraense(SATSER_VIST.mellemskatGraense))}/år</strong> (ca. {kr(bruttoGraense(SATSER_VIST.mellemskatGraense, 12))}/md) og topskat fra ca. <strong>{kr(bruttoGraense(SATSER_VIST.topskatGraense))}/år</strong> (ca. {kr(bruttoGraense(SATSER_VIST.topskatGraense, 12))}/md).
           </p>
           <p>
             Ca. <strong>10-15 % af alle danske lønmodtagere</strong> betaler topskat. Det inkluderer typisk ledere, specialister, læger og andre med <strong>høj indkomst</strong>.
