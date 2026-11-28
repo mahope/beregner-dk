@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+vi.mock("./sentry.server.config", () => ({ initSentryServer: vi.fn() }));
+
 beforeEach(() => {
   vi.resetModules();
   vi.stubEnv("NODE_ENV", "production");

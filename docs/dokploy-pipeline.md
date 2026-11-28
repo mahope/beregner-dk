@@ -5,10 +5,10 @@ Forslag til opsætning af 1-click deploy + preview builds.
 ```yaml
 # dokploy.yml (template)
 app: beregner-dk
-image: node:20
+image: node:26
 run:
-  - npm ci
-  - npm run build
+  - pnpm install --frozen-lockfile
+  - pnpm run build
 start: node .next/standalone/server.js
 preview:
   enabled: true

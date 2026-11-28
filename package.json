@@ -12,7 +12,7 @@
     "lint": "biome lint ./src",
     "lint:fix": "biome lint --write ./src",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.test.json",
+    "typecheck": "next typegen && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.test.json",
     "test:watch": "vitest"
   },
   "dependencies": {
@@ -30,12 +30,13 @@
     "@types/node": "26.6.7",
     "@types/react": "19.3.1",
     "@types/react-dom": "^19.3.0",
+    "@typescript/typescript6": "6.0.2",
     "@vitejs/plugin-react": "^6.3.0",
     "husky": "^9.1.7",
     "jsdom": "^31.0.1",
     "lint-staged": "^16.2.7",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3",
+    "typescript": "~7.0.2",
     "vitest": "^5.1.2"
   },
   "lint-staged": {
@@ -43,8 +44,5 @@
       "biome lint --write --no-errors-on-unmatched"
     ]
   },
-  "overrides": {
-    "postcss": "^8.5.26",
-    "vite": "~8.1.7"
-  }
+  "packageManager": "pnpm@12.23.0"
 }
