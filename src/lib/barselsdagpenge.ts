@@ -1,4 +1,4 @@
-import { BARSEL_2026, SATSER_2026 } from "./satser-2026";
+import { satserFor } from "./satser";
 import { ugesats } from "./barsel/oekonomi";
 import { estimerNettoMaaned } from "./barsel/netto";
 import type { Beskaeftigelse } from "./barsel/types";
@@ -25,6 +25,8 @@ export interface BarselsdagpengeInput {
   employerWeeks?: number;
   /** Share of the salary the employer pays in those weeks, 1-100. */
   employerPercent?: number;
+  /** Rate year (`src/lib/satser`). Defaults to 2026. */
+  aar?: number;
 }
 
 export interface BarselsdagpengeResult {
@@ -83,16 +85,18 @@ export function beregnBarselsdagpenge(
   const employerWeeks = input.employerWeeks ?? 0;
   const employerPercent = input.employerPercent ?? 100;
   const isEmployee = employment === "fulltime" || employment === "parttime";
+  const satser = satserFor(input.aar ?? 2026);
+  const BARSEL = satser.barsel;
 
   if (
     !Number.isFinite(monthlyIncome) ||
     monthlyIncome <= 0 ||
     !Number.isFinite(weeklyHours) ||
     weeklyHours <= 0 ||
-    weeklyHours > BARSEL_2026.maxHoursForEstimate ||
+    weeklyHours > BARSEL.maxHoursForEstimate ||
     !Number.isInteger(weeks) ||
     weeks < 1 ||
-    weeks > BARSEL_2026.maxWeeks ||
+    weeks > BARSEL.maxWeeks ||
     !Number.isInteger(employerWeeks) ||
     employerWeeks < 0 ||
     employerWeeks > weeks ||
@@ -104,13 +108,14 @@ export function beregnBarselsdagpenge(
     return null;
   }
 
-  const hours = employment === "parttime" ? weeklyHours : BARSEL_2026.fullTimeHours;
+  const hours = employment === "parttime" ? weeklyHours : BARSEL.fullTimeHours;
   const weeklyRate = ugesats({
     beskaeftigelse: toBeskaeftigelse(employment),
     maanedsloen: monthlyIncome,
     ugentligeTimer: hours,
     ydelseMaaned: monthlyIncome,
-  });
+  },
+  { maksUgesats: BARSEL.maxWeeklyRate, fuldtidTimer: BARSEL.fullTimeHours });
 
   const usualWeekly = (monthlyIncome * MAANEDER_PR_AAR) / UGER_PR_AAR;
   const monthlyAmount = (weeklyRate * UGER_PR_AAR) / MAANEDER_PR_AAR;
@@ -139,9 +144,9 @@ export function beregnBarselsdagpenge(
 
   const isHourlyRateCapped =
     isEmployee &&
-    ((monthlyIncome * MAANEDER_PR_AAR) / UGER_PR_AAR / hours) * (1 - SATSER_2026.amBidrag) >=
-      BARSEL_2026.maxWeeklyRate / BARSEL_2026.fullTimeHours;
-  const isWeeklyRateCapped = !isEmployee && usualWeekly > BARSEL_2026.maxWeeklyRate;
+    ((monthlyIncome * MAANEDER_PR_AAR) / UGER_PR_AAR / hours) * (1 - satser.skat.amBidrag) >=
+      BARSEL.maxWeeklyRate / BARSEL.fullTimeHours;
+  const isWeeklyRateCapped = !isEmployee && usualWeekly > BARSEL.maxWeeklyRate;
 
   return {
     weeklyRate,
@@ -189,22 +194,23 @@ export interface BarselsUger {
  * parent hands weeks to the partner and negative when taking weeks over.
  * Earmarked weeks stay with the parent, so only the 13 shareable weeks move.
  */
-export function fordelBarselsUger(parent: BarselParent, transferred = 0): BarselsUger {
-  const limit = BARSEL_2026.maxTransferableWeeks;
+export function fordelBarselsUger(parent: BarselParent, transferred = 0, aar = 2026): BarselsUger {
+  const B = satserFor(aar).barsel;
+  const limit = B.maxTransferableWeeks;
   const moved = Math.max(-limit, Math.min(limit, Math.trunc(transferred) || 0));
-  const beforeBirth = parent === "mor" ? BARSEL_2026.motherBeforeBirthWeeks : 0;
-  const partnerBeforeBirth = parent === "mor" ? 0 : BARSEL_2026.motherBeforeBirthWeeks;
+  const beforeBirth = parent === "mor" ? B.motherBeforeBirthWeeks : 0;
+  const partnerBeforeBirth = parent === "mor" ? 0 : B.motherBeforeBirthWeeks;
   const atBirth =
-    parent === "mor" ? BARSEL_2026.motherAtBirthWeeks : BARSEL_2026.fatherAtBirthWeeks;
-  const earmarked = atBirth + BARSEL_2026.earmarkedWeeks;
+    parent === "mor" ? B.motherAtBirthWeeks : B.fatherAtBirthWeeks;
+  const earmarked = atBirth + B.earmarkedWeeks;
 
   return {
     beforeBirth,
-    afterBirth: BARSEL_2026.afterBirthWeeks,
+    afterBirth: B.afterBirthWeeks,
     earmarked,
     transferable: limit,
     transferred: moved,
-    total: beforeBirth + BARSEL_2026.afterBirthWeeks - moved,
-    partnerTotal: partnerBeforeBirth + BARSEL_2026.afterBirthWeeks + moved,
+    total: beforeBirth + B.afterBirthWeeks - moved,
+    partnerTotal: partnerBeforeBirth + B.afterBirthWeeks + moved,
   };
 }

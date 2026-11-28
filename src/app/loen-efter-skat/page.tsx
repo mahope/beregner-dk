@@ -2,6 +2,7 @@ import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import dynamic from "next/dynamic";
+import { ForeloebigSats } from "@/components/ui";
 const LoenBeregner = dynamic(() => import("@/components/LoenBeregner"));
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
@@ -157,6 +158,7 @@ export default async function LoenPage() {
         </p>
 
         <h3>7. Nyt: Mellemskat, topskat og top-topskat ({AKTIVT_AAR})</h3>
+        <ForeloebigSats aar={AKTIVT_AAR} felter={["skat.mellemskatGraense"]} />
         <p>
           Fra 2026 er den gamle topskat på 15% erstattet af tre nye skattebrackets:
         </p>

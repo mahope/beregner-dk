@@ -4,6 +4,7 @@ import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { satserFor, valgbareAar } from "@/lib/satser";
+import { ForeloebigSats } from "@/components/ui";
 
 /** SU-satserne for det viste år. */
 const SU_VIST = satserFor(AKTIVT_AAR).su;
@@ -279,6 +280,7 @@ export default async function SUPage() {
             <li>Slutlån: op til {kr(SU_VIST.loan.finalMonthly)} kr. pr. måned i de seneste {SU_VIST.rules.finalLoanStandardMonths} måneder, i nogle tilfælde {SU_VIST.rules.finalLoanExtendedMonths} måneder.</li>
             <li>Udlandsstudielån: op til {kr(SU_VIST.loan.abroadTotal)} kr. i alt til studieophold og/eller hel uddannelse i udlandet, forudsat at din egenbetaling overstiger det, udlandsstipendiet dækker.</li>
           </ul>
+          <ForeloebigSats aar={AKTIVT_AAR} felter={["su.loan.afterGraduationRate"]} />
           <p>
             Renten er {kr(SU_VIST.loan.duringStudyRate * 100)} % under studiet og{" "}
             {kr(SU_VIST.loan.afterGraduationRate * 100)} % fra {SU_VIST.loan.afterGraduationRateFrom} efter uddannelsen.

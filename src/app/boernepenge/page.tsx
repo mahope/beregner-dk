@@ -2,6 +2,8 @@ import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import BoernepengBeregner from "@/components/BoernepengBeregner";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { satserFor, valgbareAar } from "@/lib/satser";
 import NaesteUdbetalingsdato from "@/components/NaesteUdbetalingsdato";
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
@@ -9,7 +11,7 @@ import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Link from "next/link";
 import { formatNumber } from "@/lib/format";
-import { BOERNE_SATSER_2026, BOERNEUNGEYDELSE_2026, aarligBelob } from "@/lib/borneungeydelse";
+import { boerneSatserFor, aarligBelob } from "@/lib/borneungeydelse";
 import {
   AFTRAPNING_EKSEMPEL_HOEJ,
   AFTRAPNING_GRAENSE,
@@ -22,7 +24,8 @@ import {
 import { BARNETILSKUD_2026_KILDE, barnetilskudSats } from "@/lib/barnetilskud";
 import { iDagPaSiden, parseIsoDato } from "@/lib/lokal-dato";
 
-const VERIFICERET = parseIsoDato(BOERNEUNGEYDELSE_2026.verifiedAt)!.toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" });
+const datoTekst = (iso: string) =>
+  parseIsoDato(iso)!.toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" });
 
 export async function generateMetadata() {
   return generatePageMetadata("boernepenge");
@@ -39,6 +42,11 @@ export default async function BoernepengePage() {
   // `borneungeydelse.ts` — samme modul som satsen og samme kalenderregel som
   // blogindlægget — så dato og sats ikke kan komme fra to kilder.
   const iDag = iDagPaSiden(new Date(), locale);
+  const satser = satserFor(AKTIVT_AAR);
+  const BOERNE_SATSER = boerneSatserFor(AKTIVT_AAR);
+  const VERIFICERET = datoTekst(satser.boerneydelse.verifiedAt);
+  const TILSKUD_VERIFICERET = satser.barnetilskud.verifiedAt;
+  const tilskud = (type: Parameters<typeof barnetilskudSats>[0]) => barnetilskudSats(type, AKTIVT_AAR);
 
   return (
     <div>
@@ -56,7 +64,7 @@ export default async function BoernepengePage() {
         {pageData.description}
       </p>
 
-      <BoernepengBeregner />
+      <BoernepengBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
 
       <NaesteUdbetalingsdato iDag={iDag} />
 
@@ -74,7 +82,7 @@ export default async function BoernepengePage() {
           med <strong>fælles forældremyndighed</strong> — hver forælder modtager halvdelen.
         </p>
 
-        <h3>Børnepenge satser 2026 (officielle)</h3>
+        <h3>Børnepenge satser {AKTIVT_AAR} (officielle)</h3>
         <div className="overflow-x-auto">
           <table>
             <thead>
@@ -85,7 +93,7 @@ export default async function BoernepengePage() {
               </tr>
             </thead>
             <tbody>
-              {BOERNE_SATSER_2026.map((sats) => (
+              {BOERNE_SATSER.map((sats) => (
                 <tr key={sats.alder}>
                   <td>{sats.alder}</td>
                   <td>{formatNumber(aarligBelob(sats), "da")} kr</td>
@@ -107,7 +115,7 @@ export default async function BoernepengePage() {
 
         <h2>Aftrapning for høje indkomster</h2>
         <p>
-          Hvis din indkomst overstiger <strong>{boerneBelob(AFTRAPNING_GRAENSE)}</strong> i 2026,
+          Hvis din indkomst overstiger <strong>{boerneBelob(AFTRAPNING_GRAENSE)}</strong> i {AKTIVT_AAR},
           nedsættes ydelsen med {AFTRAPNING_PCT} af beløbet over grænsen.
         </p>
         <p>
@@ -139,35 +147,35 @@ export default async function BoernepengePage() {
           >
             borger.dk
           </a>
-          . Satserne for 2026 er:
+          . Satserne for {AKTIVT_AAR} er:
         </p>
         <ul>
           <li>
             <strong>Ordinært børnetilskud:</strong>{" "}
-            {formatNumber(barnetilskudSats("ordinært").belob, "da")} kr. pr. kvartal pr. barn,
+            {formatNumber(tilskud("ordinært").belob, "da")} kr. pr. kvartal pr. barn,
             gives automatisk til enlige forsørgere
           </li>
           <li>
             <strong>Ekstra børnetilskud:</strong>{" "}
-            {formatNumber(barnetilskudSats("ekstra").belob, "da")} kr. pr. kvartal, gives
+            {formatNumber(tilskud("ekstra").belob, "da")} kr. pr. kvartal, gives
             automatisk og kun én gang uanset antal børn
           </li>
           <li>
             <strong>Særligt børnetilskud ved adoption:</strong>{" "}
-            {formatNumber(barnetilskudSats("særligt-adoption").belob, "da")} kr. pr. kvartal til
+            {formatNumber(tilskud("særligt-adoption").belob, "da")} kr. pr. kvartal til
             enlige adoptivforældre
           </li>
           <li>
             <strong>Flerlinger:</strong>{" "}
-            {formatNumber(barnetilskudSats("flerlinger").belob, "da")} kr. pr. kvartal pr. barn
+            {formatNumber(tilskud("flerlinger").belob, "da")} kr. pr. kvartal pr. barn
             ud over det første, til og med det kvartal børnene fylder 7 år
           </li>
           <li>
             <strong>Som pensionist:</strong>{" "}
-            {formatNumber(barnetilskudSats("pensionist-begge").belob, "da")} kr. pr. barn og{" "}
-            {formatNumber(barnetilskudSats("særligt-adoption").belob, "da")} kr. særligt, hvis I
+            {formatNumber(tilskud("pensionist-begge").belob, "da")} kr. pr. barn og{" "}
+            {formatNumber(tilskud("særligt-adoption").belob, "da")} kr. særligt, hvis I
             begge er pensionister — eller{" "}
-            {formatNumber(barnetilskudSats("pensionist-en").belob, "da")} kr. særligt hvis kun én
+            {formatNumber(tilskud("pensionist-en").belob, "da")} kr. særligt hvis kun én
             af jer er pensionist
           </li>
         </ul>
@@ -175,7 +183,7 @@ export default async function BoernepengePage() {
           Børnetilskuddene til enlige er skattefrie, og din indkomst påvirker dem ikke.
           Pensionistbeløbene nedsættes med 3 % af indkomsten over grænsen for
           pensionstillæg. Kilde: {BARNETILSKUD_2026_KILDE.source}, verificeret{" "}
-          {BARNETILSKUD_2026_KILDE.verifiedAt}.
+          {TILSKUD_VERIFICERET}.
         </p>
 
         <div className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 dark:border-blue-500 p-4 my-6 not-prose">
@@ -194,9 +202,9 @@ export default async function BoernepengePage() {
         </div>
 
         <div className="bg-green-50 dark:bg-green-900/20 border-l-4 border-green-400 dark:border-green-500 p-4 my-6 not-prose">
-          <p className="font-medium text-green-800 dark:text-green-300">Opdateret med 2026-satser</p>
+          <p className="font-medium text-green-800 dark:text-green-300">Opdateret med {AKTIVT_AAR}-satser</p>
           <p className="text-green-700 dark:text-green-400">
-            Satserne i denne beregner er de officielle 2026-satser fra
+            Satserne i denne beregner er de officielle {AKTIVT_AAR}-satser fra
             borger.dk. Sidst verificeret {VERIFICERET}.
           </p>
         </div>

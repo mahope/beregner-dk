@@ -10,7 +10,7 @@ import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { ForeloebigSats } from "@/components/ui";
-import { satserFor } from "@/lib/satser";
+import { satserFor, valgbareAar } from "@/lib/satser";
 
 /** Satserne for det viste år, så tabellerne og årstallet i overskrifterne følges ad. */
 const BOLIGSTOETTE_VIST = satserFor(AKTIVT_AAR).boligstoette;
@@ -71,7 +71,7 @@ export default async function BoligstoettePage() {
         </a>
       </div>
 
-      <BoligstoetteBeregner />
+      <BoligstoetteBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
 
       {locale === "da" && (
         <section className="prose mt-12 max-w-none prose-blue">

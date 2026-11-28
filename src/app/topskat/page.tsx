@@ -3,6 +3,7 @@ import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { satserFor, valgbareAar } from "@/lib/satser";
+import { ForeloebigSats } from "@/components/ui";
 
 /** Satserne for det viste år. */
 const SATSER_VIST = satserFor(AKTIVT_AAR).skat;
@@ -59,6 +60,7 @@ export default async function TopskatPage() {
         {locale === "da" && (
         <div className="mt-12 prose dark:prose-invert max-w-none">
           <h2>{`Topskat i Danmark ${AKTIVT_AAR}: skattemodellen`}</h2>
+          <ForeloebigSats aar={AKTIVT_AAR} felter={["skat.mellemskatGraense"]} />
           <p>
             Siden 2026 har Danmark en ny skattemodel. Den gamle topskat er erstattet af <strong>tre progressive skattetrin</strong>:
           </p>

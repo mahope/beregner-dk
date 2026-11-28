@@ -1,5 +1,5 @@
-import { SATSER_2026 } from "./satser-2026";
 import { SATSER_2026_DATA } from "./satser/2026";
+import { satserFor } from "./satser";
 
 /**
  * Sygedagpenge 2026 for lønmodtagere og selvstændige.
@@ -86,12 +86,14 @@ export interface SygedagpengeUge {
 export function beregnSygedagpengeUge(
   maanedsloen: number,
   timerPrUge: number,
-  ansaettelse: Ansaettelse = "loenmodtager"
+  ansaettelse: Ansaettelse = "loenmodtager",
+  aar = 2026
 ): SygedagpengeUge | null {
   if (!(maanedsloen > 0) || !(timerPrUge > 0) || !Number.isFinite(maanedsloen)) return null;
-  const s = SYGEDAGPENGE_2026;
+  const satser = satserFor(aar);
+  const s = { ...SYGEDAGPENGE_2026, ...satser.sygedagpenge };
   const timeloen = maanedsloen / (timerPrUge * UGER_PR_MAANED);
-  const timeloenEfterAm = timeloen * (1 - SATSER_2026.amBidrag);
+  const timeloenEfterAm = timeloen * (1 - satser.skat.amBidrag);
   if (ansaettelse === "selvstaendig") {
     const beregnetUgeSats = maanedsloen / UGER_PR_MAANED;
     const loft = s.maxUgeSats;

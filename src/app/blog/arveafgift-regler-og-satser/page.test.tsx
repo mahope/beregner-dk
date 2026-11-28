@@ -27,6 +27,27 @@ vi.mock("@/lib/satser-2026", async (importOriginal) => {
   };
 });
 
+// `arveafgift.ts` reads the 2026 rates through `satserFor`, so the holder is wired in there too.
+vi.mock("@/lib/satser", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/satser")>();
+  return {
+    ...original,
+    satserFor: (aar: number) => {
+      const data = original.satserFor(aar);
+      if (aar !== 2026) return data;
+      return {
+        ...data,
+        skat: {
+          ...data.skat,
+          get arveBundfradrag() {
+            return sats.arveBundfradrag;
+          },
+        },
+      };
+    },
+  };
+});
+
 vi.mock("@/components/StructuredData", () => ({ FAQSchema: () => null, ArticleSchema: () => null }));
 vi.mock("@/lib/get-locale", () => ({
   getLocale: vi.fn(),

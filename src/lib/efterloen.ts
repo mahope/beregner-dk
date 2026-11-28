@@ -18,7 +18,7 @@
  * værktøjet skal så bede om a-kassen.
  */
 
-import { DAGPENGE_2026 } from "./satser-2026";
+import { satserFor } from "./satser";
 
 /**
  * Efterlønnens sats er en procentdel af **max dagpenge**, så den følger
@@ -36,21 +36,27 @@ export const EFTERLOEN_SATS_PROCENT = {
   medUdskydelse: 1,
 } as const;
 
+/**
+ * Månedens maksimale efterløn i kroner for `aar`, fuldtids- og deltidsforsikret.
+ * Efterlønnen er en procentdel af årets max dagpenge (`satserFor(aar).dagpenge`).
+ */
+export function efterloenMaxSatserFor(aar: number) {
+  const dagpenge = satserFor(aar).dagpenge;
+  const udregn = (dagpengesats: number) => ({
+    udenUdskydelse: Math.round(dagpengesats * EFTERLOEN_SATS_PROCENT.udenUdskydelse),
+    medUdskydelse: Math.round(dagpengesats * EFTERLOEN_SATS_PROCENT.medUdskydelse),
+  });
+  return { fuldtid: udregn(dagpenge.fuldtid), deltid: udregn(dagpenge.deltid) };
+}
+
 /** Månedens maksimale efterløn i kroner, fuldtidsforsikret, i 2026. */
-export const EFTERLOEN_MAX_SATS = {
-  udenUdskydelse: Math.round(
-    DAGPENGE_2026.fuldtid * EFTERLOEN_SATS_PROCENT.udenUdskydelse,
-  ),
-  medUdskydelse: Math.round(
-    DAGPENGE_2026.fuldtid * EFTERLOEN_SATS_PROCENT.medUdskydelse,
-  ),
-} as const;
+export const EFTERLOEN_MAX_SATS = efterloenMaxSatserFor(2026).fuldtid;
 
 /**
  * Månedens maksimale efterløn i kroner, deltidsforsikret, i 2026.
  *
  * Efterlønnen er en procentdel af *egen* max dagpenge, så deltidsgrunden er
- * `DAGPENGE_2026.deltid` (Beskæftigelsesministeriets «Satser for 2026»:
+ * `satserFor(2026).dagpenge.deltid` (Beskæftigelsesministeriets «Satser for 2026»:
  * 22.041 kr. fuldtid, 14.694 kr. deltid — netop 2/3), ikke fuldtidssatsen
  * ganget med et tilnærmet tal.
  *
@@ -60,14 +66,7 @@ export const EFTERLOEN_MAX_SATS = {
  * den samme forholdelse i ét modul er kvalitetsregel 11 — præmieportionen
  * lige ovenfor (15.870 → 10.580 kr.) er allerede præcis 2/3.
  */
-export const EFTERLOEN_MAX_SATS_DELTID = {
-  udenUdskydelse: Math.round(
-    DAGPENGE_2026.deltid * EFTERLOEN_SATS_PROCENT.udenUdskydelse,
-  ),
-  medUdskydelse: Math.round(
-    DAGPENGE_2026.deltid * EFTERLOEN_SATS_PROCENT.medUdskydelse,
-  ),
-} as const;
+export const EFTERLOEN_MAX_SATS_DELTID = efterloenMaxSatserFor(2026).deltid;
 
 /** Én række i borger.dk's skema, med hele fødselsår for opslag på fødselsår. */
 export interface EfterloenAldersRække {
@@ -144,22 +143,27 @@ export const EFTERLOEN_ALDER_2026: readonly EfterloenAldersRække[] = [
 export const SKATTEFRI_PRAEMIE_KILDE =
   "https://www.borger.dk/pension-og-efterloen/Efterloen-fleksydelse-delpension/efterloen/skattefri-praemie";
 
-export const SKATTEFRI_PRAEMIE_2026 = {
+/** Skattefri præmie for `aar`: portionsbeløbet følger årets satsfil, reglerne er de samme. */
+export function skattefriPraemieFor(aar: number) {
+  return {
   kilde: SKATTEFRI_PRAEMIE_KILDE,
-  verifiedAt: "2026-09-26",
+  verifiedAt: aar === 2026 ? "2026-09-26" : satserFor(aar).dagpenge.verifiedAt,
   /** Én portion kræver som udgangspunkt 481 arbejdstimer (37 timer i 3 måneder). */
   timerPerPortion: 481,
   /** Der kan højst optjenes 12 portioner. */
   maxPortioner: 12,
   /** Portionsbeløbet i 2026, som fuldtids- og deltidsforsikret. */
-  portion: DAGPENGE_2026.efterloenPraemiePortion,
+  portion: satserFor(aar).dagpenge.efterloenPraemiePortion,
   /**
    * For at optjene præmie *mens* man er på efterløn skal man have ventet 2 år
    * med at gå på efterløn og arbejdet disse timer i ventetiden.
    */
   udskydelseAar: 2,
   udskydelseTimer: { full: 3120, part: 2496 },
-} as const;
+  };
+}
+
+export const SKATTEFRI_PRAEMIE_2026 = skattefriPraemieFor(2026);
 
 /** 12 portioner a 481 timer = 5.772 timer, som er loftet borger.dk oplyser. */
 export const MAX_TIMER_TIL_PRAEMIE =
@@ -216,7 +220,7 @@ export function efterloenAlder(fodselsaar: number): EfterloenAlder {
  */
 export function praemiePortioner(
   timer: number,
-  harVentetMedAtGaaPaaEfterloen: boolean
+  harVentetMedAtGaaPaaEfterloen: boolean,
 ): number {
   if (!harVentetMedAtGaaPaaEfterloen) return 0;
   if (timer < SKATTEFRI_PRAEMIE_2026.timerPerPortion) return 0;

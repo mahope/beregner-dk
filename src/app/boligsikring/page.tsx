@@ -7,7 +7,12 @@ import RelatedCalculators from "@/components/RelatedCalculators";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { formatBelob } from "@/lib/format";
-import { BOLIGSIKRING_2026, BOLIGSIKRING_KILDER } from "@/lib/boligsikring";
+import { boligsikringSatserFor, BOLIGSIKRING_KILDER } from "@/lib/boligsikring";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { valgbareAar } from "@/lib/satser";
+
+/** Boligsikring rates for the displayed year. */
+const BS = boligsikringSatserFor(AKTIVT_AAR);
 
 const kr = (vaerdi: number) => `${formatBelob(vaerdi, "da")} kr.`;
 
@@ -44,7 +49,7 @@ export default async function BoligsikringPage() {
           </header>
 
           <section className="mb-12">
-            <BoligsikringBeregner />
+            <BoligsikringBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
           </section>
 
           <section className="mb-12">
@@ -60,52 +65,52 @@ export default async function BoligsikringPage() {
               </p>
               <p>
                 Der er tre satser du skal kende, når du skal regne på det: huslejeandelen på{" "}
-                {formatBelob(BOLIGSIKRING_2026.huslejeandelPct * 100, "da")} pct. af huslejen,
-                indkomstandelen på {formatBelob(BOLIGSIKRING_2026.indkomstandelPct * 100, "da")} pct. af
+                {formatBelob(BS.huslejeandelPct * 100, "da")} pct. af huslejen,
+                indkomstandelen på {formatBelob(BS.indkomstandelPct * 100, "da")} pct. af
                 husstandsindkomsten over indkomstgrænsen, og indkomstgrænsen selv på{" "}
-                <strong>{kr(BOLIGSIKRING_2026.indkomstGraense)}</strong> i 2026.
+                <strong>{kr(BS.indkomstGraense)}</strong> i {AKTIVT_AAR}.
               </p>
             </div>
             <table className="w-full border-collapse mt-4 text-sm">
               <thead>
                 <tr className="bg-gray-100">
                   <th className="border p-3 text-left">Sats</th>
-                  <th className="border p-3 text-left">Beløb i 2026</th>
+                  <th className="border p-3 text-left">Beløb i {AKTIVT_AAR}</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td className="border p-3">Indkomstgrænse (§ 22, stk. 1)</td>
-                  <td className="border p-3">{kr(BOLIGSIKRING_2026.indkomstGraense)}</td>
+                  <td className="border p-3">{kr(BS.indkomstGraense)}</td>
                 </tr>
                 <tr>
                   <td className="border p-3">Forøgelse for 2. til 4. barn (§ 22, stk. 1)</td>
-                  <td className="border p-3">{kr(BOLIGSIKRING_2026.indkomstGraensePrBarn)}</td>
+                  <td className="border p-3">{kr(BS.indkomstGraensePrBarn)}</td>
                 </tr>
                 <tr>
                   <td className="border p-3">Mindste egenbetaling (§ 22, stk. 2)</td>
-                  <td className="border p-3">{kr(BOLIGSIKRING_2026.mindstEgenbetaling)}</td>
+                  <td className="border p-3">{kr(BS.mindstEgenbetaling)}</td>
                 </tr>
                 <tr>
                   <td className="border p-3">Maksimal årlig boligsikring (§ 23, stk. 1)</td>
-                  <td className="border p-3">{kr(BOLIGSIKRING_2026.maksBoligsikring)}</td>
+                  <td className="border p-3">{kr(BS.maksBoligsikring)}</td>
                 </tr>
                 <tr>
                   <td className="border p-3">Maksimal husleje (§ 14, stk. 1)</td>
-                  <td className="border p-3">{kr(BOLIGSIKRING_2026.maksHusleje)}</td>
+                  <td className="border p-3">{kr(BS.maksHusleje)}</td>
                 </tr>
                 <tr>
                   <td className="border p-3">Formuegrænse for 10 pct. (§ 8 a)</td>
-                  <td className="border p-3">{kr(BOLIGSIKRING_2026.formueGraenseLav)}</td>
+                  <td className="border p-3">{kr(BS.formueGraenseLav)}</td>
                 </tr>
                 <tr>
                   <td className="border p-3">Formuegrænse for 20 pct. (§ 8 a)</td>
-                  <td className="border p-3">{kr(BOLIGSIKRING_2026.formueGraenseHoej)}</td>
+                  <td className="border p-3">{kr(BS.formueGraenseHoej)}</td>
                 </tr>
               </tbody>
             </table>
             <p className="text-sm text-gray-600 mt-2">
-              Beløbene er de satser, der gælder fra 1. januar 2026. De reguleres én gang årligt.
+              Beløbene er de satser, der gælder fra 1. januar {AKTIVT_AAR}. De reguleres én gang årligt.
             </p>
           </section>
 
@@ -115,40 +120,40 @@ export default async function BoligsikringPage() {
             </h2>
             <div className="prose max-w-none text-gray-700 space-y-3">
               <p>
-                <strong>Huslejeandelen:</strong> {formatBelob(BOLIGSIKRING_2026.huslejeandelPct * 100, "da")} pct. af
+                <strong>Huslejeandelen:</strong> {formatBelob(BS.huslejeandelPct * 100, "da")} pct. af
                 huslejen, du betaler. Varme- og antennebidrag tæller ikke med, men huslejen forhøjes
                 med faste beløb pr. kvadratmeter, hvis du selv betaler for vand, har vedligeholdelsespligt,
                 eller hvis boligen opvarmes fra et kollektivt anlæg eller udelukkende med el eller gas.
               </p>
               <p>
                 <strong>Arealgrænsen:</strong> de første{" "}
-                {formatBelob(BOLIGSIKRING_2026.arealFoerstePerson, "da")} m² i husstanden medtælles, og{" "}
-                {formatBelob(BOLIGSIKRING_2026.arealEkstraPerson, "da")} pr. ekstra person. Bor to
+                {formatBelob(BS.arealFoerstePerson, "da")} m² i husstanden medtælles, og{" "}
+                {formatBelob(BS.arealEkstraPerson, "da")} pr. ekstra person. Bor to
                 personer på 100 m², medgår derfor kun 85 af 100 kvadratmeter i beregningen.
               </p>
               <p>
                 <strong>Indkomstandelen:</strong>{" "}
-                {formatBelob(BOLIGSIKRING_2026.indkomstandelPct * 100, "da")} pct. af husstandsindkomsten
+                {formatBelob(BS.indkomstandelPct * 100, "da")} pct. af husstandsindkomsten
                 over indkomstgrænsen. Alle voksne i husstandens indtægter medregnes — børns gør ikke.
-                Indkomstgrænsen forhøjes med {kr(BOLIGSIKRING_2026.indkomstGraensePrBarn)} for hvert barn fra
+                Indkomstgrænsen forhøjes med {kr(BS.indkomstGraensePrBarn)} for hvert barn fra
                 det 2. til det 4.
               </p>
               <p>
                 <strong>Egenbetaling:</strong> du skal altid selv betale mindst{" "}
-                {kr(BOLIGSIKRING_2026.mindstEgenbetaling)} af boligudgiften om året. Boligsikringen kan
+                {kr(BS.mindstEgenbetaling)} af boligudgiften om året. Boligsikringen kan
                 aldrig være større end den del af huslejen, der ligger over det beløb.
               </p>
               <p>
                 <strong>Loftet uden børn:</strong> er der ikke børn under 18 år i husstanden, kan
                 boligsikringen uanset indkomst ikke være højere end{" "}
-                {formatBelob(BOLIGSIKRING_2026.loftUdenBoernPct * 100, "da")} pct. af huslejen. Undtaget
+                {formatBelob(BS.loftUdenBoernPct * 100, "da")} pct. af huslejen. Undtaget
                 er førtidspensionister og stærkt bevægelseshæmmede i en egnet bolig, og husstande med
                 døgnhjælp.
               </p>
               <p>
-                <strong>Maksimum:</strong> højst {kr(BOLIGSIKRING_2026.maksBoligsikring)} om året, der
+                <strong>Maksimum:</strong> højst {kr(BS.maksBoligsikring)} om året, der
                 forhøjes med 25 pct., hvis der er fire børn eller flere. Boligsikringen udbetales, når
-                den når mindst {kr(BOLIGSIKRING_2026.minimumsBeloeb)} om året.
+                den når mindst {kr(BS.minimumsBeloeb)} om året.
               </p>
             </div>
           </section>

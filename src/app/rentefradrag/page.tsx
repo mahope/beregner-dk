@@ -10,21 +10,25 @@ import {
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import { generatePageMetadata } from "@/lib/page-helpers";
-import { RENTEFRADRAG_2026 } from "@/lib/satser-2026";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { satserFor, valgbareAar } from "@/lib/satser";
 import { beregnRentefradrag } from "@/lib/rentefradrag";
 
-const HOEJ_SATS_PCT = (RENTEFRADRAG_2026.highRate * 100).toLocaleString("da-DK");
-const LAV_SATS_PCT = (RENTEFRADRAG_2026.lowRate * 100).toLocaleString("da-DK");
+/** Interest deduction rates for the displayed year. */
+const RENTEFRADRAG_VIST = satserFor(AKTIVT_AAR).rentefradrag;
+
+const HOEJ_SATS_PCT = (RENTEFRADRAG_VIST.highRate * 100).toLocaleString("da-DK");
+const LAV_SATS_PCT = (RENTEFRADRAG_VIST.lowRate * 100).toLocaleString("da-DK");
 
 /** Beløbet der bruges i "loft"-afsnittet — over grænsen, så begge satser ses. */
 const LOFT_EKSEMPEL_BELOEB = 80_000;
 
 const formatSats = (sats: number) => `${sats.toFixed(1).replace(".", ",")} %`;
 
-const loftEksempel = beregnRentefradrag(LOFT_EKSEMPEL_BELOEB, "single");
-const loftEksempelPar = beregnRentefradrag(LOFT_EKSEMPEL_BELOEB, "couple");
-const hoejAndelEksempel = loftEksempel.hoejAndel * RENTEFRADRAG_2026.highRate;
-const lavAndelEksempel = loftEksempel.lavAndel * RENTEFRADRAG_2026.lowRate;
+const loftEksempel = beregnRentefradrag(LOFT_EKSEMPEL_BELOEB, "single", AKTIVT_AAR);
+const loftEksempelPar = beregnRentefradrag(LOFT_EKSEMPEL_BELOEB, "couple", AKTIVT_AAR);
+const hoejAndelEksempel = loftEksempel.hoejAndel * RENTEFRADRAG_VIST.highRate;
+const lavAndelEksempel = loftEksempel.lavAndel * RENTEFRADRAG_VIST.lowRate;
 
 /**
  * Ujævn fordeling: 95.000 kr. hos den ene, 5.000 kr. hos den anden.
@@ -32,10 +36,10 @@ const lavAndelEksempel = loftEksempel.lavAndel * RENTEFRADRAG_2026.lowRate;
  */
 const ULIJ_HAEJ = 95_000;
 const ULIJ_LAV = 5_000;
-const uligBesparelseSamlet = beregnRentefradrag(ULIJ_HAEJ + ULIJ_LAV, "couple").besparelse;
+const uligBesparelseSamlet = beregnRentefradrag(ULIJ_HAEJ + ULIJ_LAV, "couple", AKTIVT_AAR).besparelse;
 const uligBesparelseFordelt =
-  beregnRentefradrag(ULIJ_HAEJ, "single").besparelse +
-  beregnRentefradrag(ULIJ_LAV, "single").besparelse;
+  beregnRentefradrag(ULIJ_HAEJ, "single", AKTIVT_AAR).besparelse +
+  beregnRentefradrag(ULIJ_LAV, "single", AKTIVT_AAR).besparelse;
 
 import Link from "next/link";
 
@@ -72,7 +76,7 @@ export default async function RentefradragPage() {
           </header>
 
           <section className="mb-12">
-            <RentefradragBeregner />
+            <RentefradragBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
           </section>
 
           {locale === "da" && (
@@ -87,7 +91,7 @@ export default async function RentefradragPage() {
                 Det betyder, at staten reelt betaler en del af dine <strong>renteudgifter</strong>.
               </p>
 
-              <h3 className="text-xl font-semibold mt-6 mb-3">Fradragssatser 2026</h3>
+              <h3 className="text-xl font-semibold mt-6 mb-3">Fradragssatser {AKTIVT_AAR}</h3>
               <table className="w-full border-collapse mt-4">
                 <thead>
                   <tr className="bg-gray-100">
@@ -98,8 +102,8 @@ export default async function RentefradragPage() {
                 <tbody>
                   <tr>
                     <td className="border p-3">
-                      De første {RENTEFRADRAG_2026.highRateLimitSingle.toLocaleString("da-DK")} kr. (enlig) /{" "}
-                      {RENTEFRADRAG_2026.highRateLimitCouple.toLocaleString("da-DK")} kr. (par)
+                      De første {RENTEFRADRAG_VIST.highRateLimitSingle.toLocaleString("da-DK")} kr. (enlig) /{" "}
+                      {RENTEFRADRAG_VIST.highRateLimitCouple.toLocaleString("da-DK")} kr. (par)
                     </td>
                     <td className="border p-3">{HOEJ_SATS_PCT} %</td>
                   </tr>
@@ -112,8 +116,8 @@ export default async function RentefradragPage() {
               <p className="text-sm text-gray-700 mt-2">
                 Fradragsværdien består af to dele. Renterne trækkes fra i din skattepligtige
                 indkomst, så du sparer <strong>kommune- og kirkeskat</strong>, og de første{" "}
-                {RENTEFRADRAG_2026.highRateLimitSingle.toLocaleString("da-DK")} kr. giver
-                desuden et nedslag på {(RENTEFRADRAG_2026.compensationPct * 100).toLocaleString("da-DK")} %.
+                {RENTEFRADRAG_VIST.highRateLimitSingle.toLocaleString("da-DK")} kr. giver
+                desuden et nedslag på {(RENTEFRADRAG_VIST.compensationPct * 100).toLocaleString("da-DK")} %.
                 Satserne her er gennemsnit, så din egen værdi er lidt højere i en kommune med
                 høj skat og lidt lavere i en kommune med lav skat. Topskat på din øvrige
                 indkomst hæver ikke værdien. Er der både renteudgifter og renteindtægter,
@@ -122,7 +126,7 @@ export default async function RentefradragPage() {
               <p className="text-sm text-gray-500 mt-2">
                 * Kilde:{" "}
                 <a
-                  href={RENTEFRADRAG_2026.officialRules}
+                  href={RENTEFRADRAG_VIST.officialRules}
                   className="underline hover:text-gray-700"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -131,16 +135,16 @@ export default async function RentefradragPage() {
                 </a>{" "}
                 (hvilke renter der kan fradrages, og at banken indberetter dem automatisk) og{" "}
                 <a
-                  href={RENTEFRADRAG_2026.ratesReference}
+                  href={RENTEFRADRAG_VIST.ratesReference}
                   className="underline hover:text-gray-700"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   Skatteministeriet, personskatteloven § 11
                 </a>{" "}
-                for kompensationen på 8 % og beløbsgrænsen på {RENTEFRADRAG_2026.highRateLimitSingle.toLocaleString("da-DK")} kr. /{" "}
-                {RENTEFRADRAG_2026.highRateLimitCouple.toLocaleString("da-DK")} kr. Verificeret{" "}
-                {RENTEFRADRAG_2026.sourcesVerifiedAt}.
+                for kompensationen på 8 % og beløbsgrænsen på {RENTEFRADRAG_VIST.highRateLimitSingle.toLocaleString("da-DK")} kr. /{" "}
+                {RENTEFRADRAG_VIST.highRateLimitCouple.toLocaleString("da-DK")} kr. Verificeret{" "}
+                {RENTEFRADRAG_VIST.sourcesVerifiedAt}.
               </p>
 
               <h3 className="text-xl font-semibold mt-6 mb-3">
@@ -148,7 +152,7 @@ export default async function RentefradragPage() {
               </h3>
               <p>
                 Nej — og det er det svar, de fleste søger efter, fordi tallet{" "}
-                {RENTEFRADRAG_2026.highRateLimitSingle.toLocaleString("da-DK")} kr. ofte
+                {RENTEFRADRAG_VIST.highRateLimitSingle.toLocaleString("da-DK")} kr. ofte
                 forveksles med en grænse for, hvor meget du overhovedet kan trække fra.
                 <strong> Der er intet loft på selve renteudgifterne</strong>: du kan
                 indberette og trække fra alle de renter, du betaler. Det, der er begrænset,
@@ -162,12 +166,12 @@ export default async function RentefradragPage() {
               </p>
               <ul className="list-disc pl-6 space-y-1 mt-2">
                 <li>
-                  {RENTEFRADRAG_2026.highRateLimitSingle.toLocaleString("da-DK")} kr. ×{" "}
+                  {RENTEFRADRAG_VIST.highRateLimitSingle.toLocaleString("da-DK")} kr. ×{" "}
                   {HOEJ_SATS_PCT} % ={" "}
                   {hoejAndelEksempel.toLocaleString("da-DK")} kr.
                 </li>
                 <li>
-                  {(LOFT_EKSEMPEL_BELOEB - RENTEFRADRAG_2026.highRateLimitSingle).toLocaleString("da-DK")} kr. ×{" "}
+                  {(LOFT_EKSEMPEL_BELOEB - RENTEFRADRAG_VIST.highRateLimitSingle).toLocaleString("da-DK")} kr. ×{" "}
                   {LAV_SATS_PCT} % = {lavAndelEksempel.toLocaleString("da-DK")} kr.
                 </li>
                 <li>
@@ -180,8 +184,8 @@ export default async function RentefradragPage() {
               <p className="text-sm text-gray-700 mt-3">
                 Den effektive sats er altså <strong>lavere end {HOEJ_SATS_PCT} %</strong>{" "}
                 for alle, der kommer over grænsen. Grænsen er de{" "}
-                {RENTEFRADRAG_2026.highRateLimitSingle.toLocaleString("da-DK")} kr. hos en
-                enlig og {RENTEFRADRAG_2026.highRateLimitCouple.toLocaleString("da-DK")} kr. hos
+                {RENTEFRADRAG_VIST.highRateLimitSingle.toLocaleString("da-DK")} kr. hos en
+                enlig og {RENTEFRADRAG_VIST.highRateLimitCouple.toLocaleString("da-DK")} kr. hos
                 et par, så det er den du skal holde øje med — ikke et loft.
               </p>
               <h3 className="text-xl font-semibold mt-6 mb-3">
@@ -210,7 +214,7 @@ export default async function RentefradragPage() {
               <p className="text-sm text-gray-500 mt-3">
                 * Kilde:{" "}
                 <a
-                  href={RENTEFRADRAG_2026.ratesReference}
+                  href={RENTEFRADRAG_VIST.ratesReference}
                   className="underline hover:text-gray-700"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -234,13 +238,13 @@ export default async function RentefradragPage() {
                   De første {loftEksempel.hoejAndel.toLocaleString("da-DK")} kr. giver
                   fradrag: {loftEksempel.hoejAndel.toLocaleString("da-DK")} ×{" "}
                   {HOEJ_SATS_PCT} % ={" "}
-                  {(loftEksempel.hoejAndel * RENTEFRADRAG_2026.highRate).toLocaleString("da-DK")} kr.
+                  {(loftEksempel.hoejAndel * RENTEFRADRAG_VIST.highRate).toLocaleString("da-DK")} kr.
                 </li>
                 <li>
                   De næste {loftEksempel.lavAndel.toLocaleString("da-DK")} kr. giver
                   fradrag: {loftEksempel.lavAndel.toLocaleString("da-DK")} ×{" "}
                   {LAV_SATS_PCT} % ={" "}
-                  {(loftEksempel.lavAndel * RENTEFRADRAG_2026.lowRate).toLocaleString("da-DK")} kr.
+                  {(loftEksempel.lavAndel * RENTEFRADRAG_VIST.lowRate).toLocaleString("da-DK")} kr.
                 </li>
                 <li>
                   <strong>
@@ -251,7 +255,7 @@ export default async function RentefradragPage() {
                   Er I gift eller samlevende med fælles økonomi, er grænsen{" "}
                   {loftEksempelPar.graense.toLocaleString("da-DK")} kr., så hele beløbet ville
                   give {LOFT_EKSEMPEL_BELOEB.toLocaleString("da-DK")} × {HOEJ_SATS_PCT} % ={" "}
-                  {(LOFT_EKSEMPEL_BELOEB * RENTEFRADRAG_2026.highRate).toLocaleString("da-DK")} kr.
+                  {(LOFT_EKSEMPEL_BELOEB * RENTEFRADRAG_VIST.highRate).toLocaleString("da-DK")} kr.
                 </li>
               </ul>
               <p className="text-sm text-gray-700 mt-3">

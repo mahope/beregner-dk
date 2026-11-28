@@ -9,6 +9,8 @@ import {
   FAQSchema,
 } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { valgbareAar } from "@/lib/satser";
 import {
   EFTERLOEN_ALDER_2026,
   EFTERLOEN_ALDER_KILDE,
@@ -48,7 +50,7 @@ export default async function EfterloenPage() {
           </header>
 
           <section className="mb-12">
-            <EfterloensBeregner />
+            <EfterloensBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
           </section>
 
           {locale === "da" && (

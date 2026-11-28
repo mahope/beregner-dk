@@ -130,16 +130,22 @@ describe("rentefradrag: er der et loft?", () => {
    */
   test("eksemplet følger satserne, når kilden muteres", async () => {
     vi.resetModules();
-    vi.doMock("@/lib/satser-2026", async (importOriginal) => {
-      const original = await importOriginal<typeof import("@/lib/satser-2026")>();
+    vi.doMock("@/lib/satser", async (importOriginal) => {
+      const original = await importOriginal<typeof import("@/lib/satser")>();
       return {
         ...original,
-        RENTEFRADRAG_2026: {
-          ...original.RENTEFRADRAG_2026,
-          highRate: 0.25,
-          lowRate: 0.15,
-          highRateLimitSingle: 40_000,
-          highRateLimitCouple: 80_000,
+        satserFor: (aar: number) => {
+          const satser = original.satserFor(aar);
+          return {
+            ...satser,
+            rentefradrag: {
+              ...satser.rentefradrag,
+              highRate: 0.25,
+              lowRate: 0.15,
+              highRateLimitSingle: 40_000,
+              highRateLimitCouple: 80_000,
+            },
+          };
         },
       };
     });
@@ -165,7 +171,7 @@ describe("rentefradrag: er der et loft?", () => {
     expect(liste).not.toContain("16.800");
     expect(liste).not.toContain("24.480");
     expect(liste).not.toContain("26.880");
-    vi.doUnmock("@/lib/satser-2026");
+    vi.doUnmock("@/lib/satser");
     vi.resetModules();
   });
 

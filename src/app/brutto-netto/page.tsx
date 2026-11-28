@@ -10,6 +10,7 @@ import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import Sidebar from "@/components/Sidebar";
+import { ForeloebigSats } from "@/components/ui";
 
 const procent = (n: number, dec = 2) => n.toLocaleString("da-DK", { maximumFractionDigits: dec });
 /** Satser og kommuner for det viste år. */
@@ -59,6 +60,7 @@ export default async function BruttoNettoPage() {
           </p>
 
           <h2>Hvad trækkes fra din løn i {AKTIVT_AAR}?</h2>
+          <ForeloebigSats aar={AKTIVT_AAR} felter={["skat.mellemskatGraense"]} />
           <ul>
             <li><strong>AM-bidrag ({procent(SATSER_VIST.amBidrag * 100)} %):</strong> Trækkes af bruttolønnen før skat</li>
             <li><strong>Bundskat ({procent(SATSER_VIST.bundskat * 100)} %):</strong> Af indkomsten efter AM-bidrag minus personfradraget</li>
