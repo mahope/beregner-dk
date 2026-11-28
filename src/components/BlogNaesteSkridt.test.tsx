@@ -35,7 +35,7 @@ import PensionGuidePage from "@/app/blog/pension-hvor-meget-skal-du-spare-op/pag
  * der fanger den slags fremover.
  */
 const artikler = [
-  { navn: "barsel", href: "/barselsdagpenge", handling: "Beregn din barselsdagpenge", side: BarselGuidePage },
+  { navn: "barsel", href: "/barselsdagpenge", handling: "Beregn dine barselsdagpenge", side: BarselGuidePage },
   { navn: "boernepenge", href: "/boernepenge", handling: "Beregn børnepengen", side: Boernepenge2026Page },
   { navn: "fradrag", href: "/rentefradrag", handling: "Beregn dit rentefradrag", side: FradragGuidePage },
   { navn: "su", href: "/su", handling: "Beregn din SU", side: SU2026GuidePage },
@@ -60,7 +60,7 @@ const naesteBaelge = [
   { navn: "tidszone", href: "/tidszone", handling: "Se klokken i din by", side: TidszoneGuidePage },
   { navn: "30-procent", href: "/husleje", handling: "Se hvor meget du har til husleje", side: ProcentReglenGuidePage },
   { navn: "bmi-boern", href: "/bmi", handling: "Beregn dit barns BMI", side: BmiBorneGuidePage },
-  { navn: "feriepenge", href: "/dato", handling: "Tæll dagene til din ferie", side: FeriepengeGuidePage },
+  { navn: "feriepenge", href: "/dato", handling: "Tæl dagene til din ferie", side: FeriepengeGuidePage },
   { navn: "pension", href: "/pension", handling: "Beregn din pension", side: PensionGuidePage },
 ] as const;
 

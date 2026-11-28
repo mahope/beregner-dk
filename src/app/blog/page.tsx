@@ -8,11 +8,14 @@ import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
   const baseUrl = dc.baseUrl;
+  const title = dc.locale === "da" ? "Guider til skat, SU, barsel og økonomi" : "Blog - Guides og tips";
+  const description = dc.locale === "da"
+    ? "Læs, hvordan du finder dit SU-fribeløb, beregner dit rentefradrag og planlægger barsel. Guider med satser og regneeksempler."
+    : "Læs vores guides om økonomi, beregninger og privatøkonomi. Lær hvordan du beregner moms, finder den rigtige husleje, og meget mere.";
 
   return {
-      title: { absolute: "Blog - Guides og tips" },
-    description:
-      "Læs vores guides om økonomi, beregninger og privatøkonomi. Lær hvordan du beregner moms, finder den rigtige husleje, og meget mere.",
+    title: dc.locale === "da" ? title : { absolute: title },
+    description,
     keywords: [
       "økonomi guide",
       "privatøkonomi tips",
@@ -23,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
     ],
     openGraph: {
       images: OG_IMAGE,
-    title: "Blog - Guides og tips",
-      description: "Guides og tips om økonomi og beregninger.",
+      title,
+      description: dc.locale === "da" ? description : "Guides og tips om økonomi og beregninger.",
       url: `${baseUrl}/blog`,
       type: "website",
       siteName: dc.siteName,

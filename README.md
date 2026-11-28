@@ -99,6 +99,15 @@ direkte svar øverst (kun minberegner.dk; beraknare.se er urørt):
 - `/dato`: titel dækker "dage mellem to datoer"; sæsonlinket til 1. december står i brødteksten.
 - `/ugenummer`: titel "Hvilken uge er vi i?" og dagens ugenummer øverst (regnet pr. kald).
 - `/boligstoette` ("uden login") og `/promille` ("promille beregner"): kun titel/beskrivelse.
-- `/dage-til/1-advent`: titel med år, ugedag og dato (`buildDageTilMetadata`).
+- `/dage-til/1-advent`: fik oprindeligt en titel med år, ugedag og dato. Se CTR-opdateringen nedenfor.
 
 Tests: `src/lib/gsc-titler.test.ts`, `src/app/ugenummer/page.test.tsx`, `src/app/tidszone/page.test.tsx`.
+
+## Danske CTR-titler (28/11-2026)
+
+20 prioriterede beregnersider har nye sidetitler og metabeskrivelser. Titlerne
+på `/dage-til/*` ligger fast, mens nedtællingen opdateres på siden. Satsåret i
+beregnermetadata styres via `AKTIVT_AAR` i `src/lib/aktivt-aar.ts`. Skift først
+året, når beregnerne har satserne for det nye år.
+
+[Se titelændringer og måleplan for Search Console](docs/audit-2026-11/ctr-titler.md).

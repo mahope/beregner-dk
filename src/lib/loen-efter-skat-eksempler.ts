@@ -34,6 +34,7 @@
  * det er samme forskel som på `/dagpenge`, og de to tal skal ikke byttes om.
  */
 
+import { AKTIVT_AAR } from "./aktivt-aar";
 import { formatBelob, getCurrencySuffix } from "./format";
 import { KOMMUNER } from "./kommuner";
 import { SATSER_2026 } from "./satser-2026";
@@ -117,7 +118,7 @@ export const KOMMUNESKAT_HOEJESTE =
 /** Beskrivelsen til Open Graph, der læser de samme tal som `description`. */
 export function loenEfterSkatOgBeskrivelse(): string {
   return (
-    `Se hvad du får udbetalt efter skat. Gratis lønberegner med 2026 satser: ` +
+    `Se hvad du får udbetalt efter skat. Gratis lønberegner med ${AKTIVT_AAR} satser: ` +
     `AM-bidrag ${AM_BIDRAG}, personfradrag ${kr(PERSONFRADRAG_2026)} ` +
     `mellemskat fra ${krI(MELLEMSKAT_GRAENSE)} og topskat fra ` +
     `${kr(TOPSKAT_GRAENSE)}`

@@ -24,6 +24,7 @@
  * `IMPLEMENTATION_PLAN.md`.
  */
 
+import { AKTIVT_AAR } from "./aktivt-aar";
 import { DAGPENGE_2026, SATSER_2026 } from "./satser-2026";
 import { estimerNettoMaaned } from "./barsel/netto";
 import { formatNumber } from "./format";
@@ -179,7 +180,7 @@ export function dagpengeEfterSkatFaqSvar(): string {
   const dimittend = dagpengeEfterSkat(DAGPENGE_2026.dimittendFuldtidUdenForsorgerpligt);
   return (
     `Ja, dagpenge er skattepligtig indkomst. Regner man med ` +
-    `${KOMMUNESKAT_SNIT_PCT_DAGPENGE} % i kommunaleskat og 2026's øvrige satser, er ` +
+    `${KOMMUNESKAT_SNIT_PCT_DAGPENGE} % i kommunaleskat og ${AKTIVT_AAR}'s øvrige satser, er ` +
     `maxsatsen på ${dagpengeKroner(max.foerSkat)} før skat ca. ` +
     `${dagpengeKroner(max.efterSkat)} om måneden tilbage på kontoen. ` +
     `Dimittendsatsen på ${dagpengeKroner(dimittend.foerSkat)} før skat er ca. ` +

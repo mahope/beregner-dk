@@ -120,6 +120,15 @@ function getAnswerText(
   };
 }
 
+const metadataCopy = {
+  da: {
+    title: (question: string) =>
+      `${question.replace("Hvor mange dage er der til ", "Dage til ")} Nedtælling og uger`,
+    description: (headline: string, target: string) =>
+      `${headline.replace(" — ", ", ")}. ${target}. Se nedtællingen i dage og uger.`,
+  },
+};
+
 export async function buildDageTilMetadata(
   prefix: string,
   slug: string,
@@ -154,40 +163,16 @@ export async function buildDageTilMetadata(
   }
   languages["x-default"] = languages.da;
 
-  // The title carries the question and the answer, and *not* the site name:
-  // `| MinBeregner.dk` pushed all nine titles to 61-67 characters, so Google
-  // clipped away the tail — the part that carries no search intent. The site
-  // name is still sent as `og:site_name` and is still in every other page's
-  // title; these nine are the exception because their question alone is the
-  // whole lift. C81 locked this for the 160 `page-data` titles, and this is
-  // the same rule applied to the nine the gate could not see.
-  // 1. advent is the exception on .dk: GSC 22/10-19/11-2026 shows ~25.000
-  // impressions on "1 advent 2026", "første advent 2026" and "1. søndag i
-  // advent 2026" (pos. 7-11, almost no clicks). Those searchers want the date,
-  // so the title carries the year, the weekday and the date, which also
-  // matches the wording the searches use.
-  const { targetDate } = getDageTilAnswer(event, dageLocale, today);
-  const titleText =
-    dageLocale === "da" && event.id === "advent"
-      ? `1. advent ${formatTargetYear(targetDate)}: ${copy.da.weekday(
-          targetDate.getUTCDay()
-        )} ${formatTargetDate(targetDate, "da")} (${count(days, u.day, u.days)})`
-      : `${dageTilArm(event, dageLocale).copy.question} ${count(days, u.day, u.days)}`;
+  const question = dageTilArm(event, dageLocale).copy.question;
+  const titleText = dageLocale === "da"
+    ? metadataCopy.da.title(question)
+    : `${question} ${count(days, u.day, u.days)}`;
 
-  // The description used to open with the event's own question — the exact
-  // words the title already carries — so the first ~38 characters of the
-  // snippet repeated the blue link verbatim (C164's finding, on the pages its
-  // `page-data.ts` scan could not reach because these are built here).
-  // What is left of the snippet then held a restatement of the day count that
-  // the title also shows, and Google clipped the tail mid-word: all 28 were
-  // 179-195 characters. Starting at the answer gives every remaining character
-  // to the date, the weekday and the freshness — the three things the title
-  // does not say — and lands under Google's ~160-character cut.
   return {
     title: { absolute: titleText },
     description:
       dageLocale === "da"
-        ? `${headline}. ${target}. Tallet opdateres hver dag.`
+        ? metadataCopy.da.description(headline, target)
         : `${headline}. ${target}. ${equivalent} Gratis nedräkning som uppdateras varje dag.`,
     openGraph: {
       title: titleText,

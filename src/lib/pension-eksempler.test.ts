@@ -1,3 +1,4 @@
+import { AKTIVT_AAR } from "./aktivt-aar";
 import { describe, expect, test } from "vitest";
 
 import { FOLKEPENSION_2026 } from "@/lib/folkepension";
@@ -63,26 +64,14 @@ function belob(streng: string): string[] {
 }
 
 describe("pension-eksempler", () => {
-  test("metadata er byte-uændret fra den, siden havde 2/10", () => {
-    // Låst med `toBe` på de gamle strenge, så en ny sats ikke kan bytte om på
-    // en hel sætning uden at nogen læser den. Tallet i titlen er
-    // `FOLKEPENSION_2026.iAlt.enlig`, så den kan ikke vise sidste års sats.
-    expect(pensionOverskrifter()).toEqual({
-      metaTitle: "Pensionsberegner 2026: folkepension 16.273 kr/md",
-      ogTitle: "Pensionsberegner 2026: folkepension 16.273 kr/md",
-      description:
-        "Beregn din pension 2026. Folkepensionen er 16.273 kr/md for enlige og 12.011 kr/md for gifte før skat. Se hvad arbejdsmarkedspension og ATP ændrer, og hvor meget du skal opspare.",
-      metaDescription:
-        "Beregn din pension 2026. Folkepensionen er 16.273 kr/md for enlige og 12.011 kr/md for gifte før skat. Se hvad du skal opspare ved siden af.",
-      ogDescription:
-        "Beregn din pension 2026. Folkepensionen er 16.273 kr/md for enlige og 12.011 kr/md for gifte før skat.",
-    });
-    expect(data.title).toBe("Pensionsberegner 2026: folkepension 16.273 kr/md | MinBeregner.dk");
-    expect(data.metaDescription.length).toBeLessThanOrEqual(160);
-    expect(data.metaTitle.length).toBeLessThanOrEqual(60);
-    // Mutation: sæt folkepensionen i titlen tilbage til et håndskrevet tal, så
-    // titlen og modulet kan glide fra hinanden — prøven skal blive rød.
-    expect(data.metaTitle).toBe(`Pensionsberegner 2026: folkepension ${kr(FOLKEPENSION_2026.iAlt.enlig)} kr/md`);
+  test("metadata beskriver folkepension og opsparing for det aktive satsår", () => {
+    const meta = pensionOverskrifter();
+    expect(meta.metaTitle).toBe(`Pensionsberegner ${AKTIVT_AAR}: folkepension og opsparing`);
+    expect(data.title).toBe("Pensionsberegner");
+    expect(data.metaTitle).toBe(meta.metaTitle);
+    expect(data.metaDescription).toBe(meta.metaDescription);
+    expect(meta.metaDescription).toContain("hvad din egen opsparing giver pr. måned");
+    expect(meta.description).toContain(`${kr(FOLKEPENSION_2026.iAlt.enlig)} kr/md for enlige`);
   });
 
   test("alle elleve spørgsmål er de siden offentliggør, i rækkefølge", () => {

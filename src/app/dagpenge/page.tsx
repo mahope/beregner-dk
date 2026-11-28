@@ -1,3 +1,4 @@
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -56,18 +57,18 @@ export default async function DagpengePage() {
       {/* Info sektion */}
       {locale === "da" && (
       <section className="mt-12 prose prose-blue max-w-none dark:prose-invert">
-        <h2>Sådan fungerer dagpenge i 2026</h2>
+        <h2>Sådan fungerer dagpenge i {AKTIVT_AAR}</h2>
         <p>
           <strong>Dagpenge</strong> er en økonomisk sikkerhed for dig, der er medlem af en <strong>A-kasse</strong> og
           bliver ledig. Dagpengene giver dig mulighed for at fokusere på at finde et
           nyt job uden at bekymre dig for meget om <strong>økonomien</strong>.
         </p>
 
-        <h3>Dagpenge-satser 2026</h3>
+        <h3>Dagpenge-satser {AKTIVT_AAR}</h3>
         <p>
           Alle satser er pr. måned. <strong>Før skat</strong> er det beløb, din
           A-kasse udbetaler. <strong>Efter skat</strong> er et vejledende estimat — det
-          regner med {KOMMUNESKAT_SNIT_PCT_DAGPENGE} % i kommunaleskat og 2026&apos;s
+          regner med {KOMMUNESKAT_SNIT_PCT_DAGPENGE} % i kommunaleskat og {AKTIVT_AAR}&apos;s
           øvrige satser, men hverken med din egen kirkeskat eller din øvrige indkomst,
           så det endelige tal kommer fra dit skattekort. Dagpenge er skattepligtig
           indkomst uden AM-bidrag.
@@ -121,7 +122,7 @@ export default async function DagpengePage() {
         <h3>Hvad påvirker din dagpengesats?</h3>
         <ul>
           <li><strong>Din tidligere løn:</strong> Dagpenge = {formatNumber(DAGPENGE_2026.dagpengeProcent * 100, locale, { maximumFractionDigits: 0 })} % af løn efter {formatNumber(SATSER_2026.amBidrag * 100, locale, { maximumFractionDigits: 0 })} % AM-bidrag</li>
-          <li><strong>Maxsatsen:</strong> Uanset din løn kan du højst få {kr(DAGPENGE_2026.fuldtid)}/md i 2026</li>
+          <li><strong>Maxsatsen:</strong> Uanset din løn kan du højst få {kr(DAGPENGE_2026.fuldtid)}/md i {AKTIVT_AAR}</li>
           <li><strong>Beskæftigelsestillæg:</strong> Op til {kr(BESKAEFTIGELSESTILLAEG_2026)}/md de første 3 måneder</li>
           <li><strong>Arbejdstid:</strong> Deltidsforsikrede får {kr(DAGPENGE_2026.deltid)}/md — 2/3 af fuldtidssatsen</li>
           <li><strong>A-kasse medlemskab:</strong> Du skal have været medlem i mindst 1 år</li>
@@ -129,7 +130,7 @@ export default async function DagpengePage() {
 
         <h3>Indkomstkravet</h3>
         <p>
-          For at få ret til dagpenge skal du opfylde et <strong>indkomstkrav</strong>. I 2026 skal du
+          For at få ret til dagpenge skal du opfylde et <strong>indkomstkrav</strong>. I {AKTIVT_AAR} skal du
           have haft en samlet indkomst på mindst <strong>{kr(INDKOMSTKRAV_2026)}</strong> inden for de seneste {DAGPENGE_2026.indkomstkravAar} år,
           eller have haft <strong>fuldtidsarbejde</strong> i mindst{" "}
           <strong>{formatNumber(DAGPENGE_2026.indkomstkravTimer, locale)} timer</strong>{" "}
@@ -143,9 +144,9 @@ export default async function DagpengePage() {
         </p>
 
         <div className="bg-green-50 dark:bg-green-900/20 border-l-4 border-green-400 dark:border-green-500 p-4 my-6 not-prose">
-          <p className="font-medium text-green-800 dark:text-green-300">Opdateret med 2026-satser</p>
+          <p className="font-medium text-green-800 dark:text-green-300">Opdateret med {AKTIVT_AAR}-satser</p>
           <p className="text-green-700 dark:text-green-400">
-            Satserne er de officielle 2026-satser fra Beskæftigelsesministeriet (bm.dk).
+            Satserne er de officielle {AKTIVT_AAR}-satser fra Beskæftigelsesministeriet (bm.dk).
             Max-, deltids- og dimittendsatserne er verificeret mod ministeriets sats-tabel den{" "}
             {new Intl.DateTimeFormat("da-DK", { day: "numeric", month: "long", year: "numeric" }).format(
               new Date(DAGPENGE_2026.verifiedAt),
