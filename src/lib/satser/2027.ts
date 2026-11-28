@@ -40,6 +40,10 @@ export const SATSER_2027_DATA: DanskeSatser = {
     arveBundfradrag: 403700,
     gaveBundfradragNaer: 83000,
     gaveBundfradragSvigerboern: 29000,
+    // Søskende i nærmeste familie fra 1/1-2027 (læst 2026-11-28):
+    // https://skm.dk/media/apqahpml/faktaark-9-boafgift.pdf (arv) og
+    // https://skat.dk/borger/gaver-gevinster-og-legater/gaver-saa-meget-maa-du-give (gaver).
+    soeskendeNaerKreds: true,
     // BEK nr. 1008 af 17/11-2026 §§ 1-2: 2026-forhøjelsen udløber.
     koerselSatsLav: 2.44,
     koerselSatsHoej: 1.22,

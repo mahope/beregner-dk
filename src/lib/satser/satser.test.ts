@@ -19,8 +19,11 @@ import {
   foersteMandagIJanuar,
   foreloebigFelt,
   naermesteSatsAar,
+  foreloebigMarkering,
   satsAarFor,
   satsDato,
+  satsStartDato,
+  satsStarterSenere,
   satserFor,
   SATS_AAR,
   vaerdiVedSti,
@@ -116,13 +119,14 @@ describe("foreløbige satser", () => {
     expect(erForeloebig(2027, "boernebidrag.indkomstniveauer.100")).toBe(true);
     expect(erForeloebig(2027, "skat.personfradrag")).toBe(false);
   });
-
   /**
-   * A provisional value may not reach a page without the notice. Every
-   * calculator that shows a provisional field must render `ForeloebigSats`
-   * with that field (or its group) in `felter`.
+   * A provisional value may not reach a page without the notice. Each file
+   * that reads a provisional field must itself render `ForeloebigSats` with
+   * that field (or its group) in `felter`, either as an inline array or as a
+   * constant array declared in the same file. A notice elsewhere in `src`
+   * does not count.
    */
-  test("hver foreløbig 2027-sats har en markering i UI'et", () => {
+  describe("hver fil, der viser en foreløbig sats, markerer den selv", () => {
     const rod = resolve(__dirname, "..", "..");
     const filer: string[] = [];
     const gaa = (dir: string) => {
@@ -134,17 +138,60 @@ describe("foreløbige satser", () => {
     };
     gaa(join(rod, "app"));
     gaa(join(rod, "components"));
-    const markeringer = filer
-      .map((f) => readFileSync(f, "utf8"))
-      .flatMap((kilde) => [...kilde.matchAll(/<ForeloebigSats[^>]*felter=\{([^}]*)\}/g)].map((m) => m[1]))
-      .join(" ");
-    const visesI: Record<string, string> = {};
-    for (const f of SATSER_2027_DATA.foreloebige) {
-      const dele = f.sti.split(".");
-      const fundet = dele.some((_, i) => markeringer.includes(`"${dele.slice(0, i + 1).join(".")}"`) && i > 0);
-      visesI[f.sti] = fundet ? "markeret" : "MANGLER";
-    }
-    expect(Object.entries(visesI).filter(([, v]) => v === "MANGLER")).toEqual([]);
+
+    /** Token that shows a file reads the field. Defaults to the last path segment. */
+    const SPOR: Record<string, string> = {
+      "boligstoette.maximumMonthly.nonPensioner.noChildren": "maximumMonthly",
+    };
+    const spor = (sti: string) => SPOR[sti] ?? sti.split(".").at(-1)!;
+    const laeser = (kilde: string, sti: string) => new RegExp(`\\.${spor(sti)}\\b`).test(kilde);
+
+    /** Paths listed in this file's `<ForeloebigSats felter={...}>`. */
+    const markerede = (kilde: string): string[] =>
+      [...kilde.matchAll(/<ForeloebigSats[^>]*felter=\{([^}]*)\}/g)].flatMap(([, udtryk]) => {
+        const navn = udtryk.trim();
+        const liste = /^[A-Z_][A-Z0-9_]*$/.test(navn)
+          ? (kilde.match(new RegExp(`const ${navn}\\b[^=]*=\\s*\\[([^\\]]*)\\]`))?.[1] ?? "")
+          : navn;
+        return [...liste.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+      });
+    const daekker = (felter: string[], sti: string) =>
+      felter.some((f) => f === sti || sti.startsWith(`${f}.`) || f.startsWith(`${sti}.`));
+
+    const foreloebige = SATSER_2027_DATA.foreloebige.map((f) => f.sti);
+    const udenKommentarer = (kilde: string) => kilde.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+    // Only files that can show another year than 2026 are in scope: they read
+    // `satserFor(...)` or follow `AKTIVT_AAR`. A file on the `*_2026` aliases
+    // alone (2026 blog posts, the barsel planner) shows final 2026 values.
+    const flerAarig = (kilde: string) => /satserFor\(|AKTIVT_AAR/.test(kilde);
+    const brugere = filer
+      .map((fil) => ({ fil: fil.slice(rod.length + 1), kilde: udenKommentarer(readFileSync(fil, "utf8")) }))
+      .filter(({ kilde }) => flerAarig(kilde) && foreloebige.some((sti) => laeser(kilde, sti)));
+
+    test("vagten finder filerne med foreløbige satser", () => {
+      const navne = brugere.map((b) => b.fil);
+      expect(navne).toEqual(
+        expect.arrayContaining([
+          "components/BarselBeregner.tsx",
+          "components/SygedagpengeBeregner.tsx",
+          "components/LoenBeregner.tsx",
+          "components/TopskatBeregner.tsx",
+        ])
+      );
+    });
+
+    test("markering læses fra konstanter i samme fil", () => {
+      const kilde = 'const VIST = ["skat.askLoft"] as const;\n<ForeloebigSats aar={aar} felter={VIST} />';
+      expect(markerede(kilde)).toEqual(["skat.askLoft"]);
+      expect(markerede('<ForeloebigSats aar={aar} felter={["skat.personfradrag"]} />')).toEqual(["skat.personfradrag"]);
+    });
+
+    test.each(foreloebige)("%s", (sti) => {
+      const mangler = brugere
+        .filter(({ kilde }) => laeser(kilde, sti) && !daekker(markerede(kilde), sti))
+        .map((b) => b.fil);
+      expect(mangler).toEqual([]);
+    });
   });
 });
 
@@ -183,6 +230,25 @@ describe("hvilket år gælder", () => {
     expect(satsAarFor("barsel", dk("2027-01-03"))).toBe(2026);
     expect(satsAarFor("barsel", dk("2027-01-04"))).toBe(2027);
     expect(satsAarFor("sygedagpenge", dk("2027-01-03"))).toBe(2026);
+  });
+
+  test("satserne for et nyt år starter på ydelsens egen dato", () => {
+    expect(satsStartDato("skat", 2027)).toEqual({ aar: 2027, maaned: 1, dag: 1 });
+    expect(satsStartDato("barsel", 2027)).toEqual({ aar: 2027, maaned: 1, dag: 4 });
+    expect(satsStartDato("sygedagpenge", 2028)).toEqual({ aar: 2028, maaned: 1, dag: 3 });
+    // Shown while the selected year lies ahead, gone once it is in force.
+    expect(satsStarterSenere("barsel", 2027, dk("2026-12-15"))).toEqual({ aar: 2027, maaned: 1, dag: 4 });
+    expect(satsStarterSenere("barsel", 2027, dk("2027-01-03"))).toEqual({ aar: 2027, maaned: 1, dag: 4 });
+    expect(satsStarterSenere("barsel", 2027, dk("2027-01-04"))).toBeUndefined();
+    expect(satsStarterSenere("skat", 2027, dk("2027-01-01"))).toBeUndefined();
+    expect(satsStarterSenere("barsel", 2026, dk("2026-12-15"))).toBeUndefined();
+  });
+
+  test("foreloebigMarkering følger året og feltet", () => {
+    expect(foreloebigMarkering(2027, "barsel.maxWeeklyRate")).toBe(" (foreløbig sats)");
+    expect(foreloebigMarkering(2027, "skat.personfradrag", "skat.mellemskatGraense")).toBe(" (foreløbig sats)");
+    expect(foreloebigMarkering(2027, "skat.personfradrag")).toBe("");
+    expect(foreloebigMarkering(2026, "barsel.maxWeeklyRate")).toBe("");
   });
 
   test("sitet viser 2027 fra 1. december 2026", () => {

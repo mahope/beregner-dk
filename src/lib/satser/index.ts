@@ -79,18 +79,11 @@ export function foersteMandagIJanuar(aar: number): number {
   return ((8 - ugedag) % 7) + 1;
 }
 
-/** Benefits whose rates switch on their own date instead of 1 January. */
-export type Ydelse =
-  | "skat"
-  | "su"
-  | "dagpenge"
-  | "folkepension"
-  | "boligstoette"
-  | "boerneydelse"
-  | "barnetilskud"
-  | "boernebidrag"
-  | "barsel"
-  | "sygedagpenge";
+/**
+ * Benefits with their own effective date. Tax, SU and every other rate switch
+ * on 1 January ("skat"); barsels- and sygedagpenge on the first Monday.
+ */
+export type Ydelse = "skat" | "su" | "barsel" | "sygedagpenge";
 
 /** Benefits regulated from the first Monday in January (barselsloven § 38, sygedagpengeloven § 50). */
 const FOERSTE_MANDAG: ReadonlySet<Ydelse> = new Set(["barsel", "sygedagpenge"]);
@@ -102,6 +95,24 @@ export function gaeldendeAar(ydelse: Ydelse, dato: Date): number {
     return aar - 1;
   }
   return aar;
+}
+
+/** Danish date on which the `aar` rates for `ydelse` take effect. */
+export function satsStartDato(ydelse: Ydelse, aar: number): { aar: number; maaned: number; dag: number } {
+  return { aar, maaned: 1, dag: FOERSTE_MANDAG.has(ydelse) ? foersteMandagIJanuar(aar) : 1 };
+}
+
+/**
+ * Start date of the `aar` rates for `ydelse` when it lies after `dato`, so a
+ * calculator can say "Satserne for 2027 gælder fra 4. januar 2027".
+ * `undefined` once the rates are in force.
+ */
+export function satsStarterSenere(
+  ydelse: Ydelse,
+  aar: number,
+  dato: Date = satsDato()
+): { aar: number; maaned: number; dag: number } | undefined {
+  return gaeldendeAar(ydelse, dato) < aar ? satsStartDato(ydelse, aar) : undefined;
 }
 
 /** Rate year in force for `ydelse` on `dato`, clamped to the years we have. */
@@ -160,6 +171,18 @@ export function foreloebigFelt(aar: number, sti: string): ForeloebigFelt | undef
 
 export function erForeloebig(aar: number, sti: string): boolean {
   return foreloebigFelt(aar, sti) !== undefined;
+}
+
+/** Marker that page copy, meta descriptions and schema put after a provisional amount. */
+export const FORELOEBIG_TEKST = "(foreløbig sats)";
+
+/**
+ * ` (foreløbig sats)` when any of `stier` is provisional in `aar`, otherwise
+ * an empty string. Append it right after the amount in titles, FAQ and
+ * schema text, which have no room for the `ForeloebigSats` notice.
+ */
+export function foreloebigMarkering(aar: number, ...stier: string[]): string {
+  return stier.some((sti) => erForeloebig(aar, sti)) ? ` ${FORELOEBIG_TEKST}` : "";
 }
 
 /** Read a dotted path such as `barsel.maxWeeklyRate`. */

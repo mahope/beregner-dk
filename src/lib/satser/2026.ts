@@ -48,6 +48,8 @@ export const SATSER_2026_DATA: DanskeSatser = {
     gaveBundfradragSvigerboern: 28200,
     gaveafgift: 0.15,
     gaveafgiftBedsteforaeldre: 0.3625,
+    // Søskende betaler tillægsboafgift og indkomstskat af gaver til og med 2026.
+    soeskendeNaerKreds: false,
     // Kørselsfradrag (daglige tur-retur-km). 2026 er midlertidigt forhøjet (L 4, juni 2026).
     koerselBundgraense: 24,
     koerselHoejGraense: 120,

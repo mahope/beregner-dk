@@ -44,6 +44,13 @@ export interface SkatSatser {
   gaveBundfradragSvigerboern: number;
   gaveafgift: number;
   gaveafgiftBedsteforaeldre: number;
+  /**
+   * Søskende hører til den nærmeste familie: kun boafgift ved arv (ingen
+   * tillægsboafgift) og gaveafgift med bundfradrag i stedet for indkomstskat.
+   * Gælder for dødsfald og gaver fra 1/1-2027 (personskattereformen 2024,
+   * BAL § 1, stk. 2, og § 22, stk. 1).
+   */
+  soeskendeNaerKreds: boolean;
   koerselBundgraense: number;
   koerselHoejGraense: number;
   koerselSatsLav: number;
