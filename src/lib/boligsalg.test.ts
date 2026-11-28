@@ -61,6 +61,9 @@ describe("beregnBoligsalg", () => {
   test("does not round an exact hundred up", () => {
     expect(oprundTil100(20_000.000000004)).toBe(20_000);
     expect(oprundTil100(25_050)).toBe(25_100);
+    // 0,6 % af 1.666.667 kr. = 10.000,002 kr.: en reel brøkdel runder op.
+    expect(oprundTil100(0.006 * 1_666_667)).toBe(10_100);
+    expect(oprundTil100(10_000.01)).toBe(10_100);
     expect(oprundTil100(0)).toBe(0);
   });
 

@@ -98,8 +98,9 @@ export const TINGLYSNING_PANTEBREVLAANEDEL = 0.8;
 
 /**
  * Den procentuelle del af tinglysningsafgiften oprundes til nærmeste 100 kr.
- * (skat.dk, tinglysningsafgift). Rundes til øre først, så en flydende
- * tal-rest som 20.000,000000004 ikke runder op til 20.100.
+ * (skat.dk, tinglysningsafgift; tinglysningsafgiftslovens § 2). Enhver reel
+ * brøkdel runder op, også 10.000,002 kr. til 10.100 kr. Kun en flydende
+ * tal-rest på under 1e-7 kr. (fx 20.000,000000004) ignoreres.
  */
 export const TINGLYSNING_OPRUNDING_KILDE = {
   source: "https://skat.dk/erhverv/afgifter-paa-varer-og-ydelser-punktafgifter/tinglysningsafgift",
@@ -107,8 +108,8 @@ export const TINGLYSNING_OPRUNDING_KILDE = {
 } as const;
 
 export function oprundTil100(beloeb: number): number {
-  const oere = Math.round(beloeb * 100) / 100;
-  return Math.ceil(oere / 100) * 100;
+  // `+ 0` gør -0 (fra Math.ceil(-1e-9) ved beløbet 0) til 0.
+  return Math.ceil(beloeb / 100 - 1e-9) * 100 + 0;
 }
 
 function beregnTinglysning(input: BoligsalgInput): number {
