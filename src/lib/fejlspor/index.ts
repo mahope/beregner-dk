@@ -85,6 +85,16 @@ const ERROR_TYPES = new Set([
 
 const stackIncludesErrorHeading = new Error("fejlspor").stack?.startsWith("Error: fejlspor");
 
+/**
+ * A frame's function name is only sent when it looks like code, never like input.
+ * Message lines that mimic a stack frame (e.g. "at 500001 (https://…:1:2)") can
+ * survive in a cached V8 stack, so names must start like an identifier and may
+ * not contain a run of three or more digits, which calculator input always has.
+ */
+export function isSafeFunctionName(name: string): boolean {
+  return /^(?:(?:new|async) )?[A-Za-z_$<][\w.$<> [\]-]{0,119}$/.test(name) && !/\d{3}/.test(name);
+}
+
 export function createClient(options: ClientOptions) {
   const endpoint = options.environment === "production" ? parseDsn(options.dsn) : null;
   const seen = new Set<string>();
@@ -144,7 +154,7 @@ export function createClient(options: ClientOptions) {
         return {
           ...frame,
           filename,
-          function: filename !== "[redacted]" && /^[\w.$<> [\]-]{1,120}$/.test(frame.function)
+          function: filename !== "[redacted]" && isSafeFunctionName(frame.function)
             ? frame.function : "?",
         };
       });

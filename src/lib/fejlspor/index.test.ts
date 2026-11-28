@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { createAppFejlspor } from "../fejlspor-config";
-import { buildEnvelope, createClient, parseDsn, parseStack } from "./index";
+import { buildEnvelope, createClient, isSafeFunctionName, parseDsn, parseStack } from "./index";
 
 const dsn = "https://public@example.com/prefix/42";
 const filename = "https://example.com/_next/static/chunks/main.js";
@@ -172,4 +172,31 @@ test("drops a cached V8 stack when the exception heading has changed", async () 
   } finally {
     vi.unstubAllEnvs();
   }
+});
+
+test("never sends input-like text from a cached stack as a function name", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("NEXT_PUBLIC_FEJLSPOR_DSN", dsn);
+  try {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response());
+    vi.stubGlobal("fetch", fetchMock);
+    const error = new Error(`input
+    at 500001 (${filename}:13:8)`);
+    expect(error.stack).toContain("500001");
+    error.message = "input";
+
+    await createAppFejlspor().captureException(error);
+
+    const body = String(fetchMock.mock.calls[0][1]?.body);
+    expect(body).not.toContain("500001");
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+test.each([
+  ["inner", true], ["Object.foo", true], ["new Foo", true], ["async run", true], ["<anonymous>", true], ["a1", true],
+  ["500001", false], ["abc123456", false], ["12 kr", false], ["", false],
+])("isSafeFunctionName(%s) is %s", (name, safe) => {
+  expect(isSafeFunctionName(name)).toBe(safe);
 });
