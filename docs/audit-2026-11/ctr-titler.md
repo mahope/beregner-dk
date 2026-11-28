@@ -89,4 +89,18 @@ Opdatér metadata for 20 prioriterede beregnere og gør danske nedtællingstitle
 
 ## Visuel kontrol
 
-Playwright tog 104 før- og efterbilleder af 13 sider ved 390 × 844 og 1440 × 900 i lyst og mørkt tema. Jobmappen indeholder billederne under `/home/mads/dev/koe/i-gang/20261128-194014-beregner-dk-seo-ctr-titler/screenshots/`. Filerne følger mønstret `<before|after>-<slug>-<bredde>x<højde>-<light|dark>.png`. Sammenlign eksempelvis `before-brutto-netto-390x844-dark.png` og `after-brutto-netto-390x844-dark.png`. Det eksisterende kontrastproblem på sidens lyse baggrund i mørkt tema ses på begge billeder.
+Playwright tog 104 før- og efterbilleder af 13 sider ved 390 × 844 og 1440 × 900 i lyst og mørkt tema. Billederne ligger i `/home/mads/dev/shots/beregner-dk-seo-ctr-titler-20261128/`. Filerne følger mønstret `<before|after>-<slug>-<bredde>x<højde>-<light|dark>.png`. Sammenlign eksempelvis `before-brutto-netto-390x844-dark.png` og `after-brutto-netto-390x844-dark.png`. Det eksisterende kontrastproblem på sidens lyse baggrund i mørkt tema ses på begge billeder.
+
+## Verifikation
+
+| Kommando | Sidste ikke-tomme outputlinje |
+|---|---|
+| `npm ci` | npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow. |
+| `npm run lint` | `Found 19 infos.` |
+| `npm run typecheck` | `npm notice run tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.test.json` |
+| `npm test -- --no-file-parallelism` | `learn more: https://vitest.dev/guide/improving-performance#test-environments` |
+| `npm run build` | `ƒ  (Dynamic)  server-rendered on demand` |
+
+Installationen gennemførte med den eksisterende lockfil og rapporterede syv sårbarheder. Lint afsluttede med 126 advarsler og ingen fejl. Buildet genererede 245 statiske sider og rapporterede advarsler for de eksisterende CSS-selektorer samt manglende Sentry-nøgle til release. Den lokale produktionsserver returnerede HTTP 200 og de forventede titler for `/blog`, `/om`, `/procent` og `/dage-til/1-december`.
+
+Alle 6.139 tests i 373 filer bestod i den serielle kørsel. Den parallelle kørsel havde én fejl, fordi locale-testen midlertidigt indsatte ugyldig JSX på procentsiden, mens SEO-testen importerede den. SEO-testen bestod også ved genkørsel alene.
