@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { ResultAd } from "@/components/ads/AdBanner";
 import { CalcIcon } from "@/components/ui/icons";
+import { renderInlineMarkdown } from "@/components/inline-markdown";
 import { ADSENSE_PAGES, isAdSenseEnabled } from "@/lib/ads";
 import { CalculatorArea } from "./CalculatorArea";
 
@@ -82,7 +83,7 @@ export function CalculatorShell({
 
   if (!rail) return <div className="mx-auto max-w-3xl">{main}</div>;
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="max-w-3xl">{main}</div>
       {rail}
     </div>
@@ -155,7 +156,30 @@ export function ContentSection({
   );
 }
 
-const dateFormatter = new Intl.DateTimeFormat("da-DK", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Copenhagen" });
+/**
+ * FAQ for the shell: every answer is in the HTML (the old FAQ component only
+ * rendered an answer after a click), each question its own <details>.
+ */
+export function FaqSection({ items, title = "Ofte stillede spørgsmål" }: { items: Array<{ question: string; answer: string }>; title?: string }) {
+  if (items.length === 0) return null;
+  return (
+    <ContentSection title={title} id="faq">
+      <div className="not-prose divide-y divide-line rounded-md border border-line bg-surface">
+        {items.map((item) => (
+          <details key={item.question} className="mb-details group">
+            <summary className="flex min-h-12 items-center justify-between gap-4 px-4 py-3 font-medium text-ink">
+              <h3 className="text-base font-medium">{item.question}</h3>
+              <ChevronDown aria-hidden="true" className="mb-chevron size-5 shrink-0 text-ink-3" />
+            </summary>
+            <p className="px-4 pb-4 text-ink-2">{renderInlineMarkdown(item.answer)}</p>
+          </details>
+        ))}
+      </div>
+    </ContentSection>
+  );
+}
+
+const dateFormatter =new Intl.DateTimeFormat("da-DK", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Copenhagen" });
 
 export function formatVerifiedAt(iso: string): string {
   const d = new Date(`${iso}T12:00:00Z`);
