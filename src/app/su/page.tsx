@@ -37,7 +37,7 @@ export default async function SUPage() {
         <CalculatorShell
           breadcrumbs={<Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/su" }]} />}
           title={pageData.title}
-          intro={<>Vælg uddannelse og boform, så får du din SU før skat. Udeboende på videregående uddannelse får {kr(SU_2026.udeboende)} kr. om måneden i 2026.</>}
+          intro="Vælg uddannelse og boform, så får du din SU før skat."
           next={[
             { href: "/studielaan", title: "SU-lån", description: "Se hvad et SU-lån koster, når det skal betales tilbage" },
             { href: "/loen-efter-skat", title: "Løn efter skat", description: "Hvad giver dit studiejob efter skat?" },

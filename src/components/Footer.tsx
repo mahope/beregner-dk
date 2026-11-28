@@ -41,7 +41,7 @@ export default async function Footer() {
         {/* All calculators by category */}
         <div className="mb-8 border-b border-line pb-8">
           <h3 className="mb-5 text-lg font-semibold text-ink">{t.footer.allCalculators}</h3>
-          <div className="grid grid-cols-1 gap-x-6 gap-y-6 text-[0.9375rem] min-[420px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-5">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-6 text-[0.9375rem] sm:grid-cols-3 md:grid-cols-5">
             {categories.map((cat) => (
               <div key={cat.name}>
                 <h4 className="mb-2 flex items-center gap-1.5 font-semibold text-ink">
