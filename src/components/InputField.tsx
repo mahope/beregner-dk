@@ -1,6 +1,8 @@
 "use client";
 
 import { NumberInput } from "@/components/ui/NumberInput";
+import { useLocaleOptional } from "@/components/LocaleProvider";
+import { LegacyInputField } from "@/components/legacy/lazy";
 
 interface InputFieldProps {
   value: number;
@@ -26,8 +28,17 @@ interface InputFieldProps {
  * Renders the shared NumberInput, so all callers get Danish parsing ("4,5"),
  * a numeric keyboard and no "0" snapping back into a cleared field. An empty
  * field reports 0 to the caller, as it always did.
+ *
+ * The non-Danish site is frozen: there it renders the pre-redesign field
+ * (native number input, step, parseFloat), lazy-loaded only on those pages.
  */
-export function InputField({
+export function InputField(props: InputFieldProps) {
+  const locale = useLocaleOptional()?.locale ?? "da";
+  if (locale !== "da") return <LegacyInputField {...props} />;
+  return <DanishInputField {...props} />;
+}
+
+function DanishInputField({
   value,
   onChange,
   label,

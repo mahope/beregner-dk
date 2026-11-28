@@ -7,7 +7,7 @@ import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { PrintResult } from "@/components/PrintResult";
 import { CopyResultButton, ResetButton } from "@/components/ui";
-import { InputField } from "@/components/InputField";
+import LegacyInputField from "./InputField";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { formatNumber } from "@/lib/format";
 import { AffiliateBox } from "@/components/AffiliateBox";
@@ -598,7 +598,7 @@ export default function BMIBeregner() {
 
       {/* Input */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <InputField
+        <LegacyInputField
           label={vaegtLabel}
           value={vaegt}
           valueSyncKey={inputVersion}
@@ -610,7 +610,7 @@ export default function BMIBeregner() {
           required
         />
 
-        <InputField
+        <LegacyInputField
           label={hoejdeLabel}
           value={hoejde}
           valueSyncKey={inputVersion}
@@ -622,7 +622,7 @@ export default function BMIBeregner() {
           required
         />
 
-        <InputField
+        <LegacyInputField
           label={l.alderLabel}
           value={alder}
           valueSyncKey={inputVersion}
@@ -691,7 +691,7 @@ export default function BMIBeregner() {
           {l.whrDesc}
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <InputField
+          <LegacyInputField
             label={`${l.waistLabel} (${maalEnhed})`}
             value={taljemaal}
             valueSyncKey={inputVersion}
@@ -702,7 +702,7 @@ export default function BMIBeregner() {
             unit={maalEnhed}
             helpText={l.helpNavle}
           />
-          <InputField
+          <LegacyInputField
             label={`${l.hipLabel} (${maalEnhed})`}
             value={hoftemaal}
             valueSyncKey={inputVersion}

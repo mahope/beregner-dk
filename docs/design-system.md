@@ -175,7 +175,11 @@ the `error` prop), min/max validation messages from `i18n`.
 
 `InputField` (the old shared field, 11 callers) now renders `NumberInput`
 inside, mapping an empty field to `0` for callers that store plain numbers
-(`emptyValue={0}`), so they keep working unchanged.
+(`emptyValue={0}`), so they keep working unchanged. On the frozen non-Danish
+site it renders `src/components/legacy/InputField.tsx` instead (the
+pre-redesign native number field with `step` and `parseFloat`), as a lazy
+chunk that Danish pages never load. Danish parsing ("1.500" is 1500) would
+change what Swedish users get, so it stays Danish-only.
 
 **`controls.tsx`**: `Select`, `Segmented` (2-4 options, native radios),
 `RadioGroup` (choice cards with a description), `Checkbox` (whole 44 px row is

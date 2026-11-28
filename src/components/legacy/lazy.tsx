@@ -11,3 +11,7 @@ export const LegacyDatoBeregner = dynamic(() => import("./DatoBeregner"));
 export const LegacyBMIBeregner = dynamic(() => import("./BMIBeregner"));
 export const LegacyTidsBeregner = dynamic(() => import("./TidsBeregner"));
 export const LegacyPlusTidBeregner = dynamic(() => import("./PlusTidBeregner"));
+
+// The frozen InputField. InputField switches to it on non-Danish pages, so it
+// is a lazy chunk too and Danish pages never load it.
+export const LegacyInputField = dynamic(() => import("./InputField"));
