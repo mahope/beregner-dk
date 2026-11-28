@@ -152,7 +152,7 @@ export const SKATTEFRI_PRAEMIE_2026 = {
   /** Der kan højst optjenes 12 portioner. */
   maxPortioner: 12,
   /** Portionsbeløbet i 2026, som fuldtids- og deltidsforsikret. */
-  portion: { full: 15870, part: 10580 },
+  portion: DAGPENGE_2026.efterloenPraemiePortion,
   /**
    * For at optjene præmie *mens* man er på efterløn skal man have ventet 2 år
    * med at gå på efterløn og arbejdet disse timer i ventetiden.

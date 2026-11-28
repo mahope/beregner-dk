@@ -1,3 +1,5 @@
+import { satserFor } from "./satser";
+
 /**
  * Boligsikring 2026 — lov om individuel boligstøtte (LBK 995 af 1. juli 2025), § 22.
  *
@@ -17,28 +19,14 @@
  * Udbetaling Danmark foretager den endelige beregning. Tallet her er vejledende.
  */
 
-export const BOLIGSIKRING_2026 = {
-  /** § 22, stk. 1, 1. pkt. — indkomstgrænsen, før den forhøjes for børn. */
-  indkomstGraense: 170_300,
-  /** § 22, stk. 1, 2. pkt. — forøgelse pr. barn fra det 2. til det 4. */
-  indkomstGraensePrBarn: 44_900,
-  /** § 22, stk. 2 — beløbet husstanden altid selv skal betale af boligudgiften. */
-  mindstEgenbetaling: 28_700,
-  /** § 23, stk. 1 — maksimal årlig boligsikring. */
-  maksBoligsikring: 50_412,
+/** Lovens procenter og arealgrænser. De gælder alle år. */
+const BOLIGSIKRING_REGLER = {
   /** § 23, stk. 1, 2. pkt. — forhøjelse af maksimummet ved 4 eller flere børn. */
   maksForhoejelseFireEllerFlereBoern: 0.25,
-  /** § 14, stk. 1 — maksimum for den årlige husleje, der indgår i beregningen. */
-  maksHusleje: 95_500,
   /** § 14, stk. 1 — forhøjelse af huslejemaksimummet pr. barn, op til 4 børn. */
   maksHuslejeForhoejelsePrBarn: 0.05,
   /** § 22, stk. 3 — loft, når der ikke er børn under 18 i husstanden. */
   loftUdenBoernPct: 0.15,
-  /** § 8 a, stk. 1 — formuegrænserne for formuetillægget til indkomsten. */
-  formueGraenseLav: 896_400,
-  formueGraenseHoej: 1_793_000,
-  /** §§ 33 og 34 — mindstebeløb, før boligsikringen udbetales. */
-  minimumsBeloeb: 3_696,
   /** Huslejeandelen af boligudgiften (§ 22, stk. 1). */
   huslejeandelPct: 0.6,
   /** Indkomstandelen af husstandsindkomsten over grænsen (§ 22, stk. 1). */
@@ -53,6 +41,13 @@ export const BOLIGSIKRING_2026 = {
   /** Antal børn, der giver forhøjelse af både indkomstgrænse og maksimummer. */
   maksBoernMedForhoejelse: 4,
 } as const;
+
+/** Boligsikringens satser for `aar`: beløb fra sats-filerne plus lovens regler. */
+export function boligsikringSatserFor(aar: number) {
+  return { ...BOLIGSIKRING_REGLER, ...satserFor(aar).boligsikring };
+}
+
+export const BOLIGSIKRING_2026 = boligsikringSatserFor(2026);
 
 export const BOLIGSIKRING_KILDER = {
   satser:
@@ -81,6 +76,8 @@ export interface BoligsikringInput {
    * medlem med døgnhjælp efter § 96 i serviceloven.
    */
   undtagetFraLoftUdenBoern: boolean;
+  /** Satsår, standard 2026. */
+  aar?: number;
 }
 
 export interface BoligsikringResultat {
@@ -118,20 +115,22 @@ export interface BoligsikringResultat {
  * Indkomstgrænsen forhøjes med 44.900 kr. for hvert barn fra det 2. til det 4.
  * Ét barn giver ingen forhøjelse, og børn ud over det fjerde giver heller ikke.
  */
-export function boligsikringIndkomstGraense(antalBoernUnder18: number): number {
+export function boligsikringIndkomstGraense(antalBoernUnder18: number, aar = 2026): number {
+  const S = boligsikringSatserFor(aar);
   const boern = normaliserBoern(antalBoernUnder18);
-  if (boern < 2) return BOLIGSIKRING_2026.indkomstGraense;
-  const boernMedForhoejelse = Math.min(boern, BOLIGSIKRING_2026.maksBoernMedForhoejelse);
-  return BOLIGSIKRING_2026.indkomstGraense
-    + BOLIGSIKRING_2026.indkomstGraensePrBarn * (boernMedForhoejelse - 1);
+  if (boern < 2) return S.indkomstGraense;
+  const boernMedForhoejelse = Math.min(boern, S.maksBoernMedForhoejelse);
+  return S.indkomstGraense
+    + S.indkomstGraensePrBarn * (boernMedForhoejelse - 1);
 }
 
 /** Maksimumsbeløbet for den årlige husleje, der indgår i beregningen. */
-export function boligsikringMaksHusleje(antalBoernUnder18: number): number {
+export function boligsikringMaksHusleje(antalBoernUnder18: number, aar = 2026): number {
+  const S = boligsikringSatserFor(aar);
   const boern = normaliserBoern(antalBoernUnder18);
   return Math.round(
-    BOLIGSIKRING_2026.maksHusleje
-      * (1 + BOLIGSIKRING_2026.maksHuslejeForhoejelsePrBarn * Math.min(boern, BOLIGSIKRING_2026.maksBoernMedForhoejelse))
+    S.maksHusleje
+      * (1 + S.maksHuslejeForhoejelsePrBarn * Math.min(boern, S.maksBoernMedForhoejelse))
   );
 }
 
@@ -149,10 +148,11 @@ export function boligsikringTilladtAreal(antalPersoner: number): number {
  * den højeste. Samme trinvise regel som `boligstoette.ts`. Den tidligere
  * udgave tog procenten af hele formuen.
  */
-export function boligsikringFormueTillaeg(formue: number): number {
+export function boligsikringFormueTillaeg(formue: number, aar = 2026): number {
+  const S = boligsikringSatserFor(aar);
   const vaerdi = Math.max(0, Number.isFinite(formue) ? formue : 0);
-  const lav = BOLIGSIKRING_2026.formueGraenseLav;
-  const hoej = BOLIGSIKRING_2026.formueGraenseHoej;
+  const lav = S.formueGraenseLav;
+  const hoej = S.formueGraenseHoej;
   const iMellem = Math.max(0, Math.min(vaerdi, hoej) - lav);
   const over = Math.max(0, vaerdi - hoej);
   return iMellem * 0.1 + over * 0.2;
@@ -160,7 +160,8 @@ export function boligsikringFormueTillaeg(formue: number): number {
 
 /** Beregner boligsikring for en husstand. */
 export function beregnBoligsikring(input: BoligsikringInput): BoligsikringResultat {
-  const sats = BOLIGSIKRING_2026;
+  const aar = input.aar ?? 2026;
+  const sats = boligsikringSatserFor(aar);
   const antalVoksne = Math.max(1, Math.floor(tal(input.antalVoksne)));
   const boern = normaliserBoern(input.antalBoernUnder18);
   const personer = antalVoksne + boern;
@@ -169,13 +170,13 @@ export function beregnBoligsikring(input: BoligsikringInput): BoligsikringResult
   const arealKvm = tal(input.arealKvm);
   const arealFaktor = arealKvm > 0 ? Math.min(1, tilladtAreal / arealKvm) : 1;
 
-  const maksHusleje = boligsikringMaksHusleje(boern);
+  const maksHusleje = boligsikringMaksHusleje(boern, aar);
   const huslejeAarlig = Math.max(0, tal(input.huslejeMaanedlig)) * 12;
   const huslejeErBegraenset = huslejeAarlig > maksHusleje;
   const boligudgift = Math.min(huslejeAarlig, maksHusleje) * arealFaktor;
 
-  const indkomstGraense = boligsikringIndkomstGraense(boern);
-  const formueTillaeg = boligsikringFormueTillaeg(input.formue);
+  const indkomstGraense = boligsikringIndkomstGraense(boern, aar);
+  const formueTillaeg = boligsikringFormueTillaeg(input.formue, aar);
   const indkomstMedFormue = Math.max(0, tal(input.husstandsindkomst)) + formueTillaeg;
 
   const huslejeandel = boligudgift * sats.huslejeandelPct;

@@ -1,4 +1,7 @@
+import { naermesteSatsAar, SATS_AAR, satserFor } from "./satser";
+
 // Kommuneskattesatser og kirkeskattesatser 2026 for alle 98 kommuner.
+// 2027 og senere: `kommunerFor(aar)` lægger ændringslisterne i sats-filerne oveni.
 // Tallene er genindlæst 28/11-2026 fra Skatte- og Vækstministeriets regneark
 // (svmn.dk, tidligere skm.dk), kolonnerne "Skatte pct." og "Kirke pct.".
 export const KOMMUNER_KILDE = {
@@ -131,3 +134,28 @@ export const KOMMUNER_ANTAL = KOMMUNER.length;
  */
 export const KOMMUNER_SNIT =
   KOMMUNER.reduce((sum, k) => sum + k.kommuneskat, 0) / KOMMUNER.length;
+
+const toDecimaler = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Kommune- og kirkeskat for `aar`: 2026-tabellen ovenfor plus hvert års
+ * ændringsliste fra sats-filerne (`kommuneAendringer`), lagt oven i hinanden.
+ */
+export function kommunerFor(aar: number): Kommune[] {
+  const slut = naermesteSatsAar(aar);
+  let raekker: Kommune[] = KOMMUNER;
+  for (const satsAar of SATS_AAR) {
+    if (satsAar > slut) break;
+    const { aendringer } = satserFor(satsAar).kommuneAendringer;
+    raekker = raekker.map((k) => {
+      const aendring = aendringer[k.navn];
+      if (!aendring) return k;
+      return {
+        navn: k.navn,
+        kommuneskat: toDecimaler(k.kommuneskat + (aendring.kommuneskat ?? 0)),
+        kirkeskat: toDecimaler(k.kirkeskat + (aendring.kirkeskat ?? 0)),
+      };
+    });
+  }
+  return raekker;
+}

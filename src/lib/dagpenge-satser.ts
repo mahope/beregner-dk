@@ -41,7 +41,7 @@ import type { Locale } from "./i18n";
  * `/dagpenge`. Flyttet her, fordi det skal have ét sted at blive rettet i — ikke
  * fordi tallet er blevet verificeret.
  */
-export const BESKAEFTIGELSESTILLAEG_2026 = 26198;
+export const BESKAEFTIGELSESTILLAEG_2026 = DAGPENGE_2026.beskaeftigelsestillaeg;
 
 /**
  * Indkomstkravet for ret til dagpenge: den samlede indkomst over de seneste 3
@@ -53,7 +53,7 @@ export const BESKAEFTIGELSESTILLAEG_2026 = 26198;
  * "Indkomstkrav ved optjening af ret til dagpenge", § 53, stk. 2, jf. stk. 7.
  * Det tidligere tal 263.232 kr. var 2024-tallet.
  */
-export const INDKOMSTKRAV_2026 = 286632;
+export const INDKOMSTKRAV_2026 = DAGPENGE_2026.indkomstkrav;
 
 /** Kilde og verifikation for {@link INDKOMSTKRAV_2026}. */
 export const INDKOMSTKRAV_2026_KILDE = {
