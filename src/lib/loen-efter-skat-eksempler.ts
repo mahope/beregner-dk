@@ -24,8 +24,9 @@
  * modulet. Det gør **ikke** {@link GAMMEL_TOPSKAT_PCT} — den afskaffede sats på
  * 15 % har ingen kilde i repoet og er ikke slået op her (punkt 11); den er
  * sidens eksisterende påstand og er bevaret uændret, kun skrevet med mellemrum.
- * «49.700 kr» i personfradragssvaret er for samme grund bevaret som tekst: det er
- * *sidens* påstand om 2025-satsen, ikke noget modulet regner med.
+ * «Op fra»-tallet i personfradragssvaret er 2025-personfradraget
+ * {@link PERSONFRADRAG_2025} (51.600 kr.). Før stod der 49.700 kr., som var
+ * 2024-tallet.
  *
  * Kommuneskattens laveste og højeste sats er **afledt** af `KOMMUNER` i stedet
  * for at stå håndskrevet med «22,5 % (Rundersdal)» og «27,8 % (Langeland)»,
@@ -59,6 +60,16 @@ export const loenBelobI = (belob: number) =>
 
 const kr = loenBelob;
 const krI = loenBelobI;
+
+/**
+ * Personfradraget i 2025 (PSL § 10, stk. 1): 51.600 kr. Kilde: skat.dk,
+ * "De forskellige typer skattekort" (læst 28/11-2026).
+ */
+export const PERSONFRADRAG_2025 = 51600;
+export const PERSONFRADRAG_2025_KILDE = {
+  source: "https://skat.dk/skole/privatoekonomi/de-forskellige-typer-skattekort",
+  verifiedAt: "2026-11-28",
+} as const;
 
 /**
  * Procenter med to decimaler. `formatBelob`'s standard er nul decimaler, så
@@ -163,8 +174,8 @@ export function loenEfterSkatFaqItems(
     {
       question: "Hvad er personfradraget i 2026?",
       answer:
-        `Personfradraget i 2026 er ${krI(PERSONFRADRAG_2026)} (op fra 49.700 ` +
-        `kr). Det betyder, at du ikke betaler skat af de første ` +
+        `Personfradraget i 2026 er ${krI(PERSONFRADRAG_2026)} (op fra ` +
+        `${krI(PERSONFRADRAG_2025)}). Det betyder, at du ikke betaler skat af de første ` +
         `${krI(PERSONFRADRAG_2026)} af din årlige indkomst (efter AM-bidrag). Alle ` +
         `skatteydere får automatisk dette fradrag.`,
     },

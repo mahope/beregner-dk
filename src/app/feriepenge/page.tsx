@@ -52,7 +52,7 @@ export default async function FeriepengePage() {
           (35.000 &times; 12 &times; 12,5 %). Det svarer til ca. <strong>2.100 kr brutto per feriedag</strong>.
         </p>
 
-        <h3>Ferieåret 2025/2026</h3>
+        <h3>Ferieåret 2026/2027</h3>
         <p>Med den nye ferielov (fra 2020) optjener og afholder du ferie samtidigt:</p>
         <ul>
           <li>

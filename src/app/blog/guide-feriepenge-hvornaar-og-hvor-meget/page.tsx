@@ -116,15 +116,15 @@ export default function FeriepengeGuidePage() {
         </p>
 
         <div className="bg-blue-50 dark:bg-blue-900/30 p-6 rounded-lg not-prose my-6">
-          <h3 className="font-bold text-lg mb-2 text-gray-900 dark:text-white">Ferieåret 2025/2026</h3>
+          <h3 className="font-bold text-lg mb-2 text-gray-900 dark:text-white">Ferieåret 2026/2027</h3>
           <ul className="space-y-1 text-gray-700 dark:text-gray-300">
             <li className="flex items-center gap-2">
               <Calendar className="h-5 w-5 text-blue-500 shrink-0" aria-hidden="true" />
-              <strong>Optjeningsperiode:</strong> 1. sept 2024 - 31. aug 2025
+              <strong>Optjeningsperiode:</strong> 1. sept. 2026 til 31. aug. 2027
             </li>
             <li className="flex items-center gap-2">
               <Sun className="h-5 w-5 text-yellow-500 shrink-0" aria-hidden="true" />
-              <strong>Ferieafholdelse:</strong> 1. sept 2025 - 31. dec 2026
+              <strong>Ferieafholdelse:</strong> 1. sept. 2026 til 31. dec. 2027
             </li>
           </ul>
         </div>
