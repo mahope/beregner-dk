@@ -43,7 +43,7 @@ function DesktopMenu({ item, open, onToggle, onClose }: { item: NavItem; open: b
 
   if (!item.children) {
     return (
-      <Link href={item.href ?? "/"} className="rounded-md px-3 py-2 text-[15px] font-medium text-ink-2 hover:bg-surface-2 hover:text-ink">
+      <Link href={item.href ?? "/"} className="whitespace-nowrap rounded-md px-2.5 py-2 text-[15px] font-medium text-ink-2 hover:bg-surface-2 hover:text-ink">
         {item.name}
       </Link>
     );
@@ -65,7 +65,7 @@ function DesktopMenu({ item, open, onToggle, onClose }: { item: NavItem; open: b
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
-        className={`flex h-11 items-center gap-1 rounded-md px-3 text-[15px] font-medium transition-colors ${
+        className={`flex h-11 items-center gap-1 whitespace-nowrap rounded-md px-2.5 text-[15px] font-medium transition-colors ${
           open ? "bg-surface-2 text-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink"
         }`}
       >
@@ -259,7 +259,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-surface print:static">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
-        <Link href="/" className="mr-auto flex min-w-0 items-center gap-2.5 rounded-md py-1 text-ink" aria-label={siteName}>
+        <Link href="/" className="mr-auto flex min-w-0 items-center gap-2.5 rounded-md py-1 text-ink lg:shrink-0" aria-label={siteName}>
           <LogoMark className="shrink-0" />
           <span className="truncate text-[19px] font-bold tracking-tight">
             <span className="hidden sm:inline">{siteName}</span>
