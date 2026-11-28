@@ -44,12 +44,14 @@ export default async function Breadcrumbs({ items }: BreadcrumbsProps) {
     index < lastIndex &&
     ["allow", "rewrite"].includes(getRouteDecision(domainConfig, item.href).type);
 
-  const schemaItems = allItems.map((item, index) => ({
-    name: item.name,
-    url: isLinkable(item, index)
-      ? `${baseUrl}${item.href}`.replace(/\/$/, "")
-      : undefined,
-  }));
+  const schemaItems = allItems
+    .filter((item, index) => isLinkable(item, index) || index === lastIndex)
+    .map((item, index, items) => ({
+      name: item.name,
+      url: index < items.length - 1
+        ? `${baseUrl}${item.href}`.replace(/\/$/, "")
+        : undefined,
+    }));
 
   return (
     <>
