@@ -22,6 +22,7 @@ test.each([
 ] as const)("privatlivspolitikken på %s viser kun AdSense-afsnittet med flaget til", async (locale, settings) => {
   vi.mocked(getLocale).mockResolvedValue(locale);
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "0");
+  vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", "1234567890");
   render(await PrivacyPolicy());
   expect(screen.queryByRole("heading", { name: "Google AdSense" })).not.toBeInTheDocument();
 
@@ -29,15 +30,29 @@ test.each([
 
   cleanup();
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
+  if (locale === "se") vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", undefined);
   render(await PrivacyPolicy());
   expect(screen.getByRole("heading", { name: "Google AdSense" })).toBeInTheDocument();
   expect(screen.getAllByText(settings, { selector: "strong" })[0]).toBeInTheDocument();
+});
+
+test.each([undefined, "", "footer"])("danske politikker skjuler AdSense med flaget til og slot %s", async (slot) => {
+  vi.mocked(getLocale).mockResolvedValue("da");
+  vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
+  vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
+  vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", slot);
+  render(await PrivacyPolicy());
+  render(await CookiePolicy());
+  expect(screen.queryByText(/Google AdSense/)).not.toBeInTheDocument();
+  expect(screen.queryByText("Cookieindstillinger")).not.toBeInTheDocument();
+  expect((await generateMetadata()).description).not.toContain("Google AdSense");
 });
 
 test("den danske cookiepolitik omtaler kun AdSense med flaget til", async () => {
   vi.mocked(getLocale).mockResolvedValue("da");
   vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "0");
+  vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", "1234567890");
   render(await CookiePolicy());
   expect(screen.queryByText(/Google AdSense/)).not.toBeInTheDocument();
   expect(screen.queryByText("Cookieindstillinger")).not.toBeInTheDocument();

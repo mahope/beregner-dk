@@ -1,4 +1,4 @@
-import { isAdSenseEnabled, showsCookieConsent } from "@/lib/ads";
+import { getAdSenseResultSlot, isAdSenseEnabled, showsCookieConsent } from "@/lib/ads";
 import { CVRRADAR_TILBAGETRAEK_URL, isMomsCvrEnabled } from "@/lib/moms-cvr";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
@@ -218,7 +218,7 @@ function DaContent({ showConsent }: { showConsent: boolean }) {
           og antal beregninger. Vi kan ikke identificere individuelle brugere.
         </p>
 
-        {isAdSenseEnabled() && (
+        {getAdSenseResultSlot() && (
           <>
             <h2>Google AdSense</h2>
             <p>

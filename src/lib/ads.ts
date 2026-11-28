@@ -12,8 +12,13 @@ export function isAdSenseEnabled() {
   return enabled === "1" || enabled === "true";
 }
 
+export function getAdSenseResultSlot() {
+  const slot = process.env.NEXT_PUBLIC_ADSENSE_SLOT_RESULT;
+  return isAdSenseEnabled() && slot && /^\d+$/.test(slot) ? slot : undefined;
+}
+
 export function showsCookieConsent(locale: Locale) {
-  return locale !== "da" || isAdSenseEnabled();
+  return locale !== "da" || Boolean(getAdSenseResultSlot());
 }
 
 export function reloadAfterAdConsentWithdrawal() {

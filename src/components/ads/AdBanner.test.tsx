@@ -161,8 +161,15 @@ test.each([
   expectNoAds();
 });
 
-test.each(["0", undefined])("dansk samtykke og cookieindstillinger skjules med flag %s", async (flag) => {
+test.each([
+  ["0", "1234567890"],
+  [undefined, "1234567890"],
+  ["1", undefined],
+  ["1", ""],
+  ["1", "footer"],
+])("dansk samtykke og cookieindstillinger skjules med flag %s og slot %s", async (flag, slot) => {
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", flag);
+  vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", slot);
   await renderPage(TidsberegnerPage);
   expect(screen.queryByRole("button", { name: "Accepter" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Afvis" })).not.toBeInTheDocument();

@@ -30,19 +30,27 @@ export default function SearchBar({ beregnere }: SearchBarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const normalizedQuery = query.toLowerCase().trim();
-  const results = normalizedQuery.length > 0
-    ? beregnere.filter((b) =>
-        [
-          b.title,
-          b.description,
-          b.category,
-          ...(b.keywords ?? []),
-          ...getCalculatorSearchKeywords(locale, b.href),
-        ].some((value) =>
-          value.toLowerCase().includes(normalizedQuery),
-        ),
-      ).slice(0, 8)
-    : [];
+  const exactMatches: Beregner[] = [];
+  const partialMatches: Beregner[] = [];
+
+  if (normalizedQuery.length > 0) {
+    for (const calculator of beregnere) {
+      const synonyms = getCalculatorSearchKeywords(locale, calculator.href);
+      if (synonyms.some((synonym) => synonym.toLowerCase() === normalizedQuery)) {
+        exactMatches.push(calculator);
+      } else if ([
+        calculator.title,
+        calculator.description,
+        calculator.category,
+        ...(calculator.keywords ?? []),
+        ...synonyms,
+      ].some((value) => value.toLowerCase().includes(normalizedQuery))) {
+        partialMatches.push(calculator);
+      }
+    }
+  }
+
+  const results = [...exactMatches, ...partialMatches].slice(0, 8);
 
   const showDropdown = open && results.length > 0;
 

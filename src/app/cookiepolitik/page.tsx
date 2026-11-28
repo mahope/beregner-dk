@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { isAdSenseEnabled, showsCookieConsent } from "@/lib/ads";
+import { getAdSenseResultSlot, showsCookieConsent } from "@/lib/ads";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { CONSENT_STORAGE_KEY } from "@/lib/cookie-consent";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const desc =
     locale === "se"
       ? `Läs om vår användning av cookies och localStorage på ${dc.siteName}. Vi använder Plausible och Umami (cookiefritt).`
-      : locale === "da" && isAdSenseEnabled()
+      : locale === "da" && getAdSenseResultSlot()
         ? `Læs om cookies og localStorage på ${dc.siteName}. Google AdSense bruges på udvalgte beregnersider efter samtykke.`
         : `Læs om vores brug af cookies og localStorage på ${dc.siteName}.`;
   const canonicalUrl = `${dc.baseUrl}/cookiepolitik`;
@@ -233,7 +233,7 @@ export default async function CookiePolitikPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <Breadcrumbs items={[{ name: breadcrumbName, href: "/cookiepolitik" }]} />
-      {locale === "se" ? <SeContent /> : <DaContent showAdPolicy={locale === "da" && isAdSenseEnabled()} showConsent={showsCookieConsent(locale)} />}
+      {locale === "se" ? <SeContent /> : <DaContent showAdPolicy={locale === "da" && Boolean(getAdSenseResultSlot())} showConsent={showsCookieConsent(locale)} />}
     </div>
   );
 }

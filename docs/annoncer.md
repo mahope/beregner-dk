@@ -32,4 +32,5 @@ indstillinger. [Googles krav til samtykkeplatforme](https://support.google.com/a
    build, så en ændring af runtime-miljøet alene ændrer ikke annoncerne.
 3. Sæt `NEXT_PUBLIC_ADSENSE_ENABLED=0` ved næste build for at slå alle
    AdSense-enheder og scriptet fra. Uden et gyldigt slot-id forbliver
-   annoncerne også slået fra.
+   annoncerne også slået fra. Det danske samtykkebanner og Cookieindstillinger
+   i sidefoden vises kun med både aktivt flag og numerisk slot-id.

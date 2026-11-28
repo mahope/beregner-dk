@@ -35,8 +35,10 @@ statistik pr. sub-id står i [docs/affiliate-subid.md](docs/affiliate-subid.md).
 Annoncer er slået fra som standard. Ved build tænder
 `NEXT_PUBLIC_ADSENSE_ENABLED=1` eller `true` for den manuelle annonceenhed,
 hvis `NEXT_PUBLIC_ADSENSE_SLOT_RESULT` indeholder dens numeriske slot-id.
-Sæt flaget til `0` og byg igen for at slå annoncerne fra. Brugere kan ændre
-deres gemte valg under Cookieindstillinger i footeren.
+Det danske samtykkebanner og Cookieindstillinger i sidefoden vises kun, når
+både flaget og det numeriske slot-id er sat. Brugere kan ændre deres gemte valg
+under Cookieindstillinger. Sæt flaget til `0` og byg igen for at slå annoncerne
+fra og skjule banneret og linket.
 
 Se [.env.example](.env.example) og [annonceopsætningen](docs/annoncer.md)
 for placering, samtykke og Docker-build.

@@ -76,8 +76,12 @@ describe("SearchBar", () => {
     ["hvad får jeg udbetalt", "/loen-efter-skat"],
     ["a-kasse", "/dagpenge"],
     ["huslån", "/boliglaan"],
+    [" EL ", "/elberegner"],
   ])("matches the Danish synonym %s", (query, href) => {
-    renderSearch(getHomeCalculators("da").map(({ title, description, href, category }) => ({ title, description, href, category })));
+    renderSearch([
+      ...getHomeCalculators("da").map(({ title, description, href, category }) => ({ title, description, href, category })),
+      ...getSearchContent("da"),
+    ]);
     fireEvent.change(screen.getByRole("combobox", { name: placeholders.da }), {
       target: { value: query },
     });

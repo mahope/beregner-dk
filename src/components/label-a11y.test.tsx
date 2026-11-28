@@ -753,6 +753,7 @@ describe("Feltnavn for skærmlæsere — de fire mest besøgte beregnere", () =>
 
       test("cookie-banneret: acceptér/afvis er en gruppe med bannerets egen overskrift som navn", () => {
         vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
+        vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", "1234567890");
         try {
           renderIn(locale, CookieConsent);
         } finally {
