@@ -3,6 +3,8 @@
 import { useState, useMemo, useEffect, useRef, useCallback, type ReactNode } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { CopyResultButton, ResetButton } from "@/components/ui";
+import { NumberInput } from "@/components/ui/NumberInput";
+import { ResultCard } from "@/components/ui/ResultCard";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from '@/components/LocaleProvider';
@@ -432,48 +434,61 @@ export default function DatoBeregner({ resultAd }: { resultAd?: ReactNode }) {
     },
   ];
 
+  const actions = (
+    <>
+      <CopyResultButton text={resultatTekst} />
+      <ShareCalculation
+        getShareableLink={getShareableLink}
+        calculatorName={l.calculatorName}
+        resultSummary={resultatTekst || undefined}
+      />
+      <ResetButton onReset={handleReset} className="ml-auto" />
+    </>
+  );
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Mode selection */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {modes.map((m) => (
           <button type="button"
             key={m.id}
             onClick={() => setMode(m.id)}
-            className={`p-3 rounded-lg border-2 text-left transition-colors ${
+            aria-pressed={mode === m.id}
+            className={`min-h-12 rounded-md border px-3 py-2 text-left transition-colors ${
               mode === m.id
-                ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-300"
-                : "border-gray-200 hover:border-gray-300 dark:border-gray-600 dark:hover:border-gray-500"
+                ? "border-accent bg-accent-soft text-accent-ink"
+                : "border-line bg-surface text-ink hover:border-line-strong"
             }`}
           >
-            <span className="font-medium block dark:text-gray-200">{m.label}</span>
-            <span className="text-xs text-gray-500 dark:text-gray-400">{m.desc}</span>
+            <span className="block text-[0.9375rem] font-medium">{m.label}</span>
+            <span className="hidden text-sm text-ink-3 sm:block">{m.desc}</span>
           </button>
         ))}
       </div>
 
       {/* Input */}
-      <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-6">
+      <div>
         {mode === "dage-mellem" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="dato-fra-dato" className="block text-sm font-medium mb-2 dark:text-gray-200">{l.fraDato}</label>
+              <label htmlFor="dato-fra-dato" className="mb-1.5 block text-[0.9375rem] font-medium text-ink">{l.fraDato}</label>
               <input
                 id="dato-fra-dato"
                 type="date"
                 value={startDato}
                 onChange={(e) => setStartDato(e.target.value)}
-                className="w-full px-4 py-3 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                className="block min-h-12 w-full rounded-md border border-line-strong bg-surface px-3.5 py-2 text-lg text-ink focus:border-accent focus:outline-none"
               />
             </div>
             <div>
-              <label htmlFor="dato-til-dato" className="block text-sm font-medium mb-2 dark:text-gray-200">{l.tilDato}</label>
+              <label htmlFor="dato-til-dato" className="mb-1.5 block text-[0.9375rem] font-medium text-ink">{l.tilDato}</label>
               <input
                 id="dato-til-dato"
                 type="date"
                 value={slutDato}
                 onChange={(e) => setSlutDato(e.target.value)}
-                className="w-full px-4 py-3 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                className="block min-h-12 w-full rounded-md border border-line-strong bg-surface px-3.5 py-2 text-lg text-ink focus:border-accent focus:outline-none"
               />
             </div>
           </div>
@@ -481,7 +496,7 @@ export default function DatoBeregner({ resultAd }: { resultAd?: ReactNode }) {
 
         {mode === "dage-til" && (
           <div>
-            <label htmlFor="dato-mal-dato" className="block text-sm font-medium mb-2 dark:text-gray-200">
+            <label htmlFor="dato-mal-dato" className="mb-1.5 block text-[0.9375rem] font-medium text-ink">
               {l.maalDato}
             </label>
             <input
@@ -489,7 +504,7 @@ export default function DatoBeregner({ resultAd }: { resultAd?: ReactNode }) {
               type="date"
               value={malDato}
               onChange={(e) => setMalDato(e.target.value)}
-              className="w-full md:w-1/2 px-4 py-3 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              className="block min-h-12 w-full sm:w-1/2 rounded-md border border-line-strong bg-surface px-3.5 py-2 text-lg text-ink focus:border-accent focus:outline-none"
             />
           </div>
         )}
@@ -497,7 +512,7 @@ export default function DatoBeregner({ resultAd }: { resultAd?: ReactNode }) {
         {(mode === "tilfoej-dage" || mode === "arbejdsdage") && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="dato-udgangsdato" className="block text-sm font-medium mb-2 dark:text-gray-200">
+              <label htmlFor="dato-udgangsdato" className="mb-1.5 block text-[0.9375rem] font-medium text-ink">
                 {l.udgangsdato}
               </label>
               <input
@@ -505,33 +520,30 @@ export default function DatoBeregner({ resultAd }: { resultAd?: ReactNode }) {
                 type="date"
                 value={baseDato}
                 onChange={(e) => setBaseDato(e.target.value)}
-                className="w-full px-4 py-3 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                className="block min-h-12 w-full rounded-md border border-line-strong bg-surface px-3.5 py-2 text-lg text-ink focus:border-accent focus:outline-none"
               />
             </div>
             <div>
-              <label htmlFor="dato-antal" className="block text-sm font-medium mb-2 dark:text-gray-200">
+              <label htmlFor="dato-antal" className="mb-1.5 block text-[0.9375rem] font-medium text-ink">
                 {l.antal} {mode === "arbejdsdage" ? l.arbejdsdageWord : l.dageWord}
               </label>
-              <div className="relative">
-                <input
-                  id="dato-antal"
-                  type="number"
-                  value={antalDage}
-                  onChange={(e) => setAntalDage(parseInt(e.target.value) || 0)}
-                  className="w-full px-4 py-3 pr-16 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400">{l.dageSuffix}</span>
-              </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                {l.negativHint}
-              </p>
+              <NumberInput
+                id="dato-antal"
+                decimal={false}
+                allowNegative
+                value={antalDage}
+                emptyValue={0}
+                onValueChange={(v) => setAntalDage(Math.round(v ?? 0))}
+                unit={l.dageSuffix}
+                helpText={l.negativHint}
+              />
             </div>
           </div>
         )}
 
         {mode === "alder" && (
           <div>
-            <label htmlFor="dato-foedselsdato" className="block text-sm font-medium mb-2 dark:text-gray-200">
+            <label htmlFor="dato-foedselsdato" className="mb-1.5 block text-[0.9375rem] font-medium text-ink">
               {l.foedselsdato}
             </label>
             <input
@@ -539,182 +551,104 @@ export default function DatoBeregner({ resultAd }: { resultAd?: ReactNode }) {
               type="date"
               value={foedselsdato}
               onChange={(e) => setFoedselsdato(e.target.value)}
-              className="w-full md:w-1/2 px-4 py-3 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              className="block min-h-12 w-full sm:w-1/2 rounded-md border border-line-strong bg-surface px-3.5 py-2 text-lg text-ink focus:border-accent focus:outline-none"
             />
           </div>
         )}
-      </div>
-
-      <div className="flex justify-end">
-        <ResetButton onReset={handleReset} />
       </div>
 
       {/* Resultat */}
       {resultat && (
         <>
           {resultat.type === "dage-mellem" && (
-            <div className="space-y-4">
-              <div className="p-6 bg-blue-100 dark:bg-blue-900/20 rounded-xl text-center">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">{l.antalDage}</p>
-                <p className="text-5xl font-bold text-blue-700 dark:text-blue-300">
-                  {resultat.dage}
-                </p>
-                <p className="text-gray-600 dark:text-gray-400 mt-2">
-                  {resultat.uger} {l.ugerWord} {l.ogWord} {Math.abs(resultat.dage) % 7} {l.dageWord}
-                </p>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-center">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{l.uger}</p>
-                  <p className="text-2xl font-bold dark:text-gray-200">{resultat.uger}</p>
-                </div>
-                <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-center">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{l.caMaaneder}</p>
-                  <p className="text-2xl font-bold dark:text-gray-200">{resultat.maaneder}</p>
-                </div>
-                <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg text-center">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{l.arbejdsdage}</p>
-                  <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                    {resultat.arbejdsdage}
-                  </p>
-                </div>
-                <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg text-center">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{l.fridage}</p>
-                  <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
-                    {resultat.fridage}
-                  </p>
-                </div>
-                <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg text-center">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{l.helligdage}</p>
-                  <p className="text-2xl font-bold text-red-600 dark:text-red-400">
-                    {resultat.helligdage}
-                  </p>
-                </div>
-              </div>
+            <ResultCard
+              label={l.antalDage}
+              value={String(resultat.dage)}
+              unit={l.dageWord}
+              explanation={<>{resultat.uger} {l.ugerWord} {l.ogWord} {Math.abs(resultat.dage) % 7} {l.dageWord}</>}
+              breakdown={[
+                { label: l.uger, value: resultat.uger },
+                { label: l.caMaaneder, value: resultat.maaneder },
+                { label: l.arbejdsdage, value: resultat.arbejdsdage },
+                { label: l.fridage, value: resultat.fridage },
+                { label: l.helligdage, value: resultat.helligdage },
+              ]}
+              actions={actions}
+            >
               {resultat.nytarsaften > 0 && locale === "da" && (
-                <p className="text-sm text-gray-600 dark:text-gray-400">
+                <p className="mt-3 text-sm text-ink-3">
                   {l.nytarsaftenNote.replace("{n}", String(resultat.nytarsaften))}
                 </p>
               )}
-            </div>
+            </ResultCard>
           )}
 
           {resultat.type === "dage-til" && (
-            <div className="space-y-4">
-              <div className="p-6 bg-blue-100 dark:bg-blue-900/20 rounded-xl text-center">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-                  {resultat.overskredet ? l.dageSiden : l.dageTil}
-                </p>
-                <p className="text-5xl font-bold text-blue-700 dark:text-blue-300">
-                  {Math.abs(resultat.dage)}
-                </p>
-                {/* Kun ugedagen sættes med stor forbogstav. `capitalize` på hele
-                    linjen ville også gøre «24. December 2026», fordi klassen
-                    gør hvert ord stort. */}
-                <p className="text-gray-600 dark:text-gray-400 mt-2">
-                  {resultat.datoTekst} · <span className="capitalize">{resultat.ugedagTekst}</span>
-                </p>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-center">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{l.heleUger}</p>
-                  <p className="text-2xl font-bold dark:text-gray-200">{resultat.uger}</p>
-                </div>
-                <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-center">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{l.restDage}</p>
-                  <p className="text-2xl font-bold dark:text-gray-200">{resultat.restDage}</p>
-                </div>
-              </div>
-            </div>
+            <ResultCard
+              label={resultat.overskredet ? l.dageSiden : l.dageTil}
+              value={String(Math.abs(resultat.dage))}
+              unit={l.dageWord}
+              // Kun ugedagen sættes med stort forbogstav. `capitalize` på hele
+              // linjen ville også gøre «24. December 2026».
+              explanation={<>{resultat.datoTekst} · <span className="capitalize">{resultat.ugedagTekst}</span></>}
+              breakdown={[
+                { label: l.heleUger, value: resultat.uger },
+                { label: l.restDage, value: resultat.restDage },
+              ]}
+              actions={actions}
+            />
           )}
 
           {resultat.type === "tilfoej-dage" && (
-            <div className="p-6 bg-blue-100 dark:bg-blue-900/20 rounded-xl text-center">
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">{l.resultat}</p>
-              <p className="text-2xl font-bold text-blue-700 dark:text-blue-300 capitalize">
-                {resultat.formatteret}
-              </p>
-            </div>
+            <ResultCard label={l.resultat} value={resultat.formatteret} actions={actions} />
           )}
 
           {resultat.type === "arbejdsdage" && (
-            <div className="space-y-4">
-              <div className="p-6 bg-green-100 dark:bg-green-900/20 rounded-xl text-center">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-                  {antalDage} {l.arbejdsdageFra} {baseDatoKort}
-                </p>
-                <p className="text-2xl font-bold text-green-700 dark:text-green-300 capitalize">
-                  {resultat.formatteret}
-                </p>
-              </div>
-              <div className="grid grid-cols-3 gap-4">
-                <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-center">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{l.kalenderdageIAlt}</p>
-                  <p className="text-2xl font-bold dark:text-gray-200">{resultat.samledeDage}</p>
-                </div>
-                <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg text-center">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{l.fridageSprunget}</p>
-                  <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
-                    {resultat.fridage}
-                  </p>
-                </div>
-                <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg text-center">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{l.helligdageIPerioden}</p>
-                  <p className="text-2xl font-bold text-red-600 dark:text-red-400">
-                    {resultat.helligdage}
-                  </p>
-                </div>
-              </div>
-            </div>
+            <ResultCard
+              label={`${antalDage} ${l.arbejdsdageFra} ${baseDatoKort}`}
+              value={resultat.formatteret}
+              breakdown={[
+                { label: l.kalenderdageIAlt, value: resultat.samledeDage },
+                { label: l.fridageSprunget, value: resultat.fridage },
+                { label: l.helligdageIPerioden, value: resultat.helligdage },
+              ]}
+              actions={actions}
+            />
           )}
 
           {resultat.type === "alder" && (
-            <div className="space-y-4">
-              <div className="p-6 bg-blue-100 dark:bg-blue-900/20 rounded-xl text-center">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">{l.dinAlder}</p>
-                <p className="text-5xl font-bold text-blue-700 dark:text-blue-300">
-                  {resultat.aar} {l.aarWord}
-                </p>
-                <p className="text-lg text-gray-600 dark:text-gray-400 mt-2">
-                  {resultat.maaneder} {l.maanederWord} {l.ogWord} {resultat.dage} {l.dageWord}
-                </p>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-center">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{l.totalDage}</p>
-                  <p className="text-xl font-bold dark:text-gray-200">
-                    {resultat.totalDage.toLocaleString(intlLocale)}
-                  </p>
-                </div>
-                <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-center">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{l.totalUger}</p>
-                  <p className="text-xl font-bold dark:text-gray-200">
-                    {resultat.totalUger.toLocaleString(intlLocale)}
-                  </p>
-                </div>
-                <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg text-center col-span-2">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{l.naesteFoedselsdag}</p>
-                  <p className="text-lg font-bold text-green-600 dark:text-green-400">
-                    {l.om} {resultat.dageTilFoedselsdag} {l.dageWord}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
-                    {resultat.naesteFoedselsdag}
-                  </p>
-                </div>
-              </div>
-            </div>
+            <ResultCard
+              label={l.dinAlder}
+              value={String(resultat.aar)}
+              unit={l.aarWord}
+              explanation={<>{resultat.maaneder} {l.maanederWord} {l.ogWord} {resultat.dage} {l.dageWord}</>}
+              breakdown={[
+                { label: l.totalDage, value: resultat.totalDage.toLocaleString(intlLocale) },
+                { label: l.totalUger, value: resultat.totalUger.toLocaleString(intlLocale) },
+                {
+                  label: l.naesteFoedselsdag,
+                  value: (
+                    <>
+                      {l.om} {resultat.dageTilFoedselsdag} {l.dageWord}
+                      <span className="block text-sm capitalize text-ink-3">{resultat.naesteFoedselsdag}</span>
+                    </>
+                  ),
+                },
+              ]}
+              actions={actions}
+            />
           )}
         </>
       )}
 
-      <div className="flex justify-center">
-        <CopyResultButton text={resultatTekst} />
-        <ShareCalculation
-          getShareableLink={getShareableLink}
-          calculatorName={l.calculatorName}
-          resultSummary={resultatTekst || undefined}
-        />
-      </div>
+      {/* Without a result the card and its actions are gone; Nulstil must
+          stay, since it is how a cleared or invalid field gets its defaults back. */}
+      {!resultat && (
+        <div className="flex justify-end">
+          <ResetButton onReset={handleReset} />
+        </div>
+      )}
+
       {resultat && resultAd}
     </div>
   );

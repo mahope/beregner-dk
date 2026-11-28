@@ -44,6 +44,16 @@ Browseren bruger `fetch` med `keepalive` og uden cookies. Ved lukning kan
 `NEXT_PUBLIC_FEJLSPOR_COOKIE_FREE_INGEST=1` aktivere `sendBeacon` for ventende
 events, hvis ingest-værten med sikkerhed er cookiefri.
 
+## Designsystem
+
+Farver, typografi og komponenter er beskrevet i `docs/design-system.md` og vist
+live på `/design-system`. Alle farver er tokens i `@theme` i
+`src/app/globals.css`. Nye beregnersider bygges i `CalculatorShell`
+(`src/components/shell/`) med `NumberInput`, `ResultCard` og kontrollerne i
+`src/components/ui/`. Dokumentet slutter med en guide til at flytte en
+beregner over i skallen. Talfelter parser dansk komma og tusindtalspunktum med
+`src/lib/parse-number.ts`.
+
 ## Låneplan (annuitetslån og forbrugslån)
 
 `src/components/LaaneplanBeregner.tsx` er den fælles låneberegner på

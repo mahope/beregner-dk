@@ -2,11 +2,14 @@ import { localizedPath } from "@/lib/locale-slugs";
 import { ResultAd } from "@/components/ads/AdBanner";
 import dynamic from "next/dynamic";
 const DatoBeregner = dynamic(() => import("@/components/DatoBeregner"));
+// Frozen pre-redesign version for the non-Danish site, lazy-loaded only there.
+import { LegacyDatoBeregner } from "@/components/legacy/lazy";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import { getIntlLocale } from "@/lib/format";
 import FAQ from "@/components/FAQ";
+import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import RelateredeArtikler from "@/components/RelateredeArtikler";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
@@ -132,26 +135,29 @@ export default async function DatoPage() {
     }).format(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())));
 
   return (
-    <div>
-      <CalculatorSchema
-        name={pageData.schemaName}
-        description={pageData.schemaDescription}
-        url={`${domainConfig.baseUrl}/dato`}
-        category={pageData.schemaCategory}
-      />
-      <FAQSchema items={pageData.faqItems} />
-      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/dato" }]} />
-
-      <h1 className="text-3xl font-bold mb-2">{pageData.title}</h1>
-      <p className="text-gray-600 mb-8">
-        {pageData.description}
-      </p>
-
-      <DatoBeregner resultAd={<ResultAd page="/dato" />} />
-
+    <>
       {locale === "da" && (
-      <div className="mt-12 prose max-w-none">
-        <h2>Sådan bruger du datoberegneren</h2>
+        <>
+        <CalculatorSchema
+          name={pageData.schemaName}
+          description={pageData.schemaDescription}
+          url={`${domainConfig.baseUrl}/dato`}
+          category={pageData.schemaCategory}
+        />
+        <FAQSchema items={pageData.faqItems} />
+        <CalculatorShell
+          breadcrumbs={<Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/dato" }]} />}
+          title={pageData.title}
+          intro="Vælg en startdato og en slutdato, så ser du antal dage, uger og arbejdsdage."
+          adPage="/dato"
+          next={[
+            { href: "/arbejdsdage", title: "Arbejdsdage", description: "Tæl arbejdsdage uden weekender og helligdage" },
+            { href: "/alder", title: "Aldersberegner", description: "Se din præcise alder i år, måneder og dage" },
+            { href: "/dage-til", title: "Dage til …", description: "Nedtælling til jul, nytår, ferier og andre datoer" },
+          ]}
+          content={
+            <>
+            <ContentSection title={<>Sådan bruger du datoberegneren</>}>
         <p>Datoberegneren har <strong>fire forskellige funktioner</strong>:</p>
 
         <h3>1. Dage mellem datoer</h3>
@@ -196,8 +202,8 @@ export default async function DatoPage() {
           var på en bestemt dato, kan du bruge{" "}
           <Link href="/alder">aldersberegneren</Link>.
         </p>
-
-        <h2>Hvor mange dage er der på et år?</h2>
+            </ContentSection>
+            <ContentSection title={<>Hvor mange dage er der på et år?</>}>
         <p>
           Et kalenderår har 365 dage, men de tolv måneder er ikke lige lange.
           Alle 12 med dage, hverdage og weekenddage står på en{" "}
@@ -208,8 +214,8 @@ export default async function DatoPage() {
           Skal du bruge hvor mange dage der er i en bestemt måned, står det på{" "}
           <Link href="/dage-i-maaneden">en side for hver måned</Link>.
         </p>
-
-        <h2>Sådan tæller du dage mellem to datoer i Excel</h2>
+            </ContentSection>
+            <ContentSection title={<>Sådan tæller du dage mellem to datoer i Excel</>}>
         <p>
           Vil du kun have det ene spørgsmål, så ligger der en{" "}
           <Link href="/dage-mellem-datoer">dedikeret side til dage mellem datoer</Link>{" "}
@@ -238,8 +244,8 @@ export default async function DatoPage() {
           helligdage der ligger imellem, gør datoberegneren det samme uden at
           du skal skrive en eneste formel.
         </p>
-
-        <h2>Hvor mange dage er der tilbage af {tilbage.year}?</h2>
+            </ContentSection>
+            <ContentSection title={<>Hvor mange dage er der tilbage af {tilbage.year}?</>}>
         <p>
           Der er{" "}
           <strong>
@@ -257,10 +263,8 @@ export default async function DatoPage() {
           <a href="/dage-til/31-december">nytårsaften</a> — de er forskellige
           spørgsmål med forskellige tal.
         </p>
-
-        {locale === "da" && (
-        <>
-        <h2>Hvor mange dage er der i den her måned?</h2>
+            </ContentSection>
+            <ContentSection title={<>Hvor mange dage er der i den her måned?</>}>
         <p>
           {denneMaaned.name} {denneMaaned.year} har{" "}
           <strong>{denneMaaned.dage} dage</strong> i alt. I dag er det{" "}
@@ -284,10 +288,8 @@ export default async function DatoPage() {
           {denneMaaned.name} {denneMaaned.year} — samme tal som tabellen
           nedenfor.
         </p>
-        </>
-        )}
-
-        <h2>Hvor mange dage er der i en måned?</h2>
+            </ContentSection>
+            <ContentSection title={<>Hvor mange dage er der i en måned?</>}>
         <p>
           En måned har <strong>28 til 31 dage</strong> — den korteste er februar
           med 28 dage (29 i skudår), og den længste er de syv måneder med 31
@@ -349,8 +351,8 @@ export default async function DatoPage() {
           døgn. Skriv dagen <em>efter</em> månedens sidste dag, så slipper du
           også for at skulle vide om året er et skudår.
         </p>
-
-        <h2>Hvor mange dage er der i et år?</h2>
+            </ContentSection>
+            <ContentSection title={<>Hvor mange dage er der i et år?</>}>
         <p>
           Et år har <strong>{formatNumber(maaned.aarDage, "da")} dage</strong> —{" "}
           {maaned.aarDage === 366
@@ -361,8 +363,8 @@ export default async function DatoPage() {
           gennemsnitlige arbejdsuge er 5 dage, hvilket giver omkring 260
           hverdage om året.
         </p>
-
-        <h2>Nyttige datofakta</h2>
+            </ContentSection>
+            <ContentSection title={<>Nyttige datofakta</>}>
         <ul>
           <li>
             1 år = {formatNumber(maaned.aarDage, "da")} dage (366 i skudår)
@@ -378,8 +380,8 @@ export default async function DatoPage() {
           <li>1 år &asymp; 260 hverdage (uden helligdage)</li>
           <li>{maaned.year} har {formatNumber(maaned.aarArbejdsdage, "da")} arbejdsdage</li>
         </ul>
-
-        <h2>Skudår</h2>
+            </ContentSection>
+            <ContentSection title={<>Skudår</>}>
         <p>Et år er et <strong>skudår</strong> hvis:</p>
         <ul>
           <li>Året er deleligt med 4, OG</li>
@@ -401,10 +403,9 @@ export default async function DatoPage() {
             afskaffet som helligdag i 2024.
           </p>
         </div>
-
-        {pinse && (
-        <>
-        <h2>Hvor mange dage er der fra påske til pinse?</h2>
+            </ContentSection>
+            {pinse && (
+            <ContentSection title="Påske og pinse">        <h3>Hvor mange dage er der fra påske til pinse?</h3>
         <p>
           Der er <strong>{formatNumber(pinse.dage[1].dageFraPaaske, "da")} dage
           fra påskedagen til pinsedagen</strong> — og{" "}
@@ -445,7 +446,7 @@ export default async function DatoPage() {
           som værktøjet ovenfor bruger, når det springer helligdagene over.
         </p>
 
-        <h2>Hvor mange dage er der i pinsen?</h2>
+        <h3>Hvor mange dage er der i pinsen?</h3>
         <p>
           Pinseperioden er de{" "}
           <strong>{formatNumber(pinse.periodeKalenderdage, "da")} kalenderdage</strong>{" "}
@@ -464,10 +465,72 @@ export default async function DatoPage() {
           <Link href="/dage-til/kristi-himmelfartsdag">kristi himmelfartsdag</Link>{" "}
           og <Link href="/dage-til/2-pinsedag">2. pinsedag</Link>.
         </p>
+            </ContentSection>
+            )}
+            {dageTilLinks.length > 0 && (
+            <ContentSection title={getLocaleText(dageTilHeading, locale)}>        <p>{getLocaleText(dageTilIntro, locale)}</p>
+        <p>{getLocaleText(dageTilRecalc, locale)}</p>
+        {/* Listen dækker de datoer der altid søges på — juleaften, nytår,
+            Halloween, ferier. Dansk autocomplete under «hvor mange dage er der
+            til» rummer også helt vilkårlige datoer («den 10 august»), som ingen
+            liste kan dække, så de sendes videre til værktøjets egen
+            «dage til dato»-tilstand ovenfor. Uden den henvisning står den
+            læser med et spørgsmål, listen ikke kan svare på. */}
+        <p>{getLocaleText(dageTilListIntro, locale)}</p>
+        <ul>
+          {dageTilLinks.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href}>{link.question}</Link>{" "}
+                
+                  {link.target}:{" "}
+                  <strong>{formatNumber(link.days, "da")} dage</strong>
+                  {link.days === 0 ? " — det er dagen i dag." : ` (${formatNumber(link.weeks, "da")} ${link.weeks === 1 ? "uge" : "uger"}${link.daysLeft === 0 ? "" : ` og ${formatNumber(link.daysLeft, "da")} ${link.daysLeft === 1 ? "dag" : "dage"}`}).`}
+                
+            </li>
+          ))}
+        </ul>
+        <p>
+            
+              Du kan også se{" "}
+              <Link href="/dage-til">alle datoer samlet på én side</Link>.
+            
+        </p>
+        <p>
+            
+              Vil du bare tælle ned til én dato og se det som uger og dage, kan du bruge{" "}
+              <Link href={localizedPath("/nedtaelling", locale)}>nedtællingen</Link>.
+            
+        </p>
+            </ContentSection>
+            )}
+            <FaqSection items={pageData.faqItems} />
+            <RelatedCalculators current="/dato" />
+            <RelateredeArtikler current="/dato" locale={locale} />
+            </>
+          }
+        >
+          <DatoBeregner />
+        </CalculatorShell>
         </>
-        )}
-      </div>
       )}
+      {locale !== "da" && (
+    <div>
+      <CalculatorSchema
+        name={pageData.schemaName}
+        description={pageData.schemaDescription}
+        url={`${domainConfig.baseUrl}/dato`}
+        category={pageData.schemaCategory}
+      />
+      <FAQSchema items={pageData.faqItems} />
+      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/dato" }]} />
+
+      <h1 className="text-3xl font-bold mb-2">{pageData.title}</h1>
+      <p className="text-gray-600 mb-8">
+        {pageData.description}
+      </p>
+
+      <LegacyDatoBeregner resultAd={<ResultAd page="/dato" />} />
+
 
       {locale === "se" && (
       <div className="mt-12 prose max-w-none">
@@ -864,5 +927,7 @@ export default async function DatoPage() {
       {/* Returlink til indlægget om emnet (kun danske domæner) */}
       <RelateredeArtikler current="/dato" locale={locale} />
     </div>
+      )}
+    </>
   );
 }

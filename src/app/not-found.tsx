@@ -1,7 +1,7 @@
 import Link from "next/link";
 import NotFoundSearch from "@/components/NotFoundSearch";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
-import { getPopularCalculators } from "@/lib/calculator-list";
+import { getCalculatorsByLocale, getPopularCalculators } from "@/lib/calculator-list";
 import { CalcIcon } from "@/components/ui/icons";
 import { Search } from "lucide-react";
 import { LocaleProvider } from "@/components/LocaleProvider";
@@ -48,7 +48,7 @@ export default async function NotFound() {
           {texts.description}
         </p>
 
-        <NotFoundSearch />
+        <NotFoundSearch calculators={getCalculatorsByLocale(locale)} />
 
         <div className="mt-10">
           <h2 className="text-lg font-semibold mb-4 dark:text-white">

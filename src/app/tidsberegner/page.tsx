@@ -2,6 +2,8 @@ import { localizedPath } from "@/lib/locale-slugs";
 import { ResultAd } from "@/components/ads/AdBanner";
 import TidsBeregner from "@/components/TidsBeregner";
 import PlusTidBeregner from "@/components/PlusTidBeregner";
+// Frozen pre-redesign versions for the non-Danish site, lazy-loaded only there.
+import { LegacyPlusTidBeregner, LegacyTidsBeregner } from "@/components/legacy/lazy";
 import MinutterTilTimerBeregner from "@/components/MinutterTilTimerBeregner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
@@ -40,6 +42,7 @@ import {
 } from "@/lib/tidsberegner";
 import { PLUS_TID_EKSEMPLER, plusTid } from "@/lib/plus-tid";
 import FAQ from "@/components/FAQ";
+import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
 import DageTilLinks from "@/components/DageTilLinks";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -210,6 +213,486 @@ export default async function TidsberegnerPage() {
   const daSe = locale === "se" ? "se" : "da";
 
   return (
+    <>
+      {locale === "da" && (
+        <>
+        <CalculatorSchema
+          name={pageData.schemaName}
+          description={pageData.schemaDescription}
+          url={`${domainConfig.baseUrl}/tidsberegner`}
+          category={pageData.schemaCategory}
+        />
+        <FAQSchema items={pageData.faqItems} />
+        <CalculatorShell
+          breadcrumbs={<Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/tidsberegner" }]} />}
+          title="Hvor lang tid er der mellem to klokkeslæt?"
+          intro="Skriv start og slut. Du får tiden i timer og minutter og som decimaltimer."
+          adPage="/tidsberegner"
+          next={[
+            { href: "/dato", title: "Datoberegner", description: "Tæl dage, uger og arbejdsdage mellem to datoer" },
+            { href: "/timepris", title: "Timepris", description: "Gang timerne med din timepris" },
+            { href: "/loen-konverter", title: "Lønberegner", description: "Omregn mellem timeløn, månedsløn og årsløn" },
+          ]}
+          content={
+            <>
+            <p className="py-5 text-ink-2">{pageData.description}</p>
+            {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
+            <ContentSection title="Svar på de oftest søgte tidsrum">        <div className="mb-scroll-x not-prose" role="region" aria-label="Tabel" tabIndex={0}>
+          <table className="w-full min-w-[36rem] border-collapse text-[0.9375rem] [&_td]:border-b [&_td]:border-line [&_td]:px-3 [&_td]:py-2 [&_th]:bg-surface-2 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left">
+            <thead>
+              <tr>
+                <th>Start</th>
+                <th>Slut</th>
+                <th>{daSe === "se" ? "Datum" : "Dato"}</th>
+                <th>{daSe === "se" ? "Paus" : "Pause"}</th>
+                <th>Svar</th>
+                <th>{daSe === "se" ? "Decimaltimmar" : "Decimaltimer"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TIDS_EKSEEMPLER.map((eksempel) => (
+                <tr key={`${eksempel.start}-${eksempel.slut}`}>
+                  <td>{eksempel.start}</td>
+                  <td>{eksempel.slut}</td>
+                  <td>
+                    {eksempel.startDato
+                      ? `${formatDato(eksempel.startDato, daSe)} – ${formatDato(eksempel.slutDato, daSe)}`
+                      : daSe === "se"
+                        ? "Samma dag"
+                        : "Samme dag"}
+                  </td>
+                  <td>{eksempel.pause > 0 ? `${eksempel.pause} min` : "Ingen"}</td>
+                  <td>
+                    <strong>{formatTidsvar(eksempel, daSe)}</strong>
+                    {eksempel.overMidnat && !eksempel.startDato && " (dagen efter)"}
+                  </td>
+                  <td>
+                    {formatTimer(eksempel.decimalTimer, locale)}{" "}
+                    {daSe === "se" ? "timmar" : "timer"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3">
+            
+              {TIDS_EKSEEMPLER[0].start} til {TIDS_EKSEEMPLER[0].slut} er altså{" "}
+              <strong>{formatTidsvar(TIDS_EKSEEMPLER[0], "da")}</strong> ={" "}
+              {formatTimer(TIDS_EKSEEMPLER[0].decimalTimer, "da")} decimaltimer. Indtast dine egne
+              klokkeslæt ovenfor, og beregneren trækker automatisk en frokostpause
+              fra, hvis du angiver den.
+            
+        </p>
+            </ContentSection>
+            <ContentSection title={<>Hvordan beregner du tid mellem to klokkeslæt?</>}>
+        <p>
+          Vores <strong>tidsberegner</strong> hjælper dig med at beregne den <strong>præcise tid</strong> mellem
+          to tidspunkter. Den er ideel til:
+        </p>
+        <ul>
+          <li>
+            <strong>Arbejdstidsregistrering</strong> - beregn dine timer til
+            lønseddel
+          </li>
+          <li>
+            <strong>Mødetid</strong> - se hvor lang tid et møde varede
+          </li>
+          <li>
+            <strong>Projektplanlægning</strong> - estimer tid til opgaver
+          </li>
+          <li>
+            <strong>Nattevagter</strong> - beregn tid over midnat
+          </li>
+          <li>
+            <strong>Intervaller på flere dage</strong> - beregn fra en dato og
+            et klokkeslæt til en anden dato og et andet klokkeslæt
+          </li>
+        </ul>
+            </ContentSection>
+            <ContentSection title={<>Beregner tid på tværs af datoer</>}>
+        <p>
+          Under de to klokkeslæt ligger der to <strong>valgfrie datofelter</strong>.
+          Uden dem regner beregneren inden for samme døgn, og den tager så
+          automatisk natten med, når sluttidspunktet er tidligere end
+          starttidspunktet. Det dækker en arbejdsdag og en nattevagt. Men skal
+          tiden dække mere end ét døgn — en weekend, en ferie, en turnus over
+          flere dage — så skal begge datoer ind, ellers regner beregneren kun
+          det, der ligger mellem klokkeslættene.
+        </p>
+        <p>
+          Et gennemgående eksempel: <strong>fredag kl. {TIDS_EKSEMPEL_FLERE_DAGE.start} til mandag kl.{" "}
+          {TIDS_EKSEMPEL_FLERE_DAGE.slut}</strong> er{" "}
+          <strong>{formatTidsvar(TIDS_EKSEMPEL_FLERE_DAGE, "da")}</strong> ={" "}
+          {formatTimer(TIDS_EKSEMPEL_FLERE_DAGE.decimalTimer, locale)} decimaltimer, fordi de tre
+          fulde døgn regnes med. Uden datoerne ville det samme interval være{" "}
+          {TIDS_UDEN_DATOER.da} — kun det, der ligger mellem klokkeslættene.
+        </p>
+        <p>
+          Er startdatoen tidligere end slutdatoen, viser beregneren intet
+          resultat, fordi et interval ikke kan gå baglæns. Er der kun indtastet
+          én dato, bruges den anden som samme dag — så begge datoer skal derfor
+          ind, hvis intervallet går over en dag.
+        </p>
+            </ContentSection>
+            <ContentSection title={<>Hvor hurtigt løber jeg? Tempo i minutter pr. kilometer</>}>
+        <p>
+          Tempoet er løbetiden delt med distancen:{" "}
+          <strong>5 km på 25 minutter er 5:00 pr. kilometer</strong>, altså
+          25 ÷ 5. Den samme fart er 8:03 pr. engelsk mil, fordi én mil er 1,609344
+          km. Sådan regner du: tag løbetiden i minutter, del den med
+          kilometerne, så har du tempoet — og du kan gange det med distancen for
+          at finde den samme fart over en længere tur.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Løb</th>
+              <th>Tid</th>
+              <th>Min. pr. km</th>
+              <th>Min. pr. mil</th>
+            </tr>
+          </thead>
+          <tbody>
+            {TEMPO_RAEKKE.map((raekke) => (
+              <tr key={raekke.id}>
+                <td>{TEMPO_NAEVN_DA[raekke.id]}</td>
+                <td>{raekke.minutter} min.</td>
+                <td>{formatSekunder(raekke.tempo.sekunderPerKm)}</td>
+                <td>{formatSekunder(raekke.tempo.sekunderPerMil)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>
+          Har du en løbetid og vil vide, hvor langt du nåede, er det
+          modsatte regnestykke det samme:{" "}
+          <strong>tid ÷ tempo = distance</strong>. Et 5 km-løb på 25 minutter er
+          altså 5 km, og en halvmarathon på 1 time og 45 minutter er 21,1 km ved{" "}
+          {formatSekunder(TEMPO_HALV.tempo.sekunderPerKm)} pr. kilometer. Samme
+          regel som værktøjet bruger ovenfor: et interval er bare en tid delt med
+          en distance.
+        </p>
+            </ContentSection>
+            <ContentSection title={<>Sådan beregner du tid mellem to klokkeslæt i Excel</>}>
+        <p>
+          Skriv starttidspunktet i <strong>A1</strong> og sluttidspunktet i{" "}
+          <strong>B1</strong> — begge som rigtige klokkeslæt, ikke som tekst.
+          Så er den korte formel <code>=B1-A1</code>, og med cellen formateret
+          som <strong>Tid</strong> viser den{" "}
+          <strong>
+            {TIDS_EKSEMPEL_DAG.slut} − {TIDS_EKSEMPEL_DAG.start} ={" "}
+            {formatTidsvar(TIDS_EKSEMPEL_DAG, "da")}
+          </strong>{" "}
+          (altså {totalMinutter(TIDS_EKSEMPEL_DAG)} minutter).
+        </p>
+        <p>
+          Til <strong>decimaltimer</strong> — den notation mange virksomheder
+          bruger — skal du gange med 24:{" "}
+          <code>=(B1-A1)*24</code> giver{" "}
+          <strong>{formatTimer(TIDS_EKSEMPEL_DAG.decimalTimer, "da")} timer</strong>{" "}
+          for præcis det samme par. Og til <strong>alle minutter i ét tal</strong>{" "}
+          (til en løntimesrapport) er det{" "}
+          <code>=(B1-A1)*24*60</code> ={" "}
+          <strong>{totalMinutter(TIDS_EKSEMPEL_DAG)}</strong>.
+        </p>
+        <p>
+          <strong>Den fælde, der giver et negativt tal:</strong> hvis
+          sluttidspunktet er tidligere end starttidspunktet — en nattevagt fra{" "}
+          {TIDS_EKSEMPEL_MIDNAT.start} til {TIDS_EKSEMPEL_MIDNAT.slut} — giver{" "}
+          <code>=B1-A1</code>{" "}
+          <strong>
+            {formatNumber(excelDifferens(TIDS_EKSEMPEL_MIDNAT), "da", { maximumFractionDigits: 2 })}
+          </strong>{" "}
+          døgn, altså minus 16 timer. Wrap formlen i{" "}
+          <code>=MOD(B1-A1;1)*24</code>, så den tager de 24 timer med igen, og
+          du får <strong>{formatTimer(TIDS_EKSEMPEL_MIDNAT.decimalTimer, "da")} timer</strong>{" "}
+          — præcis som værktøjet ovenfor.
+        </p>
+        <p>
+          <strong>Og en pause?</strong> Træk den fra i timer, ikke i klokkeslæt:{" "}
+          <code>=(B1-A1)*24-0,5</code> giver{" "}
+          <strong>{formatTimer(TIDS_EKSEMPEL_PAUSE.decimalTimer, "da")} timer</strong>{" "}
+          for {TIDS_EKSEMPEL_PAUSE.start} til {TIDS_EKSEMPEL_PAUSE.slut} med 30
+          minutters frokost. Dansk Excel bruger <strong>semikolon</strong> som
+          skilletegn, fordi komma er decimaltegn — samme som i{" "}
+          <a href={localizedPath("/dato", locale)}>datoberegnerens</a> formler.
+        </p>
+        <p>
+          Er tallet hjemme i Excel{" "}
+          <strong>
+            {formatNumber(excelDifferens(TIDS_EKSEMPEL_DAG), "da", { maximumFractionDigits: 4 })}
+          </strong>{" "}
+          i stedet for{" "}
+          {formatTidsvar(TIDS_EKSEMPEL_DAG, "da")}, står cellen formateret som{" "}
+          <strong>Tal</strong>: Excel gemmer et klokkeslæt som en brøkdel af et
+          døgn, og {TIDS_EKSEMPEL_DAG.slut} − {TIDS_EKSEMPEL_DAG.start} er
+          netop {formatNumber(TIDS_EKSEMPEL_DAG.heleDoegn, "da", { maximumFractionDigits: 4 })}{" "}
+          af et døgn. Skift formateringen til Tid, eller gang med 24.
+        </p>
+            </ContentSection>
+            <ContentSection title={<>Decimal timer vs. timer:minutter</>}>
+        <p>
+          Mange virksomheder bruger decimal timer til timeregistrering. Her er
+          en hurtig reference:
+        </p>
+        <ul>
+          <li>15 min = 0,25 timer</li>
+          <li>30 min = 0,50 timer</li>
+          <li>45 min = 0,75 timer</li>
+          <li>1 time 15 min = 1,25 timer</li>
+        </ul>
+
+        {/* DA-autocomplete under "minutter til timer" er 7 af 10 numeriske
+            variationer (300, 1000, 150, 2000, 120, 1500, 2500 minutter), og
+            under "time og minutter" ligger "1 time og 30 minutter" og
+            "1 time og 45 minutter". Den danske side havde kun decimal-listen
+            ovenfor, som er fire linjer — altså svarer den på ingen af dem.
+            Sektionen er C120's svenska "Räkna om minuter till timmar", og
+            alle tal regnes fra `MINUTTER_TILL_TIMMAR` i `tids-eksempler.ts`,
+            som div/mod 60 bruger — samme regel som værktøjet. */}
+        {/* Værktøjet står lige over brødteksten, så læseren der skriver «omregn
+            145 minutter til timer» finder regnestykket som en beregning og
+            ikke som en tabel, han selv skal læse. Se `src/lib/tidsenhed.ts`
+            for autocomplete-målingen (8 af 8 træffere under «omregn minutter
+            til timer» er selve opgaven, fire af dem med et konkret tal). */}
+            </ContentSection>
+            <ContentSection title={<>Omregn minutter til timer – og timer til minutter</>}>
+        <div className="not-prose my-4">
+          <MinutterTilTimerBeregner />
+        </div>
+        <p>
+          Omregningen er altid <strong>minutter ÷ 60 = timer</strong>, og den
+          anden vej er <strong>timer × 60 = minutter</strong>. Decimaltimer er
+          samme sag med komma: 90 minutter er 1,50 timer, og 1,50 timer er 90
+          minutter igen.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Minutter</th>
+              <th>Timer og minutter</th>
+              <th>Decimaltimer</th>
+              <th>Divisionen</th>
+            </tr>
+          </thead>
+          <tbody>
+            {MINUTTER_TILL_TIMMAR.map((raekke) => (
+              <tr key={raekke.minutter}>
+                <td>{raekke.minutter}</td>
+                <td>
+                  {formatTidsvar(
+                    { timer: raekke.timer, minutter: raekke.restMinutter },
+                    "da"
+                  )}
+                </td>
+                <td>{formatTimer(raekke.decimalTimer, "da")}</td>
+                <td>
+                  {raekke.minutter} ÷ 60 = {formatTimer(raekke.decimalTimer, "da")}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>
+          Den anden vej er <strong>timer × 60 = minutter</strong>: 7,5 timer
+          bliver 450 minutter, altså 7 timer og 30 minutter. Og 495 minutter er
+          08:30–16:45 ovenfor — det er samme par rækker som værktøjet regner.
+          Vil du vide hvor langt du kom under et løb, deler du tiden med
+          tempoet i stedet, og det står under{" "}
+          <a href={localizedPath("/fart", locale)}>fartberegneren</a>.
+        </p>
+
+        {/* Autocomplete (målt 2/10, hl=da gl=dk) spørger om hele perioden:
+            "hvor mange timer er der på et år" er nr. 1 under "hvor mange
+            timer", "hvor mange timer i en uge" er nr. 1 under "timer i en
+            uge", og "hvor mange timer er der i en måned" ligger i samme
+            blok. Siden svarede på "minutter ÷ 60" men ikke på periode-spørgsmålet.
+            Alle tal læses fra `TIMER_PERIODER`, så et døgn og dets timer ikke
+            kan glide fra hinanden. Måned og kvartal er snit af et år på 365
+            dage — det står i modulens docblock og i teksten under. */}
+            </ContentSection>
+            <ContentSection title={<>Hvor mange timer er der i et døgn, en uge, en måned og et år?</>}>
+        <p>
+          Et døgn har {TIMER_I_DAGT} timer, så alt andet er samme tal ganget
+          med antallet af dage. Tabellen regner alle rækker for dig:
+        </p>
+        <div className="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Periode</th>
+                <th>Dage</th>
+                <th>Timer</th>
+                <th>Minutter</th>
+                <th>Sekunder</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TIMER_PERIODER.map((raekke) => (
+                <tr key={raekke.id}>
+                  <td>{raekke.naevn.da}</td>
+                  <td>{formatDage(raekke.dage, "da")}</td>
+                  <td>{formatNumber(raekke.timer, "da")}</td>
+                  <td>{formatNumber(raekke.minutter, "da")}</td>
+                  <td>{formatNumber(raekke.sekunder, "da")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Måneden og kvartalet er gennemsnit af et normalt år, så de står med
+          brøkdele af en dag — en måned er lidt mere end 30 dage, fordi
+          månederne ikke er lige lange. Et skudår har {DAGE_I_SKUDAAR} dage,
+          altså {formatNumber(TIMER_I_SKUDAAR, "da")} timer, og det er præcis
+          ét døgn mere end et normalt år. Skal du regne et bestemt tidsrum ud,
+          bruger du værktøjet ovenfor, og vil du bare omregne, står omregningen
+          fra minutter til timer lige over denne tabel. Vil du se alle
+          perioderne samlet på én side — inklusive alle tolv måneder — står de i{" "}
+          <a href="/timer-i-aret">timer i hvert tidsrum</a>.
+        </p>
+
+        {/* C187: DA-autocomplete under "timer og minutter" har fire
+            variationer om at lægge sammen — "læg timer og minutter
+            sammen" (nr. 4), "regn timer og minutter sammen" (nr. 7) og
+            "plus timer og minutter" (nr. 8) — og SE under "timmar och
+            minuter" har "addera timmar och minuter" (nr. 5) og "summera
+            timmar och minuter i excel" (nr. 6). Begge sproggrene havde 0
+            forekomster af "læg timer"/"addera"/"summera" i den
+            server-renderede HTML. Alle tal går gennem `summerTidsrum`, som
+            kalder `beregnTidsinterval` — altså samme modul værktøjet bruger,
+            så tabellen ikke kan modsige det (C84's fejlklasse). */}
+            </ContentSection>
+            <ContentSection title={<>Sådan lægger du to tidsrum sammen</>}>
+        <p>
+          Reglerne er simple: du lægger minutterne sammen og deler med 60
+          igen. <strong>8 timer og 15 minutter + 5 timer og 15 minutter er
+          13 timer og 30 minutter</strong>, fordi 495 + 315 = 810 minutter, og
+          810 ÷ 60 = 13,50. Værktøjet ovenfor tager ét tidsrum ad gangen, så
+          summerer du to dage ved at sætte den første sluttid ind som den
+          andens starttid — eller du bruger fanen «Læg tidsrum sammen» i
+          værktøjet «Hvad er klokken om X timer?», der lægger tre rum sammen
+          på én gang.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Første tidsrum</th>
+              <th>Andet tidsrum</th>
+              <th>I alt</th>
+              <th>Decimaltimer</th>
+              <th>Hele døgn</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sumRækker("da")}
+          </tbody>
+        </table>
+        <p>
+          Den tredje række er den fælde, der tager flest: en pause på 90
+          minutter er <strong>mere end én time</strong>, så den skal trækkes
+          fra <em>før</em> du lægger sammen — ellers får du et negativt tal.
+          Og de to rum i anden række støder op ad hinanden, så 16:45 er både
+          den første sluttid og den anden starttid. Tæller du den med to
+          gange, får du 13 timer og 45 minutter i stedet for 13 og 30.
+        </p>
+        <p>
+          I Excel gør du det samme med{" "}
+          <code>=(B1-A1)*24+(D1-C1)*24</code>, hvor A1 og B1 er det første
+          tidsrum og C1 og D1 det andet. Har du pauser, skal de trækkes fra i
+          timer, fordi <code>=(B1-A1)*24</code> ikke kender en frokostpause:{" "}
+          <code>=(B1-A1)*24+(D1-C1)*24-E1-E2</code>, hvor E1 og E2 er pauserne.
+        </p>
+
+        {/* Alle tal går gennem `plusTid`, altså samme modul som
+            værktøjet bruger, så tabellen ikke kan modsige det (C84's
+            fejlklasse). Ingen dato i regnestykket — kun klokkeslæt — så
+            sommer-/vintertid ikke kan komme ind i en forkert værdi. */}
+            </ContentSection>
+            <ContentSection title={<>Læg tid på et klokkeslæt: hvad er klokken om X timer?</>}>
+        <p>
+          Det er den anden vej rundt: her lægger du en <strong>varighed på
+          et klokkeslæt</strong> i stedet for at finde varigheden mellem to.
+          Skriv klokkeslættet, vælg om du lægger til eller trækker fra, og
+          skriv hvor mange timer og minutter. Værktøjet regner på minutter og
+          tager resten modulo 1440, så resultatet altid er et rigtigt
+          klokkeslæt — også når du krydser midnat.
+        </p>
+        <div className="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Regnestykke</th>
+                <th>Bliver</th>
+                <th>Hvilken dag</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PLUS_TID_EKSEMPLER.map((eksempel) => {
+                const r = plusTid(eksempel)!;
+                const fortegn = eksempel.timer < 0 || eksempel.minutter < 0 ? "−" : "+";
+                return (
+                  <tr key={eksempel.id}>
+                    <td>
+                      {eksempel.klokkeslaet} {fortegn}{" "}
+                      {formatTidsvar(
+                        {
+                          timer: Math.abs(eksempel.timer),
+                          minutter: Math.abs(eksempel.minutter),
+                        },
+                        locale,
+                      )}{" "}
+                      = {eksempel.timer * 60 + eksempel.minutter} minutter
+                    </td>
+                    <td>{r.klokkeslaet}</td>
+                    <td>{plusTidDag(r.heleDage, "da")}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          To rækker er fælderne. <strong>12:00 plus 12 timer er 00:00 dagen
+          efter</strong>, ikke 24:00 — et klokkeslæt har kun 24 tal, så et
+          døgnskifte skal tælles som en hel dag ved siden af. Og <strong>06:00
+          minus 8 timer er 22:00 dagen før</strong>: trækker du bare
+          minutterne fra, får du et negativt tal, som ikke er noget klokkeslæt.
+          Skal du regne på en bestemt dato, skal du bruge datofelterne i{" "}
+          <a href={localizedPath("/dato", locale)}>dato-værktøjet</a> — her er der kun klokkeslæt, og
+          det er derfor svaret er det samme uanset sommer- eller vintertid.
+        </p>
+            </ContentSection>
+            <ContentSection title={<>Tips til præcis timeregistrering</>}>
+        <ul>
+          <li>Husk altid at <strong>fratrække pauser</strong> fra din arbejdstid</li>
+          <li>De fleste har <strong>30 minutters frokostpause</strong>, som ikke tælles med i den betalte arbejdstid</li>
+          <li>Brug <strong>decimal timer</strong> når din virksomhed kræver det til timeregistrering</li>
+        </ul>
+            </ContentSection>
+            <div className="mt-8">
+              <DageTilLinks locale={locale} vaerktoej="datoberegner" />
+            </div>
+            <FaqSection items={pageData.faqItems} />
+            <RelatedCalculators current="/tidsberegner" />
+            </>
+          }
+        >
+          <div className="space-y-10">
+            {/* One data-calculator per calculator: the sticky bar only shows
+                the result of the calculator being used. */}
+            <div data-calculator="">
+              <TidsBeregner />
+            </div>
+            <div data-calculator="">
+              <PlusTidBeregner />
+            </div>
+          </div>
+        </CalculatorShell>
+        </>
+      )}
+      {locale !== "da" && (
     <div className="max-w-4xl mx-auto">
       <CalculatorSchema
         name={pageData.schemaName}
@@ -221,11 +704,7 @@ export default async function TidsberegnerPage() {
       <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/tidsberegner" }]} />
 
       <h1 className="text-3xl md:text-4xl font-bold mb-4">
-        {locale === "da"
-          ? "Hvor lang tid er der mellem to klokkeslæt?"
-          : locale === "se"
-            ? "Hur lång tid är det mellan två klockslag?"
-            : pageData.title}
+        {locale === "se" ? "Hur lång tid är det mellan två klockslag?" : pageData.title}
       </h1>
       <p className="text-gray-600 mb-8 text-lg">
         {pageData.description}
@@ -241,7 +720,7 @@ export default async function TidsberegnerPage() {
           /procent (beregneren direkte under H1). */}
 
       <div className="bg-white rounded-xl shadow-sm p-6 md:p-8 mb-8">
-        <TidsBeregner />
+        <LegacyTidsBeregner />
       </div>
 
       {/* Plus tid: «hvad er klokken om 8 timer». Målt 6/10 05:1x har dansk
@@ -256,7 +735,7 @@ export default async function TidsberegnerPage() {
           starttid”). Samme rækkefølge som /kvadratmeter og /braendstof:
           værktøjet over brødteksten, der spørger om det. */}
       <div className="bg-white rounded-xl shadow-sm p-6 md:p-8 mb-8">
-        <PlusTidBeregner />
+        <LegacyPlusTidBeregner />
       </div>
 
       {/* Svar-først: Search Console viser 790 visninger (pos. 6) på søgningen
@@ -336,389 +815,6 @@ export default async function TidsberegnerPage() {
 
 
       {/* SEO Content */}
-      {locale === "da" && (
-      <div className="prose max-w-none mb-8">
-        <h2>Hvordan beregner du tid mellem to klokkeslæt?</h2>
-        <p>
-          Vores <strong>tidsberegner</strong> hjælper dig med at beregne den <strong>præcise tid</strong> mellem
-          to tidspunkter. Den er ideel til:
-        </p>
-        <ul>
-          <li>
-            <strong>Arbejdstidsregistrering</strong> - beregn dine timer til
-            lønseddel
-          </li>
-          <li>
-            <strong>Mødetid</strong> - se hvor lang tid et møde varede
-          </li>
-          <li>
-            <strong>Projektplanlægning</strong> - estimer tid til opgaver
-          </li>
-          <li>
-            <strong>Nattevagter</strong> - beregn tid over midnat
-          </li>
-          <li>
-            <strong>Intervaller på flere dage</strong> - beregn fra en dato og
-            et klokkeslæt til en anden dato og et andet klokkeslæt
-          </li>
-        </ul>
-
-        <h2>Beregner tid på tværs af datoer</h2>
-        <p>
-          Under de to klokkeslæt ligger der to <strong>valgfrie datofelter</strong>.
-          Uden dem regner beregneren inden for samme døgn, og den tager så
-          automatisk natten med, når sluttidspunktet er tidligere end
-          starttidspunktet. Det dækker en arbejdsdag og en nattevagt. Men skal
-          tiden dække mere end ét døgn — en weekend, en ferie, en turnus over
-          flere dage — så skal begge datoer ind, ellers regner beregneren kun
-          det, der ligger mellem klokkeslættene.
-        </p>
-        <p>
-          Et gennemgående eksempel: <strong>fredag kl. {TIDS_EKSEMPEL_FLERE_DAGE.start} til mandag kl.{" "}
-          {TIDS_EKSEMPEL_FLERE_DAGE.slut}</strong> er{" "}
-          <strong>{formatTidsvar(TIDS_EKSEMPEL_FLERE_DAGE, "da")}</strong> ={" "}
-          {formatTimer(TIDS_EKSEMPEL_FLERE_DAGE.decimalTimer, locale)} decimaltimer, fordi de tre
-          fulde døgn regnes med. Uden datoerne ville det samme interval være{" "}
-          {TIDS_UDEN_DATOER.da} — kun det, der ligger mellem klokkeslættene.
-        </p>
-        <p>
-          Er startdatoen tidligere end slutdatoen, viser beregneren intet
-          resultat, fordi et interval ikke kan gå baglæns. Er der kun indtastet
-          én dato, bruges den anden som samme dag — så begge datoer skal derfor
-          ind, hvis intervallet går over en dag.
-        </p>
-
-        <h2>Hvor hurtigt løber jeg? Tempo i minutter pr. kilometer</h2>
-        <p>
-          Tempoet er løbetiden delt med distancen:{" "}
-          <strong>5 km på 25 minutter er 5:00 pr. kilometer</strong>, altså
-          25 ÷ 5. Den samme fart er 8:03 pr. engelsk mil, fordi én mil er 1,609344
-          km. Sådan regner du: tag løbetiden i minutter, del den med
-          kilometerne, så har du tempoet — og du kan gange det med distancen for
-          at finde den samme fart over en længere tur.
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th>Løb</th>
-              <th>Tid</th>
-              <th>Min. pr. km</th>
-              <th>Min. pr. mil</th>
-            </tr>
-          </thead>
-          <tbody>
-            {TEMPO_RAEKKE.map((raekke) => (
-              <tr key={raekke.id}>
-                <td>{TEMPO_NAEVN_DA[raekke.id]}</td>
-                <td>{raekke.minutter} min.</td>
-                <td>{formatSekunder(raekke.tempo.sekunderPerKm)}</td>
-                <td>{formatSekunder(raekke.tempo.sekunderPerMil)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p>
-          Har du en løbetid og vil vide, hvor langt du nåede, er det
-          modsatte regnestykke det samme:{" "}
-          <strong>tid ÷ tempo = distance</strong>. Et 5 km-løb på 25 minutter er
-          altså 5 km, og en halvmarathon på 1 time og 45 minutter er 21,1 km ved{" "}
-          {formatSekunder(TEMPO_HALV.tempo.sekunderPerKm)} pr. kilometer. Samme
-          regel som værktøjet bruger ovenfor: et interval er bare en tid delt med
-          en distance.
-        </p>
-
-        <h2>Sådan beregner du tid mellem to klokkeslæt i Excel</h2>
-        <p>
-          Skriv starttidspunktet i <strong>A1</strong> og sluttidspunktet i{" "}
-          <strong>B1</strong> — begge som rigtige klokkeslæt, ikke som tekst.
-          Så er den korte formel <code>=B1-A1</code>, og med cellen formateret
-          som <strong>Tid</strong> viser den{" "}
-          <strong>
-            {TIDS_EKSEMPEL_DAG.slut} − {TIDS_EKSEMPEL_DAG.start} ={" "}
-            {formatTidsvar(TIDS_EKSEMPEL_DAG, "da")}
-          </strong>{" "}
-          (altså {totalMinutter(TIDS_EKSEMPEL_DAG)} minutter).
-        </p>
-        <p>
-          Til <strong>decimaltimer</strong> — den notation mange virksomheder
-          bruger — skal du gange med 24:{" "}
-          <code>=(B1-A1)*24</code> giver{" "}
-          <strong>{formatTimer(TIDS_EKSEMPEL_DAG.decimalTimer, "da")} timer</strong>{" "}
-          for præcis det samme par. Og til <strong>alle minutter i ét tal</strong>{" "}
-          (til en løntimesrapport) er det{" "}
-          <code>=(B1-A1)*24*60</code> ={" "}
-          <strong>{totalMinutter(TIDS_EKSEMPEL_DAG)}</strong>.
-        </p>
-        <p>
-          <strong>Den fælde, der giver et negativt tal:</strong> hvis
-          sluttidspunktet er tidligere end starttidspunktet — en nattevagt fra{" "}
-          {TIDS_EKSEMPEL_MIDNAT.start} til {TIDS_EKSEMPEL_MIDNAT.slut} — giver{" "}
-          <code>=B1-A1</code>{" "}
-          <strong>
-            {formatNumber(excelDifferens(TIDS_EKSEMPEL_MIDNAT), "da", { maximumFractionDigits: 2 })}
-          </strong>{" "}
-          døgn, altså minus 16 timer. Wrap formlen i{" "}
-          <code>=MOD(B1-A1;1)*24</code>, så den tager de 24 timer med igen, og
-          du får <strong>{formatTimer(TIDS_EKSEMPEL_MIDNAT.decimalTimer, "da")} timer</strong>{" "}
-          — præcis som værktøjet ovenfor.
-        </p>
-        <p>
-          <strong>Og en pause?</strong> Træk den fra i timer, ikke i klokkeslæt:{" "}
-          <code>=(B1-A1)*24-0,5</code> giver{" "}
-          <strong>{formatTimer(TIDS_EKSEMPEL_PAUSE.decimalTimer, "da")} timer</strong>{" "}
-          for {TIDS_EKSEMPEL_PAUSE.start} til {TIDS_EKSEMPEL_PAUSE.slut} med 30
-          minutters frokost. Dansk Excel bruger <strong>semikolon</strong> som
-          skilletegn, fordi komma er decimaltegn — samme som i{" "}
-          <a href={localizedPath("/dato", locale)}>datoberegnerens</a> formler.
-        </p>
-        <p>
-          Er tallet hjemme i Excel{" "}
-          <strong>
-            {formatNumber(excelDifferens(TIDS_EKSEMPEL_DAG), "da", { maximumFractionDigits: 4 })}
-          </strong>{" "}
-          i stedet for{" "}
-          {formatTidsvar(TIDS_EKSEMPEL_DAG, "da")}, står cellen formateret som{" "}
-          <strong>Tal</strong>: Excel gemmer et klokkeslæt som en brøkdel af et
-          døgn, og {TIDS_EKSEMPEL_DAG.slut} − {TIDS_EKSEMPEL_DAG.start} er
-          netop {formatNumber(TIDS_EKSEMPEL_DAG.heleDoegn, "da", { maximumFractionDigits: 4 })}{" "}
-          af et døgn. Skift formateringen til Tid, eller gang med 24.
-        </p>
-
-        <h2>Decimal timer vs. timer:minutter</h2>
-        <p>
-          Mange virksomheder bruger decimal timer til timeregistrering. Her er
-          en hurtig reference:
-        </p>
-        <ul>
-          <li>15 min = 0,25 timer</li>
-          <li>30 min = 0,50 timer</li>
-          <li>45 min = 0,75 timer</li>
-          <li>1 time 15 min = 1,25 timer</li>
-        </ul>
-
-        {/* DA-autocomplete under "minutter til timer" er 7 af 10 numeriske
-            variationer (300, 1000, 150, 2000, 120, 1500, 2500 minutter), og
-            under "time og minutter" ligger "1 time og 30 minutter" og
-            "1 time og 45 minutter". Den danske side havde kun decimal-listen
-            ovenfor, som er fire linjer — altså svarer den på ingen af dem.
-            Sektionen er C120's svenska "Räkna om minuter till timmar", og
-            alle tal regnes fra `MINUTTER_TILL_TIMMAR` i `tids-eksempler.ts`,
-            som div/mod 60 bruger — samme regel som værktøjet. */}
-        {/* Værktøjet står lige over brødteksten, så læseren der skriver «omregn
-            145 minutter til timer» finder regnestykket som en beregning og
-            ikke som en tabel, han selv skal læse. Se `src/lib/tidsenhed.ts`
-            for autocomplete-målingen (8 af 8 træffere under «omregn minutter
-            til timer» er selve opgaven, fire af dem med et konkret tal). */}
-        <MinutterTilTimerBeregner />
-        <h2>Omregn minutter til timer – og timer til minutter</h2>
-        <p>
-          Omregningen er altid <strong>minutter ÷ 60 = timer</strong>, og den
-          anden vej er <strong>timer × 60 = minutter</strong>. Decimaltimer er
-          samme sag med komma: 90 minutter er 1,50 timer, og 1,50 timer er 90
-          minutter igen.
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th>Minutter</th>
-              <th>Timer og minutter</th>
-              <th>Decimaltimer</th>
-              <th>Divisionen</th>
-            </tr>
-          </thead>
-          <tbody>
-            {MINUTTER_TILL_TIMMAR.map((raekke) => (
-              <tr key={raekke.minutter}>
-                <td>{raekke.minutter}</td>
-                <td>
-                  {formatTidsvar(
-                    { timer: raekke.timer, minutter: raekke.restMinutter },
-                    "da"
-                  )}
-                </td>
-                <td>{formatTimer(raekke.decimalTimer, "da")}</td>
-                <td>
-                  {raekke.minutter} ÷ 60 = {formatTimer(raekke.decimalTimer, "da")}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p>
-          Den anden vej er <strong>timer × 60 = minutter</strong>: 7,5 timer
-          bliver 450 minutter, altså 7 timer og 30 minutter. Og 495 minutter er
-          08:30–16:45 ovenfor — det er samme par rækker som værktøjet regner.
-          Vil du vide hvor langt du kom under et løb, deler du tiden med
-          tempoet i stedet, og det står under{" "}
-          <a href={localizedPath("/fart", locale)}>fartberegneren</a>.
-        </p>
-
-        {/* Autocomplete (målt 2/10, hl=da gl=dk) spørger om hele perioden:
-            "hvor mange timer er der på et år" er nr. 1 under "hvor mange
-            timer", "hvor mange timer i en uge" er nr. 1 under "timer i en
-            uge", og "hvor mange timer er der i en måned" ligger i samme
-            blok. Siden svarede på "minutter ÷ 60" men ikke på periode-spørgsmålet.
-            Alle tal læses fra `TIMER_PERIODER`, så et døgn og dets timer ikke
-            kan glide fra hinanden. Måned og kvartal er snit af et år på 365
-            dage — det står i modulens docblock og i teksten under. */}
-        <h2>Hvor mange timer er der i et døgn, en uge, en måned og et år?</h2>
-        <p>
-          Et døgn har {TIMER_I_DAGT} timer, så alt andet er samme tal ganget
-          med antallet af dage. Tabellen regner alle rækker for dig:
-        </p>
-        <div className="overflow-x-auto">
-          <table>
-            <thead>
-              <tr>
-                <th>Periode</th>
-                <th>Dage</th>
-                <th>Timer</th>
-                <th>Minutter</th>
-                <th>Sekunder</th>
-              </tr>
-            </thead>
-            <tbody>
-              {TIMER_PERIODER.map((raekke) => (
-                <tr key={raekke.id}>
-                  <td>{raekke.naevn.da}</td>
-                  <td>{formatDage(raekke.dage, "da")}</td>
-                  <td>{formatNumber(raekke.timer, "da")}</td>
-                  <td>{formatNumber(raekke.minutter, "da")}</td>
-                  <td>{formatNumber(raekke.sekunder, "da")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p>
-          Måneden og kvartalet er gennemsnit af et normalt år, så de står med
-          brøkdele af en dag — en måned er lidt mere end 30 dage, fordi
-          månederne ikke er lige lange. Et skudår har {DAGE_I_SKUDAAR} dage,
-          altså {formatNumber(TIMER_I_SKUDAAR, "da")} timer, og det er præcis
-          ét døgn mere end et normalt år. Skal du regne et bestemt tidsrum ud,
-          bruger du værktøjet ovenfor, og vil du bare omregne, står omregningen
-          fra minutter til timer lige over denne tabel. Vil du se alle
-          perioderne samlet på én side — inklusive alle tolv måneder — står de i{" "}
-          <a href="/timer-i-aret">timer i hvert tidsrum</a>.
-        </p>
-
-        {/* C187: DA-autocomplete under "timer og minutter" har fire
-            variationer om at lægge sammen — "læg timer og minutter
-            sammen" (nr. 4), "regn timer og minutter sammen" (nr. 7) og
-            "plus timer og minutter" (nr. 8) — og SE under "timmar och
-            minuter" har "addera timmar och minuter" (nr. 5) og "summera
-            timmar och minuter i excel" (nr. 6). Begge sproggrene havde 0
-            forekomster af "læg timer"/"addera"/"summera" i den
-            server-renderede HTML. Alle tal går gennem `summerTidsrum`, som
-            kalder `beregnTidsinterval` — altså samme modul værktøjet bruger,
-            så tabellen ikke kan modsige det (C84's fejlklasse). */}
-        <h2>Sådan lægger du to tidsrum sammen</h2>
-        <p>
-          Reglerne er simple: du lægger minutterne sammen og deler med 60
-          igen. <strong>8 timer og 15 minutter + 5 timer og 15 minutter er
-          13 timer og 30 minutter</strong>, fordi 495 + 315 = 810 minutter, og
-          810 ÷ 60 = 13,50. Værktøjet ovenfor tager ét tidsrum ad gangen, så
-          summerer du to dage ved at sætte den første sluttid ind som den
-          andens starttid — eller du bruger fanen «Læg tidsrum sammen» i
-          værktøjet «Hvad er klokken om X timer?», der lægger tre rum sammen
-          på én gang.
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th>Første tidsrum</th>
-              <th>Andet tidsrum</th>
-              <th>I alt</th>
-              <th>Decimaltimer</th>
-              <th>Hele døgn</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sumRækker("da")}
-          </tbody>
-        </table>
-        <p>
-          Den tredje række er den fælde, der tager flest: en pause på 90
-          minutter er <strong>mere end én time</strong>, så den skal trækkes
-          fra <em>før</em> du lægger sammen — ellers får du et negativt tal.
-          Og de to rum i anden række støder op ad hinanden, så 16:45 er både
-          den første sluttid og den anden starttid. Tæller du den med to
-          gange, får du 13 timer og 45 minutter i stedet for 13 og 30.
-        </p>
-        <p>
-          I Excel gør du det samme med{" "}
-          <code>=(B1-A1)*24+(D1-C1)*24</code>, hvor A1 og B1 er det første
-          tidsrum og C1 og D1 det andet. Har du pauser, skal de trækkes fra i
-          timer, fordi <code>=(B1-A1)*24</code> ikke kender en frokostpause:{" "}
-          <code>=(B1-A1)*24+(D1-C1)*24-E1-E2</code>, hvor E1 og E2 er pauserne.
-        </p>
-
-        {/* Alle tal går gennem `plusTid`, altså samme modul som
-            værktøjet bruger, så tabellen ikke kan modsige det (C84's
-            fejlklasse). Ingen dato i regnestykket — kun klokkeslæt — så
-            sommer-/vintertid ikke kan komme ind i en forkert værdi. */}
-        <h2>Læg tid på et klokkeslæt: hvad er klokken om X timer?</h2>
-        <p>
-          Det er den anden vej rundt: her lægger du en <strong>varighed på
-          et klokkeslæt</strong> i stedet for at finde varigheden mellem to.
-          Skriv klokkeslættet, vælg om du lægger til eller trækker fra, og
-          skriv hvor mange timer og minutter. Værktøjet regner på minutter og
-          tager resten modulo 1440, så resultatet altid er et rigtigt
-          klokkeslæt — også når du krydser midnat.
-        </p>
-        <div className="overflow-x-auto">
-          <table>
-            <thead>
-              <tr>
-                <th>Regnestykke</th>
-                <th>Bliver</th>
-                <th>Hvilken dag</th>
-              </tr>
-            </thead>
-            <tbody>
-              {PLUS_TID_EKSEMPLER.map((eksempel) => {
-                const r = plusTid(eksempel)!;
-                const fortegn = eksempel.timer < 0 || eksempel.minutter < 0 ? "−" : "+";
-                return (
-                  <tr key={eksempel.id}>
-                    <td>
-                      {eksempel.klokkeslaet} {fortegn}{" "}
-                      {formatTidsvar(
-                        {
-                          timer: Math.abs(eksempel.timer),
-                          minutter: Math.abs(eksempel.minutter),
-                        },
-                        locale,
-                      )}{" "}
-                      = {eksempel.timer * 60 + eksempel.minutter} minutter
-                    </td>
-                    <td>{r.klokkeslaet}</td>
-                    <td>{plusTidDag(r.heleDage, "da")}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <p>
-          To rækker er fælderne. <strong>12:00 plus 12 timer er 00:00 dagen
-          efter</strong>, ikke 24:00 — et klokkeslæt har kun 24 tal, så et
-          døgnskifte skal tælles som en hel dag ved siden af. Og <strong>06:00
-          minus 8 timer er 22:00 dagen før</strong>: trækker du bare
-          minutterne fra, får du et negativt tal, som ikke er noget klokkeslæt.
-          Skal du regne på en bestemt dato, skal du bruge datofelterne i{" "}
-          <a href={localizedPath("/dato", locale)}>dato-værktøjet</a> — her er der kun klokkeslæt, og
-          det er derfor svaret er det samme uanset sommer- eller vintertid.
-        </p>
-
-        <h2>Tips til præcis timeregistrering</h2>
-        <ul>
-          <li>Husk altid at <strong>fratrække pauser</strong> fra din arbejdstid</li>
-          <li>De fleste har <strong>30 minutters frokostpause</strong>, som ikke tælles med i den betalte arbejdstid</li>
-          <li>Brug <strong>decimal timer</strong> når din virksomhed kræver det til timeregistrering</li>
-        </ul>
-      </div>
-      )}
 
       {locale === "se" && (
       <div className="prose max-w-none mb-8">
@@ -1105,5 +1201,7 @@ export default async function TidsberegnerPage() {
 
       <RelatedCalculators current="/tidsberegner" />
     </div>
+      )}
+    </>
   );
 }

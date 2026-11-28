@@ -35,10 +35,12 @@ import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getHomeCalculators, getHomePageData } from "@/lib/home-data";
 import { getTrendingHrefs } from "@/lib/trending";
 import type { Locale } from "@/lib/i18n";
+import { MEST_BRUGTE, getMestBrugte } from "@/lib/forside";
 import HomePage from "./page";
 
 vi.mock("@/components/StructuredData", () => ({ FAQSchema: () => null }));
 vi.mock("@/components/SearchBar", () => ({ default: () => <div>Søgefelt</div> }));
+vi.mock("@/lib/search-index", () => ({ buildSearchIndex: () => [] }));
 vi.mock("@/components/HomeContent", () => ({ HomeContent: () => <div>Brødtekst</div> }));
 vi.mock("@/lib/get-locale", () => ({
   getLocale: vi.fn(),
@@ -71,33 +73,46 @@ describe("forsidens genvej til beregnerne", () => {
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
   });
 
-  test("populærgitteret ligger direkte under helten, før tillidsrækken", async () => {
+  test("de mest brugte ligger direkte under helten, før kategorioversigten", async () => {
     const html = renderToStaticMarkup(await HomePage());
     const data = getHomePageData("da");
 
-    const gitter = html.indexOf(`>${data.sections.popular}<`);
-    const tillidsRaekke = html.indexOf(data.trustSignals.calculators.split("|")[1]);
+    const mestBrugte = html.indexOf(`>${data.sections.popular}<`);
+    const alle = html.indexOf('id="alle-beregnere"');
 
-    expect(gitter, "populærgitteret findes ikke").toBeGreaterThan(-1);
-    expect(tillidsRaekke, "tillidsrækken findes ikke").toBeGreaterThan(-1);
-    // F4's pointe: en telefon skal nå beregnerne på første skærm, ikke tre
-    // skærme ned. Rækkefølgen i markupken er den, browseren tegner.
-    expect(gitter, "populærgitteret kommer efter tillidsrækken").toBeLessThan(tillidsRaekke);
+    expect(mestBrugte, "listen over de mest brugte findes ikke").toBeGreaterThan(-1);
+    expect(alle, "kategorioversigten findes ikke").toBeGreaterThan(-1);
+    // En telefon skal nå beregnerne på første skærm. Rækkefølgen i
+    // markuppen er den, browseren tegner.
+    expect(mestBrugte).toBeLessThan(alle);
   });
 
-  test("hver populær beregner linkes præcis én gang i forsidens lister", async () => {
+  test("den danske top 6 er de målte mest brugte, i den rækkefølge", async () => {
+    const html = renderToStaticMarkup(await HomePage());
+    const start = html.indexOf('id="mest-brugte"');
+    const slut = html.indexOf("</section>", start);
+    const liste = html.slice(start, slut);
+    const hrefs = [...liste.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]);
+    expect(hrefs).toEqual(MEST_BRUGTE.da);
+  });
+
+  test("hver beregner linkes fra forsiden, og ingen to gange i samme liste", async () => {
     for (const locale of ["da", "se", "no"] as const) {
       vi.mocked(getLocale).mockResolvedValue(locale);
       vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale(locale));
-      const lister = forsideLister(renderToStaticMarkup(await HomePage()), locale);
+      const html = renderToStaticMarkup(await HomePage());
+      const lister = forsideLister(html, locale);
+      const top = getMestBrugte(locale, getHomeCalculators(locale));
+      expect(top.length, `${locale} top count`).toBeGreaterThan(3);
 
-      const popular = getHomeCalculators(locale).filter((c) => c.popular);
-      expect(popular.length, `${locale} popular count`).toBeGreaterThan(3);
-      for (const beregner of popular) {
+      for (const beregner of getHomeCalculators(locale)) {
+        // The frozen non-Danish homepage keeps its old lists: popular ones in
+        // the grid only, the rest in the category sections, each exactly once.
+        const ventet = locale === "da" && top.some((t) => t.href === beregner.href) ? 2 : 1;
         expect(
           linkForekomster(lister, beregner.href),
-          `${locale}: ${beregner.href} er linket mere end én gang i forsidens lister`
-        ).toBe(1);
+          `${locale}: ${beregner.href} skal stå i oversigten${ventet === 2 ? " og i top-listen" : ""}`,
+        ).toBe(ventet);
       }
     }
   });
@@ -111,11 +126,12 @@ describe("forsidens genvej til beregnerne", () => {
     expect(linkForekomster(toLister, "/bmi")).toBe(0);
   });
 
-  test("alle populære beregnere er stadig kort med titel og beskrivelse", async () => {
+  test("de mest brugte vises med titel og beskrivelse", async () => {
     const html = renderToStaticMarkup(await HomePage());
-    for (const beregner of getHomeCalculators("da").filter((c) => c.popular)) {
-      expect(html, `forsiden mangler et kort til ${beregner.href}`).toContain(`href="${beregner.href}"`);
-      expect(html, `kortet til ${beregner.href} mangler titlen`).toContain(beregner.title);
+    for (const beregner of getMestBrugte("da", getHomeCalculators("da"))) {
+      expect(html, `forsiden mangler ${beregner.href}`).toContain(`href="${beregner.href}"`);
+      expect(html, `${beregner.href} mangler titlen`).toContain(beregner.title);
+      expect(html, `${beregner.href} mangler beskrivelsen`).toContain(beregner.description);
     }
   });
 

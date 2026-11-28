@@ -8,6 +8,7 @@ import { BARSEL_2026 } from "@/lib/satser-2026";
 import BarselPage from "./page";
 
 vi.mock("@/components/BarselBeregner", () => ({
+  BarselPartnere: () => null,
   default: () => <div>Barselsværktøj</div>,
 }));
 vi.mock("@/components/Breadcrumbs", () => ({ default: () => null }));
