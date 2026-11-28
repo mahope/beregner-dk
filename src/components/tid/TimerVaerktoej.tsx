@@ -7,6 +7,8 @@ import { Checkbox } from "@/components/ui/controls";
 import {
   MS_PR_MINUT,
   MS_PR_SEKUND,
+  TIMER_GENVALG,
+  TIMER_STANDARD_MIN,
   formatNedtaelling,
   nyTimer,
   timerAndel,
@@ -23,9 +25,9 @@ import {
 import { useAlarmLyd, useGenveje, useNotifikation, useNu, useVedSlut, useWakeLock } from "./hooks";
 import { Genvejstekst, KnapRaekke, Statuslinje, StorVisning, TidsKnap, TidsPanel } from "./ui";
 
-/** Quick picks in minutes. */
-export const TIMER_GENVALG = [1, 3, 5, 10, 15, 20, 30, 45, 60] as const;
-export const TIMER_STANDARD_MIN = 5;
+
+
+
 
 function felterFra(ms: number) {
   const s = Math.round(ms / MS_PR_SEKUND);
@@ -120,7 +122,7 @@ export default function TimerVaerktoej() {
             {koerer ? <Pause aria-hidden="true" size={20} /> : <Play aria-hidden="true" size={20} />}
             {koerer ? "Pause" : startetFoer ? "Fortsæt" : "Start"}
           </TidsKnap>
-          <TidsKnap onClick={plusMinut}>
+          <TidsKnap onClick={plusMinut} aria-label="Læg et minut til">
             <Plus aria-hidden="true" size={18} />1 min.
           </TidsKnap>
           <TidsKnap variant="stille" onClick={nulstil} aria-keyshortcuts="N">

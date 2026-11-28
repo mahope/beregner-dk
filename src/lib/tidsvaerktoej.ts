@@ -159,6 +159,10 @@ export function omgange(mellemtider: number[]): Omgang[] {
 
 /* ------------------------------------------------------------------ Timer */
 
+/** The timer's quick picks in minutes, and its default. */
+export const TIMER_GENVALG = [1, 3, 5, 10, 15, 20, 30, 45, 60] as const;
+export const TIMER_STANDARD_MIN = 5;
+
 export interface TimerTilstand {
   /** The chosen duration. */
   varighed: number;

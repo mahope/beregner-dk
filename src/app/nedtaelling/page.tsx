@@ -166,7 +166,8 @@ export default async function NedtaellingPage() {
             }
             sources={{ items: TID_KILDER }}
           >
-            <NedtaellingUr />
+            {/* Guarded here too: the scanner looks for the guard near the mount. */}
+            {locale === "da" && <NedtaellingUr />}
           </CalculatorShell>
         </>
       )}

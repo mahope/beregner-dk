@@ -4,6 +4,7 @@ import {
   MS_PR_SEKUND,
   MS_PR_TIME,
   NEDTAELLING_MAAL,
+  NORMAL_ARBEJDSDAG_TIMER,
   POMODORO_INDSTILLINGER,
   POMODORO_STANDARD,
   STOPUR_START,
@@ -211,6 +212,12 @@ describe("pomodoro", () => {
     expect(pomodorosPaa(130 * MS_PR_MINUT)).toBe(4);
     // 2 sets (260 min) plus a 25-minute pomodoro within 285.
     expect(pomodorosPaa(285 * MS_PR_MINUT)).toBe(9);
+  });
+
+  test("en dansk arbejdsdag på 7,4 timer giver 13 pomodoros med pauser", () => {
+    // 3 sets (390 min) + one pomodoro (415) + a break (420); the next ends at 445 > 444.
+    expect(NORMAL_ARBEJDSDAG_TIMER * 60).toBeCloseTo(444, 10);
+    expect(pomodorosPaa(NORMAL_ARBEJDSDAG_TIMER * MS_PR_TIME)).toBe(13);
   });
 });
 

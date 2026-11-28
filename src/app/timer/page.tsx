@@ -4,12 +4,12 @@ import RelatedCalculators from "@/components/RelatedCalculators";
 import { PopularRail } from "@/components/shell/PopularRail";
 import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
-import TimerVaerktoej, { TIMER_GENVALG } from "@/components/tid/TimerVaerktoej";
+import TimerVaerktoej from "@/components/tid/TimerVaerktoej";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import { generatePageMetadata } from "@/lib/page-helpers";
-import { TID_KILDER } from "@/lib/tidsvaerktoej";
+import { TID_KILDER, TIMER_GENVALG } from "@/lib/tidsvaerktoej";
 
 export async function generateMetadata() {
   return generatePageMetadata("timer");

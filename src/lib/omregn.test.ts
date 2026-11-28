@@ -1,4 +1,6 @@
 import { describe, expect, test } from "vitest";
+import { getDomainConfigByLocale } from "./domain-config";
+import { getRouteDecision } from "./routing";
 import {
   DEFINITIONER,
   ENHEDER,
@@ -184,5 +186,16 @@ describe("parsiderne", () => {
   test("faktor er størrelsen af én fra-enhed i til-enheden", () => {
     expect(faktor("tomme", "cm")).toBeCloseTo(2.54, 12);
     expect(faktor("cm", "tomme")).toBeCloseTo(1 / 2.54, 12);
+  });
+});
+
+describe("ruter", () => {
+  test("parsiderne og de nye tidsværktøjer findes kun på det danske site", () => {
+    const se = getDomainConfigByLocale("se");
+    const da = getDomainConfigByLocale("da");
+    for (const sti of ["/omregn/tommer-til-cm", "/stopur", "/timer", "/pomodoro"]) {
+      expect(getRouteDecision(se, sti), sti).toEqual({ type: "not-found" });
+      expect(getRouteDecision(da, sti), sti).toEqual({ type: "allow" });
+    }
   });
 });

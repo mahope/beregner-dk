@@ -73,7 +73,7 @@ const SIDER_UDEN_DESCRIPTION = new Set([
  */
 function paramsFor(dato: string, slug: string) {
   return {
-    params: Promise.resolve({ dato, slug, land: "usa" }),
+    params: Promise.resolve({ dato, slug, land: "usa", par: "tommer-til-cm" }),
     searchParams: Promise.resolve({}),
   };
 }
@@ -84,7 +84,7 @@ function paramsFor(dato: string, slug: string) {
 type SideModul = {
   metadata?: { description?: unknown };
   generateMetadata?: (props: {
-    params: Promise<{ dato: string; slug: string; land: string }>;
+    params: Promise<{ dato: string; slug: string; land: string; par: string }>;
     searchParams: Promise<Record<string, never>>;
   }) => Promise<{ description?: unknown }>;
 };
