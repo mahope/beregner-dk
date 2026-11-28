@@ -39,12 +39,12 @@
  * kan få et andet tal end værktøjet.
  */
 
+import { AKTIVT_AAR } from "./aktivt-aar";
 import {
   BOERNE_SATSER_2026,
   BOERNEUNGEYDELSE_2026,
   aarligBelob,
   beregnAftrapning,
-  satsForAlder,
   type BoernSats,
 } from "./borneungeydelse";
 import { formatBelob } from "./format";
@@ -193,36 +193,16 @@ export const AFTRAPNING_EKSEMPEL_LANG = aftrapningEksempel(
 /** Beskrivelsen til søgeresultatet. */
 export function boerneBeskrivelse(): string {
   return (
-    `Beregn børnepenge 2026. Officielle satser: ${boerneSatslisteKort()}. ` +
+    `Beregn børnepenge ${AKTIVT_AAR}. Officielle satser: ${boerneSatslisteKort()}. ` +
     `Beregn ud fra antal børn og indkomst.`
   );
-}
-
-/**
- * Regnestykket i `metaTitle`/`ogTitle`: to børn på 5 og 9 år.
- *
- * Aldrene er valgt, fordi de rammer to forskellige satsgrupper (3-6 år og
- * 7-14 år) — så eksemplet viser, at beløbet **summerer** flere børn, og ikke
- * bare gentager én sats. Beløbet læses med `satsForAlder`, altså samme
- * funktion værktøjet bruger, så en satsændring i `borneungeydelse.ts` ikke kan
- * efterlade en gammel sum i Googles titellinje.
- */
-export const BOERNE_TITEL_ALDRE = [5, 9] as const;
-
-export function boerneTitelEksempel(): string {
-  const summer = BOERNE_TITEL_ALDRE.reduce((sum, alder) => {
-    const sats = satsForAlder(alder);
-    return sats ? sum + sats.hel : sum;
-  }, 0);
-  const aldre = BOERNE_TITEL_ALDRE.join(" og ");
-  return `${BOERNE_TITEL_ALDRE.length} børn (${aldre} år) = ${boerneBelob(summer)}/kvartal`;
 }
 
 /** Den kortere beskrivelse til metadaten. */
 export function boerneMetaBeskrivelse(): string {
   return (
-    `Beregn børnepenge 2026. Satser: ${boerneSatslisteMeta()}. ` +
-    `Beregn ud fra antal børn og indkomst.`
+    `Beregn børnepenge ${AKTIVT_AAR}. Satser: ${boerneSatslisteMeta()}. ` +
+    `Se din ydelse efter indkomst.`
   );
 }
 
