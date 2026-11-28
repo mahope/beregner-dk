@@ -6,6 +6,7 @@ import { ShareCalculation } from '@/components/ShareCalculation';
 import { CopyResultButton, ResetButton } from '@/components/ui';
 import { ResultCard } from '@/components/ui/ResultCard';
 import { NumberInput } from '@/components/ui/NumberInput';
+import { rangeFill } from '@/components/ui/controls';
 import { machineNumberOrNull } from '@/lib/parse-number';
 import { generateShareableLink, getStateFromUrl, CalculationState } from '@/lib/calculation-state';
 import {
@@ -425,6 +426,7 @@ export default function BarselBeregner() {
               value={transferValue}
               onChange={(e) => changeTransfer(e.target.value)}
               className="mb-range"
+              style={rangeFill(transferValue, -split.transferable, split.transferable)}
             />
             <div className="flex justify-between text-sm text-ink-3">
               <span>{l.transferTakeShort}</span>
@@ -444,6 +446,7 @@ export default function BarselBeregner() {
               value={weeksPlanned}
               onChange={(e) => setWeeksPlanned(e.target.value)}
               className="mb-range"
+              style={rangeFill(weeksPlanned, 1, BARSEL_2026.maxWeeks)}
             />
             <div className="flex justify-between text-sm text-ink-3">
               <span>1 {l.weekUnit}</span>
@@ -478,6 +481,7 @@ export default function BarselBeregner() {
                       value={shownEmployerWeeks}
                       onChange={(e) => setEmployerWeeks(e.target.value)}
                       className="mb-range"
+                      style={rangeFill(shownEmployerWeeks, 1, maxEmployerWeeks)}
                     />
                   </div>
                   <div>
