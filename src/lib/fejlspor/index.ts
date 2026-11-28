@@ -113,7 +113,8 @@ export function createClient(options: ClientOptions) {
         credentials: "omit",
         referrerPolicy: "no-referrer",
         redirect: "error",
-        signal: AbortSignal.timeout(5000),
+        // Optional call: Safari before 16 lacks AbortSignal.timeout and would otherwise drop every report.
+        signal: AbortSignal.timeout?.(5000),
       });
     } catch {
       // Reporting failures must never cause errors in the monitored app.
