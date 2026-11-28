@@ -151,11 +151,16 @@ har `satserFor(aar)` og vælger året ud fra datoen:
   så server og browser er enige. Statiske sider skifter derfor år, når sitet
   bygges på eller efter skiftedatoen. Byg med `SATS_DATO=2026-12-01` for at se
   sitet, som det ser ud 1. december. Testene kører med `2026-11-28`.
+- `/api/health` viser `satser.foraeldet: true`, når bygget er ældre end et
+  årsskifte (1/12, 1/1 og første mandag i januar), så overvågningen kan bede
+  om et nyt deploy. Se `docs/satser-aarsskifte.md`.
 
 Satser, som ministeriet ikke har offentliggjort endnu, står med sidste års værdi
 i `foreloebige`, og beregneren viser "Foreløbig sats, opdateres når ministeriet
-offentliggør 2027-satsen" (`ForeloebigSats`). Løn, brutto/netto, topskat,
-aktieskat, befordringsfradrag, dagpenge og SU har en årsvælger (`AarVaelger`).
+offentliggør 2027-satsen" (`ForeloebigSats`). Titler, FAQ og schema skriver
+"(foreløbig sats)" efter et foreløbigt beløb (`foreloebigMarkering`). Skat-, løn-,
+fradrags-, arve-, gave-, pensions- og ydelsesberegnerne har en årsvælger (`AarVaelger`).
+Fra 2027 hører søskende til den nærmeste familie ved arv og gave.
 De gamle `*_2026`-navne i `src/lib/satser-2026.ts` er tynde aliaser.
 
 Tjeklisten til næste årsskifte: [docs/satser-aarsskifte.md](docs/satser-aarsskifte.md).

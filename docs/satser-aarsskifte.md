@@ -16,6 +16,20 @@ across 1 December and 1 January. Written 28/11-2026 while adding 2027.
 - The date is `SATS_DATO`, set to the build date in `next.config.ts`. Static
   pages change year only when the site is rebuilt. **Deploy on or just after
   1 December and 1 January** (and after the first Monday in January for barsel).
+- `/api/health` reports `satser.foraeldet: true` when the running build is
+  older than one of those switches (`satser.byggedato`, `vistAar`,
+  `aktivtAar` show what it was built with). Point a Kuma keyword monitor at
+  `"foraeldet":false`, or add a Dokploy schedule that redeploys on
+  1 December, 1 January and the first Monday in January. The status stays
+  "ok", so deploy verification is unaffected.
+- Barsels- and sygedagpengeberegneren show "Satserne for 2027 gælder fra
+  4. januar 2027" (`SatsGaelderFra`, `satsStarterSenere`) while the selected
+  year's rates are not yet in force.
+- Titles, meta descriptions, FAQ and schema append `foreloebigMarkering(aar,
+  sti)` (" (foreløbig sats)") after a provisional amount;
+  `src/lib/satser/foreloebig-tekst.test.ts` fails when one is missing. Every
+  component or page that reads a provisional field renders `ForeloebigSats`
+  itself (`satser.test.ts`, "hver fil, der viser en foreløbig sats").
 
 ## Sources and when they come out
 
