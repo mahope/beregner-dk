@@ -19,7 +19,7 @@ import type { Locale } from '@/lib/i18n';
 import { Check, Copy, createLucideIcon, Link2, Mail, QrCode, Share2, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
-// Preserve the original Feather brand icons (© Cole Bemis, MIT) removed in Lucide 1.
+/** @license Facebook and Twitter icons from lucide-react 0.577.0. See /licenses/lucide-react-0.577.0.txt. */
 const Facebook = createLucideIcon('facebook', [
   ['path', { d: 'M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z', key: '1jg4f8' }],
 ]);
