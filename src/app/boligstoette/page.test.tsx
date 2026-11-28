@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import BoligstoettePage, { generateMetadata } from "./page";
 
+vi.mock("@/lib/aktivt-aar", () => ({ AKTIVT_AAR: 2027 }));
+
 vi.mock("@/components/BoligstoetteBeregner", () => ({
   default: () => <div>Standardinterval</div>,
 }));
@@ -47,7 +49,13 @@ describe("boligstoette page", () => {
       </LocaleProvider>,
     );
 
-    expect(html).toContain("Beregn boligstøtte 2026: standardmaksima og formue");
+    expect(html).toContain("Beregn boligstøtte 2027: standardmaksima og formue");
+    expect(html).toContain("Standardmaksimumsbeløb i 2027");
+    expect(html).toContain('aria-label="Standardmaksimum for boligstøtte i 2027"');
+    expect(html).toContain("Standardmaksimum pr. måned i 2027");
+    expect(html).toContain('aria-label="Formuegrænser for boligstøtte i 2027"');
+    expect(html).toContain("Hvordan formue påvirker vurderingen af boligstøtte i 2027");
+    expect(html).toContain("VEJ nr. 9336 om 2026-satser");
     expect(html).toContain("Åbn den officielle beregner");
     expect(html).toContain("basisoplysninger");
     expect(html).toContain("1.194");

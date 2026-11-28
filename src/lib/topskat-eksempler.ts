@@ -36,6 +36,7 @@
  * top-topskattens 5 % over. Se {@link SKATTELOFT} og {@link marginalSkatPct}.
  */
 
+import { AKTIVT_AAR } from "./aktivt-aar";
 import { formatBelob, getCurrencySuffix } from "./format";
 import { SATSER_2026 } from "./satser-2026";
 
@@ -184,7 +185,7 @@ export const bruttoGraense = (graense: number, divider = 1) =>
 /** Beskrivelsen til søgeresultatet og metadaten, der læser de samme tal. */
 export function topskatBeskrivelse(): string {
   return (
-    `Beregn om du betaler topskat i 2026. Ny skattemodel: mellemskat fra ` +
+    `Beregn om du betaler topskat i ${AKTIVT_AAR}. Ny skattemodel: mellemskat fra ` +
     `${krI(MELLEMSKAT_GRAENSE)}, topskat fra ${kr(TOPSKAT_GRAENSE)} Se din ` +
     `effektive og marginale skatteprocent gratis.`
   );
