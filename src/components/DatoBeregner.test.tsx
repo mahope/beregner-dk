@@ -63,6 +63,21 @@ describe("DatoBeregner — dage mellem", () => {
     cleanup();
   });
 
+  test("Nulstil bliver stående, når en tom dato fjerner resultatet", async () => {
+    renderDato("2026-09-28", "2026-09-29", "da");
+    await waitFor(() => {
+      expect(antalDage(/^Antal dage$/)).toBe(1);
+    });
+    fireEvent.change(document.getElementById("dato-fra-dato") as HTMLInputElement, { target: { value: "" } });
+    await waitFor(() => {
+      expect(screen.queryByText(/^Antal dage$/)).toBeNull();
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Nulstil/ }));
+    await waitFor(() => {
+      expect(screen.getByText(/^Antal dage$/)).toBeInTheDocument();
+    });
+  });
+
   test("de tre dagstyper summerer til antal dage", async () => {
     // Mandag 28. september til tirsdag 29. september 2026: 1 dag, og de tre
     // felter må derfor ikke tælle to arbejdsdage.

@@ -641,6 +641,14 @@ export default function DatoBeregner({ resultAd }: { resultAd?: ReactNode }) {
         </>
       )}
 
+      {/* Without a result the card and its actions are gone; Nulstil must
+          stay, since it is how a cleared or invalid field gets its defaults back. */}
+      {!resultat && (
+        <div className="flex justify-end">
+          <ResetButton onReset={handleReset} />
+        </div>
+      )}
+
       {resultat && resultAd}
     </div>
   );

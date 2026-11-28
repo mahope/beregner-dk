@@ -657,6 +657,13 @@ export default function BMIBeregner({ shell = false }: { shell?: boolean } = {})
           </div>
         </ResultCard>
       )}
+      {/* Without a result the card and its actions are gone; Nulstil must
+          stay, since it is how a cleared or invalid field gets its defaults back. */}
+      {!resultat && (
+        <div className="flex justify-end">
+          <ResetButton onReset={handleReset} />
+        </div>
+      )}
 
       {/* Talje-hofte ratio */}
       <div className="rounded-lg border border-line bg-surface p-5 sm:p-6">

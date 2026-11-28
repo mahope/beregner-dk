@@ -277,6 +277,13 @@ export default function TidsBeregner() {
             }
           />
       )}
+      {/* Without a result the card and its actions are gone; Nulstil must
+          stay, since it is how a cleared or invalid field gets its defaults back. */}
+      {!beregning && (
+        <div className="flex justify-end">
+          <ResetButton onReset={handleReset} />
+        </div>
+      )}
     </div>
   );
 }
