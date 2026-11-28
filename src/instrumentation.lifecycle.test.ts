@@ -62,3 +62,24 @@ describe("IndexNow instrumentation lifecycle", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+test("starts error ingestion without making Next await the response", async () => {
+  vi.stubEnv("NEXT_PUBLIC_FEJLSPOR_DSN", "https://public@example.com/42");
+  const fetchMock = vi.fn<typeof fetch>(() => new Promise(() => {}));
+  vi.stubGlobal("fetch", fetchMock);
+  const { onRequestError } = await import("./instrumentation");
+
+  const result = onRequestError(new Error("broken route"), {
+    path: "/api/test?input=123",
+    method: "GET",
+    headers: { host: "minberegner.dk" },
+  }, {
+    routerKind: "App Router",
+    routePath: "/api/test",
+    routeType: "route",
+    revalidateReason: undefined,
+  });
+
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(result).toBeUndefined();
+});

@@ -19,6 +19,31 @@ Locale-scannerens fixtures bruger sidernes fulde importgraf og scanner kun
 den ændrede fil. CLI-testene kører den fulde scanning på arbejdsområdet og på
 en midlertidig kopi med en indsat lækage.
 
+## Fejlrapportering
+
+Produktionsbuilds sender JavaScript-fejl til fejlspor. De bruger projekt 22 som
+standard. Sæt build-variablen eller Docker-argumentet
+`NEXT_PUBLIC_FEJLSPOR_DSN=""` for at slå rapportering fra, eller giv det et
+testprojekts DSN ved lokal afprøvning. Udvikling, Vitest og CI-builds har
+rapportering slået fra.
+
+Giv `NEXT_PUBLIC_FEJLSPOR_RELEASE` commitens git-SHA ved build for at knytte fejl
+fra både browser og server til en udgivelse. Serveren kan også læse
+`FEJLSPOR_RELEASE` ved kørsel. Fejlhændelser indeholder fejltype, tekniske
+stackframes, sidesti og sprog. Fejlbeskrivelsen er fast, så fritekst fra
+undtagelser og afviste promises ikke kan sende beregningsdata videre.
+Cachede V8-stacks udelades, når deres overskrift afviger fra fejlens aktuelle
+navn og besked.
+Sidestien kommer fra en publiceret side eller en rutedefinition. Query,
+fragment, cookies, request-body og traces indsamles ikke. Browseren sender højst
+ti forskellige fejl pr. sidesti ved navigation, også ved tilbage og frem.
+Serveren sender fejl asynkront, så et forsinket svar fra fejlspor ikke
+forsinker brugerens fejlsvar.
+
+Browseren bruger `fetch` med `keepalive` og uden cookies. Ved lukning kan
+`NEXT_PUBLIC_FEJLSPOR_COOKIE_FREE_INGEST=1` aktivere `sendBeacon` for ventende
+events, hvis ingest-værten med sikkerhed er cookiefri.
+
 ## Låneplan (annuitetslån og forbrugslån)
 
 `src/components/LaaneplanBeregner.tsx` er den fælles låneberegner på

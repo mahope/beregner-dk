@@ -41,7 +41,11 @@ jobs:
           key: next-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
           restore-keys: next-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}-
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run build
+      - name: Build
+        env:
+          NEXT_PUBLIC_FEJLSPOR_DSN: ""
+          NEXT_PUBLIC_FEJLSPOR_RELEASE: ${{ github.sha }}
+        run: pnpm run build
       - name: Pack standalone server
         if: github.event_name == 'pull_request'
         run: |

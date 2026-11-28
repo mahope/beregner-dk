@@ -1,4 +1,4 @@
-import * as Sentry from "@sentry/nextjs";
+import { captureException } from "@/lib/fejlspor-browser";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { LocaleProvider } from "@/components/LocaleProvider";
@@ -6,8 +6,9 @@ import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { t } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
 import ErrorPage from "./error";
+import GlobalError from "./global-error";
 
-vi.mock("@sentry/nextjs", () => ({
+vi.mock("@/lib/fejlspor-browser", () => ({
   captureException: vi.fn(),
 }));
 
@@ -40,7 +41,7 @@ describe("root error page", () => {
       screen.getByText("Der opstod en uventet fejl. Prøv at genindlæse siden.")
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Prøv igen" })).toBeInTheDocument();
-    await waitFor(() => expect(Sentry.captureException).toHaveBeenCalledWith(error));
+    await waitFor(() => expect(captureException).toHaveBeenCalledWith(error));
   });
 
   // Punkt 11 på en fejlside: sproget er en egenskab ved domænet, ikke ved
@@ -83,4 +84,19 @@ describe("root error page", () => {
       expect(html).not.toContain("Noget gik galt");
     }
   });
+});
+
+test("matches the global error document language to its Swedish content", () => {
+  vi.stubGlobal("location", new URL("https://beraknare.se/"));
+  try {
+    render(<GlobalError error={new Error("boom")} reset={vi.fn()} />, {
+      container: document,
+    });
+
+    expect(screen.getByRole("heading", { name: t("se", "ui.error") })).toBeInTheDocument();
+    expect(document.documentElement).toHaveAttribute("lang", "sv");
+  } finally {
+    cleanup();
+    vi.unstubAllGlobals();
+  }
 });

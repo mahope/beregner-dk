@@ -19,13 +19,17 @@ const serverComponentTests = [
 
 const browserTests = [
   "src/app/embed/moms/page.test.tsx",
-  "src/app/error.test.tsx",
   "src/app/privatlivspolitik/page.test.tsx",
   "src/lib/analytics.test.ts",
   "src/lib/calculation-state.test.ts",
+  "src/lib/fejlspor-browser.test.ts",
+  "src/lib/fejlspor/index.test.ts",
   "src/components/*/**/*.test.tsx",
   `src/components/!(${serverComponentTests.join("|")}).test.tsx`,
 ];
+
+// vmThreads makes jsdom's window.location non-configurable, so tests that stub it run in forks.
+const locationStubTests = ["src/app/error.test.tsx"];
 
 // These tests change TZ during execution, which only affects Date in forks.
 const timezoneTests = [
@@ -54,7 +58,7 @@ export default defineConfig({
           name: "node",
           environment: "node",
           include: ["src/**/*.test.{ts,tsx}"],
-          exclude: [...browserTests, ...timezoneTests],
+          exclude: [...browserTests, ...locationStubTests, ...timezoneTests],
         },
       },
       {
@@ -64,6 +68,16 @@ export default defineConfig({
           environment: "jsdom",
           setupFiles: ["./vitest.setup.ts"],
           include: browserTests,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "dom-forks",
+          environment: "jsdom",
+          pool: "forks",
+          setupFiles: ["./vitest.setup.ts"],
+          include: locationStubTests,
         },
       },
       {
