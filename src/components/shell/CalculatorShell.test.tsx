@@ -46,6 +46,17 @@ function Doubler() {
   );
 }
 
+/** Like the top calculator on /tidsberegner: no start time, no result card. */
+function TopTimeCalculator() {
+  const [start, setStart] = useState("08:00");
+  return (
+    <div data-calculator="">
+      <input aria-label="Starttid" value={start} onChange={(e) => setStart(e.target.value)} />
+      {start && <ResultCard label="Tid i alt" value="8t 0m" />}
+    </div>
+  );
+}
+
 describe("shouldShowStickyResult", () => {
   const base = { interacted: true, hasResult: true, resultInView: false, editing: false };
   test("shows only after interaction, with a result that is off screen, while not typing", () => {
@@ -117,18 +128,9 @@ describe("CalculatorArea sticky result bar", () => {
   test("hides instead of showing a neighbour's result when the touched calculator loses its result", () => {
     // /tidsberegner: clearing the top start time removes the top result card.
     // The bar must not fall back to the bottom calculator's "17:00".
-    function Top() {
-      const [start, setStart] = useState("08:00");
-      return (
-        <div data-calculator="">
-          <input aria-label="Starttid" value={start} onChange={(e) => setStart(e.target.value)} />
-          {start && <ResultCard label="Tid i alt" value="8t 0m" />}
-        </div>
-      );
-    }
     render(
       <CalculatorArea>
-        <Top />
+        <TopTimeCalculator />
         <div data-calculator="">
           <input aria-label="Klokken" />
           <ResultCard label="Klokkeslættet bliver" value="17:00" />
