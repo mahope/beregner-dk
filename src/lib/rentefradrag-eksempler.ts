@@ -1,7 +1,7 @@
 /**
  * The numbers /rentefradrag repeats in its own metadata and its FAQ answers.
  *
- * `RENTEFRADRAG_2026` (satser-2026.ts) is the single source for the 2026 rates
+ * `RENTEFRADRAG_VIST` (satser-2026.ts) is the single source for the 2026 rates
  * and the two limits — highRate 33,6 %, lowRate 25,6 %, 50.000 kr. for a single
  * and 100.000 kr. for a couple — and `beregnRentefradrag` is what the tool
  * itself runs. The sentences in `page-data.ts` had all of it written out by
@@ -24,7 +24,9 @@
 import { AKTIVT_AAR } from "./aktivt-aar";
 import { formatBelob } from "./format";
 import { beregnRentefradrag } from "./rentefradrag";
-import { RENTEFRADRAG_2026 } from "./satser-2026";
+import { satserFor } from "./satser";
+
+const RENTEFRADRAG_VIST = satserFor(AKTIVT_AAR).rentefradrag;
 
 /** The Danish reader, so the module has one separator and the page has one too. */
 const DA = "da" as const;
@@ -37,10 +39,10 @@ const krDot = (vaerdi: number) => `${kr(vaerdi)} kr.`;
 /** «50.000 kr» — the same figure where the unit carries no full stop. */
 const krBare = (vaerdi: number) => `${kr(vaerdi)} kr`;
 
-const HOEJ = RENTEFRADRAG_2026.highRate * 100;
-const LAV = RENTEFRADRAG_2026.lowRate * 100;
-const ENLIG_GRÆNSE = RENTEFRADRAG_2026.highRateLimitSingle;
-const PAR_GRÆNSE = RENTEFRADRAG_2026.highRateLimitCouple;
+const HOEJ = RENTEFRADRAG_VIST.highRate * 100;
+const LAV = RENTEFRADRAG_VIST.lowRate * 100;
+const ENLIG_GRÆNSE = RENTEFRADRAG_VIST.highRateLimitSingle;
+const PAR_GRÆNSE = RENTEFRADRAG_VIST.highRateLimitCouple;
 
 /**
  * The interest amount the page's own worked example uses, both for the single
@@ -71,9 +73,9 @@ export function rentefradragMetaDescription(): string {
  */
 export const RENTEFRADRAG_FAQ_SVAR = {
   fradragsvaerdi: () =>
-    `I 2026 er fradragsværdien ${pct(HOEJ)} for de første ${krDot(ENLIG_GRÆNSE)} renteudgifter (${krDot(PAR_GRÆNSE)} for par) og ${pct(LAV)} for beløbet derudover. Værdien afhænger altså af beløbsgrænsen — ikke af din kommune og ikke af om du betaler topskat.`,
+    `I ${AKTIVT_AAR} er fradragsværdien ${pct(HOEJ)} for de første ${krDot(ENLIG_GRÆNSE)} renteudgifter (${krDot(PAR_GRÆNSE)} for par) og ${pct(LAV)} for beløbet derudover. Værdien afhænger altså af beløbsgrænsen — ikke af din kommune og ikke af om du betaler topskat.`,
   falder: () =>
-    `I 2026 er den høje fradragsværdi ${pct(HOEJ)} for de første ${krDot(ENLIG_GRÆNSE)} (${krDot(PAR_GRÆNSE)} for par), og beløbet over grænsen har den lave værdi på ${pct(LAV)}. Satserne og grænserne står i RENTEFRADRAG_2026 med kilde til skat.dk, verificeret ${RENTEFRADRAG_2026.verifiedAt}.`,
+    `I ${AKTIVT_AAR} er den høje fradragsværdi ${pct(HOEJ)} for de første ${krDot(ENLIG_GRÆNSE)} (${krDot(PAR_GRÆNSE)} for par), og beløbet over grænsen har den lave værdi på ${pct(LAV)}. Satserne og grænserne står i RENTEFRADRAG_VIST med kilde til skat.dk, verificeret ${RENTEFRADRAG_VIST.verifiedAt}.`,
   loft: () =>
     `Nej. Du kan trække fra alle dine renteudgifter — der er intet loft på selve beløbet. Det, der er begrænset, er kun hvor stor en andel der giver den høje fradragsværdi på ${pct(HOEJ)}: de første ${krDot(ENLIG_GRÆNSE)} (${krDot(PAR_GRÆNSE)} for par). Resten giver ${pct(LAV)}.`,
   effektiv: () =>

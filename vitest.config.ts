@@ -5,6 +5,11 @@ import path from "path";
 // Date uses the parent process's time zone in worker threads.
 process.env.TZ = "Europe/Copenhagen";
 
+// Rate pages pick their year from SATS_DATO (see src/lib/satser/index.ts).
+// Pin it so the suite does not change result on 1 December or 1 January.
+// Tests that need another day mock `./aktivt-aar` or pass a date explicitly.
+process.env.SATS_DATO ??= "2026-11-28";
+
 // Component tests that inspect server-rendered markup or source need no DOM.
 const serverComponentTests = [
   "BlogNaesteSkridt",

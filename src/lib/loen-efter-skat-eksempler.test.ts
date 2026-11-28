@@ -173,7 +173,7 @@ describe("/loen-efter-skat — dansk tekst", () => {
         "arbejdsmarkedsordninger. AM-bidrag trækkes før skat beregnes."
     );
     expect(svar.get("Hvad er personfradraget i 2026?")).toBe(
-      "Personfradraget i 2026 er 54.100 kr (op fra 51.600 kr). Det betyder, at " +
+      "Personfradraget i 2026 er 54.100 kr (op fra 51.600 kr i 2025). Det betyder, at " +
         "du ikke betaler skat af de første 54.100 kr af din årlige indkomst (efter " +
         "AM-bidrag). Alle skatteydere får automatisk dette fradrag."
     );

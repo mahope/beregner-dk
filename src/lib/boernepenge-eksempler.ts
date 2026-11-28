@@ -5,7 +5,7 @@
  * bruger hver især.
  *
  * Svarene var skrevet i hånden, og de håndskrevne tal var ikke bare den normale
- * drift. `BoernepengBeregner` læser allerede `BOERNE_SATSER_2026`, så
+ * drift. `BoernepengBeregner` læser allerede `BOERNE_SATSER_VIST`, så
  * **søgeresultatet og værktøjet var to uafhængige tal**: ændrede man en sats i
  * `borneungeydelse.ts`, ville værktøjet vise den nye, mens `description`,
  * `metaDescription` og `FAQPage`-JSON-LD stod med den gamle. Sidens egen port
@@ -41,13 +41,17 @@
 
 import { AKTIVT_AAR } from "./aktivt-aar";
 import {
-  BOERNE_SATSER_2026,
-  BOERNEUNGEYDELSE_2026,
   aarligBelob,
+  boerneSatserFor,
   beregnAftrapning,
   type BoernSats,
 } from "./borneungeydelse";
 import { formatBelob } from "./format";
+import { satserFor } from "./satser";
+
+/** Satserne for det viste år (`AKTIVT_AAR`). */
+const BOERNE_SATSER_VIST = boerneSatserFor(AKTIVT_AAR);
+const BOERNEYDELSE_VIST = satserFor(AKTIVT_AAR).boerneydelse;
 
 const DA = "da" as const;
 
@@ -91,7 +95,7 @@ export const boerneInterval = (sats: BoernSats, lang = false) =>
  * Med kolon efter aldersgruppen, som `description` altid har skrevet.
  */
 export function boerneSatslisteKort(): string {
-  return BOERNE_SATSER_2026.map(
+  return BOERNE_SATSER_VIST.map(
     (sats) => `${sats.alder}: ${boerneInterval(sats)}`,
   ).join(", ");
 }
@@ -110,7 +114,7 @@ export function boerneSatslisteKort(): string {
  */
 export function boerneSatslisteMeta(): string {
   const grupper = new Map<BoernSats["interval"], BoernSats[]>();
-  for (const sats of BOERNE_SATSER_2026) {
+  for (const sats of BOERNE_SATSER_VIST) {
     const liste = grupper.get(sats.interval) ?? [];
     liste.push(sats);
     grupper.set(sats.interval, liste);
@@ -135,7 +139,7 @@ export function boerneSatslisteMeta(): string {
  * udbetalinger — ikke et håndskrevet tal ved siden af.
  */
 export function boerneSatslisteLang(): string {
-  return BOERNE_SATSER_2026.map(
+  return BOERNE_SATSER_VIST.map(
     (sats) =>
       `${sats.alder}: ${boerneInterval(sats, true)} ` +
       `(${boerneAar(aarligBelob(sats))})`,
@@ -143,11 +147,11 @@ export function boerneSatslisteLang(): string {
 }
 
 /** Indtægtsgrundlaget, hvor nedsættelsen begynder. */
-export const AFTRAPNING_GRAENSE = BOERNEUNGEYDELSE_2026.aftrapning.graense;
+export const AFTRAPNING_GRAENSE = BOERNEYDELSE_VIST.aftrapningGraense;
 
 /** Nedsættelsens sats, «2 %» med husets mellemrum før procenttegnet. */
 export const AFTRAPNING_PCT = `${formatBelob(
-  BOERNEUNGEYDELSE_2026.aftrapning.pct * 100,
+  BOERNEYDELSE_VIST.aftrapningPct * 100,
   DA,
 )} %`;
 
@@ -161,7 +165,7 @@ export const belobOverGraensen = (indtægtsgrundlag: number) =>
  * gentages som et nøgental ved siden af.
  */
 export const boerneNedaettelse = (indtægtsgrundlag: number) =>
-  beregnAftrapning(indtægtsgrundlag);
+  beregnAftrapning(indtægtsgrundlag, AKTIVT_AAR);
 
 /**
  * De to eksempelindkomster. Den lave er det runde beløb lige over grænsen, den
@@ -221,8 +225,8 @@ export function boernepengeFaqItems(): { question: string; answer: string }[] {
         "forældremyndighed.",
     },
     {
-      question: "Hvor meget får jeg i børnepenge 2026?",
-      answer: `De officielle 2026-satser er: ${boerneSatslisteLang()}. ` +
+      question: `Hvor meget får jeg i børnepenge ${AKTIVT_AAR}?`,
+      answer: `De officielle ${AKTIVT_AAR}-satser er: ${boerneSatslisteLang()}. ` +
         `Ved fælles forældremyndighed modtager hver forælder halvdelen.`,
     },
     {
@@ -236,7 +240,7 @@ export function boernepengeFaqItems(): { question: string; answer: string }[] {
       question: "Bliver børnepenge modregnet ved høj indkomst?",
       answer:
         `Ja, hvis dit indtægtsgrundlag overstiger ` +
-        `${boerneBelob(AFTRAPNING_GRAENSE)} i 2026, nedsættes ydelsen med ` +
+        `${boerneBelob(AFTRAPNING_GRAENSE)} i ${AKTIVT_AAR}, nedsættes ydelsen med ` +
         `${AFTRAPNING_PCT} af beløbet over grænsen. Eksempel: ` +
         `${boerneBelob(AFTRAPNING_EKSEMPEL_LAV)} giver ` +
         `${AFTRAPNING_EKSEMPEL_KORT}. Siden 2022 regnes kun med din egen ` +

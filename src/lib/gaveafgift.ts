@@ -1,4 +1,4 @@
-import { SATSER_2026 } from "./satser-2026";
+import { satserFor } from "./satser";
 
 /**
  * Gaveafgift — hvor meget man må give skattefrit, og hvad afgiften bliver af
@@ -26,17 +26,18 @@ export interface GaveRelationRegel {
   sats: number;
 }
 
-export const GAVE_RELATIONER: Record<GaveRelation, GaveRelationRegel> = {
-  naer: { bundfradrag: SATSER_2026.gaveBundfradragNaer, sats: SATSER_2026.gaveafgift },
-  bedsteforaeldre: {
-    bundfradrag: SATSER_2026.gaveBundfradragNaer,
-    sats: SATSER_2026.gaveafgiftBedsteforaeldre,
-  },
-  svigerboern: {
-    bundfradrag: SATSER_2026.gaveBundfradragSvigerboern,
-    sats: SATSER_2026.gaveafgift,
-  },
-};
+/** Bundfradrag og sats pr. relation for `aar` (sats-filerne i `src/lib/satser/`). */
+export function gaveRelationerFor(aar: number): Record<GaveRelation, GaveRelationRegel> {
+  const s = satserFor(aar).skat;
+  return {
+    naer: { bundfradrag: s.gaveBundfradragNaer, sats: s.gaveafgift },
+    bedsteforaeldre: { bundfradrag: s.gaveBundfradragNaer, sats: s.gaveafgiftBedsteforaeldre },
+    svigerboern: { bundfradrag: s.gaveBundfradragSvigerboern, sats: s.gaveafgift },
+  };
+}
+
+/** 2026-reglerne. */
+export const GAVE_RELATIONER: Record<GaveRelation, GaveRelationRegel> = gaveRelationerFor(2026);
 
 export interface GaveResultat {
   /** Gaven, i kroner. */
@@ -59,12 +60,13 @@ export interface GaveResultat {
  */
 export function beregnGaveafgift(
   beloeb: number,
-  relation: GaveRelation
+  relation: GaveRelation,
+  aar = 2026
 ): GaveResultat | null {
   if (typeof beloeb !== "number" || !Number.isFinite(beloeb) || beloeb <= 0) {
     return null;
   }
-  const regel = GAVE_RELATIONER[relation];
+  const regel = gaveRelationerFor(aar)[relation];
   const grundlag = Math.max(0, beloeb - regel.bundfradrag);
   const afgift = grundlag * regel.sats;
   return {
