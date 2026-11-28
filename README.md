@@ -166,3 +166,27 @@ beregnermetadata styres via `AKTIVT_AAR` i `src/lib/aktivt-aar.ts`. Skift først
 året, når beregnerne har satserne for det nye år.
 
 [Se titelændringer og måleplan for Search Console](docs/audit-2026-11/ctr-titler.md).
+
+Undtagelse: påske, påskeferie, vinterferie, sommerferie og efterårsferie har
+`metaTitle` i `src/lib/dage-til.ts` med `{aar}`, så titlen nævner det år,
+nedtællingen går til («Påske 2027: …»). Siderne viser også en årstabel for
+2026-2028 fra `dageTilAarsTabel()` i `src/lib/kalender.ts`.
+
+## Kalender og helligdage (28/11-2026)
+
+- `/kalender/[aar]` viser 2026, 2027 og 2028 (`KALENDER_AAR` i
+  `src/lib/kalender.ts`; udvid listen for flere år, så følger sitemap og links
+  med). `/kalender` viser indeværende år og fra 1. december det næste, og dens
+  canonical er årssiden. Siden findes kun på dansk.
+- Ugenumre følger ISO 8601, helligdage kommer fra `src/lib/helligdage.ts`, og
+  påsken regnes af `easterSunday()` i `src/lib/dage-til.ts`.
+- Flagdage står i `FLAGDAGE_SATS` med kilde (Justitsministeriet) og
+  `verifiedAt`. Tjek listen hvert år, for ministeriet kan tilføje dage.
+- Skoleferier står i `src/lib/skoleferie-sats.ts`. Kun sommerferiens start er
+  lov; resten er den typiske uge, og siderne siger, at kommunerne bestemmer.
+- Print: `src/components/kalender/kalender-print.css` sætter A4 liggende. «Print
+  året» giver én side, «Print måned» én side for den valgte måned.
+- `/helligdage` (dansk) ligger i `CalculatorShell` med næste år øverst fra
+  1. oktober (`helligdagePrimaertAar`) og det andet år som egen sektion. Den
+  svenske `/helgdagar` er uændret.
+- Skærmbilleder: `docs/audit-2026-11/kalender-shots/`.

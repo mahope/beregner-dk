@@ -24,17 +24,17 @@ const maanedNavn = (m: KalenderMaaned) => m.navn.charAt(0).toUpperCase() + m.nav
 /** One small month for the year overview (and the one-page year print). */
 export function MiniMaaned({ maaned, aar }: { maaned: KalenderMaaned; aar: number }) {
   return (
-    <table className="kalender-mini w-full table-fixed border-collapse text-center text-[0.8125rem] tabular-nums leading-none">
+    <table className="kalender-mini w-full table-fixed border-collapse text-center text-[0.9375rem] tabular-nums leading-none">
       <caption className="mb-1.5 text-left text-[0.9375rem] font-semibold text-ink">
         {maanedNavn(maaned)} <span className="sr-only">{aar}</span>
       </caption>
       <thead>
         <tr className="text-ink-3">
-          <th scope="col" className="w-7 pb-1 text-[0.6875rem] font-normal">
+          <th scope="col" className="w-8 pb-1 text-[0.8125rem] font-normal">
             <abbr title="Ugenummer" className="no-underline">Uge</abbr>
           </th>
           {UGEDAGE_KORT.map((u) => (
-            <th key={u} scope="col" className="pb-1 text-[0.6875rem] font-normal">
+            <th key={u} scope="col" className="pb-1 text-[0.8125rem] font-normal">
               {u.charAt(0)}
               <span className="sr-only">{u.slice(1)}</span>
             </th>
@@ -44,7 +44,7 @@ export function MiniMaaned({ maaned, aar }: { maaned: KalenderMaaned; aar: numbe
       <tbody>
         {maaned.uger.map((uge) => (
           <tr key={`${uge.uge}-${uge.dage.find(Boolean)?.iso}`}>
-            <th scope="row" className="border-r border-line py-1 pr-1 text-[0.6875rem] font-normal text-ink-3">
+            <th scope="row" className="border-r border-line py-1 pr-1 text-[0.8125rem] font-normal text-ink-3">
               {uge.uge}
             </th>
             {uge.dage.map((d, i) =>

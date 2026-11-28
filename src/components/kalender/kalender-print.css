@@ -19,6 +19,16 @@
     break-inside: avoid;
   }
 
+  /* globals.css pads main by 1cm; the @page margin is enough here. */
+  main:has([data-kalender-side]) {
+    padding: 0 !important;
+  }
+
+  /* The month has its own heading; the year title is only for the year. */
+  [data-kalender-print-omraade]:has([data-kalender-visning="maaned"]:not([hidden])) .kalender-print-titel {
+    display: none !important;
+  }
+
   [data-kalender-side] .kalender-print-titel {
     font-size: 16pt;
     margin: 0 0 3mm;
@@ -55,7 +65,7 @@
   }
 
   [data-kalender-side] .kalender-celle {
-    height: 24mm !important;
+    height: 19mm !important;
   }
 
   [data-kalender-side] .kalender-noter {
