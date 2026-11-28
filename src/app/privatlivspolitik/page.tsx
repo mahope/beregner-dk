@@ -210,14 +210,14 @@ function DaContent({ showConsent, showAds }: { showConsent: boolean; showAds: bo
           sitet. Vi har valgt dem fordi de:
         </p>
         <ul>
-          <li><strong>Ikke bruger cookies</strong> — ingen cookie-banner nødvendig for analytics</li>
-          <li><strong>Ikke tracker individuelle brugere</strong> — ingen personprofiler</li>
+          <li><strong>Ikke bruger cookies</strong>: ingen cookie-banner nødvendig for analytics</li>
+          <li><strong>Ikke tracker individuelle brugere</strong>: ingen personprofiler</li>
           <li>
-            <strong>Ikke indsamler persondata</strong> — ingen IP-adresser, fingerprints eller device IDs
+            <strong>Ikke indsamler persondata</strong>: ingen IP-adresser, fingerprints eller device IDs
             {isMomsCvrEnabled() && " (det samtykkebaserede CVR-felt ovenfor er adskilt fra vores analytics)"}
           </li>
           <li><strong>Er GDPR-kompatible</strong> uden samtykke, da de ikke er personhenførbare</li>
-          <li><strong>Er self-hosted</strong> — data forlader ikke vores egne servere</li>
+          <li><strong>Er self-hosted</strong>: data forlader ikke vores egne servere</li>
         </ul>
         <p>
           Vi måler aggregerede tal som sidevisninger, mest besøgte beregnere,

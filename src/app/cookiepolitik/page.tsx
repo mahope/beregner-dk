@@ -55,7 +55,7 @@ function DaContent({ showAdPolicy, showConsent }: { showAdPolicy: boolean; showC
       </p>
       <ul>
         <li>
-          <strong>Tema-præference</strong> (<code>theme</code>) — gemmer dit
+          <strong>Tema-præference</strong> (<code>theme</code>) gemmer dit
           valg af lyst/mørkt tema, så det huskes mellem besøg.
         </li>
         {showConsent && (
