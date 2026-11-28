@@ -2,6 +2,10 @@ import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import FeriepengeBeregner from "@/components/FeriepengeBeregner";
+import { ferieaarFor } from "@/lib/satser";
+
+/** Ferieåret går fra 1. september til 31. august (ferieloven § 3). */
+const FERIEAAR = ferieaarFor();
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import {
@@ -52,7 +56,7 @@ export default async function FeriepengePage() {
           (35.000 &times; 12 &times; 12,5 %). Det svarer til ca. <strong>2.100 kr brutto per feriedag</strong>.
         </p>
 
-        <h3>Ferieåret 2026/2027</h3>
+        <h3>{`Ferieåret ${FERIEAAR.fra}/${FERIEAAR.til}`}</h3>
         <p>Med den nye ferielov (fra 2020) optjener og afholder du ferie samtidigt:</p>
         <ul>
           <li>

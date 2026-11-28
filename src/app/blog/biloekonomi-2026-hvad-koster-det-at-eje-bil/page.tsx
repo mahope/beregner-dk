@@ -6,6 +6,7 @@ import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { elbilSammenligning } from "@/lib/braendstof";
 import { OG_IMAGE } from "@/lib/page-helpers";
+import { SatsAarNote } from "@/components/SatsAarNote";
 
 /** Eksemplet i artiklen skal regne lige som /elbil gør, så tal, der ikke kan glide fra hinanden. */
 const elbil = elbilSammenligning("da");
@@ -92,6 +93,7 @@ export default function BiloekonomiPage() {
           <h1 className="text-3xl md:text-4xl font-bold mt-2 mb-4">
             Biløkonomi 2026: Hvad koster det at eje bil?
           </h1>
+          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500">
             <span>23. august 2026</span>
             <span>•</span>

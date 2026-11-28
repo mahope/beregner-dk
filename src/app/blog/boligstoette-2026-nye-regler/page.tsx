@@ -7,6 +7,7 @@ import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OG_IMAGE } from "@/lib/page-helpers";
+import { SatsAarNote } from "@/components/SatsAarNote";
 
 const kr = (value: number) => value.toLocaleString("da-DK");
 const tenPercent = formatNumber(BOLIGSTOETTE_2026.wealth.considerationRates.tenPercent * 100, "da");
@@ -104,6 +105,7 @@ export default function Boligstoette2026Page() {
           <h1 className="mt-2 mb-4 text-3xl font-bold text-gray-900 md:text-4xl dark:text-white">
              Boligstøtte 2026: standardmaksima, formue og beregning
           </h1>
+          <SatsAarNote />
           <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
             <time dateTime="2026-09-24">Opdateret 24. september 2026</time>
             <span>•</span>

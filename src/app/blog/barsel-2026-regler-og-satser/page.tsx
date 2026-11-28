@@ -12,6 +12,7 @@ import {
   flerlingUgevaerdi,
   indlaeggelse,
 } from "@/lib/barsel/special";
+import { SatsAarNote } from "@/components/SatsAarNote";
 
 const maxWeeklyRate = BARSEL_2026.maxWeeklyRate.toLocaleString("da-DK");
 const maxHourlyRate = BARSEL_2026.maxHourlyRate.toLocaleString("da-DK", {
@@ -115,6 +116,7 @@ export default function BarselGuidePage() {
           <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">
             Barsel 2026: Sats, orlov og overdragelse
           </h1>
+          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
             <time dateTime="2026-02-17">17. februar 2026</time>
             <span>•</span>

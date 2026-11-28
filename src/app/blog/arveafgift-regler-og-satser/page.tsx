@@ -7,6 +7,7 @@ import { OG_IMAGE } from "@/lib/page-helpers";
 import { SATSER_2026 } from "@/lib/satser-2026";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SatsAarNote } from "@/components/SatsAarNote";
 
 const BUNDFRADRAG = SATSER_2026.arveBundfradrag;
 const BOAFGIFT_PCT = Math.round(SATSER_2026.boafgift * 100);
@@ -137,6 +138,7 @@ export default function ArveafgiftGuidePage() {
           <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">
             {TITEL}
           </h1>
+          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
             <time dateTime="2026-02-17">17. februar 2026</time>
             <span>•</span>

@@ -8,6 +8,7 @@ import { formatBelob, formatNumber } from "@/lib/format";
 import { OG_IMAGE } from "@/lib/page-helpers";
 import { beregnRentefradrag } from "@/lib/rentefradrag";
 import { RENTEFRADRAG_2026 } from "@/lib/satser-2026";
+import { SatsAarNote } from "@/components/SatsAarNote";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -130,6 +131,7 @@ export default function RentefradragBlogPage() {
 
       <article className="prose dark:prose-invert max-w-none">
         <h1>Rentefradrag 2026: sats, regler og hvad du sparer</h1>
+        <SatsAarNote />
         <p className="lead">
           Rentefradrag er en skattebesparelse på <strong>{pct(HOEJ)}</strong> af de første{" "}
           {da(ENLIG_GRAENSE)} kr. i årlige renteudgifter — {da(PAR_GRAENSE)} kr., hvis du er par med
