@@ -16,7 +16,7 @@ export function CookieSettingsButton({ label }: { label: string }) {
   return (
     <button
       type="button"
-      className="text-left underline underline-offset-2 hover:text-white transition-colors"
+      className="min-h-8 text-left underline underline-offset-2 transition-colors hover:text-ink"
       onClick={(event) => window.dispatchEvent(
         new CustomEvent(CONSENT_SETTINGS_EVENT, { detail: event.currentTarget }),
       )}

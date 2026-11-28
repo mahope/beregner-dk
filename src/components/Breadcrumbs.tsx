@@ -54,7 +54,7 @@ export default async function Breadcrumbs({ items }: BreadcrumbsProps) {
   return (
     <>
       <BreadcrumbSchema items={schemaItems} />
-      <nav aria-label="Brødkrumme" className="mb-3 text-sm text-ink-3">
+      <nav aria-label={{ da: "Brødkrumme", no: "Brødsmuler", se: "Brödsmulor" }[domainConfig.locale] ?? "Brødkrumme"} className="mb-3 text-sm text-ink-3">
         <ol className="flex flex-wrap items-center gap-1">
           {allItems.map((item, index) => (
             // On phones the current page is the H1 right below; showing it twice

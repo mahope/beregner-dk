@@ -1,33 +1,49 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Menu, X, Calculator } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ChevronDown, Menu, Search, X } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
+import SearchBar from "./SearchBar";
 import { useLocale } from "./LocaleProvider";
 import { getNavigation, type NavItem } from "@/lib/navigation";
 import { CalcIcon } from "@/components/ui/icons";
 import { getTranslations } from "@/lib/i18n";
 
-function DropdownMenu({ item }: { item: NavItem }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+/*
+ * Site header: logo, search on every page, category menu and theme toggle.
+ * Sizes inside the bar are px on purpose: at 150 % text zoom the text grows,
+ * the icons and their 44 px targets do not, so the bar never overflows.
+ */
 
-  const handleMouseEnter = () => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setIsOpen(true);
-  };
+const headerLabels = {
+  da: { menu: "Menu", closeMenu: "Luk menu", search: "Søg", closeSearch: "Luk søgning", main: "Hovedmenu" },
+  no: { menu: "Meny", closeMenu: "Lukk meny", search: "Søk", closeSearch: "Lukk søk", main: "Hovedmeny" },
+  se: { menu: "Meny", closeMenu: "Stäng meny", search: "Sök", closeSearch: "Stäng sök", main: "Huvudmeny" },
+} as const;
 
-  const handleMouseLeave = () => {
-    timeoutRef.current = setTimeout(() => setIsOpen(false), 150);
-  };
+const iconButton =
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink";
+
+/** The mark: a petrol tile with an equals sign. The answer, not the keypad. */
+export function LogoMark({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" className={className}>
+      <rect width="28" height="28" rx="7" fill="var(--color-accent)" />
+      <rect x="7" y="9.5" width="14" height="3" rx="1.5" fill="var(--color-on-accent)" />
+      <rect x="7" y="15.5" width="14" height="3" rx="1.5" fill="var(--color-on-accent)" />
+    </svg>
+  );
+}
+
+function DesktopMenu({ item, open, onToggle, onClose }: { item: NavItem; open: boolean; onToggle: () => void; onClose: () => void }) {
+  const panelId = useId();
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   if (!item.children) {
     return (
-      <Link
-        href={item.href!}
-        className="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
-      >
+      <Link href={item.href ?? "/"} className="rounded-md px-3 py-2 text-[15px] font-medium text-ink-2 hover:bg-surface-2 hover:text-ink">
         {item.name}
       </Link>
     );
@@ -36,124 +52,161 @@ function DropdownMenu({ item }: { item: NavItem }) {
   return (
     <div
       className="relative"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          onClose();
+          buttonRef.current?.focus();
+        }
+      }}
     >
-      <button type="button"
-        className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
-        onClick={() => setIsOpen(!isOpen)}
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={onToggle}
+        className={`flex h-11 items-center gap-1 rounded-md px-3 text-[15px] font-medium transition-colors ${
+          open ? "bg-surface-2 text-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink"
+        }`}
       >
         {item.name}
-        <ChevronDown
-          className={`w-4 h-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
-        />
+        <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      {isOpen && (
-        <div className="absolute top-full left-0 mt-1 w-56 bg-white dark:bg-gray-800 rounded-xl shadow-lg dark:shadow-gray-900/50 border border-gray-200 dark:border-gray-700 py-1 z-50">
+      <div
+        id={panelId}
+        hidden={!open}
+        className="absolute left-0 top-full z-50 mt-1 w-64 rounded-lg border border-line bg-surface py-1.5 shadow-overlay"
+      >
+        <ul>
           {item.children.map((child) => (
-            <Link
-              key={child.href}
-              href={child.href}
-              className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
-              onClick={() => setIsOpen(false)}
-            >
-              <CalcIcon
+            <li key={child.href}>
+              <Link
                 href={child.href}
-                className="h-4 w-4 flex-shrink-0 text-gray-400 dark:text-gray-500"
-              />
-              {child.name}
-            </Link>
+                onClick={onClose}
+                className="flex min-h-10 items-center gap-2.5 px-4 py-2 text-[15px] text-ink-2 hover:bg-surface-2 hover:text-ink"
+              >
+                <CalcIcon href={child.href} className="h-4 w-4 flex-shrink-0 text-ink-3" />
+                {child.name}
+              </Link>
+            </li>
           ))}
-        </div>
-      )}
+        </ul>
+      </div>
     </div>
   );
 }
 
-function MobileNav({
+function useBodyScrollLock(locked: boolean) {
+  useEffect(() => {
+    if (!locked) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, [locked]);
+}
+
+function MobileMenu({
+  open,
+  onClose,
   navigation,
   allCalculatorsLabel,
+  label,
+  id,
 }: {
+  open: boolean;
+  onClose: () => void;
   navigation: NavItem[];
   allCalculatorsLabel: string;
+  label: string;
+  id: string;
 }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [openCategory, setOpenCategory] = useState<string | null>(null);
+  useBodyScrollLock(open);
+
+  useEffect(() => {
+    if (!open) return;
+    panelRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+  }, [open]);
+
+  // Focus trap: Tab and Shift+Tab cycle inside the panel; Escape closes.
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      onClose();
+      return;
+    }
+    if (e.key !== "Tab" || !panelRef.current) return;
+    const focusable = [...panelRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")].filter(
+      (el) => !el.closest("[hidden]"),
+    );
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
+  if (!open) return null;
 
   return (
-    <>
-      <button type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
-        aria-label="Toggle menu"
-      >
-        {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-      </button>
-
-      {isOpen && (
-        <div className="fixed inset-0 top-[65px] z-40 bg-white dark:bg-gray-900 overflow-y-auto">
-          <nav className="p-4 space-y-2">
-            <Link
-              href="/"
-              className="flex items-center gap-2 px-4 py-3 text-gray-900 dark:text-white font-medium hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg"
-              onClick={() => setIsOpen(false)}
-            >
-              <Calculator className="w-5 h-5" />
-              {allCalculatorsLabel}
+    <div
+      ref={panelRef}
+      id={id}
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      onKeyDown={onKeyDown}
+      className="absolute inset-x-0 top-full z-40 h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain border-t border-line bg-canvas lg:hidden"
+    >
+      <nav className="mx-auto max-w-6xl space-y-1 p-4">
+        <Link href="/" onClick={onClose} className="flex min-h-12 items-center rounded-md px-3 font-semibold text-ink hover:bg-surface-2">
+          {allCalculatorsLabel}
+        </Link>
+        {navigation.map((item) =>
+          item.children ? (
+            <div key={item.name}>
+              <button
+                type="button"
+                aria-expanded={openCategory === item.name}
+                onClick={() => setOpenCategory(openCategory === item.name ? null : item.name)}
+                className="flex min-h-12 w-full items-center justify-between rounded-md px-3 text-left font-semibold text-ink hover:bg-surface-2"
+              >
+                {item.name}
+                <ChevronDown aria-hidden="true" className={`h-5 w-5 text-ink-3 transition-transform ${openCategory === item.name ? "rotate-180" : ""}`} />
+              </button>
+              {openCategory === item.name && (
+                <ul className="mb-2 ml-3 border-l-2 border-line pl-2">
+                  {item.children.map((child) => (
+                    <li key={child.href}>
+                      <Link
+                        href={child.href}
+                        onClick={onClose}
+                        className="flex min-h-11 items-center gap-2.5 rounded-md px-3 text-ink-2 hover:bg-surface-2 hover:text-ink"
+                      >
+                        <CalcIcon href={child.href} className="h-4 w-4 flex-shrink-0 text-ink-3" />
+                        {child.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <Link key={item.name} href={item.href ?? "/"} onClick={onClose} className="flex min-h-12 items-center rounded-md px-3 font-semibold text-ink hover:bg-surface-2">
+              {item.name}
             </Link>
-
-            {navigation.map((item) =>
-              item.children ? (
-                <div key={item.name}>
-                  <button type="button"
-                    onClick={() =>
-                      setOpenCategory(
-                        openCategory === item.name ? null : item.name
-                      )
-                    }
-                    className="flex items-center justify-between w-full px-4 py-3 text-gray-900 dark:text-white font-medium hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
-                  >
-                    {item.name}
-                    <ChevronDown
-                      className={`w-5 h-5 transition-transform ${
-                        openCategory === item.name ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                  {openCategory === item.name && (
-                    <div className="ml-4 mt-1 space-y-0.5 border-l-2 border-blue-200 dark:border-blue-800 pl-4">
-                      {item.children.map((child) => (
-                        <Link
-                          key={child.href}
-                          href={child.href}
-                          className="flex items-center gap-2.5 px-4 py-3 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
-                          onClick={() => setIsOpen(false)}
-                        >
-                          <CalcIcon
-                            href={child.href}
-                            className="h-4 w-4 flex-shrink-0 text-gray-400 dark:text-gray-500"
-                          />
-                          {child.name}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <Link
-                  key={item.name}
-                  href={item.href!}
-                  className="block px-4 py-3 text-gray-900 dark:text-white font-medium hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg"
-                  onClick={() => setIsOpen(false)}
-                >
-                  {item.name}
-                </Link>
-              )
-            )}
-          </nav>
-        </div>
-      )}
-    </>
+          ),
+        )}
+      </nav>
+    </div>
   );
 }
 
@@ -161,41 +214,124 @@ export default function Header() {
   const { locale, domainConfig } = useLocale();
   const navigation = getNavigation(locale);
   const t = getTranslations(locale);
+  const l = headerLabels[locale as keyof typeof headerLabels] ?? headerLabels.da;
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const menuId = useId();
+  const searchId = useId();
+
+  // Close everything on navigation.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger
+  useEffect(() => {
+    setMenuOpen(false);
+    setSearchOpen(false);
+    setOpenDropdown(null);
+  }, [pathname]);
+
+  // Desktop dropdowns close on outside click.
+  useEffect(() => {
+    if (!openDropdown) return;
+    const onDown = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setOpenDropdown(null);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [openDropdown]);
+
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+    menuButtonRef.current?.focus();
+  }, []);
+
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false);
+    searchButtonRef.current?.focus();
+  }, []);
+
+  const siteName = domainConfig.siteName;
+  const shortName = siteName.split(".")[0];
 
   return (
-    <header className="bg-white dark:bg-gray-900 shadow-sm dark:shadow-gray-800/50 sticky top-0 z-50 transition-colors border-b border-gray-100 dark:border-gray-800">
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="flex items-center justify-between py-3">
-          {/* Logo */}
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-xl font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
-          >
-            <Calculator className="w-6 h-6" />
-            <span className="hidden sm:inline">{domainConfig.siteName}</span>
-            <span className="sm:hidden">{domainConfig.siteName.split(".")[0]}</span>
-          </Link>
+    <header className="sticky top-0 z-50 border-b border-line bg-surface print:static">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
+        <Link href="/" className="mr-auto flex min-w-0 items-center gap-2.5 rounded-md py-1 text-ink" aria-label={siteName}>
+          <LogoMark className="shrink-0" />
+          <span className="truncate text-[19px] font-bold tracking-tight">
+            <span className="hidden sm:inline">{siteName}</span>
+            <span className="sm:hidden">{shortName}</span>
+          </span>
+        </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1">
-            {navigation.map((item) => (
-              <DropdownMenu key={item.name} item={item} />
-            ))}
-            <div className="ml-2 pl-2 border-l border-gray-200 dark:border-gray-700">
-              <ThemeToggle />
-            </div>
-          </nav>
-
-          {/* Mobile Navigation */}
-          <div className="flex items-center gap-2 lg:hidden">
-            <ThemeToggle />
-            <MobileNav
-              navigation={navigation}
-              allCalculatorsLabel={t.nav.allCalculators}
+        <nav ref={navRef} aria-label={l.main} className="hidden items-center gap-0.5 lg:flex">
+          {navigation.map((item) => (
+            <DesktopMenu
+              key={item.name}
+              item={item}
+              open={openDropdown === item.name}
+              onToggle={() => setOpenDropdown(openDropdown === item.name ? null : item.name)}
+              onClose={() => setOpenDropdown(null)}
             />
+          ))}
+        </nav>
+
+        <div className="hidden w-56 xl:block">
+          <SearchBar variant="header" />
+        </div>
+
+        <button
+          ref={searchButtonRef}
+          type="button"
+          className={`${iconButton} xl:hidden`}
+          aria-expanded={searchOpen}
+          aria-controls={searchId}
+          aria-label={searchOpen ? l.closeSearch : l.search}
+          onClick={() => {
+            setMenuOpen(false);
+            setSearchOpen((o) => !o);
+          }}
+        >
+          {searchOpen ? <X aria-hidden="true" className="h-[22px] w-[22px]" /> : <Search aria-hidden="true" className="h-[22px] w-[22px]" />}
+        </button>
+
+        <ThemeToggle />
+
+        <button
+          ref={menuButtonRef}
+          type="button"
+          className={`${iconButton} lg:hidden`}
+          aria-expanded={menuOpen}
+          aria-controls={menuId}
+          aria-label={menuOpen ? l.closeMenu : l.menu}
+          onClick={() => {
+            setSearchOpen(false);
+            setMenuOpen((o) => !o);
+          }}
+        >
+          {menuOpen ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
+        </button>
+      </div>
+
+      {searchOpen && (
+        <div id={searchId} className="border-t border-line bg-surface px-4 py-3 xl:hidden">
+          <div className="mx-auto max-w-xl">
+            <SearchBar variant="header" autoFocus onNavigate={() => setSearchOpen(false)} onEscape={closeSearch} />
           </div>
         </div>
-      </div>
+      )}
+
+      <MobileMenu
+        open={menuOpen}
+        onClose={closeMenu}
+        navigation={navigation}
+        allCalculatorsLabel={t.nav.allCalculators}
+        label={l.main}
+        id={menuId}
+      />
     </header>
   );
 }

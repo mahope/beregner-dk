@@ -87,7 +87,8 @@ describe("SearchBar", () => {
 
     fireEvent.change(input, { target: { value: "BMI for mit barn" } });
     fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(input).toHaveAttribute("aria-activedescendant", "search-result-0");
+    // Ids are unique per search box (the header and the homepage both have one).
+    expect(input.getAttribute("aria-activedescendant")).toBe(screen.getAllByRole("option")[0].id);
 
     fireEvent.keyDown(input, { key: "Escape" });
     expect(input).toHaveAttribute("aria-expanded", "false");

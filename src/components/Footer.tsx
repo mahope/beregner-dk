@@ -20,18 +20,18 @@ export default async function Footer() {
   const totalCalcs = categories.reduce((sum, cat) => sum + cat.links.length, 0);
 
   return (
-    <footer className="bg-gray-900 dark:bg-gray-950 text-gray-300 dark:text-gray-400 mt-auto border-t border-transparent dark:border-gray-800">
-      <div className="max-w-6xl mx-auto px-4 py-12">
+    <footer className="mt-auto border-t border-line bg-surface text-ink-2">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:py-12">
         {/* Trust signals */}
-        <div className="flex flex-wrap justify-center gap-6 mb-10 pb-10 border-b border-gray-800 text-sm">
+        <div className="mb-8 flex flex-wrap gap-x-6 gap-y-3 border-b border-line pb-8 text-sm">
           <span className="flex items-center gap-2">
-            <Calculator className="h-5 w-5 text-gray-400" aria-hidden="true" /> <strong className="text-white">{totalCalcs}</strong> {t.footer.freeCalculators}
+            <Calculator className="h-5 w-5 text-accent" aria-hidden="true" /> <strong className="text-ink">{totalCalcs}</strong> {t.footer.freeCalculators}
           </span>
           <span className="flex items-center gap-2">
-            <CalendarDays className="h-5 w-5 text-gray-400" aria-hidden="true" /> {t.footer.updatedRates.replace("{year}", String(year))}
+            <CalendarDays className="h-5 w-5 text-accent" aria-hidden="true" /> {t.footer.updatedRates.replace("{year}", String(year))}
           </span>
           <span className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-gray-400" aria-hidden="true" /> <strong className="text-white">{t.footer.noLogin}</strong>
+            <ShieldCheck className="h-5 w-5 text-accent" aria-hidden="true" /> <strong className="text-ink">{t.footer.noLogin}</strong>
           </span>
           <span className="flex items-center gap-2">
             <CountryFlag locale={domainConfig.locale} /> {t.footer.madeFor}
@@ -39,20 +39,20 @@ export default async function Footer() {
         </div>
 
         {/* All calculators by category */}
-        <div className="mb-10 pb-10 border-b border-gray-800">
-          <h3 className="text-white font-semibold mb-6">{t.footer.allCalculators}</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-6 gap-y-6 text-sm">
+        <div className="mb-8 border-b border-line pb-8">
+          <h3 className="mb-5 text-lg font-semibold text-ink">{t.footer.allCalculators}</h3>
+          <div className="grid grid-cols-1 gap-x-6 gap-y-6 text-[0.9375rem] min-[420px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-5">
             {categories.map((cat) => (
               <div key={cat.name}>
-                <h4 className="text-white font-medium mb-2">
+                <h4 className="mb-2 flex items-center gap-1.5 font-semibold text-ink">
                   <CategoryIcon name={cat.name} className="h-4 w-4 shrink-0" /> {cat.name}
                 </h4>
-                <ul className="space-y-1.5">
+                <ul>
                   {cat.links.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="hover:text-white transition-colors"
+                        className="inline-flex min-h-8 items-center underline-offset-2 hover:text-ink hover:underline"
                       >
                         {link.name}
                       </Link>
@@ -65,22 +65,22 @@ export default async function Footer() {
         </div>
 
         {/* Blog + info */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10 pb-10 border-b border-gray-800">
+        <div className="mb-8 grid grid-cols-1 gap-8 border-b border-line pb-8 md:grid-cols-2">
           <div>
-            <h3 className="text-white font-bold text-lg mb-4">
+            <h3 className="mb-3 text-lg font-bold text-ink">
               {domainConfig.siteName}
             </h3>
-            <p className="text-sm mb-4">{t.footer.aboutSite}</p>
-            <ul className="space-y-2 text-sm">
+            <p className="mb-3 text-[0.9375rem]">{t.footer.aboutSite}</p>
+            <ul className="text-[0.9375rem]">
               <li>
-                <Link href="/om" className="hover:text-white transition-colors">
+                <Link href="/om" className="inline-flex min-h-8 items-center underline-offset-2 hover:text-ink hover:underline">
                   {t.footer.aboutLink}
                 </Link>
               </li>
               <li>
                 <Link
                   href="/privatlivspolitik"
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-8 items-center underline-offset-2 hover:text-ink hover:underline"
                 >
                   {t.footer.privacyLink}
                 </Link>
@@ -88,7 +88,7 @@ export default async function Footer() {
               <li>
                 <Link
                   href="/cookiepolitik"
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-8 items-center underline-offset-2 hover:text-ink hover:underline"
                 >
                   {t.footer.cookieLink}
                 </Link>
@@ -101,15 +101,15 @@ export default async function Footer() {
 
           {blogLinks.length > 0 && (
             <div>
-              <h4 className="text-white font-semibold mb-4">
+              <h4 className="mb-3 font-semibold text-ink">
                 {t.footer.latestArticles}
               </h4>
-              <ul className="space-y-2 text-sm">
+              <ul className="text-[0.9375rem]">
                 {blogLinks.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="hover:text-white transition-colors"
+                      className="inline-flex min-h-8 items-center underline-offset-2 hover:text-ink hover:underline"
                     >
                       {link.name}
                     </Link>
@@ -118,7 +118,7 @@ export default async function Footer() {
                 <li>
                   <Link
                     href="/blog"
-                    className="text-blue-400 hover:text-blue-300 transition-colors"
+                    className="inline-flex min-h-8 items-center font-medium text-accent underline-offset-2 hover:underline"
                   >
                     {t.footer.seeAllArticles} &rarr;
                   </Link>
@@ -130,13 +130,13 @@ export default async function Footer() {
         </div>
 
         {/* hreflang cross-links between domains */}
-        <div className="flex flex-wrap justify-center gap-4 mb-6 text-sm">
+        <div className="mb-5 flex flex-wrap gap-4 text-sm">
           {allDomains.map((dc) => (
             <a
               key={dc.locale}
               href={dc.baseUrl}
-              className={`hover:text-white transition-colors ${
-                dc.locale === locale ? "text-white font-medium" : ""
+              className={`inline-flex min-h-8 items-center gap-1.5 underline-offset-2 hover:text-ink hover:underline ${
+                dc.locale === locale ? "font-medium text-ink" : ""
               }`}
             >
               <CountryFlag locale={dc.locale} /> {dc.siteName}
@@ -145,18 +145,18 @@ export default async function Footer() {
         </div>
 
         {locale === "da" && (
-          <p className="mb-4 text-center text-xs text-gray-500">
+          <p className="mb-3 text-sm text-ink-3">
             Flere værktøjer fra Mahoje:{" "}
             <a
               href="https://timetrack.dk/?utm_source=minberegner&utm_medium=referral&utm_campaign=sostersites&utm_content=footer"
-              className="hover:text-white transition-colors"
+              className="inline-flex min-h-8 items-center underline-offset-2 hover:text-ink hover:underline"
             >
               TimeTrack – tidsregistrering til freelancere
             </a>
           </p>
         )}
 
-        <div className="text-center text-sm">
+        <div className="text-sm text-ink-3">
           <p>{t.footer.copyright.replace("{year}", String(year))}</p>
         </div>
       </div>
