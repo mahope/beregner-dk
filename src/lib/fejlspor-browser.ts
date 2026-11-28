@@ -2,6 +2,7 @@ import { getDomainConfig } from "./domain-config";
 import { createAppFejlspor } from "./fejlspor-config";
 
 const client = createAppFejlspor(true);
+let pagePath = typeof window === "undefined" ? undefined : window.location.pathname;
 
 export function captureException(error: unknown) {
   if (!client.enabled || typeof window === "undefined") return;
@@ -36,7 +37,11 @@ export function initFejlspor() {
 
 export function onRouterTransitionStart(url: string) {
   try {
-    if (new URL(url, window.location.href).pathname !== window.location.pathname) client.resetPage();
+    const nextPath = new URL(url, window.location.href).pathname;
+    if (nextPath !== pagePath) {
+      pagePath = nextPath;
+      client.resetPage();
+    }
   } catch {
     // Ignore malformed transition URLs.
   }

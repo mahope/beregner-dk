@@ -152,3 +152,24 @@ test.each([true, false])("excludes stack-shaped message lines (with V8 frames: %
     vi.unstubAllEnvs();
   }
 });
+
+test("drops a cached V8 stack when the exception heading has changed", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("NEXT_PUBLIC_FEJLSPOR_DSN", dsn);
+  try {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response());
+    vi.stubGlobal("fetch", fetchMock);
+    const error = new Error(`input
+500000@${filename}:12:7
+    at 500001 (${filename}:13:8)`);
+    expect(error.stack).toContain("500000");
+    error.message = "sanitized";
+
+    await createAppFejlspor().captureException(error);
+
+    const body = String(fetchMock.mock.calls[0][1]?.body);
+    expect(JSON.parse(body.split("\n")[2]).exception.values[0].stacktrace.frames).toEqual([]);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

@@ -83,6 +83,8 @@ const ERROR_TYPES = new Set([
   "URIError", "EvalError", "AggregateError", "DOMException", "AbortError",
 ]);
 
+const stackIncludesErrorHeading = new Error("fejlspor").stack?.startsWith("Error: fejlspor");
+
 export function createClient(options: ClientOptions) {
   const endpoint = options.environment === "production" ? parseDsn(options.dsn) : null;
   const seen = new Set<string>();
@@ -135,7 +137,9 @@ export function createClient(options: ClientOptions) {
       }
 
       const heading = error && Error.prototype.toString.call(error);
-      const frames = parseStack(stack, heading).map((frame) => {
+      // V8 can cache a stack before the exception's name or message changes.
+      const frames = (stackIncludesErrorHeading && heading !== undefined &&
+        !stack.startsWith(`${heading}\n`) ? [] : parseStack(stack, heading)).map((frame) => {
         const filename = options.frameFilename?.(frame.filename) ?? frame.filename;
         return {
           ...frame,
