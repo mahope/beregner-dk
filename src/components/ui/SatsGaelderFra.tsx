@@ -30,7 +30,7 @@ export function SatsGaelderFra({ ydelse, aar }: SatsGaelderFraProps) {
   const start = satsStarterSenere(ydelse, aar);
   if (!start) return null;
   return (
-    <p className="mb-4 text-sm text-gray-600 dark:text-gray-300" data-testid="sats-gaelder-fra">
+    <p className="mb-4 text-[0.9375rem] text-ink-3" data-testid="sats-gaelder-fra">
       Satserne for {aar} gælder fra {start.dag}. {MAANEDER[start.maaned - 1]} {start.aar}.
     </p>
   );

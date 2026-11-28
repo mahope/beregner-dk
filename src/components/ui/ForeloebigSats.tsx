@@ -23,9 +23,9 @@ export function ForeloebigSats({ aar, felter }: ForeloebigSatsProps) {
     <div
       role="note"
       data-foreloebig={fund.map((f) => f.sti).join(" ")}
-      className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100"
+      className="mb-4 rounded-md border-l-4 border-warn bg-warn-soft px-4 py-3 text-[0.9375rem] text-ink-2"
     >
-      <p className="font-semibold">
+      <p className="font-semibold text-ink">
         Foreløbig sats, opdateres når ministeriet offentliggør {aar}-satsen.
       </p>
       {grunde.map((g) => (
