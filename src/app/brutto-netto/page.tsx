@@ -3,16 +3,16 @@ import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import { KOMMUNER } from "@/lib/kommuner";
 import { SATSER_2026 } from "@/lib/satser-2026";
-
-const procent = (n: number, dec = 2) => n.toLocaleString("da-DK", { maximumFractionDigits: dec });
-const KOMMUNESKAT_MIN = Math.min(...KOMMUNER.map((k) => k.kommuneskat));
-const KOMMUNESKAT_MAX = Math.max(...KOMMUNER.map((k) => k.kommuneskat));
 import BruttoNettoBeregner from "@/components/BruttoNettoBeregner";
 import FAQ from "@/components/FAQ";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import Sidebar from "@/components/Sidebar";
+
+const procent = (n: number, dec = 2) => n.toLocaleString("da-DK", { maximumFractionDigits: dec });
+const KOMMUNESKAT_MIN = Math.min(...KOMMUNER.map((k) => k.kommuneskat));
+const KOMMUNESKAT_MAX = Math.max(...KOMMUNER.map((k) => k.kommuneskat));
 
 export async function generateMetadata() {
   return generatePageMetadata("brutto-netto");

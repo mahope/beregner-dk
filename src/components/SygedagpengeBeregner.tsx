@@ -9,12 +9,11 @@ import { useLocale } from '@/components/LocaleProvider';
 import { formatNumber as formatNum, getCurrencySuffix } from '@/lib/format';
 import { AffiliateBox } from "./AffiliateBox";
 import { adtractionLink } from "@/lib/adtraction";
-import { SYGEDAGPENGE_2026, UGER_PR_MAANED, beregnSygedagpengeUge } from "@/lib/sygedagpenge";
+import { SYGEDAGPENGE_2026, UGER_PR_MAANED, beregnSygedagpengeUge, fordelSygeperiode, type Ansaettelse } from "@/lib/sygedagpenge";
 
 // Sygedagpenge 2026: satser og formel fra src/lib/sygedagpenge.ts
 const SATSER_2026 = SYGEDAGPENGE_2026;
 
-type Ansaettelse = "loenmodtager" | "selvstaendig";
 
 export default function SygedagpengeBeregner() {
   const { locale } = useLocale();
@@ -74,15 +73,18 @@ export default function SygedagpengeBeregner() {
     const dagSats = ugeSats / 5; // 5 hverdage
     const maanedSats = ugeSats * ugerPrMaaned;
 
-    // Fordel dage på arbejdsgiver vs. kommune
-    const arbejdsgiverDage = Math.min(dage, SATSER_2026.arbejdsgiverperiodeDage);
-    const kommuneDage = Math.max(0, dage - SATSER_2026.arbejdsgiverperiodeDage);
+    // Fordel dage: arbejdsgiverperiode (lønmodtager) eller egenperiode uden
+    // ydelse (selvstændig uden forsikring), derefter kommunen.
+    const periode = fordelSygeperiode(dage, ansaettelse);
+    const arbejdsgiverDage = periode.foersteDage;
+    const kommuneDage = periode.kommuneDage;
     const arbejdsgiverHverdage = Math.round(arbejdsgiverDage * (5 / 7));
     const kommuneHverdage = Math.round(kommuneDage * (5 / 7));
 
     // Total udbetaling i perioden
     const totalHverdage = Math.round(dage * (5 / 7));
-    const totalUdbetaling = totalHverdage * dagSats;
+    const betalteHverdage = periode.foersteBetales ? totalHverdage : kommuneHverdage;
+    const totalUdbetaling = betalteHverdage * dagSats;
 
     // Løntab
     const dagligLoen = loen / (ugerPrMaaned * 5);
@@ -108,6 +110,8 @@ export default function SygedagpengeBeregner() {
       procentAfLoen: Math.round(procentAfLoen * 10) / 10,
       arbejdsgiverDage,
       kommuneDage,
+      foersteBetales: periode.foersteBetales,
+      foersteperiodeLaengde: periode.foersteperiodeLaengde,
       arbejdsgiverHverdage,
       kommuneHverdage,
       totalHverdage,
@@ -295,13 +299,15 @@ export default function SygedagpengeBeregner() {
               <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                  <h4 className="font-medium text-green-800 dark:text-green-300">Arbejdsgiverperioden</h4>
+                  <h4 className="font-medium text-green-800 dark:text-green-300">{resultat.foersteBetales ? "Arbejdsgiverperioden" : "Egenperioden"}</h4>
                 </div>
                 <p className="text-sm text-green-700 dark:text-green-400">
-                  De første <strong>{SATSER_2026.arbejdsgiverperiodeDage} kalenderdage</strong> ({resultat.arbejdsgiverHverdage} hverdage)
+                  De første <strong>{resultat.foersteperiodeLaengde} kalenderdage</strong> ({resultat.arbejdsgiverHverdage} hverdage)
                 </p>
                 <p className="text-sm text-green-600 dark:text-green-500 mt-1">
-                  Arbejdsgiver udbetaler sygedagpenge
+                  {resultat.foersteBetales
+                    ? "Arbejdsgiver udbetaler sygedagpenge"
+                    : "Ingen sygedagpenge, medmindre du har tegnet en sygedagpengeforsikring"}
                 </p>
               </div>
 
@@ -311,7 +317,7 @@ export default function SygedagpengeBeregner() {
                   <h4 className="font-medium text-blue-800 dark:text-blue-300">Kommunal periode</h4>
                 </div>
                 <p className="text-sm text-blue-700 dark:text-blue-400">
-                  Fra dag {SATSER_2026.arbejdsgiverperiodeDage + 1}: <strong>{resultat.kommuneDage} kalenderdage</strong> ({resultat.kommuneHverdage} hverdage)
+                  Fra dag {resultat.foersteperiodeLaengde + 1}: <strong>{resultat.kommuneDage} kalenderdage</strong> ({resultat.kommuneHverdage} hverdage)
                 </p>
                 <p className="text-sm text-blue-600 dark:text-blue-500 mt-1">
                   Kommunen/Udbetaling Danmark udbetaler

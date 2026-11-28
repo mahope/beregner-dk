@@ -13,7 +13,10 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import Sidebar from "@/components/Sidebar";
 import { formatNumber } from "@/lib/format";
 import { KOMMUNER, KOMMUNER_ANTAL, KOMMUNER_SNIT } from "@/lib/kommuner";
-import { SATSER_2026 } from "@/lib/satser-2026";
+import { SATSER_2026, SATSER_2026_KILDER } from "@/lib/satser-2026";
+import { parseIsoDato } from "@/lib/lokal-dato";
+
+const VERIFICERET = parseIsoDato(SATSER_2026_KILDER.verifiedAt)!.toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" });
 
 /**
  * Alle tallene i afsnittet "Sådan beregnes din skat i Danmark" læses fra
@@ -239,7 +242,7 @@ export default async function LoenPage() {
           <p className="font-medium text-green-800 dark:text-green-300">Opdateret med 2026-skattereform</p>
           <p className="text-green-700 dark:text-green-400">
             Denne beregner er opdateret med det nye skattesystem fra 2026 med mellemskat,
-            topskat og top-topskat. Kilde: skm.dk, skat.dk. Sidst verificeret februar 2026.
+            topskat og top-topskat. Kilde: Skatteministeriet (svmn.dk). Sidst verificeret {VERIFICERET}.
           </p>
         </div>
       </div>

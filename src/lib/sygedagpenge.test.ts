@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { beregnSygedagpengeUge, SYGEDAGPENGE_2026, UGER_PR_MAANED } from "./sygedagpenge";
+import { beregnSygedagpengeUge, fordelSygeperiode, SYGEDAGPENGE_2026, UGER_PR_MAANED } from "./sygedagpenge";
 import { BARSEL_2026 } from "./satser-2026";
 
 describe("sygedagpenge 2026", () => {
@@ -35,5 +35,25 @@ describe("sygedagpenge 2026", () => {
   it("afviser tal, der ikke er positive", () => {
     expect(beregnSygedagpengeUge(0, 37)).toBeNull();
     expect(beregnSygedagpengeUge(20_000, 0)).toBeNull();
+  });
+});
+
+describe("fordelSygeperiode", () => {
+  it("lader arbejdsgiveren betale de første 30 dage for en lønmodtager", () => {
+    expect(fordelSygeperiode(60, "loenmodtager")).toEqual({
+      foersteDage: 30,
+      foersteBetales: true,
+      kommuneDage: 30,
+      foersteperiodeLaengde: 30,
+    });
+  });
+
+  it("giver en selvstændig uden forsikring sygedagpenge fra kommunen efter 2 uger", () => {
+    expect(fordelSygeperiode(60, "selvstaendig")).toEqual({
+      foersteDage: 14,
+      foersteBetales: false,
+      kommuneDage: 46,
+      foersteperiodeLaengde: 14,
+    });
   });
 });

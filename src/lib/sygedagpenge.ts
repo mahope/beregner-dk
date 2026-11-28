@@ -15,9 +15,43 @@ export const SYGEDAGPENGE_2026 = {
   maxUgeSats: 5085, // højeste sygedagpengebeløb pr. uge (2026)
   maxTimeSats: 137.43, // højeste beløb pr. time (2026)
   arbejdsgiverperiodeDage: 30, // kalenderdage arbejdsgiveren betaler
+  // Selvstændige uden frivillig forsikring: sygedagpenge fra kommunen først
+  // efter 2 ugers sygdom (borger.dk, sourceSelvstaendig).
+  selvstaendigEgenperiodeDage: 14,
+  sourceSelvstaendig:
+    "https://www.borger.dk/arbejde-dagpenge-ferie/Dagpenge-kontanthjaelp-og-sygedagpenge/sygedagpenge/Sygedagpenge-hvis-du-er-selvstaendig",
   normalArbejdstimer: 37,
   varighedUger: 22, // revurdering efter 22 uger inden for 9 måneder
 } as const;
+
+export type Ansaettelse = "loenmodtager" | "selvstaendig";
+
+export interface SygedagpengePerioder {
+  /** Første periode: arbejdsgiveren betaler (lønmodtager) eller egenperiode uden ydelse (selvstændig). */
+  foersteDage: number;
+  foersteBetales: boolean;
+  /** Kalenderdage kommunen betaler. */
+  kommuneDage: number;
+  /** Længden af den første periode for ansættelsesformen. */
+  foersteperiodeLaengde: number;
+}
+
+/**
+ * Fordeler sygeperioden. Lønmodtagere får sygedagpenge fra arbejdsgiveren de
+ * første 30 kalenderdage og derefter fra kommunen. Selvstændige uden forsikring
+ * får intet de første 14 dage og derefter sygedagpenge fra kommunen.
+ */
+export function fordelSygeperiode(dage: number, ansaettelse: Ansaettelse): SygedagpengePerioder {
+  const s = SYGEDAGPENGE_2026;
+  const laengde = ansaettelse === "loenmodtager" ? s.arbejdsgiverperiodeDage : s.selvstaendigEgenperiodeDage;
+  const d = Math.max(0, Number.isFinite(dage) ? dage : 0);
+  return {
+    foersteDage: Math.min(d, laengde),
+    foersteBetales: ansaettelse === "loenmodtager",
+    kommuneDage: Math.max(0, d - laengde),
+    foersteperiodeLaengde: laengde,
+  };
+}
 
 /** Gennemsnitligt antal uger pr. måned (52/12). */
 export const UGER_PR_MAANED = 52 / 12;
