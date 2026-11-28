@@ -176,11 +176,7 @@ export default function SUBeregner() {
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {resultStatus}
       </p>
-      {!hasLoadedUrlState ? (
-        <div className="rounded-xl bg-gray-50 p-6 text-center text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-          <span aria-hidden="true">Indlæser SU-beregning …</span>
-        </div>
-      ) : !beregning ? null : (
+      {!beregning ? null : (
         <div className="space-y-8">
       <fieldset>
         <legend className="block text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">

@@ -264,7 +264,7 @@ export default function TidsBeregner() {
                 <p className="text-sm text-gray-500 dark:text-gray-400">{l.minutterWord}</p>
               </div>
               <div>
-                <p className="text-3xl font-bold text-gray-700 dark:text-gray-200">{beregning.sekunder.toLocaleString()}</p>
+                <p className="text-3xl font-bold text-gray-700 dark:text-gray-200">{locale === "da" ? formatNumber(beregning.sekunder, locale) : beregning.sekunder.toLocaleString()}</p>
                 <p className="text-sm text-gray-500 dark:text-gray-400">{l.sekunderWord}</p>
               </div>
               <div>

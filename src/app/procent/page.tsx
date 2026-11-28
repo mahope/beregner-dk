@@ -308,9 +308,9 @@ export default async function ProcentPage() {
             1,
           )}{" "}
           %. Har du to procenttal fra en avis eller en nyhedsartikel, så får du
-          begge tal uden at regne:{" "}
-          <ProcentpointBeregner />
+          begge tal uden at regne:
         </p>
+        <ProcentpointBeregner />
         <p>
           Nationalbanken hæver den danske rente i skridt af 0,25 procentpoint ad
           gangen. Den fulde rentebane står på{" "}

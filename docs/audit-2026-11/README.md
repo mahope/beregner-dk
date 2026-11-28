@@ -45,3 +45,9 @@ synonyms now work in the existing homepage search.
 Danish cookie settings and the consent banner appear when AdSense is enabled
 (`NEXT_PUBLIC_ADSENSE_ENABLED=1`). The policies reflect the flag and explain
 how to withdraw consent when ads are enabled.
+
+The SU form and default estimate are available in the server HTML. The time
+calculator formats Danish seconds with an explicit locale, and the percentage
+page places its embedded calculator outside the paragraph. Danish headings and
+the mobile header can wrap when text is enlarged, and the Danish root font
+size follows the browser's text preference.

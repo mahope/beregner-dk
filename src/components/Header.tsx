@@ -169,11 +169,11 @@ export default function Header() {
           {/* Logo */}
           <Link
             href="/"
-            className="flex items-center gap-2 text-xl font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+            className={`flex items-center gap-2 text-xl font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors ${locale === "da" ? "min-w-0" : ""}`}
           >
-            <Calculator className="w-6 h-6" />
+            <Calculator className={`w-6 h-6 ${locale === "da" ? "shrink-0" : ""}`} />
             <span className="hidden sm:inline">{domainConfig.siteName}</span>
-            <span className="sm:hidden">{domainConfig.siteName.split(".")[0]}</span>
+            <span className={`sm:hidden ${locale === "da" ? "[overflow-wrap:anywhere]" : ""}`}>{domainConfig.siteName.split(".")[0]}</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -187,7 +187,7 @@ export default function Header() {
           </nav>
 
           {/* Mobile Navigation */}
-          <div className="flex items-center gap-2 lg:hidden">
+          <div className={`flex items-center gap-2 lg:hidden ${locale === "da" ? "shrink-0" : ""}`}>
             <ThemeToggle />
             <MobileNav
               navigation={navigation}

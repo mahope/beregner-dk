@@ -55,15 +55,15 @@ describe("SUBeregner", () => {
     cleanup();
   });
 
-  test("renderer ikke et resultat før URL-state er kontrolleret", () => {
+  test("server-renderer formularen og standardresultatet", () => {
     const markup = renderToString(
       <LocaleProvider locale="da" domainConfig={domainConfig}>
         <SUBeregner />
       </LocaleProvider>,
     );
 
-    expect(markup).not.toContain("Månedlig SU (før skat)");
-    expect(markup).toContain("Indlæser SU-beregning");
+    expect(markup).toContain("Uddannelsestype");
+    expect(markup).toContain("Månedlig SU (før skat)");
   });
 
   test("viser kun dokumenterede beløb før skat", () => {
