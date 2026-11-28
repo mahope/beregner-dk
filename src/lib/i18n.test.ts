@@ -34,13 +34,15 @@ describe("getTranslations", () => {
     expect(seKeys).toEqual(daKeys);
   });
 
-  test("all locales have same ui keys", () => {
+  test("all locales have the same active UI keys", () => {
     const da = getTranslations("da");
     const no = getTranslations("no");
     const se = getTranslations("se");
+    // Frozen locales still contain the retired chat widget's labels.
+    const activeKeys = (ui: object) => Object.keys(ui).filter((key) => !key.startsWith("assistant")).sort();
     const daKeys = Object.keys(da.ui).sort();
-    const noKeys = Object.keys(no.ui).sort();
-    const seKeys = Object.keys(se.ui).sort();
+    const noKeys = activeKeys(no.ui);
+    const seKeys = activeKeys(se.ui);
     expect(noKeys).toEqual(daKeys);
     expect(seKeys).toEqual(daKeys);
   });
