@@ -94,7 +94,7 @@ export function befordringsfradragFaq(aar: number): { question: string; answer: 
     {
       question: "Hvordan får jeg befordringsfradraget?",
       answer:
-        "Befordringsfradraget indberetter du i SKATs forskudsopgørelse, så det bliver trukket fra din skat løbende hen over året. Du kan også rette det på årsopgørelsen året efter. Brug beregneren til at finde dit præcise fradrag, og indtast beløbet i din forskudsopgørelse.",
+        "Befordringsfradraget indberetter du i forskudsopgørelsen hos Skattestyrelsen, så det bliver trukket fra din skat løbende hen over året. Du kan også rette det på årsopgørelsen året efter. Brug beregneren til at finde dit præcise fradrag, og indtast beløbet i din forskudsopgørelse.",
     },
     {
       question: "Kan jeg få brofradrag?",

@@ -238,39 +238,47 @@ export const SATSER_2027_DATA: DanskeSatser = {
     },
   },
   foreloebige: [
-    { sti: "skat.mellemskatGraense", grund: REFORM },
-    { sti: "skat.aktieProgressionsgraense", grund: REFORM },
-    { sti: "skat.askLoft", grund: REFORM },
+    { sti: "skat.mellemskatGraense", art: "afventer-lov", grund: REFORM },
+    { sti: "skat.aktieProgressionsgraense", art: "afventer-lov", grund: REFORM },
+    { sti: "skat.askLoft", art: "afventer-lov", grund: REFORM },
     {
       sti: "barsel.maxWeeklyRate",
+      art: "ikke-offentliggjort",
       grund: "Beskæftigelsesministeriet offentliggør 2027-satsen i december 2026. Den gælder fra 4/1-2027.",
     },
     {
       sti: "barsel.maxHourlyRate",
+      art: "ikke-offentliggjort",
       grund: "Beskæftigelsesministeriet offentliggør 2027-satsen i december 2026. Den gælder fra 4/1-2027.",
     },
     {
       sti: "barsel.selfEmployedProfitForMaxRate",
+      art: "ikke-offentliggjort",
       grund: "Følger den højeste ugesats, som offentliggøres i december 2026.",
     },
     {
       sti: "sygedagpenge.maxUgeSats",
+      art: "ikke-offentliggjort",
       grund: "Beskæftigelsesministeriet offentliggør 2027-satsen i december 2026. Den gælder fra 4/1-2027.",
     },
     {
       sti: "sygedagpenge.maxTimeSats",
+      art: "ikke-offentliggjort",
       grund: "Beskæftigelsesministeriet offentliggør 2027-satsen i december 2026. Den gælder fra 4/1-2027.",
     },
     {
       sti: "su.loan.afterGraduationRate",
+      art: "ikke-offentliggjort",
       grund: "Renten efter studiet følger diskontoen, og tillægget for 2027 fastsættes på finansloven.",
     },
     {
       sti: "boernebidrag.indkomstniveauer",
+      art: "ikke-offentliggjort",
       grund: "Familieretshusets vejledende indkomstbeløb for 2027 udkommer ved årsskiftet.",
     },
     {
       sti: "boligstoette.maximumMonthly.nonPensioner.noChildren",
+      art: "ikke-offentliggjort",
       grund: "Standardmaksimum uden børn står ikke i satsvejledningen for 2027.",
     },
   ],

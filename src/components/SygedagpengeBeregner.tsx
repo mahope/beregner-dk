@@ -2,7 +2,8 @@
 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { CopyResultButton, ForeloebigSats, ResetButton } from "@/components/ui";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { generateShareableLink, getStateFromUrl, CalculationState, ShareableLink } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from '@/components/LocaleProvider';
@@ -137,6 +138,9 @@ export default function SygedagpengeBeregner() {
 
   return (
     <div className="space-y-6">
+      {locale === "da" && (
+        <ForeloebigSats aar={AKTIVT_AAR} felter={["sygedagpenge.maxUgeSats", "sygedagpenge.maxTimeSats"]} />
+      )}
       {/* Inputs */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 space-y-5">
         <div className="flex justify-between items-center">

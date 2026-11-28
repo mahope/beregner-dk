@@ -347,13 +347,19 @@ export interface EnergiSatser extends Kilde {
 }
 
 /**
- * Rates that the ministry has not published for the year yet. The year file
- * repeats the previous year's value and lists the field here, and every
- * calculator that shows the field renders `ForeloebigSats`.
+ * Rates that are not final for the year: either not published yet (the year
+ * file repeats the previous year's value) or awaiting a bill. Every
+ * calculator that shows such a field renders `ForeloebigSats`.
  */
 export interface ForeloebigFelt {
   /** Dotted path into `DanskeSatser`, e.g. `barsel.maxWeeklyRate`. */
   sti: string;
+  /**
+   * `ikke-offentliggjort`: the year file repeats last year's value until the
+   * ministry publishes. `afventer-lov`: current law, but a political
+   * agreement would change it if passed.
+   */
+  art: "ikke-offentliggjort" | "afventer-lov";
   /** Why the value is provisional and when the real one is expected. */
   grund: string;
 }

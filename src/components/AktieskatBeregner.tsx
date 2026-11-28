@@ -3,24 +3,36 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { TrendingUp } from 'lucide-react';
 import { ShareCalculation } from '@/components/ShareCalculation';
-import { CopyResultButton, ResetButton } from '@/components/ui';
+import { AarVaelger, CopyResultButton, ForeloebigSats, ResetButton } from '@/components/ui';
 import { useLocale } from '@/components/LocaleProvider';
 import { formatNumber } from '@/lib/format';
 import { generateShareableLink, getStateFromUrl, CalculationState } from '@/lib/calculation-state';
 import { trackCalculation, initScrollDepthTracking } from '@/lib/analytics';
-import { SATSER_2026 } from "@/lib/satser-2026";
+import { erSatsAar, satserFor } from "@/lib/satser";
 
 // 2026-satser
-const PROGRESSION_LIMIT = SATSER_2026.aktieProgressionsgraense;
-const LOW_TAX_RATE = SATSER_2026.aktieSatsLav;
-const HIGH_TAX_RATE = SATSER_2026.aktieSatsHoej;
-const ASK_TAX_RATE = SATSER_2026.askSats;
-const ASK_MAX_DEPOSIT = SATSER_2026.askLoft;
+
 
 type DepotType = 'frit' | 'ask' | 'begge';
 
-export default function AktieskatBeregner() {
+export interface AktieskatBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function AktieskatBeregner({ standardAar = 2026, valgbareAar = [] }: AktieskatBeregnerProps = {}) {
   const { locale } = useLocale();
+  const [valgtAar, setValgtAar] = useState(standardAar);
+  // Kun den danske side har årsvælger; de andre locales regner som før med 2026.
+  const aar = locale === "da" ? valgtAar : 2026;
+  const SATSER = satserFor(aar).skat;
+  const PROGRESSION_LIMIT = SATSER.aktieProgressionsgraense;
+  const LOW_TAX_RATE = SATSER.aktieSatsLav;
+  const HIGH_TAX_RATE = SATSER.aktieSatsHoej;
+  const ASK_TAX_RATE = SATSER.askSats;
+  const ASK_MAX_DEPOSIT = SATSER.askLoft;
   const [depotType, setDepotType] = useState<DepotType>('begge');
   const [gevinst, setGevinst] = useState<string>('');
   const [tab, setTab] = useState<string>('');
@@ -37,6 +49,7 @@ export default function AktieskatBeregner() {
       if (inputs.depotType) setDepotType(inputs.depotType);
       if (inputs.gevinst !== undefined) setGevinst(inputs.gevinst);
       if (inputs.tab !== undefined) setTab(inputs.tab);
+      if (inputs.aar !== undefined && erSatsAar(Number(inputs.aar))) setValgtAar(Number(inputs.aar));
     }
   }, []);
 
@@ -53,11 +66,11 @@ export default function AktieskatBeregner() {
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: 'aktieskat',
-      inputs: { depotType, gevinst, tab },
+      inputs: { depotType, gevinst, tab, aar },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [depotType, gevinst, tab]);
+  }, [depotType, gevinst, tab, aar]);
 
   const handleReset = useCallback(() => {
     setDepotType('begge');
@@ -103,7 +116,7 @@ export default function AktieskatBeregner() {
       askEfterSkat,
       besparelseAsk,
     };
-  }, [gevinst, tab]);
+  }, [gevinst, tab, PROGRESSION_LIMIT, LOW_TAX_RATE, HIGH_TAX_RATE, ASK_TAX_RATE]);
 
   const formatKr = (n: number) => n.toLocaleString('da-DK');
 
@@ -113,6 +126,12 @@ export default function AktieskatBeregner() {
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
+      {locale === "da" && (
+        <>
+          <AarVaelger aar={valgtAar} valg={valgbareAar} onChange={setValgtAar} />
+          <ForeloebigSats aar={valgtAar} felter={["skat.aktieProgressionsgraense", "skat.askLoft"]} />
+        </>
+      )}
       <div className="grid md:grid-cols-2 gap-6">
         {/* Input */}
         <div className="space-y-5">

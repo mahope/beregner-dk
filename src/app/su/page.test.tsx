@@ -55,8 +55,9 @@ describe("SU-siden", () => {
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
   });
-  test("læser 2026-satser fra det delte satsmodul", () => {
-    expect(kilde).toContain('from "@/lib/satser-2026"');
+  test("læser satserne for det viste år fra sats-filerne", () => {
+    expect(kilde).toContain('from "@/lib/satser"');
+    expect(kilde).toContain("satserFor(AKTIVT_AAR).su");
   });
 
   test("renderer forældreindkomstgrænserne fra modulet", async () => {

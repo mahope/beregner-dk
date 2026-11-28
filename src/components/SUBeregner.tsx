@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { AarVaelger, CopyResultButton, ForeloebigSats, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from "@/components/LocaleProvider";
@@ -17,14 +17,23 @@ import {
   type SuNonSuStatus,
   type SuYouthAgeGroup,
 } from "@/lib/su";
-import { SU_2026 } from "@/lib/satser-2026";
+import { erSatsAar, satserFor } from "@/lib/satser";
 import { AffiliateBox } from "./AffiliateBox";
 import { partnerAdsLink } from "@/lib/partner-ads";
 
 type Boligstatus = SuHousing;
 type Uddannelsestype = SuEducation;
 
-export default function SUBeregner() {
+export interface SUBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function SUBeregner({ standardAar = 2026, valgbareAar = [] }: SUBeregnerProps = {}) {
+  const [aar, setAar] = useState(standardAar);
+  const SU = satserFor(aar).su;
   const { locale } = useLocale();
   const [uddannelse, setUddannelse] = useState<Uddannelsestype>("videregaaende");
   const [youthAgeGroup, setYouthAgeGroup] = useState<SuYouthAgeGroup>("20plus");
@@ -59,6 +68,8 @@ export default function SUBeregner() {
       setDisabilityType(parsed.disabilityType);
       setHarBarnUnder18(parsed.hasChildUnder18);
       setErEnligForsorger(parsed.singleParentEligible);
+      const delt = urlState.inputs as { aar?: unknown } | null;
+      if (delt && typeof delt === "object" && erSatsAar(Number(delt.aar))) setAar(Number(delt.aar));
     }
     setHasLoadedUrlState(true);
   }, []);
@@ -92,6 +103,7 @@ export default function SUBeregner() {
         handicapType: disabilityType,
         harBarnUnder18,
         erEnligForsorger,
+        aar,
       },
       timestamp: Date.now(),
     };
@@ -108,6 +120,7 @@ export default function SUBeregner() {
     disabilityType,
     harBarnUnder18,
     erEnligForsorger,
+    aar,
   ]);
 
   const handleReset = useCallback(() => {
@@ -122,13 +135,14 @@ export default function SUBeregner() {
     setDisabilityType("none");
     setHarBarnUnder18(false);
     setErEnligForsorger(false);
+    setAar(standardAar);
 
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       url.searchParams.delete("s");
       window.history.replaceState({}, "", url.toString());
     }
-  }, []);
+  }, [standardAar]);
 
   const beregning = useMemo(
     () =>
@@ -144,7 +158,7 @@ export default function SUBeregner() {
         disabilityType,
         hasChildUnder18: harBarnUnder18,
         singleParentEligible: erEnligForsorger,
-      }),
+      }, aar),
     [
       uddannelse,
       youthAgeGroup,
@@ -157,6 +171,7 @@ export default function SUBeregner() {
       disabilityType,
       harBarnUnder18,
       erEnligForsorger,
+      aar,
     ],
   );
 
@@ -178,6 +193,10 @@ export default function SUBeregner() {
       </p>
       {!beregning ? null : (
         <div className="space-y-8">
+      <div>
+        <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} />
+        <ForeloebigSats aar={aar} felter={["su.loan.afterGraduationRate"]} />
+      </div>
       <fieldset>
         <legend className="block text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">
           Uddannelsestype
@@ -307,7 +326,7 @@ export default function SUBeregner() {
             className="mt-1 w-4 h-4"
           />
           <label htmlFor="legacy-homeward" className="text-sm text-gray-700 dark:text-gray-300">
-            Jeg er omfattet af en ordning, der startede før {SU_2026.currentHomewardSchemeStart}
+            Jeg er omfattet af en ordning, der startede før {SU.currentHomewardSchemeStart}
           </label>
         </div>
       )}
@@ -463,8 +482,8 @@ export default function SUBeregner() {
         </div>
       </div>
       <p className="text-xs text-gray-500 dark:text-gray-400">
-        Et barn under 18 år giver automatisk det maksimale indkomstafhængige SU-tillæg og hæver årsfribeløbet med {formatKr(SU_2026.freeAllowance.childUnder18Annual)}. Forsørgertillægget på {formatKr(SU_2026.singleParentSupplement)} pr. måned før skat er et separat tillæg til berettigede enlige forsørgere.{" "}
-        <a href={SU_2026.sources.singleParentEligibility} target="_blank" rel="noopener noreferrer" className="underline">Se betingelserne på su.dk</a>.
+        Et barn under 18 år giver automatisk det maksimale indkomstafhængige SU-tillæg og hæver årsfribeløbet med {formatKr(SU.freeAllowance.childUnder18Annual)}. Forsørgertillægget på {formatKr(SU.singleParentSupplement)} pr. måned før skat er et separat tillæg til berettigede enlige forsørgere.{" "}
+        <a href={SU.sources.singleParentEligibility} target="_blank" rel="noopener noreferrer" className="underline">Se betingelserne på su.dk</a>.
       </p>
 
       <div className="flex justify-end">
@@ -495,8 +514,8 @@ export default function SUBeregner() {
           </p>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             {harBarnUnder18
-              ? `Inkl. ${formatKr(SU_2026.loan.parentMonthly)} forældrelån`
-              : `pr. måned fra ${SU_2026.rules.minimumLoanAge} år`}
+              ? `Inkl. ${formatKr(SU.loan.parentMonthly)} forældrelån`
+              : `pr. måned fra ${SU.rules.minimumLoanAge} år`}
           </p>
         </div>
       </div>
@@ -510,7 +529,7 @@ export default function SUBeregner() {
             Udeboendesats kræver godkendelse
           </p>
           <p className="text-amber-800 dark:text-amber-300">
-            En 18-19-årig får normalt hjemmeboende SU uden godkendelse. Beregningen bruger derfor den aktuelle hjemmeboende grundsats på {formatKr(SU_2026.homewardBase)}. Med godkendelse vises den godkendte ungdomssats på {formatKr(SU_2026.youthAway18To19Base)} før skat.
+            En 18-19-årig får normalt hjemmeboende SU uden godkendelse. Beregningen bruger derfor den aktuelle hjemmeboende grundsats på {formatKr(SU.homewardBase)}. Med godkendelse vises den godkendte ungdomssats på {formatKr(SU.youthAway18To19Base)} før skat.
           </p>
         </div>
       )}
@@ -524,7 +543,7 @@ export default function SUBeregner() {
             Forældreindkomst påvirker satsen
           </p>
           <p className="text-amber-800 dark:text-amber-300">
-            Den valgte sats er et grundbeløb før skat. Det samlede beløb afhænger af forældrenes indkomstgrundlag i {SU_2026.parentalIncomeYear} og ligger mellem {formatKr(beregning.basisSU)} og {formatKr(beregning.maximumParentalIncomeSU ?? beregning.basisSU)} pr. måned. Beregningen bruger grundbeløbet og tilhørende fribeløbsscenario.
+            Den valgte sats er et grundbeløb før skat. Det samlede beløb afhænger af forældrenes indkomstgrundlag i {SU.parentalIncomeYear} og ligger mellem {formatKr(beregning.basisSU)} og {formatKr(beregning.maximumParentalIncomeSU ?? beregning.basisSU)} pr. måned. Beregningen bruger grundbeløbet og tilhørende fribeløbsscenario.
           </p>
         </div>
       )}
@@ -539,8 +558,8 @@ export default function SUBeregner() {
           </p>
           <p className="text-amber-800 dark:text-amber-300">
             {uddannelse === "ungdom" && youthAgeGroup === "18to19" && !harBarnUnder18
-              ? `18-19-årige i den gamle ordning har en grundsats på ${formatKr(SU_2026.youthLegacy18To19Base)} og kan få et indkomstafhængigt tillæg op til ${formatKr(SU_2026.homewardLegacy)} før skat.`
-              : `Visse studerende, hvis uddannelse startede før ${SU_2026.currentHomewardSchemeStart}, beholder den faste sats på ${formatKr(SU_2026.homewardLegacy)} Fribeløbet følger den normale status, fordi den faste sats ikke er en indkomstreduktion.`}
+              ? `18-19-årige i den gamle ordning har en grundsats på ${formatKr(SU.youthLegacy18To19Base)} og kan få et indkomstafhængigt tillæg op til ${formatKr(SU.homewardLegacy)} før skat.`
+              : `Visse studerende, hvis uddannelse startede før ${SU.currentHomewardSchemeStart}, beholder den faste sats på ${formatKr(SU.homewardLegacy)} Fribeløbet følger den normale status, fordi den faste sats ikke er en indkomstreduktion.`}
           </p>
         </div>
       )}
@@ -554,7 +573,7 @@ export default function SUBeregner() {
             Barnets påvirkning på SU og fribeløb
           </p>
           <p className="text-blue-800 dark:text-blue-300">
-            Et barn under 18 år giver i den aktuelle ordning automatisk det maksimale indkomstafhængige SU-tillæg. I en ordning fra før {SU_2026.currentHomewardSchemeStart} bevares den ældre faste sats. Barnet hæver også årsfribeløbet med {formatKr(SU_2026.freeAllowance.childUnder18Annual)}. Det er ikke det samme som forsørgertillægget.
+            Et barn under 18 år giver i den aktuelle ordning automatisk det maksimale indkomstafhængige SU-tillæg. I en ordning fra før {SU.currentHomewardSchemeStart} bevares den ældre faste sats. Barnet hæver også årsfribeløbet med {formatKr(SU.freeAllowance.childUnder18Annual)}. Det er ikke det samme som forsørgertillægget.
           </p>
         </div>
       )}
@@ -568,7 +587,7 @@ export default function SUBeregner() {
             Forsørgertillæg
           </p>
           <p className="text-blue-800 dark:text-blue-300">
-            Det separate forsørgertillæg er {formatKr(SU_2026.singleParentSupplement)} pr. måned før skat, når du er berettiget. Det er en beregnet sum sammen med den valgte SU og ikke én enkelt offentlig sats.
+            Det separate forsørgertillæg er {formatKr(SU.singleParentSupplement)} pr. måned før skat, når du er berettiget. Det er en beregnet sum sammen med den valgte SU og ikke én enkelt offentlig sats.
           </p>
         </div>
       )}
@@ -613,21 +632,21 @@ export default function SUBeregner() {
             <p className="font-medium text-gray-700 dark:text-gray-300 mb-2">Videregående</p>
             <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
               <span>Udeboende</span>
-              <span>{formatKr(SU_2026.udeboende)}/md</span>
+              <span>{formatKr(SU.udeboende)}/md</span>
             </div>
             <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
               <span>Hjemmeboende, samlet sats</span>
               <span>
-                {formatKr(SU_2026.homewardBase)}-{formatKr(SU_2026.homewardMaximum)}
+                {formatKr(SU.homewardBase)}-{formatKr(SU.homewardMaximum)}
               </span>
             </div>
             <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
               <span>Fribeløb med SU</span>
-              <span>{formatKr(SU_2026.freeAllowance.videregaaendeWithSu)}/md</span>
+              <span>{formatKr(SU.freeAllowance.videregaaendeWithSu)}/md</span>
             </div>
             <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
               <span>Handicaptillæg</span>
-              <span>{formatKr(SU_2026.disabilitySupplement.videregaaende)}/md</span>
+              <span>{formatKr(SU.disabilitySupplement.videregaaende)}/md</span>
             </div>
           </div>
           <div className="space-y-1">
@@ -636,39 +655,39 @@ export default function SUBeregner() {
             </p>
             <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
               <span>Udeboende (20+)</span>
-              <span>{formatKr(SU_2026.udeboende)}/md</span>
+              <span>{formatKr(SU.udeboende)}/md</span>
             </div>
             <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
               <span>Udeboende (18-19, godkendt)</span>
-              <span>{formatKr(SU_2026.youthAway18To19Base)} + tillæg</span>
+              <span>{formatKr(SU.youthAway18To19Base)} + tillæg</span>
             </div>
             <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
               <span>Fribeløb med handicaptillæg</span>
-              <span>{formatKr(SU_2026.freeAllowance.disabilityMonth)}/md</span>
+              <span>{formatKr(SU.freeAllowance.disabilityMonth)}/md</span>
             </div>
             <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
               <span>Forsørgertillæg</span>
-              <span>{formatKr(SU_2026.singleParentSupplement)}/md</span>
+              <span>{formatKr(SU.singleParentSupplement)}/md</span>
             </div>
             <div className="flex justify-between gap-4 text-gray-700 dark:text-gray-300">
               <span>SU-lån</span>
-              <span>{formatKr(SU_2026.loan.ordinaryMonthly)}/md</span>
+              <span>{formatKr(SU.loan.ordinaryMonthly)}/md</span>
             </div>
           </div>
         </div>
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
-            Visse uddannelser, der startede før {SU_2026.currentHomewardSchemeStart}, kan følge en ældre ordning. På ungdomsuddannelse er 18-19-åriges grundsats {formatKr(SU_2026.youthLegacy18To19Base)}, mens den faste sats fra 20 år er {formatKr(SU_2026.homewardLegacy)}
+            Visse uddannelser, der startede før {SU.currentHomewardSchemeStart}, kan følge en ældre ordning. På ungdomsuddannelse er 18-19-åriges grundsats {formatKr(SU.youthLegacy18To19Base)}, mens den faste sats fra 20 år er {formatKr(SU.homewardLegacy)}
         </p>
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
           Kilder:{" "}
-          <a href={SU_2026.sources.homewardVideregaaende} target="_blank" rel="noopener noreferrer" className="underline">hjemmeboende VU</a>,{" "}
-          <a href={SU_2026.sources.homewardUngdomsuddannelse} target="_blank" rel="noopener noreferrer" className="underline">hjemmeboende ungdom</a>,{" "}
-          <a href={SU_2026.sources.udeboendeVideregaaende} target="_blank" rel="noopener noreferrer" className="underline">udeboende VU</a>,{" "}
-          <a href={SU_2026.sources.udeboendeUngdomsuddannelse} target="_blank" rel="noopener noreferrer" className="underline">ungdom</a>,{" "}
-          <a href={SU_2026.sources.freeAllowance} target="_blank" rel="noopener noreferrer" className="underline">fribeløb</a>,{" "}
-          <a href={SU_2026.sources.parents} target="_blank" rel="noopener noreferrer" className="underline">forsørgertillæg</a>,{" "}
-          <a href={SU_2026.sources.disability} target="_blank" rel="noopener noreferrer" className="underline">handicaptillæg</a> og{" "}
-          <a href={SU_2026.sources.loan} target="_blank" rel="noopener noreferrer" className="underline">SU-lån</a>. Alle beløb er verificeret {SU_2026.verifiedAt}.
+          <a href={SU.sources.homewardVideregaaende} target="_blank" rel="noopener noreferrer" className="underline">hjemmeboende VU</a>,{" "}
+          <a href={SU.sources.homewardUngdomsuddannelse} target="_blank" rel="noopener noreferrer" className="underline">hjemmeboende ungdom</a>,{" "}
+          <a href={SU.sources.udeboendeVideregaaende} target="_blank" rel="noopener noreferrer" className="underline">udeboende VU</a>,{" "}
+          <a href={SU.sources.udeboendeUngdomsuddannelse} target="_blank" rel="noopener noreferrer" className="underline">ungdom</a>,{" "}
+          <a href={SU.sources.freeAllowance} target="_blank" rel="noopener noreferrer" className="underline">fribeløb</a>,{" "}
+          <a href={SU.sources.parents} target="_blank" rel="noopener noreferrer" className="underline">forsørgertillæg</a>,{" "}
+          <a href={SU.sources.disability} target="_blank" rel="noopener noreferrer" className="underline">handicaptillæg</a> og{" "}
+          <a href={SU.sources.loan} target="_blank" rel="noopener noreferrer" className="underline">SU-lån</a>. Alle beløb er verificeret {SU.verifiedAt}.
         </p>
       </div>
       <AffiliateBox

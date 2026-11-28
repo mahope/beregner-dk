@@ -3,7 +3,8 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { Baby, Lightbulb, TriangleAlert, User, UserRound } from 'lucide-react';
 import { ShareCalculation } from '@/components/ShareCalculation';
-import { CopyResultButton, ResetButton } from '@/components/ui';
+import { CopyResultButton, ForeloebigSats, ResetButton } from '@/components/ui';
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { generateShareableLink, getStateFromUrl, CalculationState } from '@/lib/calculation-state';
 import {
   beregnBarselsdagpenge,
@@ -328,6 +329,9 @@ export default function BarselBeregner() {
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
+      {locale === "da" && (
+        <ForeloebigSats aar={AKTIVT_AAR} felter={["barsel.maxWeeklyRate", "barsel.maxHourlyRate", "barsel.selfEmployedProfitForMaxRate"]} />
+      )}
       <div className="grid md:grid-cols-2 gap-6">
         {/* Input Section */}
         <div className="space-y-5">
