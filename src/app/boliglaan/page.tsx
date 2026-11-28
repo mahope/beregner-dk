@@ -12,6 +12,8 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import Sidebar from "@/components/Sidebar";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
+import { RENTEFRADRAG_2026 } from "@/lib/satser-2026";
+import { formatNumber } from "@/lib/format";
 
 export async function generateMetadata() {
   return generatePageMetadata("boliglaan");
@@ -128,11 +130,11 @@ export default async function BoliglaanPage() {
           I Danmark kan du <strong>trække renteudgifter fra i skat</strong>. I 2024-2026 er <strong>fradragsværdien</strong>:
         </p>
         <ul>
-          <li><strong>Op til ca. 50.000 kr:</strong> ca. 33 % fradrag</li>
+          <li><strong>Op til ca. 50.000 kr:</strong> ca. 33,6 % fradrag</li>
           <li><strong>Over 50.000 kr:</strong> ca. 25,6 % fradrag</li>
         </ul>
         <p>
-          Vores beregner bruger en gennemsnitlig <strong>fradragsværdi på 25,6 %</strong> som et konservativt estimat.
+          Vores beregner regner fradraget for <strong>første års renter i de to trin</strong>, som for én låntager med en grænse på {formatNumber(RENTEFRADRAG_2026.highRateLimitSingle, "da")} kr. Er I gift og har fælles lån, er grænsen {formatNumber(RENTEFRADRAG_2026.highRateLimitCouple, "da")} kr., så jeres fradrag kan være lidt højere.
         </p>
 
         <h2>Tips til boligkøb</h2>

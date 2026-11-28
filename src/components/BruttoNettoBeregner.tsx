@@ -13,7 +13,9 @@ import { getCurrencySuffix } from "@/lib/format";
 
 // 2026-satser fra den fælles kilde (src/lib/satser-2026.ts)
 const KOMMUNE_SNIT = SATSER_2026.kommuneskatSnit;
-const KIRKESKAT_SNIT = SATSER_2026.kirkeskatSnit;
+// Kirkeskat for et medlem uden valgt kommune: gennemsnittet for medlemmer af
+// folkekirken, ikke gennemsnittet for alle skatteydere.
+const KIRKESKAT_SNIT = SATSER_2026.kirkeskatSnitMedlemmer;
 const KOMMUNE_SNIT_PCT = (KOMMUNE_SNIT * 100).toFixed(3);
 
 export default function BruttoNettoBeregner() {
@@ -156,13 +158,14 @@ export default function BruttoNettoBeregner() {
     if (nettoInput <= 0) return null;
 
     const nettoAar = periode === 'maaned' ? nettoInput * 12 : nettoInput;
-    const komPct = (parseFloat(kommuneSkat) || KOMMUNE_SNIT) / 100;
+    // Tomt felt falder tilbage til snittet (KOMMUNE_SNIT er en brøk, ikke procent).
+    const komPct = (parseFloat(kommuneSkat) || KOMMUNE_SNIT * 100) / 100;
     const kirPct = medKirkeskat ? KIRKESKAT_SNIT : 0;
 
     const bruttoAar = findBruttoFraNetto(nettoAar, komPct, kirPct);
     const bruttoMd = bruttoAar / 12;
 
-    const skat = beregnSkat(bruttoAar, komPct, kirPct)!;
+    const skat = beregnSkat({ bruttoloen: bruttoAar, kommuneskat: komPct, kirkeskat: kirPct })!;
 
     return {
       bruttoAar: Math.round(bruttoAar),
@@ -175,6 +178,7 @@ export default function BruttoNettoBeregner() {
       kirkeSkatBeloeb: Math.round(skat.kirkeSkat),
       mellemSkat: Math.round(skat.mellemSkat),
       topSkat: Math.round(skat.topSkat),
+      topTopSkat: Math.round(skat.topTopSkat),
       samletSkat: Math.round(skat.samletSkat),
       effektivSkat: Math.round(skat.effektivSkat * 10) / 10,
       betalerMellemskat: skat.betalerMellemskat,
@@ -265,6 +269,9 @@ export default function BruttoNettoBeregner() {
                 )}
                 {result.betalerTopskat && (
                   <div className="flex justify-between text-red-600 dark:text-red-400"><span>{l.topTax}</span><span>{formatKr(Math.round(result.topSkat / 12))} kr./md</span></div>
+                )}
+                {result.topTopSkat > 0 && (
+                  <div className="flex justify-between text-red-600 dark:text-red-400"><span>{locale === "da" ? "Toptopskat" : l.topTax}</span><span>{formatKr(Math.round(result.topTopSkat / 12))} kr./md</span></div>
                 )}
                 <div className="flex justify-between font-medium border-t pt-2 dark:border-gray-600">
                   <span className="dark:text-gray-200">{l.totalTax}</span>

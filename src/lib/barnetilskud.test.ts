@@ -44,6 +44,7 @@ describe("BARNETILSKUD_2026", () => {
   });
 
   it("har kilder for frister, udbetalingsdatoer og enkeltårende erklæring", () => {
+    expect(BARNETILSKUD_2026_KILDE.udbetaalingsdatoer).toEqual({ dag: 20, maaneder: [1, 4, 7, 10] });
     expect(BARNETILSKUD_2026_KILDE.udbetaalingsdatoerNavn).toEqual([
       "20. januar",
       "20. april",

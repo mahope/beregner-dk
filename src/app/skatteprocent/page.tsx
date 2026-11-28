@@ -18,9 +18,15 @@ const pct = (n: number) => n.toLocaleString("da-DK", { minimumFractionDigits: 2,
 
 const EKSEMPEL = 500_000;
 const KBH_KOMMUNESKAT = KOMMUNER.find((k) => k.navn === "København")?.kommuneskat ?? KOMMUNER_SNIT;
-const KBH = beregnSkat(EKSEMPEL, KBH_KOMMUNESKAT / 100, kirkeskatSats("København") / 100)!;
+const KBH = beregnSkat({
+  bruttoloen: EKSEMPEL,
+  kommuneskat: KBH_KOMMUNESKAT / 100,
+  kirkeskat: kirkeskatSats("København") / 100,
+})!;
 const LAVESTE = [...KOMMUNER].sort((a, b) => a.kommuneskat - b.kommuneskat)[0];
 const HOEJESTE = [...KOMMUNER].sort((a, b) => b.kommuneskat - a.kommuneskat)[0];
+const KIRKE_MIN = Math.min(...KOMMUNER.map((k) => k.kirkeskat));
+const KIRKE_MAX = Math.max(...KOMMUNER.map((k) => k.kirkeskat));
 
 export async function generateMetadata() {
   return generatePageMetadata("skatteprocent");
@@ -61,9 +67,9 @@ export default async function SkatteprocentPage() {
             <p>
               Skatteprocent er den samlede skat du betaler af din indkomst, udtrykt i procent. Den
               består af flere dele: <strong>AM-bidrag</strong> (8 % af bruttolønnen),{" "}
-              <strong>bundskat</strong> (12,01 % af den skattepligtige indkomst),{" "}
-              <strong>kommuneskat</strong> (23,4-27,1 % afhængig af kommune), <strong>kirkeskat</strong>{" "}
-              (0,42-1,10 % for medlemmer af folkekirken), <strong>mellemskat</strong> (7,5 % af
+              <strong>bundskat</strong> (12,01 % af indkomsten efter AM-bidrag og personfradrag),{" "}
+              <strong>kommuneskat</strong> ({pct(LAVESTE.kommuneskat)}-{pct(HOEJESTE.kommuneskat)} % afhængig af kommune), <strong>kirkeskat</strong>{" "}
+              ({pct(KIRKE_MIN)}-{pct(KIRKE_MAX)} % for medlemmer af folkekirken), <strong>mellemskat</strong> (7,5 % af
               indkomst over {kr(SATSER_2026.mellemskatGraense)} kr. efter AM-bidrag) og{" "}
               <strong>topskat</strong> (7,5 % af indkomst over {kr(SATSER_2026.topskatGraense)} kr.
               efter AM-bidrag).

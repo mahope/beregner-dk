@@ -112,8 +112,8 @@ const faqItems = [
   {
     question: "Hvor meget får jeg i skat tilbage for børnebidrag?",
     answer:
-      `Betaler du normalbidraget, er fradraget ${da(SKATTEFRADRAG_NORMALBIDRAG_MAANED)} kr. pr. måned — altså grundbeløbet. ` +
-      `Er bidraget aftalt i stedet, er fradraget beløbet minus tillægget på ${da(satser.tillaegMaaned)} kr. ` +
+      `Betaler du normalbidraget, er fradraget ${da(SKATTEFRADRAG_NORMALBIDRAG_MAANED)} kr. pr. måned, altså grundbeløbet. ` +
+      `Er bidraget forhøjet eller aftalt, er fradraget hele beløbet minus tillægget på ${da(satser.tillaegMaaned)} kr. ` +
       `Skattestyrelsen regner med en fradragsværdi på ca. ${FRADRAGSVAERDI_PCT} %, så fradraget i eksemplet her svarer til ca. ${da(eksempelFradragVaerdi)} kr. pr. måned.`,
   },
   {

@@ -58,7 +58,7 @@ export default async function StudielaanPage() {
             og afhænger af den oprindelige gæld.
           </p>
           <p>
-            Pr. {SU_2026.verifiedAt} er renten {(SU_2026.loan.duringStudyRate * 100).toLocaleString("da-DK")} % under studiet og {(SU_2026.loan.afterGraduationRate * 100).toLocaleString("da-DK")} % fra 1. juli 2026 efter uddannelsen. Se{" "}
+            Pr. {SU_2026.loan.afterGraduationRateVerifiedAt} er renten {(SU_2026.loan.duringStudyRate * 100).toLocaleString("da-DK")} % under studiet og {(SU_2026.loan.afterGraduationRate * 100).toLocaleString("da-DK")} % fra {SU_2026.loan.afterGraduationRateFrom} efter uddannelsen. Se{" "}
             <a href={SU_2026.sources.loanInterest} target="_blank" rel="noopener noreferrer" className="underline">de officielle rentesatser</a> og{" "}
             <a href={SU_2026.sources.loan} target="_blank" rel="noopener noreferrer" className="underline">SU-lånssatserne</a>.
           </p>

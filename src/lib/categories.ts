@@ -2,6 +2,7 @@ import { getCalculatorsByLocale } from "./calculator-list";
 import { localizedPath } from "./locale-slugs";
 import type { Locale } from "./i18n";
 import { BARSEL_2026, SU_2026 } from "./satser-2026";
+import { BOERNE_SATSER_2026 } from "./borneungeydelse";
 
 export interface CategoryData {
   slug: string;
@@ -241,7 +242,7 @@ export const categories: CategoryData[] = [
     faqItems: [
       {
         question: "Hvor meget får jeg i børnepenge?",
-        answer: "Børne- og ungeydelsen afhænger af barnets alder. I 2026 er satserne ca. 4.596 kr/kvartal for 0-2 år, 3.636 kr/kvartal for 3-6 år og 2.862 kr/kvartal for 7-14 år. Brug beregneren for præcise beløb.",
+        answer: `Børne- og ungeydelsen afhænger af barnets alder. I 2026 er satserne ${BOERNE_SATSER_2026[0].hel.toLocaleString("da-DK")} kr/kvartal for 0-2 år, ${BOERNE_SATSER_2026[1].hel.toLocaleString("da-DK")} kr/kvartal for 3-6 år, ${BOERNE_SATSER_2026[2].hel.toLocaleString("da-DK")} kr/kvartal for 7-14 år og ${BOERNE_SATSER_2026[3].hel.toLocaleString("da-DK")} kr/måned for 15-17 år. Brug beregneren for præcise beløb.`,
       },
       {
         question: "Hvordan beregnes barselsdagpenge?",

@@ -394,6 +394,21 @@ const FASTE_HELLIGDAGE = new Map<HelligdagLocale, ReadonlySet<string>>([
   ],
 ]);
 
+/**
+ * Dage på den danske liste, der ikke er officielle helligdage. De står med,
+ * fordi mange har fri efter overenskomst eller kontrakt, men de tæller ikke i
+ * sidens helligdagstal og giver ingen lovfæstet ekstra fridag (borger.dk,
+ * lønmodtager og ferie). Arbejdsdagsberegneren regner dem stadig som fridage.
+ */
+const IKKE_OFFICIELLE_HELLIGDAGE: Record<HelligdagLocale, ReadonlySet<string>> = {
+  da: new Set(["Grundlovsdag", "Juleaftensdag"]),
+  se: new Set(),
+};
+export const IKKE_OFFICIEL_KILDE = {
+  source: "https://www.borger.dk/arbejde-dagpenge-ferie/Oversigt-ferie/Loenmodtager-og-ferie",
+  verifiedAt: "2026-11-28",
+} as const;
+
 export interface HelligdagRad {
   /** ISO-dato (ÅÅÅÅ-MM-DD), så ugedagsnavnet kan slås op lokalt. */
   iso: string;
@@ -403,7 +418,9 @@ export interface HelligdagRad {
   ugedag: string;
   /** Fast kalenderdato (jul, nytår, grundlovsdag) mod rörlig (påske eller ugedag). */
   fast: boolean;
-  /** Falder dagen på en hverdag, giver den en ekstra fri dag. */
+  /** Officiel helligdag. Grundlovsdag og juleaftensdag er det ikke. */
+  officiel: boolean;
+  /** En officiel helligdag på en hverdag giver en ekstra fri dag. */
   paaHverdag: boolean;
   /** `/dage-til/<slug>` for den samme helligdag, hvis siden den har. */
   dageTilSlug: string | null;
@@ -427,13 +444,15 @@ export function helligdagRaekker(
 ): HelligdagRad[] {
   return getHelligdage(year, locale).map((h) => {
     const iso = isoDato(h.date);
+    const officiel = !IKKE_OFFICIELLE_HELLIGDAGE[locale].has(h.name);
     return {
       iso,
       navn: h.name,
       datoTekst: formatDatoTekst(iso, locale),
       ugedag: ugedagsnavn(iso, locale) ?? "",
       fast: FASTE_HELLIGDAGE.get(locale)?.has(h.name) ?? false,
-      paaHverdag: !WEEKEND_DAYS.has(h.date.getDay()),
+      officiel,
+      paaHverdag: officiel && !WEEKEND_DAYS.has(h.date.getDay()),
       dageTilSlug: HELLIGDAG_TIL_DAGE_TIL[locale][h.name] ?? null,
     };
   });
@@ -471,7 +490,7 @@ export function naesteHelligdage(
 }
 
 export interface HelligdagAntal {
-  /** Alle helligdage på listen. */
+  /** De officielle helligdage på listen (uden grundlovsdag og juleaftensdag). */
   total: number;
   /** Dem der falder på en hverdag og derfor giver en ekstra fri dag. */
   paaHverdag: number;
@@ -483,11 +502,11 @@ export function helligdagAntal(
   year: number,
   locale: HelligdagLocale
 ): HelligdagAntal {
-  const raekker = helligdagRaekker(year, locale);
-  const paaHverdag = raekker.filter((r) => r.paaHverdag).length;
+  const officielle = helligdagRaekker(year, locale).filter((r) => r.officiel);
+  const paaHverdag = officielle.filter((r) => r.paaHverdag).length;
   return {
-    total: raekker.length,
+    total: officielle.length,
     paaHverdag,
-    paaWeekend: raekker.length - paaHverdag,
+    paaWeekend: officielle.length - paaHverdag,
   };
 }

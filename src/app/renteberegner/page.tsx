@@ -389,7 +389,7 @@ export default async function RenteberegnerPage() {
           grænsen er det ca. {overEfterSkat} %.
         </p>
         <p>
-          Fradragsværdien afhænger af beløbsgrænsen og året — ikke af din kommune. Se
+          Fradragsværdien afhænger af beløbsgrænsen og af din kommune- og kirkeskat. Se
           2026-reglen med kilde og beregn effekten i{" "}
           <Link href="/rentefradrag">vores rentefradragsberegner</Link>.
         </p>

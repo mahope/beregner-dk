@@ -35,7 +35,8 @@ describe("skat-2026 artiklen", () => {
 
     expect(markup).toContain("54.100 kr"); // personfradrag
     expect(markup).toContain("25,049 %"); // kommuneskat, SVMN-gennemsnit
-    expect(markup).toContain("0,639 %"); // kirkeskat, SVMN-gennemsnit
+    expect(markup).toContain("0,867 %"); // kirkeskat, SVMN-gennemsnit for medlemmer
+    expect(markup).toContain("3.100 kr"); // jobfradrag, loft
     expect(markup).toContain("12,75 %"); // beskæftigelsesfradrag
     expect(markup).toContain("63.300 kr"); // loft
     expect(markup).toContain("9.000 kr"); // håndværkerfradrag, kun grønne arbejder
@@ -68,15 +69,18 @@ describe("skat-2026 artiklen", () => {
 
   test("regneeksemplet følger samme formel som løn-efter-skat-beregneren", () => {
     const markup = html();
+    // Håndregnet efter loven (som skattefordeling.test.ts): bundskat af
+    // personlig indkomst minus personfradrag; beskæftigelses- og jobfradrag
+    // af lønnen før AM og kun i kommune- og kirkeskatten.
     const aar = 480_000;
     const am = aar * SATSER_2026.amBidrag;
     const efterAm = aar - am;
-    const beskaeftigelse = Math.min(
-      efterAm * SATSER_2026.beskaeftigelsesfradragPct,
-      SATSER_2026.beskaeftigelsesfradragMax,
-    );
-    const skattepligtig = efterAm - SATSER_2026.personfradrag - beskaeftigelse;
-    const netto = aar - am - skattepligtig * (SATSER_2026.bundskat + SATSER_2026.kommuneskatSnit + SATSER_2026.kirkeskatSnit);
+    const fradrag = Math.min(aar * 0.1275, 63_300) + Math.min((aar - 235_200) * 0.045, 3_100);
+    const bund = (efterAm - SATSER_2026.personfradrag) * SATSER_2026.bundskat;
+    const kommuneOgKirke =
+      (efterAm - fradrag - SATSER_2026.personfradrag) *
+      (SATSER_2026.kommuneskatSnit + SATSER_2026.kirkeskatSnitMedlemmer);
+    const netto = aar - am - bund - kommuneOgKirke;
 
     expect(markup).toContain("Nettoudbetaling:");
     expect(markup).toContain(`${Math.round(netto / 12).toLocaleString("da-DK")} kr om`);

@@ -54,7 +54,7 @@ export const GRUNDSKYLD_KOMMUNER: Record<string, KommunePromille> = {
   gladsaxe: { navn: "Gladsaxe", promille: 5.9 },
   lyngby: { navn: "Lyngby-Taarbæk", promille: 6.7 },
   hvidovre: { navn: "Hvidovre", promille: 6.5 },
-  ballerup: { navn: "Ballrup", promille: 8.3 },
+  ballerup: { navn: "Ballerup", promille: 8.3 },
   hilleroed: { navn: "Hillerød", promille: 6.6 },
   koege: { navn: "Køge", promille: 5.3 },
   holbaek: { navn: "Holbæk", promille: 8.1 },

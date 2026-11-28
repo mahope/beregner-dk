@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { beregnRentefradrag, hojFradragsgraense } from "./rentefradrag";
+import { RENTEFRADRAG_2026 } from "./satser-2026";
 
 describe("beregnRentefradrag", () => {
   test("beløb under grænsen bruger kun den høje sats", () => {
@@ -48,5 +49,20 @@ describe("beregnRentefradrag", () => {
     expect(r.lavAndel).toBe(950_000);
     expect(r.effektivSats).toBeGreaterThan(25.6);
     expect(r.effektivSats).toBeLessThan(33.6);
+  });
+});
+
+describe("RENTEFRADRAG_2026", () => {
+  test("forskellen på de to satser er PSL § 11-kompensationen på 8 %", () => {
+    expect(RENTEFRADRAG_2026.compensationPct).toBe(0.08);
+    expect(RENTEFRADRAG_2026.highRate - RENTEFRADRAG_2026.lowRate).toBeCloseTo(
+      RENTEFRADRAG_2026.compensationPct,
+      10,
+    );
+  });
+
+  test("kilden er Skatteministeriet, ikke en sekundær kilde", () => {
+    expect(RENTEFRADRAG_2026.ratesReference).toMatch(/^https:\/\/svmn\.dk\//);
+    expect(RENTEFRADRAG_2026.ratesReference).not.toContain("borgerhaandbog");
   });
 });

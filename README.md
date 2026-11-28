@@ -117,6 +117,24 @@ beløbet efter skat.
   (Adtraction, `src/lib/adtraction.ts`). Det Faglige Hus er ikke godkendt til denne side.
 - Skærmbilleder (desktop, mobil, mørk): [docs/screenshots/barselsdagpenge/](docs/screenshots/barselsdagpenge/).
 
+## Skatteberegning (én fælles motor)
+
+Al indkomstskat regnes af `beregnSkat(input, satser)` i
+[`src/lib/skattefordeling.ts`](src/lib/skattefordeling.ts). Løn efter skat,
+brutto/netto, skatteprocent, topskat, barsel/dagpenge-estimaterne og
+`/api/v1/loen` kalder den, så sitet kun viser én nettoløn for samme input.
+
+- Bundskat af personlig indkomst minus personfradrag. Beskæftigelses- og
+  jobfradrag regnes af lønnen før AM-bidrag og sænker kun kommune- og kirkeskat.
+- Skatteloftet (44,57 %) giver nedslag i mellemskatten i de dyreste kommuner.
+- Satser: `SATSER_2026` med kilder i `SATSER_2026_KILDER`
+  (`src/lib/satser-2026.ts`). Kommune- og kirkeskat for alle 98 kommuner står i
+  `src/lib/kommuner.ts`, indlæst fra svmn.dk's regneark for 2026.
+- `/api/v1/loen` har samme svarform som før. `skat.topskat` indeholder også
+  toptopskatten, så delbeløbene summerer til `skat.total`.
+- Tests: `src/lib/skattefordeling.test.ts` (håndregnede eksempler),
+  `src/lib/kommuner.test.ts` og `src/app/api/v1/loen/route.test.ts`.
+
 ## Titler og direkte svar (GSC-løft, 21/11-2026)
 
 Sider med høj placering og lav CTR har fået en titel, der matcher søgningen, og et

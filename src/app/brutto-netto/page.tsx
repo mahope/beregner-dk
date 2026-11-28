@@ -1,12 +1,18 @@
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
+import { KOMMUNER } from "@/lib/kommuner";
+import { SATSER_2026 } from "@/lib/satser-2026";
 import BruttoNettoBeregner from "@/components/BruttoNettoBeregner";
 import FAQ from "@/components/FAQ";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import Sidebar from "@/components/Sidebar";
+
+const procent = (n: number, dec = 2) => n.toLocaleString("da-DK", { maximumFractionDigits: dec });
+const KOMMUNESKAT_MIN = Math.min(...KOMMUNER.map((k) => k.kommuneskat));
+const KOMMUNESKAT_MAX = Math.max(...KOMMUNER.map((k) => k.kommuneskat));
 
 export async function generateMetadata() {
   return generatePageMetadata("brutto-netto");
@@ -51,9 +57,9 @@ export default async function BruttoNettoPage() {
           <h2>Hvad trækkes fra din løn?</h2>
           <ul>
             <li><strong>AM-bidrag (8 %):</strong> Trækkes af bruttolønnen før skat</li>
-            <li><strong>Bundskat (12,01 %):</strong> Betales af alle lønindkomster</li>
-            <li><strong>Kommuneskat (ca. 25 %):</strong> Varierer fra 22,8 % til 27,8 % afhængigt af kommune</li>
-            <li><strong>Kirkeskat (ca. 0,7 %):</strong> Valgfri — kun for medlemmer af folkekirken</li>
+            <li><strong>Bundskat (12,01 %):</strong> Af indkomsten efter AM-bidrag minus personfradraget</li>
+            <li><strong>Kommuneskat (ca. 25 %):</strong> Varierer fra {procent(KOMMUNESKAT_MIN)} % til {procent(KOMMUNESKAT_MAX)} % afhængigt af kommune</li>
+            <li><strong>Kirkeskat (ca. {procent(SATSER_2026.kirkeskatSnitMedlemmer * 100, 1)} %):</strong> Valgfri — kun for medlemmer af folkekirken</li>
             <li><strong>Mellemskat (7,5 %):</strong> Over 641.200 kr./år efter AM-bidrag</li>
             <li><strong>Topskat (7,5 %):</strong> Over 777.900 kr./år efter AM-bidrag</li>
           </ul>

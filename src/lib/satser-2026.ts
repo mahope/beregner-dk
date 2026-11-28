@@ -26,12 +26,26 @@ export const SATSER_2026 = {
 
   // Fradrag (kilde: skm.dk / skat.dk)
   personfradrag: 54100,
-  beskaeftigelsesfradragPct: 0.1275, // 12,75 % af arbejdsindkomst efter AM
+  // Beskæftigelses- og jobfradrag regnes af arbejdsindkomsten FØR AM-bidrag
+  // (LL § 9 J og § 9 K). Kilde: SATSER_2026_KILDER.ligningsloven.
+  beskaeftigelsesfradragPct: 0.1275, // 12,75 % af arbejdsindkomst før AM
   beskaeftigelsesfradragMax: 63300,
+  jobfradragPct: 0.045, // 4,5 % af arbejdsindkomst over bundgrænsen
+  jobfradragBundgraense: 235200,
+  jobfradragMax: 3100,
 
-  // Gennemsnitlige kommunale satser (kilde: svmn.dk, 2026-gennemsnit)
+  // Skatteloft for personlig indkomst (PSL § 19, stk. 1): bundskat + mellemskat
+  // + kommuneskat over 44,57 % giver nedslag i mellemskatten.
+  // Kilde: SATSER_2026_KILDER.personskatteloven.
+  skatteloft: 0.4457,
+
+  // Gennemsnitlige kommunale satser (kilde: SATSER_2026_KILDER.gennemsnit)
   kommuneskatSnit: 0.25049, // 25,049 %
+  // Gennemsnit for ALLE skatteydere (tabel 1). Kun til omtale af landsgennemsnittet.
   kirkeskatSnit: 0.00639, // 0,639 %
+  // Gennemsnit for medlemmer af folkekirken (tabel 2). Brug denne, når en
+  // beregning skal gætte kirkeskatten for et medlem uden valgt kommune.
+  kirkeskatSnitMedlemmer: 0.00867, // 0,867 %
 
   // Aktieindkomst (kilde: skm.dk / skat.dk)
   aktieProgressionsgraense: 79400,
@@ -75,6 +89,24 @@ export const SATSER_2026 = {
   // Pension (kilde: skat.dk)
   ratepensionMax: 68700, // privat ratepension, fuldt fradrag
   aldersopsparingMax: 9900, // > 7 år til folkepensionsalder
+} as const;
+
+/**
+ * Kilder for de felter i `SATSER_2026`, som skattemotoren
+ * (`src/lib/skattefordeling.ts`) bruger. Holdt adskilt fra selve tallene, så
+ * `SATSER_2026` forbliver et rent tal-objekt.
+ */
+export const SATSER_2026_KILDER = {
+  verifiedAt: "2026-11-28",
+  // Bundskat, mellem-, top- og toptopskat, skatteloft 44,57 % (2026-kolonnen).
+  personskatteloven:
+    "https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/personskatteloven",
+  // Beskæftigelsesfradrag 12,75 %/63.300, jobfradrag 4,5 % over 235.200, højst 3.100.
+  ligningsloven:
+    "https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/ligningsloven",
+  // Kommuneskat 25,049 %, kirkeskat 0,639 % (alle) og 0,867 % (medlemmer).
+  gennemsnit:
+    "https://svmn.dk/tal-og-metode/satser/statistik-i-kommunerne/kommuneskatter-gennemsnitsprocenten-i-2026",
 } as const;
 
 export const BARSEL_2026 = {
@@ -201,7 +233,11 @@ export const SU_2026 = {
     finalMonthly: 9801,
     abroadTotal: 129106,
     duringStudyRate: 0.04,
-    afterGraduationRate: 0.0285,
+    // su.dk: diskontoen 2,10 % (fra 11/9-2026) + tillæg 1,0 % = 3,10 % fra
+    // oktober 2026. Renten følger diskontoen. Læst 28/11-2026 (sources.loanInterest).
+    afterGraduationRate: 0.031,
+    afterGraduationRateFrom: "oktober 2026",
+    afterGraduationRateVerifiedAt: "2026-11-28",
     repaymentMinYears: 7,
     repaymentMaxYears: 15,
     repaymentFrequencyMonths: 2,
@@ -272,23 +308,28 @@ export const BOLIGSTOETTE_2026 = {
 /**
  * Rentefradragets fradragsværdi.
  *
- * Reglen er et beløbsgrænsebaseret to-trinssats: de første 50.000 kr.
- * (100.000 kr. for ægtepar/samlevende med fælles økonomi) i årlige
- * renteudgifter giver 33,6 %, og beløbet over grænsen giver 25,6 %.
- * Værdien afhænger altså af beløbsgrænsen — ikke af din kommune, og
- * ikke af om du betaler topskat (rentefradraget er et kapitalindkomstfradrag).
+ * Renteudgifter er negativ kapitalindkomst. De trækkes fra i den skattepligtige
+ * indkomst, så de sparer **kommune- og kirkeskat**, og de første 50.000 kr.
+ * (100.000 kr. for ægtepar) giver desuden en kompensation på 8 % (PSL § 11,
+ * `ratesReference`). Værdien afhænger derfor af din kommune: ca. 25 %
+ * plus 8 procentpoint under grænsen. Topskat på anden indkomst ændrer den ikke.
  *
- * `officialRules` dokumenterer hvilke renter der kan fradrages, og at banken
- * indberetter dem automatisk. Selve procenttallet er dokumenteret via
- * `ratesReference`; se IMPLEMENTATION_PLAN.md (opgave R1) for, at den
- * primære procenttabel endnu ikke er fundet i en myndighedskilde.
+ * `highRate` og `lowRate` er sitets gennemsnitssatser.
+ * TODO(usikker): 33,6 % og 25,6 % er afrundede gennemsnit uden en direkte
+ * myndighedskilde. Med svmn.dk's 2026-gennemsnit (kommuneskat 25,049 % +
+ * kirkeskat 0,639 %) bliver de 25,7 % og 33,7 %. Tallene er ladet stå, indtil
+ * det er besluttet, om sitet skal vise det beregnede gennemsnit.
  */
 export const RENTEFRADRAG_2026 = {
   verifiedAt: "2026-09-25",
   officialRules:
     "https://skat.dk/borger/fradrag/fradrag-for-renter",
+  // PSL § 11: kompensation 8 % af negativ nettokapitalindkomst op til 50.000 kr.
+  // Samme side dækker både satserne og kompensationen.
   ratesReference:
-    "https://borgerhaandbog.dk/skat-og-personlig-oekonomi/rentefradrag",
+    "https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/personskatteloven",
+  compensationPct: 0.08,
+  sourcesVerifiedAt: "2026-11-28",
   highRate: 0.336,
   lowRate: 0.256,
   highRateLimitSingle: 50000,
@@ -333,10 +374,18 @@ export const SKATTEFRADRAG_2026 = {
     servicefradrag:
       "https://borgerhaandbog.dk/skat-og-personlig-oekonomi/servicefradrag-rengoering-havepasning/",
     rentefradrag: RENTEFRADRAG_2026.officialRules,
+    // LL § 8 A, stk. 1: 20.000 kr. i 2026 (grundbeløb 14.500 kr. i 2010-niveau).
+    velgoerenhed:
+      "https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/ligningsloven",
   },
+  /** Verifikationsdato for `velgoerenhedMax` og `sources.velgoerenhed`. */
+  velgoerenhedVerifiedAt: "2026-11-28",
   haandvaerkerMax: 9000, // grønne/energibesparende arbejder, pr. person pr. år
   servicefradragMax: 18300, // private serviceydelser, særskilt loft pr. person pr. år
-  fagforeningMax: 7000, // max fradrag for fagforening pr. år
+  fagforeningMax: 7000, // max fradrag for fagforening pr. år (LL § 13, svmn.dk)
+  // Gaver til godkendte almenvelgørende foreninger, LL § 8 A (2026), se
+  // `sources.velgoerenhed` og `velgoerenhedVerifiedAt`.
+  velgoerenhedMax: 20000,
   koerselDageMax: 216, // antal fradragsberettigede arbejdsdage (indtastet af brugeren)
   boligfradragSkattevaerdi: 0.26, // vejledende fradragsværdi for boligjob/service
 } as const;

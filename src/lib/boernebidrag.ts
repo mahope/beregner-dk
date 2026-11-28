@@ -27,7 +27,9 @@ export const BOERNEBIDRAG_KILDE = {
     "https://skat.dk/borger/fradrag/boernebidrag-og-aegtefaellebidrag/fradrag-for-boernebidrag — fradrag for normalbidraget (1.483 kr. pr. måned i 2026) og for et aftalt bidrag fratrukket tillægget (192 kr. pr. måned)",
   beskrivelse:
     "Normalbidraget er 1.675 kr. pr. måned i 2026: grundbeløb 1.483 kr. + tillæg 192 kr. Procenttillægget ved forhøjet bidrag regnes kun af grundbeløbet på 1.483 kr., så 100 % giver 1.483 + 1.483 + 192 = 3.158 kr. pr. måned.",
-  verifiedAt: "2026-10-09",
+  fradrag:
+    "https://info.skat.dk/data.aspx?oid=1976900 — Den juridiske vejledning: fradrag for den del af bidraget, der overstiger 192 kr. pr. måned i 2026 (LL § 10, stk. 1), uden loft ved grundbeløbet",
+  verifiedAt: "2026-11-28",
 } as const;
 
 /**
@@ -161,16 +163,16 @@ export function niveauForIndomst(aarligIndomst: number, antalBorn: number): Bind
 }
 
 /**
- * Skattefradraget for ét barn pr. måned.
+ * Skattefradraget for ét barn pr. måned: bidraget minus tillægget på 192 kr.
  *
- * SKAT har to regler: betaler man normalbidraget, er fradraget grundbeløbet på
- * 1.483 kr.; er bidraget aftalt i stedet, er fradraget beløbet minus tillægget
- * på 192 kr. Begge regler er dækket af én formel, fordi normalbidraget minus
- * tillægget netop er grundbeløbet.
+ * LL § 10, stk. 1: der er kun fradrag for den del af bidraget, der overstiger
+ * tillægget. Der er intet loft ved grundbeløbet, så et forhøjet bidrag giver
+ * større fradrag (Den juridiske vejledning, `BOERNEBIDRAG_KILDE.fradrag`).
+ * For normalbidraget giver det netop grundbeløbet på 1.483 kr.
  */
 export function skattefradragFor(bidragMaaned: number): number {
-  const fradrag = Math.min(bidragMaaned - SKATTEFRADRAG_TILLAEGSFRADRAG_MAANED, SKATTEFRADRAG_NORMALBIDRAG_MAANED);
-  return Math.max(0, fradrag);
+  if (!Number.isFinite(bidragMaaned)) return 0;
+  return Math.max(0, bidragMaaned - SKATTEFRADRAG_TILLAEGSFRADRAG_MAANED);
 }
 
 /**

@@ -84,19 +84,43 @@ export const TINGLYSNING_PANTEBREVBELOB = 1825;
  * lånedelen er en del af pantesatsen, ikke en valgfri faktor.
  */
 export const TINGLYSNING_SKOEDEPROCENT = 0.006;
-export const TINGLYSNING_PANTEBREVPROCENT = 0.0145;
+/**
+ * Variabel tinglysningsafgift for pant i fast ejendom: 1,25 % fra 1/1-2026
+ * (nedsat fra 1,45 %). Den faste afgift er uændret 1.825 kr.
+ */
+export const TINGLYSNING_PANTEBREVPROCENT = 0.0125;
+export const TINGLYSNING_PANT_KILDE = {
+  source:
+    "https://skat.dk/erhverv/afgifter-paa-varer-og-ydelser-punktafgifter/nyhedsbrev-afgifter/tinglysningsafgift-ny-afgiftssats-pr-1-januar-2026",
+  verifiedAt: "2026-11-28",
+} as const;
 export const TINGLYSNING_PANTEBREVLAANEDEL = 0.8;
+
+/**
+ * Den procentuelle del af tinglysningsafgiften oprundes til nærmeste 100 kr.
+ * (skat.dk, tinglysningsafgift; tinglysningsafgiftslovens § 2). Enhver reel
+ * brøkdel runder op, også 10.000,002 kr. til 10.100 kr. Kun en flydende
+ * tal-rest på under 1e-7 kr. (fx 20.000,000000004) ignoreres.
+ */
+export const TINGLYSNING_OPRUNDING_KILDE = {
+  source: "https://skat.dk/erhverv/afgifter-paa-varer-og-ydelser-punktafgifter/tinglysningsafgift",
+  verifiedAt: "2026-11-28",
+} as const;
+
+export function oprundTil100(beloeb: number): number {
+  // `+ 0` gør -0 (fra Math.ceil(-1e-9) ved beløbet 0) til 0.
+  return Math.ceil(beloeb / 100 - 1e-9) * 100 + 0;
+}
 
 function beregnTinglysning(input: BoligsalgInput): number {
   if (!input.tinglysningInkluderet || input.nyBoligPris <= 0) return 0;
   const skoede =
-    TINGLYSNING_SKOEDEPROCENT * input.nyBoligPris + TINGLYSNING_SKOEDEBELOB;
+    oprundTil100(TINGLYSNING_SKOEDEPROCENT * input.nyBoligPris) + TINGLYSNING_SKOEDEBELOB;
   const pantebrev =
-    TINGLYSNING_PANTEBREVPROCENT *
-    input.nyBoligPris *
-    TINGLYSNING_PANTEBREVLAANEDEL +
-    TINGLYSNING_PANTEBREVBELOB;
-  return Math.round(skoede + pantebrev);
+    oprundTil100(
+      TINGLYSNING_PANTEBREVPROCENT * input.nyBoligPris * TINGLYSNING_PANTEBREVLAANEDEL
+    ) + TINGLYSNING_PANTEBREVBELOB;
+  return skoede + pantebrev;
 }
 
 export function beregnBoligsalg(input: BoligsalgInput): BoligsalgResultat | null {

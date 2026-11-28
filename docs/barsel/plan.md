@@ -45,7 +45,7 @@ Lagring: `{ v: 1, gemt: ISO-tid, plan }` under nøglen `minberegner:barselsplan`
 | `regler.ts` | Konstanter med kilde (fra regler-2026.md) + `rettigheder(plan)` pr. forælder og konstellation |
 | `motor.ts` | `analyserPlan(plan)`: uge-for-uge-klassifikation, forbrug pr. kategori, overførsler, valideringsbeskeder (fejl/advarsel/info) og varslingsfrister |
 | `oekonomi.ts` | Indkomst pr. uge → pr. måned pr. forælder (løn / løn under barsel / barselsdagpenge / ydelse), normal løn, tab |
-| `netto.ts` | Vejledende netto (AM-bidrag på løn, gennemsnitlig kommuneskat, bundskat, mellem-/topskat) |
+| `netto.ts` | Vejledende netto via den fælles skattemotor `beregnSkat` (`src/lib/skattefordeling.ts`): AM-bidrag på løn, gennemsnitlig kommuneskat, bundskat, mellem-/topskat |
 | `skabeloner.ts` | Standardplaner: Klassisk, Lige deling, Maksimal tid sammen, Solo-standard |
 | `arbejdsgiver.ts` | Høflig besked pr. forælder med præcise datoer og typer + varslingsnote |
 | `ics.ts` | RFC 5545-eksport (heldagsbegivenheder, foldning, escaping) |

@@ -6,8 +6,8 @@
  * `SKATTEFRADRAG_2026` for kilde, verificeringsdato og hvilke tal der endnu
  * mangler en primær kilde.
  *
- * Fradragsværdierne er forenklede: et ligningsmæssigt fradrag værdersættes
- * til den gennemsnitlige kommunale skat plus bundskatten, mens
+ * Fradragsværdierne er forenklede: et ligningsmæssigt fradrag værdisættes
+ * til den gennemsnitlige kommuneskat (samme sats som /befordringsfradrag), mens
  * rentefradraget værdersættes efter sin egen to-trinssats. Den faktiske
  * besparelse afhænger af kommunen, indkomstniveau og topskat, så værktøjet
  * er vejledende.
@@ -101,16 +101,19 @@ export function beregnSkattefradrag(input: SkattefradragInput): SkattefradragRes
   const serviceBeloeb = Math.min(belob(input.serviceydelser), SKATTEFRADRAG_2026.servicefradragMax);
   const boligfradrag = haandvaerkerBeloeb + serviceBeloeb;
 
-  const donationerBeloeb = belob(input.donationer);
+  // LL § 8 A: højst 20.000 kr. i fradrag for gaver til godkendte foreninger (2026).
+  const donationerBeloeb = Math.min(belob(input.donationer), SKATTEFRADRAG_2026.velgoerenhedMax);
   const oevrigeBeloeb = belob(input.oevrigeFradrag);
   const oevrigtTotal = donationerBeloeb + oevrigeBeloeb;
 
   const samletFradrag = koerselsFradrag + renteFradrag + fagOgAkasse + oevrigtTotal;
 
-  // Ligningsmæssige fradrag værdersættes til den gennemsnitlige kommunale
-  // skat plus bundskatten. Boligjob-/servicefradrag har egen, lavere
-  // fradragsværdi, og rentefradrag erstattes af sin egen to-trinssats.
-  const skattesats = SATSER_2026.kommuneskatSnit + SATSER_2026.bundskat;
+  // Ligningsmæssige fradrag trækkes fra i den skattepligtige indkomst og
+  // sparer derfor kommune- (og kirke)skat, ikke bundskat (PSL § 6). Værdien er
+  // den gennemsnitlige kommuneskat, som på /befordringsfradrag.
+  // Boligjob-/servicefradrag har egen fradragsværdi, og rentefradrag
+  // erstattes af sin egen to-trinssats.
+  const skattesats = SATSER_2026.kommuneskatSnit;
   const besparelseAlmindelig = rund(samletFradrag * skattesats);
   const besparelseBoligfradrag = rund(boligfradrag * SKATTEFRADRAG_2026.boligfradragSkattevaerdi);
   const totalBesparelse =

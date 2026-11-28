@@ -138,7 +138,16 @@ export function marginalSkatPct(
   kirkeskat: number,
 ): number {
   let indkomstSkat = SATSER_2026.bundskat + kommuneskat + kirkeskat;
-  if (indkomstEfterAm > MELLEMSKAT_GRAENSE) indkomstSkat += SATSER_2026.mellemskat;
+  if (indkomstEfterAm > MELLEMSKAT_GRAENSE) {
+    // Skatteloftet (PSL § 19) giver nedslag i mellemskatten, når bundskat,
+    // mellemskat og kommuneskat tilsammen overstiger loftet. Samme regel som
+    // skattemotoren i skattefordeling.ts.
+    const nedslag = Math.max(
+      0,
+      SATSER_2026.bundskat + SATSER_2026.mellemskat + kommuneskat - SATSER_2026.skatteloft
+    );
+    indkomstSkat += Math.max(0, SATSER_2026.mellemskat - nedslag);
+  }
   if (indkomstEfterAm > TOPSKAT_GRAENSE) indkomstSkat += SATSER_2026.topskat;
   if (indkomstEfterAm > TOPTOPSKAT_GRAENSE) indkomstSkat += SATSER_2026.topTopskat;
 
