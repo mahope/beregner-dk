@@ -108,7 +108,7 @@ export default function SearchBar({ beregnere, variant = "hero", autoFocus, onNa
       setActiveIndex((i) => (i > 0 ? i - 1 : results.length - 1));
     } else if (e.key === "Enter") {
       e.preventDefault();
-      go(activeIndex >= 0 ? activeIndex : 0);
+      go(Math.max(activeIndex, 0));
     }
   };
 

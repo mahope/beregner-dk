@@ -252,8 +252,7 @@ export default function TidsBeregner() {
 
       {/* Resultat */}
       {beregning && (
-        <>
-          <ResultCard
+        <ResultCard
             label={l.tidIAlt}
             value={`${beregning.timer}${l.timerAbbr} ${beregning.minutter}${l.minAbbr}`}
             summary={resultatTekst}
@@ -277,7 +276,6 @@ export default function TidsBeregner() {
               </>
             }
           />
-        </>
       )}
     </div>
   );

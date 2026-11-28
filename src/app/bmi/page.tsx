@@ -58,7 +58,7 @@ export default async function BMIPage() {
         content={
           <>
             <ContentSection title="Hvad er BMI for voksne?">
-              <>
+              
     <p>
       BMI står for <strong>Body Mass Index</strong> og er et tal, der bruges til at vurdere, om din vægt er
       passende i forhold til din højde. BMI beregnes ved at dividere din <strong>vægt i kilogram</strong> med din{" "}
@@ -67,7 +67,7 @@ export default async function BMIPage() {
     <p>
       <strong>Formlen er:</strong> BMI = vægt (kg) / højde² (m)
     </p>
-  </>
+  
               <h3>BMI-skala for voksne ifølge WHO</h3>
               <ResponsiveTable
                 caption="WHO's BMI-kategorier for voksne"

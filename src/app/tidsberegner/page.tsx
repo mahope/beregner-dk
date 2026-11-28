@@ -274,13 +274,13 @@ export default async function TidsberegnerPage() {
           </table>
         </div>
         <p className="mt-3">
-            <>
+            
               {TIDS_EKSEEMPLER[0].start} til {TIDS_EKSEEMPLER[0].slut} er altså{" "}
               <strong>{formatTidsvar(TIDS_EKSEEMPLER[0], "da")}</strong> ={" "}
               {formatTimer(TIDS_EKSEEMPLER[0].decimalTimer, "da")} decimaltimer. Indtast dine egne
               klokkeslæt ovenfor, og beregneren trækker automatisk en frokostpause
               fra, hvis du angiver den.
-            </>
+            
         </p>
             </ContentSection>
             <ContentSection title={<>Hvordan beregner du tid mellem to klokkeslæt?</>}>

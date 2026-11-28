@@ -479,25 +479,25 @@ export default async function DatoPage() {
           {dageTilLinks.map((link) => (
             <li key={link.href}>
               <Link href={link.href}>{link.question}</Link>{" "}
-                <>
+                
                   {link.target}:{" "}
                   <strong>{formatNumber(link.days, "da")} dage</strong>
                   {link.days === 0 ? " — det er dagen i dag." : ` (${formatNumber(link.weeks, "da")} ${link.weeks === 1 ? "uge" : "uger"}${link.daysLeft === 0 ? "" : ` og ${formatNumber(link.daysLeft, "da")} ${link.daysLeft === 1 ? "dag" : "dage"}`}).`}
-                </>
+                
             </li>
           ))}
         </ul>
         <p>
-            <>
+            
               Du kan også se{" "}
               <Link href="/dage-til">alle datoer samlet på én side</Link>.
-            </>
+            
         </p>
         <p>
-            <>
+            
               Vil du bare tælle ned til én dato og se det som uger og dage, kan du bruge{" "}
               <Link href={localizedPath("/nedtaelling", locale)}>nedtællingen</Link>.
-            </>
+            
         </p>
             </ContentSection>
             )}
