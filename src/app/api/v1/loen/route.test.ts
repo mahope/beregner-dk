@@ -76,6 +76,22 @@ describe("/api/v1/loen", () => {
     expect((await hent("brutto=abc")).status).toBe(400);
   });
 
+  it("afviser urealistiske beløb og satser hurtigt i stedet for at hænge", async () => {
+    // Reviewet fandt en rest på ca. 9,7e83 kr., hvor afrundingsløkken aldrig sluttede.
+    const start = Date.now();
+    for (const q of [
+      "brutto=1e300",
+      "brutto=100000000&periode=maaned",
+      "brutto=500000&kommuneskat=1e300",
+      "brutto=500000&kirkeskat=true&kirkeskat_pct=1e300",
+      "brutto=500000&kommuneskat=-5",
+    ]) {
+      expect((await hent(q)).status).toBe(400);
+    }
+    expect(Date.now() - start).toBeLessThan(2000);
+    expect((await hent("brutto=1000000000")).status).toBe(200);
+  });
+
   it("lader delbeløbene summere præcist til total", async () => {
     // 500.004 kr. med kirkeskat gav før 136.734 kr. i delbeløb mod 136.735 kr. i total.
     for (const q of ["brutto=500004&kirkeskat=true", "brutto=480000", "brutto=4000000"]) {

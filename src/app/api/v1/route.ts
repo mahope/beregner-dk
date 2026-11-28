@@ -28,7 +28,7 @@ export async function GET() {
         method: "GET",
         description: "Beregn løn efter skat (2026-satser). skat.topskat omfatter også toptopskat.",
         params: {
-          brutto: "Bruttoløn i kr. (påkrævet)",
+          brutto: "Bruttoløn i kr. (påkrævet, højst 1 mia. kr. om året)",
           periode: "aar | maaned (standard: aar)",
           kommuneskat: "Kommuneskatteprocent (standard: 25.049)",
           kirkeskat: "true | false (standard: false)",

@@ -16,6 +16,9 @@ const LOEN_API_STANDARD = {
  * `skat.topskat` indeholder også toptopskatten (5 % over toptopskattegrænsen),
  * så `skat.total` altid er summen af delbeløbene.
  */
+const MAKS_AARSLOEN = 1_000_000_000;
+const gyldigPct = (pct: number) => pct >= 0 && pct <= 100;
+
 // Et tal, der ikke er endeligt (fx "Infinity"), eller 0 giver standardværdien.
 const endeligEllers = (raa: string | null, standard: number): number => {
   const n = Number(raa);
@@ -33,10 +36,11 @@ function fordelAfrundet(vaerdier: number[], total: number): number[] {
   const orden = vaerdier
     .map((v, i) => ({ i, brok: v - ud[i] }))
     .sort((a, b) => b.brok - a.brok);
-  for (let k = 0; rest > 0; k = (k + 1) % orden.length, rest--) ud[orden[k].i] += 1;
-  for (let k = orden.length - 1; rest < 0; k = (k - 1 + orden.length) % orden.length, rest++) {
-    ud[orden[k].i] -= 1;
-  }
+  // Højst én justering pr. delbeløb: resten ligger altid mellem -n og n, når
+  // total er en afrundet sum af værdierne. Loftet holder løkken endelig, også
+  // hvis meget store tal har mistet præcision.
+  for (let k = 0; rest > 0 && k < orden.length; k++, rest--) ud[orden[k].i] += 1;
+  for (let k = orden.length - 1; rest < 0 && k >= 0; k--, rest++) ud[orden[k].i] -= 1;
   return ud;
 }
 
@@ -59,6 +63,10 @@ export async function GET(req: NextRequest) {
   if (!Number.isFinite(brutto) || brutto <= 0) return fejl();
 
   const aarlig = periode === "maaned" ? brutto * 12 : brutto;
+  // Over 1 mia. kr. om året er ikke en løn, og satser uden for 0-100 % er ikke
+  // skattesatser. Grænserne holder alle beløb langt under Number.MAX_SAFE_INTEGER.
+  if (aarlig > MAKS_AARSLOEN) return fejl();
+  if (!gyldigPct(kommuneskat) || !gyldigPct(kirkeskatPct)) return fejl();
   // Motoren giver null for en ikke-endelig årsløn (fx 1e308 × 12).
   const s = beregnSkat({
     bruttoloen: aarlig,
