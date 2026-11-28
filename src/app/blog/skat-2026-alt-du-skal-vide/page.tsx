@@ -6,6 +6,8 @@ import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { formatNumber } from "@/lib/format";
 import { SATSER_2026, SKATTEFRADRAG_2026 } from "@/lib/satser-2026";
+import { beregnSkat } from "@/lib/skattefordeling";
+import { KOMMUNER } from "@/lib/kommuner";
 import { OG_IMAGE } from "@/lib/page-helpers";
 
 /**
@@ -16,24 +18,31 @@ import { OG_IMAGE } from "@/lib/page-helpers";
 const da = (beloeb: number) => formatNumber(beloeb, "da");
 const pct = (sats: number) => formatNumber(sats * 100, "da", { maximumFractionDigits: 3 });
 
-/** Eksempel: 40.000 kr brutto pr. måned i en gennemsnitlig kommune. */
+/**
+ * Eksempel: 40.000 kr brutto pr. måned i en gennemsnitlig kommune, medlem af
+ * folkekirken. Regnet af sitets fælles skattemotor, så eksemplet giver samme
+ * nettoløn som løn efter skat-beregneren.
+ */
 const BRUTTO_AAR = 480_000;
-const AM_AAR = BRUTTO_AAR * SATSER_2026.amBidrag;
-const EFTER_AM_AAR = BRUTTO_AAR - AM_AAR;
-const BESKAEFTIGELSESFRADRAG_AAR = Math.min(
-  EFTER_AM_AAR * SATSER_2026.beskaeftigelsesfradragPct,
-  SATSER_2026.beskaeftigelsesfradragMax,
-);
-const SKATTEPLIGTIG_AAR = Math.max(
-  0,
-  EFTER_AM_AAR - SATSER_2026.personfradrag - BESKAEFTIGELSESFRADRAG_AAR,
-);
-const BUNDSKAT_AAR = SKATTEPLIGTIG_AAR * SATSER_2026.bundskat;
-const KOMMUNESKAT_AAR = SKATTEPLIGTIG_AAR * SATSER_2026.kommuneskatSnit;
-const KIRKESKAT_AAR = SKATTEPLIGTIG_AAR * SATSER_2026.kirkeskatSnit;
-const NETTO_AAR =
-  BRUTTO_AAR - AM_AAR - BUNDSKAT_AAR - KOMMUNESKAT_AAR - KIRKESKAT_AAR;
+const KIRKESKAT_SATS = SATSER_2026.kirkeskatSnitMedlemmer;
+const EKSEMPEL = beregnSkat({
+  bruttoloen: BRUTTO_AAR,
+  kommuneskat: SATSER_2026.kommuneskatSnit,
+  kirkeskat: KIRKESKAT_SATS,
+})!;
+const AM_AAR = EKSEMPEL.amBidrag;
+const EFTER_AM_AAR = EKSEMPEL.personligIndkomst;
+const FRADRAG_AAR = EKSEMPEL.beskFradrag + EKSEMPEL.jobFradrag;
+const BUNDGRUNDLAG_AAR = EKSEMPEL.bundGrundlag;
+const KOMMUNEGRUNDLAG_AAR = EKSEMPEL.skattepligtig;
+const BUNDSKAT_AAR = EKSEMPEL.bundSkat;
+const KOMMUNE_OG_KIRKESKAT_AAR = EKSEMPEL.kommuneSkat + EKSEMPEL.kirkeSkat;
+const NETTO_AAR = EKSEMPEL.nettoAar;
 const md = (aar: number) => aar / 12;
+
+const KOMMUNESKAT_MIN = Math.min(...KOMMUNER.map((k) => k.kommuneskat));
+const KOMMUNESKAT_MAX = Math.max(...KOMMUNER.map((k) => k.kommuneskat));
+const pctTal = (procent: number) => formatNumber(procent, "da", { maximumFractionDigits: 2 });
 
 /** Øverste statslige marginalskat: bundskat + mellemskat + topskat + top-topskat. */
 const MAKS_STATSSKAT =
@@ -94,7 +103,7 @@ const faqItems = [
   },
   {
     question: "Hvor meget er kommuneskatten i 2026?",
-    answer: `Kommuneskatten varierer fra ca. 22,5 % til 27,8 % afhængigt af din kommune. Gennemsnittet for 2026 er ${pct(SATSER_2026.kommuneskatSnit)} % (SVMN), og kirkeskatten er i gennemsnit ${pct(SATSER_2026.kirkeskatSnit)} %.`,
+    answer: `Kommuneskatten varierer fra ${pctTal(KOMMUNESKAT_MIN)} % til ${pctTal(KOMMUNESKAT_MAX)} % afhængigt af din kommune. Gennemsnittet for 2026 er ${pct(SATSER_2026.kommuneskatSnit)} % (SVMN), og kirkeskatten er i gennemsnit ${pct(SATSER_2026.kirkeskatSnitMedlemmer)} % for medlemmer af folkekirken.`,
   },
   {
     question: "Hvad kan jeg trække fra i skat?",
@@ -203,8 +212,8 @@ export default function Skat2026GuidePage() {
                 <td>ca. {pct(SATSER_2026.kommuneskatSnit)} %</td>
               </tr>
               <tr>
-                <td>Kirkeskat (gennemsnit)</td>
-                <td>ca. {pct(SATSER_2026.kirkeskatSnit)} %</td>
+                <td>Kirkeskat (gennemsnit for medlemmer)</td>
+                <td>ca. {pct(SATSER_2026.kirkeskatSnitMedlemmer)} %</td>
               </tr>
             </tbody>
           </table>
@@ -255,7 +264,7 @@ export default function Skat2026GuidePage() {
         <p>
           Personfradraget modregnes i din skat — ikke i din indkomst. Med en gennemsnitlig
           kommune- og kirkeskat svarer det til en skattebesparelse på ca.{" "}
-          {da(Math.round((SATSER_2026.personfradrag * (SATSER_2026.bundskat + SATSER_2026.kommuneskatSnit + SATSER_2026.kirkeskatSnit)) / 100) * 100)}{" "}
+          {da(Math.round((SATSER_2026.personfradrag * (SATSER_2026.bundskat + SATSER_2026.kommuneskatSnit + SATSER_2026.kirkeskatSnitMedlemmer)) / 100) * 100)}{" "}
           kr årligt.
         </p>
 
@@ -264,7 +273,7 @@ export default function Skat2026GuidePage() {
           Kommuneskatten fastsættes af din kommune og varierer fra kommune til kommune.
           Landsgennemsnittet for 2026 er ca.{" "}
           <strong>{pct(SATSER_2026.kommuneskatSnit)} %</strong>, og den gennemsnitlige
-          kirkeskat er ca. {pct(SATSER_2026.kirkeskatSnit)} %. Er du ikke medlem af
+          kirkeskat for medlemmer er ca. {pct(SATSER_2026.kirkeskatSnitMedlemmer)} %. Er du ikke medlem af
           folkekirken, betaler du ingen kirkeskat.
         </p>
         <p>
@@ -282,8 +291,8 @@ export default function Skat2026GuidePage() {
         <h2>Bundskat, mellemskat og topskat</h2>
         <p>
           <strong>Bundskattesatsen</strong> er {pct(SATSER_2026.bundskat)} % i 2026 og
-          beregnes af din personlige indkomst efter AM-bidrag, minus personfradraget og
-          beskæftigelsesfradraget.
+          beregnes af din personlige indkomst efter AM-bidrag minus personfradraget.
+          Beskæftigelses- og jobfradraget trækkes ikke fra i bundskatten.
         </p>
         <p>
           Den gamle topskat er i 2026 delt op i tre trin: <strong>mellemskat</strong> (
@@ -292,8 +301,9 @@ export default function Skat2026GuidePage() {
           {da(SATSER_2026.topskatGraense)} kr) og <strong>top-topskat</strong> (
           {pct(SATSER_2026.topTopskat)} % over           {da(SATSER_2026.topTopskatGraense)} kr). Med gennemsnitlig kommune- og
           kirkeskat er den højeste marginalskat dermed ca.{" "}
-          {pct(Math.round(MAKS_MARGINALSKAT * 1000) / 1000)} % — højere i de dyreste
-          kommuner.
+          {pct(Math.round(MAKS_MARGINALSKAT * 1000) / 1000)} %. I de dyreste kommuner holder
+          skatteloftet ({pct(SATSER_2026.skatteloft)} % for bund-, mellem- og kommuneskat)
+          den nede, så forskellen mest kommer fra kirkeskatten.
 
         </p>
 
@@ -301,9 +311,11 @@ export default function Skat2026GuidePage() {
         <p>
           Beskæftigelsesfradraget gives automatisk til alle, der arbejder. I 2026 er det{" "}
           <strong>{pct(SATSER_2026.beskaeftigelsesfradragPct)} %</strong> af din
-          arbejdsindkomst efter AM-bidrag, dog med et loft på{" "}
-          <strong>{da(SATSER_2026.beskaeftigelsesfradragMax)} kr</strong>. Fradraget
-          nedsætter skattegrundlaget for både statsskat og kommuneskat.
+          arbejdsindkomst før AM-bidrag, dog med et loft på{" "}
+          <strong>{da(SATSER_2026.beskaeftigelsesfradragMax)} kr</strong>. Oveni kommer et
+          jobfradrag på {pct(SATSER_2026.jobfradragPct)} % af arbejdsindkomsten over{" "}
+          {da(SATSER_2026.jobfradragBundgraense)} kr, højst {da(SATSER_2026.jobfradragMax)} kr.
+          Begge fradrag nedsætter kun grundlaget for kommune- og kirkeskat, ikke bundskatten.
         </p>
         <p>
           Du behøver ikke gøre noget for at få fradraget — det beregnes automatisk af Skattestyrelsen.
@@ -375,7 +387,7 @@ export default function Skat2026GuidePage() {
         <p>
           Lad os tage et eksempel med en månedsløn på 40.000 kr i en kommune på gennemsnittet
           ({pct(SATSER_2026.kommuneskatSnit)} % i kommuneskat og{" "}
-          {pct(SATSER_2026.kirkeskatSnit)} % i kirkeskat):
+          {pct(KIRKESKAT_SATS)} % i kirkeskat):
         </p>
         <ol>
           <li>
@@ -387,22 +399,19 @@ export default function Skat2026GuidePage() {
             {da(Math.round(md(EFTER_AM_AAR)))} kr
           </li>
           <li>
-            <strong>Beskæftigelsesfradrag:</strong> {da(Math.round(md(BESKAEFTIGELSESFRADRAG_AAR)))}{" "}
-            kr, som nedsætter skattegrundlaget
+            <strong>Bundskat:</strong> personlig indkomst minus personfradraget
+            ({da(Math.round(md(SATSER_2026.personfradrag)))} kr om måneden) giver{" "}
+            {da(Math.round(md(BUNDGRUNDLAG_AAR)))} kr × {pct(SATSER_2026.bundskat)} % ={" "}
+            {da(Math.round(md(BUNDSKAT_AAR)))} kr
           </li>
           <li>
-            <strong>Skattepligtig indkomst:</strong> {da(SATSER_2026.personfradrag)} kr
-            personfradrag og {da(Math.round(md(BESKAEFTIGELSESFRADRAG_AAR)))} kr
-            beskæftigelsesfradrag giver {da(Math.round(md(SKATTEPLIGTIG_AAR)))} kr
+            <strong>Beskæftigelses- og jobfradrag:</strong> {da(Math.round(md(FRADRAG_AAR)))}{" "}
+            kr, som kun nedsætter grundlaget for kommune- og kirkeskat
           </li>
           <li>
-            <strong>Bundskat:</strong> {da(Math.round(md(SKATTEPLIGTIG_AAR)))} ×{" "}
-            {pct(SATSER_2026.bundskat)} % = {da(Math.round(md(BUNDSKAT_AAR)))} kr
-          </li>
-          <li>
-            <strong>Kommuneskat + kirkeskat:</strong> {da(Math.round(md(SKATTEPLIGTIG_AAR)))}{" "}
-            kr × {pct(SATSER_2026.kommuneskatSnit + SATSER_2026.kirkeskatSnit)} % ={" "}
-            {da(Math.round(md(KOMMUNESKAT_AAR + KIRKESKAT_AAR)))} kr
+            <strong>Kommuneskat + kirkeskat:</strong> {da(Math.round(md(KOMMUNEGRUNDLAG_AAR)))}{" "}
+            kr × {pct(SATSER_2026.kommuneskatSnit + KIRKESKAT_SATS)} % ={" "}
+            {da(Math.round(md(KOMMUNE_OG_KIRKESKAT_AAR)))} kr
           </li>
           <li>
             <strong>Nettoudbetaling:</strong> ca. {da(Math.round(md(NETTO_AAR)))} kr om
@@ -437,7 +446,7 @@ export default function Skat2026GuidePage() {
           </li>
           <li>
             <strong>Beskæftigelsesfradraget er {pct(SATSER_2026.beskaeftigelsesfradragPct)} %
-            </strong> af arbejdsindkomsten efter AM-bidrag med loft på{" "}
+            </strong> af arbejdsindkomsten før AM-bidrag med loft på{" "}
             {da(SATSER_2026.beskaeftigelsesfradragMax)} kr.
           </li>
           <li>

@@ -48,8 +48,8 @@ export default async function BefordringsfradragPage() {
             <h2>Sådan bruger du befordringsfradrag-beregneren</h2>
             <p>
               Befordringsfradrag (kørsel mellem hjem og arbejde) kan trækkes fra i skat, hvis din
-              samlede daglige transport er over <strong>24 km</strong> (13,5 km hver vej — skatten
-              regner med km/tur/retur). Indtast dine km pr. dag, antal arbejdsdage og indkomst for
+              samlede daglige transport er over <strong>24 km</strong> (12 km hver vej, for skatten
+              regner med km tur/retur). Indtast dine km pr. dag, antal arbejdsdage og indkomst for
               at se, hvor meget du får i fradrag og i skattebesparelse.
             </p>
             <h2>2026-satser for befordringsfradrag</h2>
