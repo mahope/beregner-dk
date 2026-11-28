@@ -609,18 +609,23 @@ describe("/helligdage — årets helligdage som tabelrækker", () => {
     expect(rad!.dageTilSlug).toBe("nytaarsdag");
   });
 
-  test("de 13 danske helligdage 2026: 9 på en hverdag, 4 i weekenden", () => {
-    // Fire af dem (palmesøndag, påskedag, pinsedag, 2. juledag 2026) falder i
-    // weekenden — det er forklaringen på at «251 arbejdsdage + 104
-    // weekenddage + 13 helligdage» ikke summerer til 365.
+  test("de 11 officielle danske helligdage 2026: 7 på en hverdag, 4 i weekenden", () => {
+    // Grundlovsdag og juleaftensdag står på listen, men er ikke officielle
+    // helligdage (borger.dk) og tæller ikke med. De gav før 13 og 9.
+    // Fire (palmesøndag, påskedag, pinsedag, 2. juledag 2026) er i weekenden.
     const a = helligdagAntal(2026, "da");
-    expect(a.total).toBe(13);
-    expect(a.paaHverdag).toBe(9);
+    expect(a.total).toBe(11);
+    expect(a.paaHverdag).toBe(7);
     expect(a.paaWeekend).toBe(4);
     expect(a.paaHverdag + a.paaWeekend).toBe(a.total);
     expect(helligdagRaekker(2026, "da").filter((r) => r.paaHverdag)).toHaveLength(
       a.paaHverdag
     );
+    const ikkeOfficielle = helligdagRaekker(2026, "da").filter((r) => !r.officiel);
+    expect(ikkeOfficielle.map((r) => [r.navn, r.paaHverdag])).toEqual([
+      ["Grundlovsdag", false],
+      ["Juleaftensdag", false],
+    ]);
   });
 
   test("påskeafhængige helligdage er ikke markeret som faste", () => {

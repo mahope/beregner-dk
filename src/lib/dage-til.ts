@@ -1189,7 +1189,7 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
         question: "Hvor mange dage er der til langfredag?",
         facts: [
           "Langfredag er 2 dage før påskedag og altid en fredag, så datoen flytter sig med påsken.",
-          "Langfredag, påskedag og 2. påskedag er alle danske helligdage — det gør langfredag til den eneste helligdag i påskeugen, der ikke er en søndag.",
+          "Skærtorsdag, langfredag, påskedag og 2. påskedag er alle danske helligdage. Langfredag er altid dagen efter skærtorsdag, så de to giver fri torsdag og fredag før påskedag.",
           "I 2026 er langfredag 3. april, i 2027 26. marts og i 2028 14. april.",
         ],
         faq: [

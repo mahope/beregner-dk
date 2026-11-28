@@ -47,6 +47,8 @@ const COPY: Record<
     flydende: string;
     friJa: string;
     friNej: string;
+    /** Til dage på listen, der ikke er officielle helligdage (kun dansk i dag). */
+    ikkeOfficiel: string;
     sum: string;
     antalSetning: (aar: number, total: number, paaHverdag: number) => string;
     typeOverskrift: string;
@@ -76,6 +78,7 @@ const COPY: Record<
     flydende: "Følger påsken",
     friJa: "Ja",
     friNej: "Nej, i weekenden",
+    ikkeOfficiel: "ikke officiel helligdag",
     sum: "I alt",
     antalSetning: (aar, total, paaHverdag) =>
       `${aar} har ${total} helligdage. ${paaHverdag} af dem falder på en hverdag og giver en ekstra fri dag — de øvrige ligger i weekenden.`,
@@ -134,6 +137,7 @@ const COPY: Record<
     flydende: "Rörligt datum",
     friJa: "Ja",
     friNej: "Nej, i helgen",
+    ikkeOfficiel: "inte officiell helgdag",
     sum: "Totalt",
     antalSetning: (aar, total, paaHverdag) =>
       `${aar} har ${total} helgdagar. ${paaHverdag} av dem faller på en vardag och ger dig en extra ledig dag — de övriga ligger i helgen.`,
@@ -308,6 +312,9 @@ export async function HelligdagRoute({ prefix }: { prefix: string }) {
                     ) : (
                       r.navn
                     )}
+                    {!r.officiel && (
+                      <span className="text-gray-600 dark:text-gray-400"> ({c.ikkeOfficiel})</span>
+                    )}
                   </th>
                   <td className="py-2 px-3 tabular-nums">{r.datoTekst}</td>
                   <td className="py-2 px-3">{r.ugedag}</td>
@@ -358,7 +365,9 @@ export async function HelligdagRoute({ prefix }: { prefix: string }) {
                 <td className="py-2 px-3 tabular-nums">{r.datoTekst}</td>
                 <td className="py-2 px-3">{r.ugedag}</td>
                 <td className="py-2 px-3">{r.fast ? c.fast : c.flydende}</td>
-                <td className="text-right py-2 pl-3">{r.paaHverdag ? c.friJa : c.friNej}</td>
+                <td className="text-right py-2 pl-3">
+                  {!r.officiel ? `Nej, ${c.ikkeOfficiel}` : r.paaHverdag ? c.friJa : c.friNej}
+                </td>
               </tr>
             ))}
             <tr className="font-semibold">
@@ -369,7 +378,7 @@ export async function HelligdagRoute({ prefix }: { prefix: string }) {
                 {total}
               </td>
               <td className="py-2 px-3">
-                {raekker.filter((r) => r.fast).length} {c.fast.toLowerCase()}
+                {raekker.filter((r) => r.fast && r.officiel).length} {c.fast.toLowerCase()}
               </td>
               <td className="text-right py-2 pl-3">{paaHverdag} {c.friJa.toLowerCase()}</td>
             </tr>
