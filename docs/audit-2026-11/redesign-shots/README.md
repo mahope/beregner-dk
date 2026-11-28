@@ -1,0 +1,59 @@
+# Redesign screenshots and measurements (28/11-2026)
+
+`before-*`: master at 9e6f021 (before the redesign). `after-*`: branch
+`feat/redesign-designsystem`. Pages: forside, dato, afstand
+(`/afstand-mellem-adresser`), bmi, barselsdagpenge, su, tidsberegner.
+Viewports: `390-lys` and `390-moerk` (390×844), `360` (360×800), `1440`
+(1440×900), plus one `390-fullpage` per page (scaled to fit WebP limits). All
+WebP, at most 300 KB each. Raw numbers: `before-metrics.json`,
+`after-metrics.json`.
+
+Measured with Playwright/Chromium against `next start` on agent-worker, cookie
+choice pre-set, analytics blocked.
+
+## Page height and first field at 390×844
+
+| Page | Height before | Height after | First field before | First field after |
+|---|---|---|---|---|
+| / | 31.204 px | 6.610 px | search 387 px | search 311 px |
+| /dato | 19.040 px | 6.087 px | 822 px | 487 px |
+| /afstand-mellem-adresser | 6.248 px | 6.746 px | 426 px | 373 px |
+| /bmi | 10.072 px | 7.065 px | 621 px | 307 px |
+| /barselsdagpenge | 16.354 px | 7.034 px | 636 px | 374 px |
+| /su | 15.958 px | 9.213 px | 1.047 px* | 917 px* |
+| /tidsberegner | 24.487 px | 11.394 px | 458 px | 348 px |
+
+\* /su starts with choice cards (education, housing); they are on the first
+screen. The measurement counts the first `<input>`/`<select>`, which comes
+after them. No page scrolls sideways at 390 or 360.
+
+## JavaScript (first load, gzip, `/_next` scripts)
+
+Compared with current master (1eb1bdc, after the framework upgrade), built and
+measured the same way:
+
+| Page | master 1eb1bdc | redesign |
+|---|---|---|
+| / | 240,3 KB | 237,1 KB |
+| /dato | 253,3 KB | 250,0 KB |
+| /afstand-mellem-adresser | 246,3 KB | 241,8 KB |
+| /bmi | 256,5 KB | 254,5 KB |
+| /barselsdagpenge | 261,4 KB | 259,3 KB |
+| /su | 257,9 KB | 256,4 KB |
+| /tidsberegner | 253,4 KB | 251,8 KB |
+
+The savings pay for the new shell, header search and inputs: `i18n.ts` no
+longer imports home-data (the homepage copy and calculator list shipped to
+every page), the 404 search gets its list from the server, and the shell's
+popular-calculators rail is a server component.
+
+## Lighthouse (mobile, 2 runs each)
+
+| Page | LCP master | LCP redesign | CLS master | CLS redesign |
+|---|---|---|---|---|
+| /bmi | 1,21-1,28 s | 0,93 s | 0 | 0 |
+| /dato | 1,21-1,24 s | 1,09-1,14 s | 0 | 0 |
+| /barselsdagpenge | 1,21-1,26 s | 1,09-1,21 s | 0 | 0 |
+
+TBT varied from 97 to 702 ms on both builds: agent-worker had a load average
+of 40-60 during the runs, so TBT is not comparable here.

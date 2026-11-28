@@ -1,0 +1,296 @@
+{
+  "forside": {
+    "360": {
+      "docHeight": 6783,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "firstInputTop": 311,
+      "h1": "Gratis Online Beregnere",
+      "jsEncoded": 237120,
+      "jsBytes": 44258,
+      "errors": []
+    },
+    "1440": {
+      "docHeight": 3872,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "firstInputTop": 282,
+      "h1": "Gratis Online Beregnere",
+      "jsEncoded": 237120,
+      "jsBytes": 424781,
+      "errors": []
+    },
+    "390-lys": {
+      "docHeight": 6610,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 311,
+      "h1": "Gratis Online Beregnere",
+      "jsEncoded": 237120,
+      "jsBytes": 65176,
+      "errors": []
+    },
+    "390-moerk": {
+      "docHeight": 6610,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 311,
+      "h1": "Gratis Online Beregnere",
+      "jsEncoded": 237120,
+      "jsBytes": 49282,
+      "errors": []
+    }
+  },
+  "dato": {
+    "360": {
+      "docHeight": 6151,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "firstInputTop": 513,
+      "h1": "Beregn antal dage mellem to datoer",
+      "jsEncoded": 249999,
+      "jsBytes": 66183,
+      "errors": []
+    },
+    "1440": {
+      "docHeight": 4089,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "firstInputTop": 410,
+      "h1": "Beregn antal dage mellem to datoer",
+      "jsEncoded": 249999,
+      "jsBytes": 95062,
+      "errors": []
+    },
+    "390-lys": {
+      "docHeight": 6087,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 487,
+      "h1": "Beregn antal dage mellem to datoer",
+      "jsEncoded": 249999,
+      "jsBytes": 32499,
+      "errors": []
+    },
+    "390-moerk": {
+      "docHeight": 6087,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 487,
+      "h1": "Beregn antal dage mellem to datoer",
+      "jsEncoded": 249999,
+      "jsBytes": 64522,
+      "errors": []
+    }
+  },
+  "afstand": {
+    "360": {
+      "docHeight": 6873,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "firstInputTop": 373,
+      "h1": "Afstand mellem to adresser",
+      "jsEncoded": 241751,
+      "jsBytes": 48929,
+      "errors": []
+    },
+    "1440": {
+      "docHeight": 4087,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "firstInputTop": 312,
+      "h1": "Afstand mellem to adresser",
+      "jsEncoded": 241751,
+      "jsBytes": 423533,
+      "errors": []
+    },
+    "390-lys": {
+      "docHeight": 6746,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 373,
+      "h1": "Afstand mellem to adresser",
+      "jsEncoded": 241751,
+      "jsBytes": 177502,
+      "errors": []
+    },
+    "390-moerk": {
+      "docHeight": 6746,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 373,
+      "h1": "Afstand mellem to adresser",
+      "jsEncoded": 241751,
+      "jsBytes": 48712,
+      "errors": []
+    }
+  },
+  "bmi": {
+    "360": {
+      "docHeight": 7317,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "firstInputTop": 332,
+      "h1": "BMI Beregner for voksne",
+      "jsEncoded": 254511,
+      "jsBytes": 63816,
+      "errors": []
+    },
+    "1440": {
+      "docHeight": 4633,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "firstInputTop": 271,
+      "h1": "BMI Beregner for voksne",
+      "jsEncoded": 254511,
+      "jsBytes": 63599,
+      "errors": []
+    },
+    "390-lys": {
+      "docHeight": 7065,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 307,
+      "h1": "BMI Beregner for voksne",
+      "jsEncoded": 254511,
+      "jsBytes": 44276,
+      "errors": []
+    },
+    "390-moerk": {
+      "docHeight": 7065,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 307,
+      "h1": "BMI Beregner for voksne",
+      "jsEncoded": 254511,
+      "jsBytes": 106159,
+      "errors": []
+    }
+  },
+  "barselsdagpenge": {
+    "360": {
+      "docHeight": 7266,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "firstInputTop": 374,
+      "h1": "Barselsdagpenge 2026: sats pr. uge og beregner",
+      "jsEncoded": 259347,
+      "jsBytes": 96789,
+      "errors": []
+    },
+    "1440": {
+      "docHeight": 4622,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "firstInputTop": 354,
+      "h1": "Barselsdagpenge 2026: sats pr. uge og beregner",
+      "jsEncoded": 259347,
+      "jsBytes": 63599,
+      "errors": []
+    },
+    "390-lys": {
+      "docHeight": 7034,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 374,
+      "h1": "Barselsdagpenge 2026: sats pr. uge og beregner",
+      "jsEncoded": 259347,
+      "jsBytes": 65176,
+      "errors": []
+    },
+    "390-moerk": {
+      "docHeight": 7034,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 374,
+      "h1": "Barselsdagpenge 2026: sats pr. uge og beregner",
+      "jsEncoded": 259347,
+      "jsBytes": 90969,
+      "errors": []
+    }
+  },
+  "su": {
+    "360": {
+      "docHeight": 9473,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "firstInputTop": 917,
+      "h1": "SU Beregner 2026 - Beregn din SU og fribeløb",
+      "jsEncoded": 256437,
+      "jsBytes": 95217,
+      "errors": []
+    },
+    "1440": {
+      "docHeight": 5851,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "firstInputTop": 673,
+      "h1": "SU Beregner 2026 - Beregn din SU og fribeløb",
+      "jsEncoded": 256437,
+      "jsBytes": 44276,
+      "errors": []
+    },
+    "390-lys": {
+      "docHeight": 9213,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 917,
+      "h1": "SU Beregner 2026 - Beregn din SU og fribeløb",
+      "jsEncoded": 256437,
+      "jsBytes": 409104,
+      "errors": []
+    },
+    "390-moerk": {
+      "docHeight": 9213,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 917,
+      "h1": "SU Beregner 2026 - Beregn din SU og fribeløb",
+      "jsEncoded": 256437,
+      "jsBytes": 80571,
+      "errors": []
+    }
+  },
+  "tidsberegner": {
+    "360": {
+      "docHeight": 11579,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "firstInputTop": 348,
+      "h1": "Hvor lang tid er der mellem to klokkeslæt?",
+      "jsEncoded": 251757,
+      "jsBytes": 403933,
+      "errors": []
+    },
+    "1440": {
+      "docHeight": 6879,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "firstInputTop": 324,
+      "h1": "Hvor lang tid er der mellem to klokkeslæt?",
+      "jsEncoded": 251757,
+      "jsBytes": 423750,
+      "errors": []
+    },
+    "390-lys": {
+      "docHeight": 11394,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 348,
+      "h1": "Hvor lang tid er der mellem to klokkeslæt?",
+      "jsEncoded": 251757,
+      "jsBytes": 51368,
+      "errors": []
+    },
+    "390-moerk": {
+      "docHeight": 11394,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 348,
+      "h1": "Hvor lang tid er der mellem to klokkeslæt?",
+      "jsEncoded": 251757,
+      "jsBytes": 392734,
+      "errors": []
+    }
+  }
+}

@@ -226,6 +226,13 @@
   }
 }
 
+/* No sideways page scroll (WCAG 1.4.10 reflow). Wide tables have their own
+   scroll containers; at 150 % text size Chrome still let their laid-out rows
+   widen the page by 15-50 px. `clip` (not `hidden`) keeps sticky positioning. */
+#main-content {
+  overflow-x: clip;
+}
+
 /* Mobile touch target minimum: 44×44 px (WCAG 2.5.5, beyond 2.5.8's 24 px) */
 @media (pointer: coarse) {
   button,
