@@ -269,9 +269,11 @@ function DaContent({ showConsent }: { showConsent: boolean }) {
         <p>
           Hvis en side fejler, sender browseren eller serveren en teknisk
           fejlrapport til vores egen fejlsporing, som kører på vores egne
-          servere. Rapporten indeholder fejltypen, siden og den programkode,
-          fejlen opstod i, samt sprog og version. Den indeholder ikke de tal,
-          du har indtastet, søgeparametre, cookies eller andre oplysninger om dig.
+          servere. Rapporten indeholder fejltypen, siden og stedet i
+          programkoden, hvor fejlen opstod, samt sprog og version. Den indeholder
+          ikke de tal, du har indtastet, søgeparametre, cookies eller andre
+          oplysninger om dig. Din IP-adresse gemmes ikke sammen med rapporten,
+          og rapporter slettes efter 90 dage.
         </p>
 
         <h2>Eksterne links</h2>
