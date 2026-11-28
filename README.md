@@ -4,8 +4,20 @@ Next.js-beregnere til minberegner.dk, beraknare.se og beregner.no.
 
 ## Udvikling
 
-Projektet bruger Node.js 26 LTS, Next.js 16.4, React 19.3, TypeScript 6.0 og
-Tailwind CSS 4.3. Kør `nvm use`, `npm ci` og `npm run dev` for at starte lokalt.
+Projektet bruger Node.js 26 LTS, Next.js 16.4, React 19.3, TypeScript 7 og
+Tailwind CSS 4.3. Kør `nvm use`, installér pnpm-versionen fra `package.json`,
+og kør `pnpm install --frozen-lockfile` efterfulgt af `pnpm run dev`.
+pnpm bruger den låste Node 26-runtime til projektscripts, også hvis
+værtsmaskinen starter pnpm med en anden Node-version.
+
+Kør `pnpm run lint`, `pnpm run typecheck`, `pnpm test` og `pnpm run build` før
+en pull request. Typecheck genererer Next.js-rutetyper. Vitest kører almindelige
+tests i Node og komponenttests med browser-DOM i jsdom. Browser- og
+tidszoneundtagelser står i `vitest.config.ts`. Docker-buildet kræver desuden
+`pnpm run typecheck:app`, som tjekker appen og de genererede rutetyper.
+Locale-scannerens fixtures bruger sidernes fulde importgraf og scanner kun
+den ændrede fil. CLI-testene kører den fulde scanning på arbejdsområdet og på
+en midlertidig kopi med en indsat lækage.
 
 ## Fejlrapportering
 

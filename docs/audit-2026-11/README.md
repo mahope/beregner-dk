@@ -11,6 +11,7 @@ Independent review of minberegner.dk on 28/11-2026, used as the shared brief for
 | `agy-satser.md` | AGY (Gemini 4) | same brief, independent cross-check |
 | `seo.md` | Claude Sonnet + OpenSEO/GSC | CTR quick wins, new calculators, 2027 seasonality |
 | `ctr-titler.md` | Implementation | Danish title inventory and 14- and 28-day GSC measurement plan |
+| `tech-radar.md` | Technology audit | CI, rendering and framework measurements |
 
 Where the two rate reports disagree, the official source decides. Never pick a number because one report says so.
 

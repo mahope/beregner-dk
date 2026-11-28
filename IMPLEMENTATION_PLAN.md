@@ -23,7 +23,7 @@ giver hvem der kan få den, formlen 60/18 pct., arealgrænsen 65 + 20 m² og
 siden, FAQ'en og testen også læser. Dét ophævede blokeringen — den er ikke
 længere et ❓.
 
-**Gate:** `npm run typecheck && npm run lint && npm run test` (+ `npm run build` på kodeændringer). Seneste: 11/10 11:2x: typecheck 0, lint 0 (1044 filer), **5.818 tests i 350 filer grønne**, build grøn. Ældre: 11/10 08:5x: 5.786 tests i 348 filer.
+**Gate:** `pnpm run typecheck && pnpm run lint && pnpm run test` (+ `pnpm run build` på kodeændringer). Seneste: 11/10 11:2x: typecheck 0, lint 0 (1044 filer), **5.818 tests i 350 filer grønne**, build grøn. Ældre: 11/10 08:5x: 5.786 tests i 348 filer.
 
 ## Fase 3 — trafik-drevet
 
