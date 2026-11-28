@@ -1,11 +1,15 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { LocaleProvider } from "@/components/LocaleProvider";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { NumberInput } from "@/components/ui/NumberInput";
+import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { CalculatorArea, shouldShowStickyResult } from "./CalculatorArea";
-import { AdSlot, ContentSection, NextCalculations, SourcesNote, formatVerifiedAt } from "./CalculatorShell";
+import { CalculatorShell, ContentSection, NextCalculations, SourcesNote, formatVerifiedAt } from "./CalculatorShell";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/bmi" }));
 
 type IOCallback = (entries: Array<{ isIntersecting: boolean; boundingClientRect: { top: number } }>) => void;
 let observers: IOCallback[] = [];
@@ -190,19 +194,47 @@ describe("NextCalculations", () => {
   });
 });
 
-describe("AdSlot", () => {
-  test("renders nothing while AdSense is off", () => {
-    vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "");
-    expect(renderToStaticMarkup(<AdSlot page="/dato" />)).toBe("");
+describe("ad slots in the shell", () => {
+  const shell = (content?: ReactNode) =>
+    renderToStaticMarkup(
+      <LocaleProvider locale="da" domainConfig={getDomainConfigByLocale("da")}>
+        <CalculatorShell
+          title="BMI"
+          next={[{ href: "/kalorier", title: "Kalorier", description: "Forbrænding" }]}
+          content={content}
+          sources={{ items: [{ label: "WHO", url: "https://www.who.int" }] }}
+        >
+          <p>Beregner og resultat</p>
+        </CalculatorShell>
+      </LocaleProvider>,
+    );
+
+  test("renders no slot while AdSense is off", () => {
+    vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "0");
+    vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", "1234567890");
+    expect(shell(<p>Fagtekst</p>)).not.toContain("data-ad-slot");
   });
 
-  test("reserves a fixed height when AdSense is on for the page", () => {
+  test("puts one slot after the result and next calculations and one after the long content", () => {
     vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
     vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", "1234567890");
-    const html = renderToStaticMarkup(<AdSlot page="/dato" />);
-    expect(html).toContain("data-ad-slot-reserved");
-    expect(html).toContain("h-[22rem]");
-    expect(renderToStaticMarkup(<AdSlot page="/bmi" />)).toBe("");
+    const html = shell(<p>Fagtekst</p>);
+    expect(html.match(/data-ad-slot-reserved=/g)).toHaveLength(2);
+    const result = html.indexOf('data-ad-slot-reserved="result"');
+    const bottom = html.indexOf('data-ad-slot-reserved="bottom"');
+    expect(html.indexOf("Beregner og resultat")).toBeLessThan(result);
+    expect(html.indexOf("Næste beregning")).toBeLessThan(result);
+    expect(result).toBeLessThan(html.indexOf("Fagtekst"));
+    expect(html.indexOf("Fagtekst")).toBeLessThan(bottom);
+    expect(bottom).toBeLessThan(html.indexOf("Kilder og senest kontrolleret"));
+  });
+
+  test("a page without long content gets only the slot after the result", () => {
+    vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
+    vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", "1234567890");
+    const html = shell();
+    expect(html.match(/data-ad-slot-reserved=/g)).toHaveLength(1);
+    expect(html).toContain('data-ad-slot-reserved="result"');
   });
 });
 

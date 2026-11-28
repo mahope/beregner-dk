@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getAdSenseResultSlot, showsCookieConsent } from "@/lib/ads";
+import { showsAdSettings, showsCookieConsent } from "@/lib/ads";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { CONSENT_STORAGE_KEY } from "@/lib/cookie-consent";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
@@ -12,8 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const desc =
     locale === "se"
       ? `Läs om vår användning av cookies och localStorage på ${dc.siteName}. Vi använder Plausible och Umami (cookiefritt).`
-      : locale === "da" && getAdSenseResultSlot()
-        ? `Læs om cookies og localStorage på ${dc.siteName}. Google AdSense bruges på udvalgte beregnersider efter samtykke.`
+      : showsAdSettings(locale)
+        ? `Læs om cookies og localStorage på ${dc.siteName}. Google AdSense og Googles samtykkeløsning bruges på beregnersiderne.`
         : `Læs om vores brug af cookies og localStorage på ${dc.siteName}.`;
   const canonicalUrl = `${dc.baseUrl}/cookiepolitik`;
   return {
@@ -45,7 +45,7 @@ function DaContent({ showAdPolicy, showConsent }: { showAdPolicy: boolean; showC
         bestræber os på at indsamle så lidt data som muligt.
       </p>
       <p>
-        <strong>Sidst opdateret:</strong> 17. november 2026
+        <strong>Sidst opdateret:</strong> 28. november 2026
       </p>
 
       <h2>1. Nødvendige cookies og localStorage</h2>
@@ -90,12 +90,16 @@ function DaContent({ showAdPolicy, showConsent }: { showAdPolicy: boolean; showC
         <>
           <h2>3. Annoncecookies (Google AdSense)</h2>
           <p>
-            Når annoncer er slået til på MinBeregner.dk, kan Google AdSense vise
-            én annonce under resultatet på udvalgte beregnersider. Vi indlæser
-            først Google AdSense, når du har accepteret annoncecookies i
-            cookiebanneret. Vi beder kun Google om ikke-personaliserede annoncer.
-            Google kan bruge cookies til blandt andet at begrænse, hvor ofte du
-            ser en annonce, og til at måle annoncer.
+            Google AdSense viser højst to annoncer på hver beregnerside. Første gang
+            du åbner en side med en annonce, spørger Googles samtykkeløsning om dit
+            samtykke til cookies og annoncepartnere. Løsningen er certificeret efter
+            IAB Europes Transparency &amp; Consent Framework, og Google gemmer dit valg
+            i en cookie. Med samtykke kan Google vise personaliserede annoncer og bruge
+            cookies til blandt andet at begrænse, hvor ofte du ser en annonce, og til
+            at måle annoncer. Uden samtykke viser Google en ikke-personaliseret eller en
+            begrænset annonce eller ingen annonce. Se{" "}
+            <a href="https://policies.google.com/technologies/partner-sites?hl=da">hvordan Google bruger oplysninger fra websites, der bruger Googles tjenester</a>
+            {" "}og <a href="/privatlivspolitik#annoncer">vores privatlivspolitik</a>.
           </p>
         </>
       )}
@@ -121,6 +125,12 @@ function DaContent({ showAdPolicy, showConsent }: { showAdPolicy: boolean; showC
           <li>
             Ændre dit valg under <strong>Cookieindstillinger</strong> nederst på siden.
             Vælg Afvis for at trække dit samtykke tilbage.
+          </li>
+        )}
+        {showAdPolicy && (
+          <li>
+            Ændre eller trække dit samtykke til annoncecookies tilbage under{" "}
+            <strong>Annonceindstillinger</strong> nederst på siden.
           </li>
         )}
       </ul>
@@ -233,7 +243,7 @@ export default async function CookiePolitikPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <Breadcrumbs items={[{ name: breadcrumbName, href: "/cookiepolitik" }]} />
-      {locale === "se" ? <SeContent /> : <DaContent showAdPolicy={locale === "da" && Boolean(getAdSenseResultSlot())} showConsent={showsCookieConsent(locale)} />}
+      {locale === "se" ? <SeContent /> : <DaContent showAdPolicy={showsAdSettings(locale)} showConsent={showsCookieConsent(locale)} />}
     </div>
   );
 }

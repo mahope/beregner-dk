@@ -1,5 +1,4 @@
 import { localizedPath } from "@/lib/locale-slugs";
-import { ResultAd } from "@/components/ads/AdBanner";
 import dynamic from "next/dynamic";
 const DatoBeregner = dynamic(() => import("@/components/DatoBeregner"));
 // Frozen pre-redesign version for the non-Danish site, lazy-loaded only there.
@@ -149,7 +148,6 @@ export default async function DatoPage() {
           breadcrumbs={<Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/dato" }]} />}
           title={pageData.title}
           intro="Vælg en startdato og en slutdato, så ser du antal dage, uger og arbejdsdage."
-          adPage="/dato"
           next={[
             { href: "/arbejdsdage", title: "Arbejdsdage", description: "Tæl arbejdsdage uden weekender og helligdage" },
             { href: "/alder", title: "Aldersberegner", description: "Se din præcise alder i år, måneder og dage" },
@@ -529,7 +527,7 @@ export default async function DatoPage() {
         {pageData.description}
       </p>
 
-      <LegacyDatoBeregner resultAd={<ResultAd page="/dato" />} />
+      <LegacyDatoBeregner />
 
 
       {locale === "se" && (

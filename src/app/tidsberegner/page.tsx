@@ -1,5 +1,4 @@
 import { localizedPath } from "@/lib/locale-slugs";
-import { ResultAd } from "@/components/ads/AdBanner";
 import TidsBeregner from "@/components/TidsBeregner";
 import PlusTidBeregner from "@/components/PlusTidBeregner";
 // Frozen pre-redesign versions for the non-Danish site, lazy-loaded only there.
@@ -227,7 +226,6 @@ export default async function TidsberegnerPage() {
           breadcrumbs={<Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/tidsberegner" }]} />}
           title="Hvor lang tid er der mellem to klokkeslæt?"
           intro="Skriv start og slut. Du får tiden i timer og minutter og som decimaltimer."
-          adPage="/tidsberegner"
           next={[
             { href: "/dato", title: "Datoberegner", description: "Tæl dage, uger og arbejdsdage mellem to datoer" },
             { href: "/timepris", title: "Timepris", description: "Gang timerne med din timepris" },
@@ -1187,8 +1185,6 @@ export default async function TidsberegnerPage() {
         </ul>
       </div>
       )}
-
-      <ResultAd page="/tidsberegner" />
 
       {/* Search Console: /tidsberegner er sidens tredjestørste side (79.641
           visninger, pos. 6,7) og dens egne søgninger er «hvor lang tid er der

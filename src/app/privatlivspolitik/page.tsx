@@ -1,4 +1,4 @@
-import { getAdSenseResultSlot, isAdSenseEnabled, showsCookieConsent } from "@/lib/ads";
+import { isAdSenseEnabled, showsAdSettings, showsCookieConsent } from "@/lib/ads";
 import { CVRRADAR_TILBAGETRAEK_URL, isMomsCvrEnabled } from "@/lib/moms-cvr";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
@@ -88,7 +88,7 @@ function CvrAfsnit() {
   );
 }
 
-function DaContent({ showConsent }: { showConsent: boolean }) {
+function DaContent({ showConsent, showAds }: { showConsent: boolean; showAds: boolean }) {
   return (
     <>
       <h1 className="text-3xl font-bold mb-6">Privatlivspolitik</h1>
@@ -191,6 +191,12 @@ function DaContent({ showConsent }: { showConsent: boolean }) {
             </li>
           )}
         </ul>
+        {showAds && (
+          <p>
+            Google AdSense og Googles samtykkeløsning bruger cookies og lokal lagring.
+            Se <a href="#annoncer">Google AdSense og Googles samtykkeløsning</a>.
+          </p>
+        )}
         <p>
           localStorage er lokal lagring i din browser. Dataene sendes ikke til
           vores server og kan slettes ved at rydde browserdata.
@@ -218,23 +224,43 @@ function DaContent({ showConsent }: { showConsent: boolean }) {
           og antal beregninger. Vi kan ikke identificere individuelle brugere.
         </p>
 
-        {getAdSenseResultSlot() && (
+        {showAds && (
           <>
-            <h2>Google AdSense</h2>
+            <h2 id="annoncer" className="scroll-mt-24">Google AdSense og Googles samtykkeløsning</h2>
             <p>
-              MinBeregner.dk kan vise en annonce fra Google AdSense på udvalgte
-              beregnersider. Efter dit samtykke indlæser din browser Googles
-              annoncescript, og vi anmoder om ikke-personaliserede annoncer.
-              Google modtager blandt andet din IP-adresse og den side, du besøger.
-              Google kan bruge cookies til at begrænse, hvor ofte du ser en annonce,
-              måle annoncevisninger og bekæmpe misbrug.
-              Se <a href="https://policies.google.com/technologies/partner-sites?hl=da">hvordan Google bruger oplysninger fra partnersider</a>.
+              MinBeregner.dk viser annoncer fra Google AdSense på beregnersiderne,
+              højst to pr. side. Udbyderen er Google Ireland Limited. Første gang du
+              åbner en side med en annonce, viser Googles samtykkeløsning en meddelelse.
+              Den er certificeret efter IAB Europes Transparency &amp; Consent Framework.
+              Du kan give samtykke, afvise eller vælge formål og partnere enkeltvis.
+              Google gemmer dit valg i en cookie på minberegner.dk.
+            </p>
+            <ul>
+              <li>
+                <strong>Med samtykke</strong> kan Google og Googles annoncepartnere vise
+                personaliserede annoncer og bruge cookies til fx at begrænse, hvor ofte du
+                ser en annonce, og til at måle annoncer.
+              </li>
+              <li>
+                <strong>Uden samtykke</strong> viser Google en ikke-personaliseret eller en
+                begrænset annonce eller ingen annonce. Begrænsede annoncer bruger efter
+                Googles oplysninger kun cookies eller lokal lagring til at opdage svindel
+                og ugyldig trafik.
+              </li>
+            </ul>
+            <p>
+              Din browser henter Googles annoncescript, når siden er indlæst. Google
+              modtager derfor blandt andet din IP-adresse, oplysninger om din browser og
+              den side, du besøger. Google er selv dataansvarlig for sin egen behandling.
+              Grundlaget for personaliserede annoncer og annoncecookies er dit samtykke
+              (databeskyttelsesforordningens artikel 6, stk. 1, litra a, og cookiebekendtgørelsen).
+              Se <a href="https://policies.google.com/technologies/partner-sites?hl=da">hvordan Google bruger oplysninger fra websites, der bruger Googles tjenester</a>
+              {" "}og <a href="https://policies.google.com/privacy?hl=da">Googles privatlivspolitik</a>.
             </p>
             <p>
-              Du kan til enhver tid trække samtykket tilbage. Vælg
-              {" "}<strong>Cookieindstillinger</strong> i footeren og derefter Afvis.
-              Siden kan genindlæses for at stoppe det annoncescript, der allerede
-              er startet. Du kan slette tidligere gemte cookies i din browser.
+              Du kan til enhver tid ændre eller trække dit samtykke tilbage. Vælg
+              {" "}<strong>Annonceindstillinger</strong> nederst på siden, så åbner
+              Googles meddelelse igen. Du kan også slette cookies i din browser.
             </p>
             <p>
               Du kan kontakte os på adressen nedenfor om dine rettigheder,
@@ -312,7 +338,7 @@ function DaContent({ showConsent }: { showConsent: boolean }) {
         </div>
 
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-8">
-          Sidst opdateret: 18. november 2026
+          Sidst opdateret: 28. november 2026
         </p>
       </div>
     </>
@@ -487,7 +513,11 @@ export default async function PrivatlivspolitikPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <Breadcrumbs items={[{ name: breadcrumbName, href: "/privatlivspolitik" }]} />
-      {locale === "se" ? <SeContent /> : <DaContent showConsent={showsCookieConsent(locale)} />}
+      {locale === "se" ? (
+        <SeContent />
+      ) : (
+        <DaContent showConsent={showsCookieConsent(locale)} showAds={showsAdSettings(locale)} />
+      )}
     </div>
   );
 }
