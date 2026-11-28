@@ -4,7 +4,7 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import { ResultAd } from "@/components/ads/AdBanner";
 import { CalcIcon } from "@/components/ui/icons";
 import { renderInlineMarkdown } from "@/components/inline-markdown";
-import { ADSENSE_PAGES, isAdSenseEnabled } from "@/lib/ads";
+import { ADSENSE_PAGES, getAdSenseResultSlot } from "@/lib/ads";
 import { CalculatorArea } from "./CalculatorArea";
 
 /*
@@ -124,8 +124,9 @@ export function NextCalculations({ items }: { items: NextCalculation[] }) {
  * fixed height, so loading (or not loading) an ad can never shift the layout.
  */
 export function AdSlot({ page }: { page: string }) {
-  const slot = process.env.NEXT_PUBLIC_ADSENSE_SLOT_RESULT;
-  if (!isAdSenseEnabled() || !ADSENSE_PAGES.has(page) || !slot || !/^\d+$/.test(slot)) return null;
+  // Same check as the ad itself, so the space is never reserved for an ad
+  // that ResultAd would refuse to render.
+  if (!getAdSenseResultSlot() || !ADSENSE_PAGES.has(page)) return null;
   return (
     <div data-ad-slot-reserved="" className="mt-8 h-[22rem] overflow-hidden print:hidden">
       <ResultAd page={page} />
