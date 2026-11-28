@@ -265,6 +265,17 @@ function DaContent({ showConsent }: { showConsent: boolean }) {
           loggen, fordi de sendes i selve anmodningen og ikke i URL&apos;en.
         </p>
 
+        <h2>Tekniske fejlrapporter</h2>
+        <p>
+          Hvis en side fejler, sender browseren eller serveren en teknisk
+          fejlrapport til vores egen fejlsporing, som kører på vores egne
+          servere. Rapporten indeholder fejltypen, siden og stedet i
+          programkoden, hvor fejlen opstod, samt sprog og version. Den indeholder
+          ikke de tal, du har indtastet, søgeparametre, cookies eller andre
+          oplysninger om dig. Din IP-adresse gemmes ikke sammen med rapporten,
+          og rapporter slettes efter 90 dage.
+        </p>
+
         <h2>Eksterne links</h2>
         <p>
           Vores sider indeholder links til offentlige websites som skat.dk,
