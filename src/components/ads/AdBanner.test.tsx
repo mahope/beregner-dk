@@ -161,10 +161,20 @@ test.each([
   expectNoAds();
 });
 
-test.each([
-  ["da", "Cookieindstillinger", "Accepter", "Afvis"],
-  ["se", "Cookieinställningar", "Acceptera", "Avvisa"],
-] as const)("locale %s kan ændre det gemte valg fra footeren med flaget fra", async (locale, settings, accept, decline) => {
+test.each(["0", undefined])("dansk samtykke og cookieindstillinger skjules med flag %s", async (flag) => {
+  vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", flag);
+  await renderPage(TidsberegnerPage);
+  expect(screen.queryByRole("button", { name: "Accepter" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Afvis" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Cookieindstillinger" })).not.toBeInTheDocument();
+  expectNoAds();
+});
+
+test("svensk samtykke kan stadig ændres fra sidefoden med flaget fra", async () => {
+  const locale = "se";
+  const settings = "Cookieinställningar";
+  const accept = "Acceptera";
+  const decline = "Avvisa";
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "0");
   await renderPage(TidsberegnerPage, locale);
   expectNoAds();

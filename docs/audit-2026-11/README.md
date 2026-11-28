@@ -41,3 +41,7 @@ Where the two rate reports disagree, the official source decides. Never pick a n
 
 Danish crawler rules allow Next.js rendering assets. The chat widget's Danish
 synonyms now work in the existing homepage search.
+
+Danish cookie settings and the consent banner appear when AdSense is enabled
+(`NEXT_PUBLIC_ADSENSE_ENABLED=1`). The policies reflect the flag and explain
+how to withdraw consent when ads are enabled.

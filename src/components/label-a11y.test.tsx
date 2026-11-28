@@ -752,7 +752,12 @@ describe("Feltnavn for skærmlæsere — de fire mest besøgte beregnere", () =>
       });
 
       test("cookie-banneret: acceptér/afvis er en gruppe med bannerets egen overskrift som navn", () => {
-        renderIn(locale, CookieConsent);
+        vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
+        try {
+          renderIn(locale, CookieConsent);
+        } finally {
+          vi.unstubAllEnvs();
+        }
         const gruppe = screen.getByRole("group", { name: t(locale, "ui.cookieTitle") });
         expect(gruppe.querySelectorAll("button").length).toBe(2);
         // Navnet skal være den synlige overskrift, så stemmestyringen stemmer

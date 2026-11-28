@@ -25,6 +25,8 @@ test.each([
   render(await PrivacyPolicy());
   expect(screen.queryByRole("heading", { name: "Google AdSense" })).not.toBeInTheDocument();
 
+  if (locale === "da") expect(screen.queryByText(settings)).not.toBeInTheDocument();
+
   cleanup();
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
   render(await PrivacyPolicy());
@@ -38,12 +40,14 @@ test("den danske cookiepolitik omtaler kun AdSense med flaget til", async () => 
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "0");
   render(await CookiePolicy());
   expect(screen.queryByText(/Google AdSense/)).not.toBeInTheDocument();
+  expect(screen.queryByText("Cookieindstillinger")).not.toBeInTheDocument();
   expect((await generateMetadata()).description).not.toContain("Google AdSense");
 
   cleanup();
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
   render(await CookiePolicy());
   expect(screen.getByRole("heading", { name: /Google AdSense/ })).toBeInTheDocument();
+  expect(screen.getByText("Cookieindstillinger")).toBeInTheDocument();
   expect((await generateMetadata()).description).toContain("Google AdSense");
 });
 

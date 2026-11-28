@@ -1,4 +1,4 @@
-import { isAdSenseEnabled } from "@/lib/ads";
+import { isAdSenseEnabled, showsCookieConsent } from "@/lib/ads";
 import { CVRRADAR_TILBAGETRAEK_URL, isMomsCvrEnabled } from "@/lib/moms-cvr";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
@@ -88,7 +88,7 @@ function CvrAfsnit() {
   );
 }
 
-function DaContent() {
+function DaContent({ showConsent }: { showConsent: boolean }) {
   return (
     <>
       <h1 className="text-3xl font-bold mb-6">Privatlivspolitik</h1>
@@ -184,10 +184,12 @@ function DaContent() {
             <strong>Tema-præference:</strong> Gemmer om du foretrækker lys,
             mørk eller system-tema, så indstillingen huskes ved næste besøg.
           </li>
-          <li>
-            <strong>Cookievalg:</strong> Gemmer, om og hvornår du valgte Accepter
-            eller Afvis. Du kan ændre valget under <strong>Cookieindstillinger</strong> i footeren.
-          </li>
+          {showConsent && (
+            <li>
+              <strong>Cookievalg:</strong> Gemmer, om og hvornår du valgte Accepter
+              eller Afvis. Du kan ændre valget under <strong>Cookieindstillinger</strong> nederst på siden.
+            </li>
+          )}
         </ul>
         <p>
           localStorage er lokal lagring i din browser. Dataene sendes ikke til
@@ -474,7 +476,7 @@ export default async function PrivatlivspolitikPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <Breadcrumbs items={[{ name: breadcrumbName, href: "/privatlivspolitik" }]} />
-      {locale === "se" ? <SeContent /> : <DaContent />}
+      {locale === "se" ? <SeContent /> : <DaContent showConsent={showsCookieConsent(locale)} />}
     </div>
   );
 }
