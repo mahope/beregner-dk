@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDanishNumber, parseDanishNumber, toNumberOrNull } from "./parse-number";
+import { formatDanishNumber, machineNumberOrNull, parseDanishNumber, toNumberOrNull } from "./parse-number";
 
 const v = (s: string, o?: Parameters<typeof parseDanishNumber>[1]) => parseDanishNumber(s, o);
 
@@ -100,5 +100,21 @@ describe("formatDanishNumber", () => {
     for (const n of [0, 4.5, 1500, 1500.75, 1234567.891]) {
       expect(parseDanishNumber(formatDanishNumber(n)).value).toBe(n);
     }
+  });
+});
+
+describe("machineNumberOrNull", () => {
+  it("reads machine strings with a dot as decimal point", () => {
+    // toNumberOrNull would read "12.125" as 12125 (Danish thousands).
+    expect(machineNumberOrNull("12.125")).toBe(12.125);
+    expect(toNumberOrNull("12.125")).toBe(12125);
+    expect(machineNumberOrNull(String(4.5))).toBe(4.5);
+    expect(machineNumberOrNull("1500000")).toBe(1500000);
+  });
+
+  it("gives null for empty or non-numeric state", () => {
+    expect(machineNumberOrNull("")).toBeNull();
+    expect(machineNumberOrNull("  ")).toBeNull();
+    expect(machineNumberOrNull("abc")).toBeNull();
   });
 });

@@ -6,7 +6,7 @@ import { ShareCalculation } from '@/components/ShareCalculation';
 import { CopyResultButton, ResetButton } from '@/components/ui';
 import { ResultCard } from '@/components/ui/ResultCard';
 import { NumberInput } from '@/components/ui/NumberInput';
-import { toNumberOrNull } from '@/lib/parse-number';
+import { machineNumberOrNull } from '@/lib/parse-number';
 import { generateShareableLink, getStateFromUrl, CalculationState } from '@/lib/calculation-state';
 import {
   beregnBarselsdagpenge,
@@ -358,7 +358,7 @@ export default function BarselBeregner() {
             </label>
             <NumberInput
               id="barsel-monthly-income"
-              value={toNumberOrNull(monthlyIncome)}
+              value={machineNumberOrNull(monthlyIncome)}
               onValueChange={(v) => setMonthlyIncome(v === null ? "" : String(v))}
               placeholder={l.placeholder}
               unit={getCurrencySuffix(locale)}
@@ -378,7 +378,7 @@ export default function BarselBeregner() {
               </label>
               <NumberInput
                 id="barsel-weekly-hours"
-                value={toNumberOrNull(weeklyHours)}
+                value={machineNumberOrNull(weeklyHours)}
                 onValueChange={(v) => setWeeklyHours(v === null ? "" : String(v))}
                 min={1}
                 max={BARSEL_2026.maxHoursForEstimate}

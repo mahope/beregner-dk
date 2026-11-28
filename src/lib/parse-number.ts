@@ -100,6 +100,18 @@ export function parseDanishNumber(input: string, options: ParseOptions = {}): Pa
   return { ok: true, value: negative ? -value : value };
 }
 
+/**
+ * Read a number from internal state that stores machine strings
+ * (`String(4.5)` = "4.5", `String(12.125)` = "12.125"). Never use
+ * `toNumberOrNull` for these: its Danish reading turns "12.125" into 12125.
+ * Empty or non-numeric strings give `null`.
+ */
+export function machineNumberOrNull(input: string): number | null {
+  if (input.trim() === "") return null;
+  const n = Number(input);
+  return Number.isFinite(n) ? n : null;
+}
+
 /** Convenience: the parsed number, or `null` when empty or invalid. */
 export function toNumberOrNull(input: string, options?: ParseOptions): number | null {
   return parseDanishNumber(input, options).value;

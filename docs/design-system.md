@@ -239,7 +239,9 @@ Work page by page; each migration is one PR.
    Wrap wide tables in `mb-scroll-x` or use `ResponsiveTable`.
 3. **Inputs.** Replace every `<input type="number">` with `NumberInput` (or
    `InputField` if the state is a plain number). For string state, use
-   `value={toNumberOrNull(s)}` and `onValueChange={(v) => set(v === null ? "" : String(v))}`.
+   `value={machineNumberOrNull(s)}` and `onValueChange={(v) => set(v === null ? "" : String(v))}`.
+   The state then holds machine strings ("12.125" means 12,125), so never
+   read it back with `toNumberOrNull`, which would see Danish thousands.
    Replace button rows that pick one option with `Segmented` or `RadioGroup`,
    `<select>` with `Select`, ranges with `Slider` or the `mb-range` class.
 4. **Result.** Replace coloured result tiles with one `ResultCard`: the main
