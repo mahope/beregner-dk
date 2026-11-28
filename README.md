@@ -2,6 +2,11 @@
 
 Next.js-beregnere til minberegner.dk, beraknare.se og beregner.no.
 
+## Udvikling
+
+Projektet bruger Node.js 26 LTS, Next.js 16.4, React 19.3, TypeScript 6.0 og
+Tailwind CSS 4.3. Kør `nvm use`, `npm ci` og `npm run dev` for at starte lokalt.
+
 ## Låneplan (annuitetslån og forbrugslån)
 
 `src/components/LaaneplanBeregner.tsx` er den fælles låneberegner på
