@@ -177,35 +177,43 @@ export interface CheckboxProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   description?: ReactNode;
+  disabled?: boolean;
   id?: string;
   className?: string;
 }
 
-export function Checkbox({ label, checked, onChange, description, id: idProp, className }: CheckboxProps) {
+export function Checkbox({ label, checked, onChange, description, disabled, id: idProp, className }: CheckboxProps) {
   const autoId = useId();
   const id = idProp ?? autoId;
   return (
-    <div className={`flex min-h-11 items-start gap-3 py-2 ${className ?? ""}`}>
-      {/* 20 px box inside a 44 px label row: the whole row is the target. */}
+    // The whole 44 px row is a <label>, so a tap on its padding toggles too.
+    // The name comes from the label text only (aria-labelledby), the
+    // description is read as a description.
+    <label
+      htmlFor={id}
+      className={`flex min-h-11 items-start gap-3 py-2 ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${className ?? ""}`}
+    >
       <input
         id={id}
         type="checkbox"
         checked={checked}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
+        aria-labelledby={`${id}-label`}
         aria-describedby={description ? `${id}-desc` : undefined}
-        className="mt-0.5 size-5 shrink-0 cursor-pointer accent-accent"
+        className="mt-0.5 size-5 shrink-0 accent-accent"
       />
       <span className="min-w-0">
-        <label htmlFor={id} className="cursor-pointer font-medium text-ink">
+        <span id={`${id}-label`} className="block font-medium text-ink">
           {label}
-        </label>
+        </span>
         {description && (
           <span id={`${id}-desc`} className="mt-0.5 block text-sm text-ink-3">
             {description}
           </span>
         )}
       </span>
-    </div>
+    </label>
   );
 }
 

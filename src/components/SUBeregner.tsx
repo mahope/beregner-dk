@@ -5,6 +5,7 @@ import { ShareCalculation } from "@/components/ShareCalculation";
 import { CopyResultButton, ResetButton } from "@/components/ui";
 import { NumberInput } from "@/components/ui/NumberInput";
 import { ResultCard } from "@/components/ui/ResultCard";
+import { Checkbox } from "@/components/ui/controls";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from "@/components/LocaleProvider";
@@ -411,36 +412,23 @@ export default function SUBeregner() {
             Vælg kun det tillæg, der passer til din uddannelse.
           </p>
         </div>
-        <div className="space-y-3 pt-1">
-          <div className="flex items-start gap-2">
-            <input
-              type="checkbox"
-              id="child-under-18"
-              checked={harBarnUnder18}
-              onChange={(event) => {
-                const checked = event.target.checked;
-                setHarBarnUnder18(checked);
-                if (!checked) setErEnligForsorger(false);
-              }}
-              className="mt-1 w-4 h-4"
-            />
-            <label htmlFor="child-under-18" className="text-sm text-gray-700 dark:text-gray-300">
-              Jeg har ét barn under 18 år
-            </label>
-          </div>
-          <div className="flex items-start gap-2">
-            <input
-              type="checkbox"
-              id="single-parent"
-              checked={erEnligForsorger}
-              disabled={!harBarnUnder18}
-              onChange={(event) => setErEnligForsorger(event.target.checked)}
-              className="mt-1 w-4 h-4 disabled:opacity-50"
-            />
-            <label htmlFor="single-parent" className="text-sm text-gray-700 dark:text-gray-300">
-              Forsørgertillæg til enlige forsørgere
-            </label>
-          </div>
+        <div className="pt-1">
+          <Checkbox
+            id="child-under-18"
+            label="Jeg har ét barn under 18 år"
+            checked={harBarnUnder18}
+            onChange={(checked) => {
+              setHarBarnUnder18(checked);
+              if (!checked) setErEnligForsorger(false);
+            }}
+          />
+          <Checkbox
+            id="single-parent"
+            label="Forsørgertillæg til enlige forsørgere"
+            checked={erEnligForsorger}
+            disabled={!harBarnUnder18}
+            onChange={setErEnligForsorger}
+          />
         </div>
       </div>
       <p className="text-xs text-gray-500 dark:text-gray-400">
