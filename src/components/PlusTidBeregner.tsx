@@ -1,6 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { NumberInput } from "@/components/ui/NumberInput";
+import { ResultCard } from "@/components/ui/ResultCard";
+import { toNumberOrNull } from "@/lib/parse-number";
 import { Clock, Minus, Plus, Timer } from "lucide-react";
 import { useLocale } from "@/components/LocaleProvider";
 import { formatNumber } from "@/lib/format";
@@ -87,7 +90,7 @@ const labels = {
 type Modus = "foej" | "sum";
 
 const feltCls =
-  "w-full px-4 py-3 border border-gray-300 rounded-lg text-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white";
+  "block min-h-12 w-full rounded-md border border-line-strong bg-surface px-3.5 py-2 text-lg text-ink focus:border-accent focus:outline-none";
 
 export default function PlusTidBeregner() {
   const { locale } = useLocale();
@@ -158,7 +161,7 @@ export default function PlusTidBeregner() {
       aria-labelledby="plus-tid-overskrift"
       className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 md:p-8 mb-8"
     >
-      <h2 id="plus-tid-overskrift" className="text-xl font-bold mb-4 dark:text-white">
+      <h2 id="plus-tid-overskrift" className="mb-4 text-xl font-semibold text-ink">
         {l.overskrift}
       </h2>
 
@@ -173,7 +176,7 @@ export default function PlusTidBeregner() {
             <div>
               <label
                 htmlFor="plus-tid-klokkeslaet"
-                className="block text-sm font-medium mb-2 dark:text-gray-200"
+                className="mb-1.5 block text-[0.9375rem] font-medium text-ink"
               >
                 {l.klokkeslaet}
               </label>
@@ -186,7 +189,7 @@ export default function PlusTidBeregner() {
               />
             </div>
             <div>
-              <span className="block text-sm font-medium mb-2 dark:text-gray-200" id="plus-tid-retning-label">
+              <span className="mb-1.5 block text-[0.9375rem] font-medium text-ink" id="plus-tid-retning-label">
                 {l.retning}
               </span>
               <div
@@ -222,80 +225,53 @@ export default function PlusTidBeregner() {
             <div>
               <label
                 htmlFor="plus-tid-timer"
-                className="block text-sm font-medium mb-2 dark:text-gray-200"
+                className="mb-1.5 block text-[0.9375rem] font-medium text-ink"
               >
                 {l.timer}
               </label>
-              <input
+              <NumberInput
                 id="plus-tid-timer"
-                type="number"
-                min="0"
-                max="9999"
-                step="1"
-                inputMode="numeric"
-                value={timer}
-                onChange={(e) => setTimer(e.target.value)}
-                className={feltCls}
+                decimal={false}
+                value={toNumberOrNull(timer)}
+                onValueChange={(v) => setTimer(v === null ? "" : String(v))}
+                min={0}
+                max={9999}
               />
             </div>
             <div>
               <label
                 htmlFor="plus-tid-minutter"
-                className="block text-sm font-medium mb-2 dark:text-gray-200"
+                className="mb-1.5 block text-[0.9375rem] font-medium text-ink"
               >
                 {l.minutter}
               </label>
-              <input
+              <NumberInput
                 id="plus-tid-minutter"
-                type="number"
-                min="0"
-                max="59"
-                step="1"
-                inputMode="numeric"
-                value={minutter}
-                onChange={(e) => setMinutter(e.target.value)}
-                className={feltCls}
+                decimal={false}
+                value={toNumberOrNull(minutter)}
+                onValueChange={(v) => setMinutter(v === null ? "" : String(v))}
+                min={0}
+                max={59}
               />
             </div>
           </div>
 
           <div className="mt-6" aria-live="polite">
             {foejResultat ? (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="p-6 bg-blue-100 rounded-xl text-center dark:bg-blue-900/20">
-                  <p className="text-sm text-gray-600 mb-1 dark:text-gray-400">
-                    {l.resultat}
-                  </p>
-                  <p className="text-4xl font-bold text-blue-700 dark:text-blue-300">
-                    {foejResultat.klokkeslaet}
-                  </p>
-                  <p className="text-xs text-gray-600 mt-1 dark:text-gray-400">
-                    {dag(foejResultat.heleDage)}
-                  </p>
-                </div>
-                <div className="p-6 bg-green-100 rounded-xl text-center dark:bg-green-900/20">
-                  <p className="text-sm text-gray-600 mb-1 dark:text-gray-400">
-                    {l.timerOgMinutter}
-                  </p>
-                  <p className="text-4xl font-bold text-green-700 dark:text-green-400">
-                    {foejResultat.timer}:{String(foejResultat.minutter).padStart(2, "0")}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    {formatNumber(foejResultat.totalMinutter, lang)}{" "}
-                    {l.minutterEnhed}
-                  </p>
-                </div>
-                <div className="p-6 bg-purple-100 rounded-xl text-center dark:bg-purple-900/20">
-                  <p className="text-sm text-gray-600 mb-1 dark:text-gray-400">
-                    {l.decimalTimer}
-                  </p>
-                  <p className="text-4xl font-bold text-purple-700 dark:text-purple-300">
-                    {f2(foejResultat.decimalTimer)}
-                  </p>
-                </div>
-              </div>
+              <ResultCard
+                label={l.resultat}
+                value={foejResultat.klokkeslaet}
+                explanation={dag(foejResultat.heleDage)}
+                breakdown={[
+                  {
+                    label: l.timerOgMinutter,
+                    value: `${foejResultat.timer}:${String(foejResultat.minutter).padStart(2, "0")} (${formatNumber(foejResultat.totalMinutter, lang)} ${l.minutterEnhed})`,
+                  },
+                  { label: l.decimalTimer, value: f2(foejResultat.decimalTimer) },
+                ]}
+              />
             ) : (
-              <p className="text-sm text-gray-500 dark:text-gray-400">
+              <p className="rounded-lg border border-dashed border-line px-4 py-5 text-ink-3">
                 {klokkeslaet.trim() === "" ? l.tomtResultat : l.ugyldigtResultat}
               </p>
             )}
@@ -312,7 +288,7 @@ export default function PlusTidBeregner() {
                 <div>
                   <label
                     htmlFor={`plus-tid-sum-start-${i}`}
-                    className="block text-sm font-medium mb-2 dark:text-gray-200"
+                    className="mb-1.5 block text-[0.9375rem] font-medium text-ink"
                   >
                     {l.start}
                   </label>
@@ -327,7 +303,7 @@ export default function PlusTidBeregner() {
                 <div>
                   <label
                     htmlFor={`plus-tid-sum-slut-${i}`}
-                    className="block text-sm font-medium mb-2 dark:text-gray-200"
+                    className="mb-1.5 block text-[0.9375rem] font-medium text-ink"
                   >
                     {l.slut}
                   </label>
@@ -342,20 +318,18 @@ export default function PlusTidBeregner() {
                 <div>
                   <label
                     htmlFor={`plus-tid-sum-pause-${i}`}
-                    className="block text-sm font-medium mb-2 dark:text-gray-200"
+                    className="mb-1.5 block text-[0.9375rem] font-medium text-ink"
                   >
                     {l.pause} (min)
                   </label>
-                  <input
+                  <NumberInput
                     id={`plus-tid-sum-pause-${i}`}
-                    type="number"
-                    min="0"
-                    max="480"
-                    step="5"
-                    inputMode="numeric"
+                    decimal={false}
                     value={r.fratraekPause ?? 0}
-                    onChange={(e) => setRumFelt(i, "fratraekPause", e.target.value)}
-                    className={feltCls}
+                    onValueChange={(v) => setRumFelt(i, "fratraekPause", String(v ?? 0))}
+                    emptyValue={0}
+                    min={0}
+                    max={480}
                   />
                 </div>
               </div>
@@ -364,35 +338,20 @@ export default function PlusTidBeregner() {
 
           <div className="mt-6" aria-live="polite">
             {sumResultat ? (
-              <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="p-6 bg-blue-100 rounded-xl text-center dark:bg-blue-900/20">
-                    <p className="text-sm text-gray-600 mb-1 dark:text-gray-400">{l.sumIAlt}</p>
-                    <p className="text-4xl font-bold text-blue-700 dark:text-blue-300">
-                      {sumResultat.timer}:{String(sumResultat.minutter).padStart(2, "0")}
-                    </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      {f2(sumResultat.decimalTimer)} {l.timerEnhed}
-                    </p>
-                  </div>
-                  <div className="p-6 bg-green-100 rounded-xl text-center dark:bg-green-900/20">
-                    <p className="text-sm text-gray-600 mb-1 dark:text-gray-400">{l.sumDage}</p>
-                    <p className="text-4xl font-bold text-green-700 dark:text-green-400">
-                      {f2(sumResultat.heleDoegn)}
-                    </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      {l.timerEnhed}
-                    </p>
-                  </div>
-                </div>
+              <ResultCard
+                label={l.sumIAlt}
+                value={`${sumResultat.timer}:${String(sumResultat.minutter).padStart(2, "0")}`}
+                explanation={`${f2(sumResultat.decimalTimer)} ${l.timerEnhed}`}
+                breakdown={[{ label: l.sumDage, value: `${f2(sumResultat.heleDoegn)} ${l.timerEnhed}` }]}
+              >
                 {sumResultat.springteOver > 0 && (
-                  <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
+                  <p className="mt-3 text-sm text-ink-3">
                     {sumResultat.springteOver} {l.sumSpringetOver}
                   </p>
                 )}
-              </>
+              </ResultCard>
             ) : (
-              <p className="text-sm text-gray-500 dark:text-gray-400">{l.sumTom}</p>
+              <p className="rounded-lg border border-dashed border-line px-4 py-5 text-ink-3">{l.sumTom}</p>
             )}
           </div>
         </>
