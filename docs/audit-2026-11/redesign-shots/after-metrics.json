@@ -6,8 +6,8 @@
       "clientWidth": 360,
       "firstInputTop": 311,
       "h1": "Gratis Online Beregnere",
-      "jsEncoded": 237120,
-      "jsBytes": 44258,
+      "jsEncoded": 237594,
+      "jsBytes": 47922,
       "errors": []
     },
     "1440": {
@@ -16,8 +16,8 @@
       "clientWidth": 1440,
       "firstInputTop": 282,
       "h1": "Gratis Online Beregnere",
-      "jsEncoded": 237120,
-      "jsBytes": 424781,
+      "jsEncoded": 237594,
+      "jsBytes": 392734,
       "errors": []
     },
     "390-lys": {
@@ -26,8 +26,8 @@
       "clientWidth": 390,
       "firstInputTop": 311,
       "h1": "Gratis Online Beregnere",
-      "jsEncoded": 237120,
-      "jsBytes": 65176,
+      "jsEncoded": 237594,
+      "jsBytes": 439427,
       "errors": []
     },
     "390-moerk": {
@@ -36,8 +36,8 @@
       "clientWidth": 390,
       "firstInputTop": 311,
       "h1": "Gratis Online Beregnere",
-      "jsEncoded": 237120,
-      "jsBytes": 49282,
+      "jsEncoded": 237594,
+      "jsBytes": 500731,
       "errors": []
     }
   },
@@ -48,8 +48,8 @@
       "clientWidth": 360,
       "firstInputTop": 513,
       "h1": "Beregn antal dage mellem to datoer",
-      "jsEncoded": 249999,
-      "jsBytes": 66183,
+      "jsEncoded": 250902,
+      "jsBytes": 49099,
       "errors": []
     },
     "1440": {
@@ -58,8 +58,8 @@
       "clientWidth": 1440,
       "firstInputTop": 410,
       "h1": "Beregn antal dage mellem to datoer",
-      "jsEncoded": 249999,
-      "jsBytes": 95062,
+      "jsEncoded": 250902,
+      "jsBytes": 59291,
       "errors": []
     },
     "390-lys": {
@@ -68,8 +68,8 @@
       "clientWidth": 390,
       "firstInputTop": 487,
       "h1": "Beregn antal dage mellem to datoer",
-      "jsEncoded": 249999,
-      "jsBytes": 32499,
+      "jsEncoded": 250902,
+      "jsBytes": 49099,
       "errors": []
     },
     "390-moerk": {
@@ -78,8 +78,8 @@
       "clientWidth": 390,
       "firstInputTop": 487,
       "h1": "Beregn antal dage mellem to datoer",
-      "jsEncoded": 249999,
-      "jsBytes": 64522,
+      "jsEncoded": 250902,
+      "jsBytes": 49099,
       "errors": []
     }
   },
@@ -90,7 +90,7 @@
       "clientWidth": 360,
       "firstInputTop": 373,
       "h1": "Afstand mellem to adresser",
-      "jsEncoded": 241751,
+      "jsEncoded": 242528,
       "jsBytes": 48929,
       "errors": []
     },
@@ -100,8 +100,8 @@
       "clientWidth": 1440,
       "firstInputTop": 312,
       "h1": "Afstand mellem to adresser",
-      "jsEncoded": 241751,
-      "jsBytes": 423533,
+      "jsEncoded": 242528,
+      "jsBytes": 30955,
       "errors": []
     },
     "390-lys": {
@@ -110,8 +110,8 @@
       "clientWidth": 390,
       "firstInputTop": 373,
       "h1": "Afstand mellem to adresser",
-      "jsEncoded": 241751,
-      "jsBytes": 177502,
+      "jsEncoded": 242528,
+      "jsBytes": 40502,
       "errors": []
     },
     "390-moerk": {
@@ -120,20 +120,20 @@
       "clientWidth": 390,
       "firstInputTop": 373,
       "h1": "Afstand mellem to adresser",
-      "jsEncoded": 241751,
-      "jsBytes": 48712,
+      "jsEncoded": 242528,
+      "jsBytes": 108190,
       "errors": []
     }
   },
   "bmi": {
     "360": {
-      "docHeight": 7317,
+      "docHeight": 7037,
       "scrollWidth": 360,
       "clientWidth": 360,
       "firstInputTop": 332,
       "h1": "BMI Beregner for voksne",
-      "jsEncoded": 254511,
-      "jsBytes": 63816,
+      "jsEncoded": 254788,
+      "jsBytes": 49282,
       "errors": []
     },
     "1440": {
@@ -142,40 +142,40 @@
       "clientWidth": 1440,
       "firstInputTop": 271,
       "h1": "BMI Beregner for voksne",
-      "jsEncoded": 254511,
-      "jsBytes": 63599,
+      "jsEncoded": 254788,
+      "jsBytes": 51909,
       "errors": []
     },
     "390-lys": {
-      "docHeight": 7065,
+      "docHeight": 6764,
       "scrollWidth": 390,
       "clientWidth": 390,
       "firstInputTop": 307,
       "h1": "BMI Beregner for voksne",
-      "jsEncoded": 254511,
-      "jsBytes": 44276,
+      "jsEncoded": 254788,
+      "jsBytes": 47705,
       "errors": []
     },
     "390-moerk": {
-      "docHeight": 7065,
+      "docHeight": 6764,
       "scrollWidth": 390,
       "clientWidth": 390,
       "firstInputTop": 307,
       "h1": "BMI Beregner for voksne",
-      "jsEncoded": 254511,
-      "jsBytes": 106159,
+      "jsEncoded": 254788,
+      "jsBytes": 409104,
       "errors": []
     }
   },
   "barselsdagpenge": {
     "360": {
-      "docHeight": 7266,
+      "docHeight": 7016,
       "scrollWidth": 360,
       "clientWidth": 360,
       "firstInputTop": 374,
       "h1": "Barselsdagpenge 2026: sats pr. uge og beregner",
-      "jsEncoded": 259347,
-      "jsBytes": 96789,
+      "jsEncoded": 259946,
+      "jsBytes": 66925,
       "errors": []
     },
     "1440": {
@@ -184,112 +184,112 @@
       "clientWidth": 1440,
       "firstInputTop": 354,
       "h1": "Barselsdagpenge 2026: sats pr. uge og beregner",
-      "jsEncoded": 259347,
-      "jsBytes": 63599,
+      "jsEncoded": 259946,
+      "jsBytes": 568693,
       "errors": []
     },
     "390-lys": {
-      "docHeight": 7034,
+      "docHeight": 6825,
       "scrollWidth": 390,
       "clientWidth": 390,
       "firstInputTop": 374,
       "h1": "Barselsdagpenge 2026: sats pr. uge og beregner",
-      "jsEncoded": 259347,
-      "jsBytes": 65176,
+      "jsEncoded": 259946,
+      "jsBytes": 226731,
       "errors": []
     },
     "390-moerk": {
-      "docHeight": 7034,
+      "docHeight": 6825,
       "scrollWidth": 390,
       "clientWidth": 390,
       "firstInputTop": 374,
       "h1": "Barselsdagpenge 2026: sats pr. uge og beregner",
-      "jsEncoded": 259347,
-      "jsBytes": 90969,
+      "jsEncoded": 259946,
+      "jsBytes": 52279,
       "errors": []
     }
   },
   "su": {
     "360": {
-      "docHeight": 9473,
+      "docHeight": 9189,
       "scrollWidth": 360,
       "clientWidth": 360,
-      "firstInputTop": 917,
+      "firstInputTop": 737,
       "h1": "SU Beregner 2026 - Beregn din SU og fribeløb",
-      "jsEncoded": 256437,
-      "jsBytes": 95217,
+      "jsEncoded": 257909,
+      "jsBytes": 110085,
       "errors": []
     },
     "1440": {
-      "docHeight": 5851,
+      "docHeight": 5794,
       "scrollWidth": 1440,
       "clientWidth": 1440,
-      "firstInputTop": 673,
+      "firstInputTop": 625,
       "h1": "SU Beregner 2026 - Beregn din SU og fribeløb",
-      "jsEncoded": 256437,
-      "jsBytes": 44276,
+      "jsEncoded": 257909,
+      "jsBytes": 44439,
       "errors": []
     },
     "390-lys": {
-      "docHeight": 9213,
+      "docHeight": 8901,
       "scrollWidth": 390,
       "clientWidth": 390,
-      "firstInputTop": 917,
+      "firstInputTop": 734,
       "h1": "SU Beregner 2026 - Beregn din SU og fribeløb",
-      "jsEncoded": 256437,
-      "jsBytes": 409104,
+      "jsEncoded": 257909,
+      "jsBytes": 18483,
       "errors": []
     },
     "390-moerk": {
-      "docHeight": 9213,
+      "docHeight": 8901,
       "scrollWidth": 390,
       "clientWidth": 390,
-      "firstInputTop": 917,
+      "firstInputTop": 734,
       "h1": "SU Beregner 2026 - Beregn din SU og fribeløb",
-      "jsEncoded": 256437,
-      "jsBytes": 80571,
+      "jsEncoded": 257909,
+      "jsBytes": 84240,
       "errors": []
     }
   },
   "tidsberegner": {
     "360": {
-      "docHeight": 11579,
+      "docHeight": 11740,
       "scrollWidth": 360,
       "clientWidth": 360,
       "firstInputTop": 348,
       "h1": "Hvor lang tid er der mellem to klokkeslæt?",
-      "jsEncoded": 251757,
-      "jsBytes": 403933,
+      "jsEncoded": 253212,
+      "jsBytes": 105513,
       "errors": []
     },
     "1440": {
-      "docHeight": 6879,
+      "docHeight": 6965,
       "scrollWidth": 1440,
       "clientWidth": 1440,
       "firstInputTop": 324,
       "h1": "Hvor lang tid er der mellem to klokkeslæt?",
-      "jsEncoded": 251757,
-      "jsBytes": 423750,
+      "jsEncoded": 253212,
+      "jsBytes": 48650,
       "errors": []
     },
     "390-lys": {
-      "docHeight": 11394,
+      "docHeight": 11530,
       "scrollWidth": 390,
       "clientWidth": 390,
       "firstInputTop": 348,
       "h1": "Hvor lang tid er der mellem to klokkeslæt?",
-      "jsEncoded": 251757,
-      "jsBytes": 51368,
+      "jsEncoded": 253212,
+      "jsBytes": 46810,
       "errors": []
     },
     "390-moerk": {
-      "docHeight": 11394,
+      "docHeight": 11530,
       "scrollWidth": 390,
       "clientWidth": 390,
       "firstInputTop": 348,
       "h1": "Hvor lang tid er der mellem to klokkeslæt?",
-      "jsEncoded": 251757,
-      "jsBytes": 392734,
+      "jsEncoded": 253212,
+      "jsBytes": 393292,
       "errors": []
     }
   }

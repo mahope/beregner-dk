@@ -201,7 +201,7 @@ export default function SUBeregner() {
           >
             <div className="font-medium leading-snug text-ink">Videregående uddannelse</div>
             <div className="mt-0.5 text-sm leading-snug text-ink-3">
-              Universitet, professionsbachelor og erhvervsakademi
+              Universitet, professions&shy;bachelor og erhvervs&shy;akademi
             </div>
           </button>
           <button
@@ -217,9 +217,9 @@ export default function SUBeregner() {
                 : "border-line hover:border-line-strong"
             }`}
           >
-            <div className="font-medium leading-snug text-ink">Ungdomsuddannelse</div>
+            <div className="font-medium leading-snug text-ink">Ungdoms&shy;uddannelse</div>
             <div className="mt-0.5 text-sm leading-snug text-ink-3">
-              Gymnasium, HF, EUX og erhvervsuddannelse
+              Gymnasium, HF, EUX og erhvervs&shy;uddannelse
             </div>
           </button>
         </div>
@@ -292,7 +292,7 @@ export default function SUBeregner() {
                 : "border-line hover:border-line-strong"
             }`}
           >
-            <div className="font-medium leading-snug text-ink">Hjemmeboende</div>
+            <div className="font-medium leading-snug text-ink">Hjemme&shy;boende</div>
             <div className="mt-0.5 text-sm leading-snug text-ink-3">Bor hos forældre</div>
           </button>
         </div>

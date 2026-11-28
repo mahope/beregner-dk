@@ -101,8 +101,8 @@ export function AffiliateBox({ title, subtitle, icon: Icon, links, placement, cr
                 : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
             }`}
           >
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex-1 min-w-0">
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <div className="min-w-0 sm:flex-1">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-gray-900 dark:text-gray-100">{link.name}</span>
                   {link.highlight && (
