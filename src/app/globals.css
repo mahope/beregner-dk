@@ -452,7 +452,7 @@ footer {
 .mb-range::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 3px;
-  background: linear-gradient(to right, var(--color-accent) var(--mb-range-fill, 50%), var(--color-surface-2) var(--mb-range-fill, 50%));
+  background: linear-gradient(to right, var(--color-accent) calc(var(--mb-range-pct, 0) * 1%), var(--color-surface-2) calc(var(--mb-range-pct, 0) * 1%));
 }
 .mb-range::-moz-range-track {
   height: 6px;

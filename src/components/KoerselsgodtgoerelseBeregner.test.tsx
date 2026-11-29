@@ -5,6 +5,10 @@ import KoerselsgodtgoerelseBeregner from "./KoerselsgodtgoerelseBeregner";
 import { LocaleProvider } from "./LocaleProvider";
 import { getDomainConfig } from "@/lib/domain-config";
 
+// The amounts below are 2026 rates; the page opens on AKTIVT_AAR, which
+// follows SATS_DATO (2027 from 1/12-2026), so the year is pinned here.
+vi.mock("@/lib/aktivt-aar", () => ({ AKTIVT_AAR: 2026 }));
+
 vi.mock("@/lib/analytics", () => ({
   trackCalculation: vi.fn(),
   initScrollDepthTracking: vi.fn(() => () => {}),

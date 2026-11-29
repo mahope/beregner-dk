@@ -24,6 +24,7 @@ import {
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { OG_IMAGE } from "@/lib/page-helpers";
+import { dageTilAarsTabel } from "@/lib/kalender";
 
 export const units: Record<DageTilLocale, { day: string; days: string; week: string; weeks: string }> = {
   da: { day: "dag", days: "dage", week: "uge", weeks: "uger" },
@@ -163,9 +164,12 @@ export async function buildDageTilMetadata(
   }
   languages["x-default"] = languages.da;
 
-  const question = dageTilArm(event, dageLocale).copy.question;
+  const { question, metaTitle } = dageTilArm(event, dageLocale).copy;
+  const targetYear = getDageTilAnswer(event, dageLocale, today).targetDate.getUTCFullYear();
   const titleText = dageLocale === "da"
-    ? metadataCopy.da.title(question)
+    ? metaTitle
+      ? metaTitle.replace("{aar}", String(targetYear))
+      : metadataCopy.da.title(question)
     : `${question} ${count(days, u.day, u.days)}`;
 
   return {
@@ -236,6 +240,8 @@ export async function DageTilRoute({
     today
   );
   const others = getDageTilEvents(dageLocale).filter((e) => e.id !== event.id);
+  // Årstabellen (påske, skoleferier) er kun dansk; den svenske side er frosset.
+  const aarsTabel = dageLocale === "da" ? dageTilAarsTabel(event.id) : null;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -286,6 +292,38 @@ export async function DageTilRoute({
         </p>
         <p className="text-sm text-blue-700 dark:text-blue-300 mt-3">{c.updated}</p>
       </div>
+
+      {aarsTabel && (
+        <div className="mb-8 not-prose">
+          <h2 className="text-2xl font-semibold mb-3">{aarsTabel.overskrift}</h2>
+          <div className="mb-scroll-x">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-line-strong">
+                  {aarsTabel.kolonner.map((k, i) => (
+                    <th key={k} scope="col" className={`py-2 font-semibold ${i === 2 ? "text-right pl-3" : "text-left pr-3"}`}>
+                      {k}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {aarsTabel.raekker.map((r) => (
+                  <tr key={r.aar} className="border-b border-line">
+                    <th scope="row" className="py-2 pr-3 text-left font-semibold tabular-nums">{r.aar}</th>
+                    <td className="py-2 pr-3 tabular-nums">{r.a}</td>
+                    <td className="py-2 pl-3 text-right tabular-nums">{r.b}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-sm text-ink-3">
+            Se hele året med helligdage og ugenumre i{" "}
+            <Link href="/kalender" className="text-accent underline underline-offset-2">kalenderen</Link>.
+          </p>
+        </div>
+      )}
 
       <div className="prose dark:prose-invert max-w-none mb-8">
         <h2>{c.methodHeading}</h2>

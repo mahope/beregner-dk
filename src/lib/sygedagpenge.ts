@@ -1,4 +1,5 @@
-import { SATSER_2026 } from "./satser-2026";
+import { SATSER_2026_DATA } from "./satser/2026";
+import { satserFor } from "./satser";
 
 /**
  * Sygedagpenge 2026 for lønmodtagere og selvstændige.
@@ -12,8 +13,8 @@ export const SYGEDAGPENGE_2026 = {
     "https://www.borger.dk/arbejde-dagpenge-ferie/Dagpenge-kontanthjaelp-og-sygedagpenge/sygedagpenge/Sygedagpenge-hvis-du-er-loenmodtager",
   sourceSatser: "https://bm.dk/satser/satser-for-2026",
   verifiedAt: "2026-11-28",
-  maxUgeSats: 5085, // højeste sygedagpengebeløb pr. uge (2026)
-  maxTimeSats: 137.43, // højeste beløb pr. time (2026)
+  maxUgeSats: SATSER_2026_DATA.sygedagpenge.maxUgeSats, // højeste beløb pr. uge (2026)
+  maxTimeSats: SATSER_2026_DATA.sygedagpenge.maxTimeSats, // højeste beløb pr. time (2026)
   arbejdsgiverperiodeDage: 30, // kalenderdage arbejdsgiveren betaler
   // Selvstændige uden frivillig forsikring: sygedagpenge fra kommunen først
   // efter 2 ugers sygdom (borger.dk, sourceSelvstaendig).
@@ -85,12 +86,14 @@ export interface SygedagpengeUge {
 export function beregnSygedagpengeUge(
   maanedsloen: number,
   timerPrUge: number,
-  ansaettelse: Ansaettelse = "loenmodtager"
+  ansaettelse: Ansaettelse = "loenmodtager",
+  aar = 2026
 ): SygedagpengeUge | null {
   if (!(maanedsloen > 0) || !(timerPrUge > 0) || !Number.isFinite(maanedsloen)) return null;
-  const s = SYGEDAGPENGE_2026;
+  const satser = satserFor(aar);
+  const s = { ...SYGEDAGPENGE_2026, ...satser.sygedagpenge };
   const timeloen = maanedsloen / (timerPrUge * UGER_PR_MAANED);
-  const timeloenEfterAm = timeloen * (1 - SATSER_2026.amBidrag);
+  const timeloenEfterAm = timeloen * (1 - satser.skat.amBidrag);
   if (ansaettelse === "selvstaendig") {
     const beregnetUgeSats = maanedsloen / UGER_PR_MAANED;
     const loft = s.maxUgeSats;

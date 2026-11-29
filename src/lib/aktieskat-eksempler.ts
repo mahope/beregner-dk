@@ -4,13 +4,13 @@
  * `page.tsx`.
  *
  * Svarene var skrevet i hånden, og de håndskrevne tal var ikke bare den normale
- * drift. `AktieskatBeregner` læste allerede `SATSER_2026`, så **søgeresultatet
+ * drift. `AktieskatBeregner` læste allerede `SKAT_VIST`, så **søgeresultatet
  * og beregneren var to uafhængige tal**: ændrede grænsen i `satser-2026.ts`, ville
  * værktøjet vise den nye sats, mens titel, beskrivelse, `FAQPage`-JSON-LD og
  * brødtekst stod med den gamle — og sidens egen port (`regnestykker.test.ts`)
  * kan ikke se det, fordi en streng med et tal er gyldig JSX.
  *
- * Alt læses nu fra {@link SATSER_2026}, som er det samme modul beregneren
+ * Alt læses nu fra {@link SKAT_VIST}, som er det samme modul beregneren
  * bruger, gennem `formatBelob` — så der er én skrivemåde for beløb og én for
  * procenter.
  *
@@ -29,7 +29,11 @@
  */
 
 import { formatBelob, getCurrencySuffix } from "./format";
-import { SATSER_2026 } from "./satser-2026";
+import { AKTIVT_AAR } from "./aktivt-aar";
+import { foreloebigMarkering, satserFor } from "./satser";
+
+/** Satserne for det viste år (`AKTIVT_AAR`). */
+const SKAT_VIST = satserFor(AKTIVT_AAR).skat;
 
 const DA = "da" as const;
 
@@ -44,36 +48,43 @@ const pct = (sats: number) => `${formatBelob(sats * 100, DA)} %`;
 const pctKompakt = (sats: number) => `${formatBelob(sats * 100, DA)} %`;
 
 /** Progressionsgrænsen for aktieindkomst i frit depot (2026). */
-export const AKTIE_GRAENSE = SATSER_2026.aktieProgressionsgraense;
+export const AKTIE_GRAENSE = SKAT_VIST.aktieProgressionsgraense;
 
 /** Dobbeltgrænsen for ægtepar — se modulens docblock. */
 export const AKTIE_GRAENSE_AEGTEPAR = AKTIE_GRAENSE * 2;
 
 /** Satsen under grænsen, som brødteksten skriver. */
-export const AKTIE_SATS_LAV = pct(SATSER_2026.aktieSatsLav);
+export const AKTIE_SATS_LAV = pct(SKAT_VIST.aktieSatsLav);
 
 /** Satsen over grænsen, som brødteksten skriver. */
-export const AKTIE_SATS_HOEJ = pct(SATSER_2026.aktieSatsHoej);
+export const AKTIE_SATS_HOEJ = pct(SKAT_VIST.aktieSatsHoej);
 
 /** Satsen på en aktiesparekonto. */
-export const ASK_SATS = pct(SATSER_2026.askSats);
+export const ASK_SATS = pct(SKAT_VIST.askSats);
 
 /** Den korte «27/42%»-form af de to frit-depot-satser. */
-export const AKTIE_SATS_KOMPAKT = pctKompakt(SATSER_2026.aktieSatsLav);
+export const AKTIE_SATS_KOMPAKT = pctKompakt(SKAT_VIST.aktieSatsLav);
 
 /** Den korte form af satsen over grænsen. */
-export const AKTIE_SATS_HOEJ_KOMPAKT = pctKompakt(SATSER_2026.aktieSatsHoej);
+export const AKTIE_SATS_HOEJ_KOMPAKT = pctKompakt(SKAT_VIST.aktieSatsHoej);
 
 /** Maksimalt indskud på en aktiesparekonto (2026). */
-export const ASK_LOFT = SATSER_2026.askLoft;
+export const ASK_LOFT = SKAT_VIST.askLoft;
+/** " (foreløbig sats)" while `skat.aktieProgressionsgraense` is provisional in the shown year. */
+const AKTIE_FORELOEBIG = foreloebigMarkering(AKTIVT_AAR, "skat.aktieProgressionsgraense");
+/** " (foreløbig sats)" while `skat.askLoft` is provisional in the shown year. */
+const ASK_FORELOEBIG = foreloebigMarkering(AKTIVT_AAR, "skat.askLoft");
 
 /** Metadata-beskrivelsen, der både `description` og `metaDescription` læser. */
 export function aktieskatBeskrivelse(): string {
-  return (
-    `Beregn aktieskat 2026: ${AKTIE_SATS_LAV} under ${kr(AKTIE_GRAENSE)}, ` +
+  const start =
+    `Beregn aktieskat ${AKTIVT_AAR}: ${AKTIE_SATS_LAV} under ${kr(AKTIE_GRAENSE)}${AKTIE_FORELOEBIG}, ` +
     `${AKTIE_SATS_HOEJ} over. Sammenlign frit depot vs. aktiesparekonto ` +
-    `(ASK, ${ASK_SATS}). Se din skat og besparelse gratis.`
-  );
+    `(ASK, ${ASK_SATS}). Se din skat og besparelse`;
+  // The provisional marker in 2027 pushes the snippet past the 160 characters
+  // a search result shows, so that year drops «gratis».
+  const fuld = `${start} gratis.`;
+  return fuld.length <= 160 ? fuld : `${start}.`;
 }
 
 /** Kort beskrivelse til Open Graph. */
@@ -88,7 +99,7 @@ export function aktieskatOgBeskrivelse(): string {
 /** Schema-beskrivelsen til `CalculatorSchema`. */
 export function aktieskatSchemaBeskrivelse(): string {
   return (
-    `Beregn skat på aktieindkomst i 2026. Sammenlign frit depot ` +
+    `Beregn skat på aktieindkomst i ${AKTIVT_AAR}. Sammenlign frit depot ` +
     `(${AKTIE_SATS_KOMPAKT}/${AKTIE_SATS_HOEJ_KOMPAKT}) med ` +
     `aktiesparekonto (${ASK_SATS}).`
   );
@@ -101,10 +112,10 @@ export function aktieskatSchemaBeskrivelse(): string {
 export function aktieskatFaqItems(): { question: string; answer: string }[] {
   return [
     {
-      question: "Hvor meget skat betaler jeg af aktiegevinst i 2026?",
+      question: `Hvor meget skat betaler jeg af aktiegevinst i ${AKTIVT_AAR}?`,
       answer:
-        `I 2026 beskattes aktieindkomst i frit depot med ${AKTIE_SATS_LAV} af de ` +
-        `første ${kr(AKTIE_GRAENSE)} (${kr(AKTIE_GRAENSE_AEGTEPAR)} for ægtepar) ` +
+        `I ${AKTIVT_AAR} beskattes aktieindkomst i frit depot med ${AKTIE_SATS_LAV} af de ` +
+        `første ${kr(AKTIE_GRAENSE)}${AKTIE_FORELOEBIG} (${kr(AKTIE_GRAENSE_AEGTEPAR)} for ægtepar) ` +
         `og ${AKTIE_SATS_HOEJ} af beløb derover. I en aktiesparekonto (ASK) er ` +
         `satsen kun ${ASK_SATS}.`,
     },
@@ -114,15 +125,15 @@ export function aktieskatFaqItems(): { question: string; answer: string }[] {
         `I frit depot beskattes du ved realisationsbeskatning ` +
         `(${AKTIE_SATS_KOMPAKT}/${AKTIE_SATS_HOEJ_KOMPAKT} når du sælger). I en aktiesparekonto (ASK) beskattes du med ${ASK_SATS} ` +
         `lagerbeskatning (skat af urealiserede gevinster årligt). ASK har max ` +
-        `indskud på ${kr(ASK_LOFT)} i 2026.`,
+        `indskud på ${kr(ASK_LOFT)}${ASK_FORELOEBIG} i ${AKTIVT_AAR}.`,
     },
     {
-      question: "Hvad er progressionsgrænsen for aktieskat i 2026?",
+      question: `Hvad er progressionsgrænsen for aktieskat i ${AKTIVT_AAR}?`,
       answer:
-        `Progressionsgrænsen er ${kr(AKTIE_GRAENSE)} i 2026. Aktieindkomst ` +
+        `Progressionsgrænsen er ${kr(AKTIE_GRAENSE)}${AKTIE_FORELOEBIG} i ${AKTIVT_AAR}. Aktieindkomst ` +
         `under denne grænse beskattes med ${AKTIE_SATS_LAV}, og beløb over ` +
         `grænsen beskattes med ${AKTIE_SATS_HOEJ}. For ægtepar er grænsen ` +
-        `${kr(AKTIE_GRAENSE_AEGTEPAR)} samlet.`,
+        `${kr(AKTIE_GRAENSE_AEGTEPAR)}${AKTIE_FORELOEBIG} samlet.`,
     },
     {
       question: "Kan jeg modregne tab i aktiegevinster?",

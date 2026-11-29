@@ -1,4 +1,5 @@
 import type { Locale } from "./i18n";
+import { OMREGN_PAR, kortSvar, omregnSti } from "./omregn";
 
 export interface SearchContent {
   title: string;
@@ -26,6 +27,15 @@ const contentByLocale: Record<Locale, readonly SearchContent[]> = {
       ],
       matchTerms: ["barn", "børn", "percentil"],
     },
+    // The unit pair pages are generated from one table, so they are not in
+    // calculator-list; the search lists them from the same table.
+    ...OMREGN_PAR.map((par) => ({
+      title: par.navn,
+      description: kortSvar(par),
+      href: omregnSti(par.slug),
+      category: "Enheder",
+      keywords: par.soegeord,
+    })),
   ],
   no: [],
   se: [],
@@ -70,6 +80,12 @@ const danishCalculatorKeywords: Record<string, readonly string[]> = {
   "/opsparing": ["opsparing", "spare", "renters rente"],
   "/timepris": ["timepris", "timeløn", "freelance"],
   "/gaeldsfri": ["gæld", "gældsfri", "afdrag"],
+  "/kalender": ["kalender", "kalender 2027", "kalender 2028", "ugenumre", "ugekalender", "helligdage", "flagdage", "skoleferie", "print kalender"],
+  "/stopur": ["stopur", "stopwatch", "tidtagning", "omgang", "omgangstid"],
+  "/timer": ["timer", "nedtællingsur", "æggeur", "alarm", "countdown"],
+  "/pomodoro": ["pomodoro", "fokus", "studietimer", "pause"],
+  "/nedtaelling": ["nedtælling", "countdown", "dage til", "nytår"],
+  "/enheder": ["omregn", "enheder", "omregner", "tommer", "pund", "fod", "miles"],
 };
 
 export function getCalculatorSearchKeywords(locale: Locale, href: string): readonly string[] {

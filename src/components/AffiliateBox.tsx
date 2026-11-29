@@ -94,7 +94,7 @@ export function AffiliateBox({ title, subtitle, icon: Icon, links, placement, cr
             href={href}
             target="_blank"
             rel="sponsored nofollow noopener noreferrer"
-            onClick={() => trackAffiliateClick(title, href)}
+            onClick={() => trackAffiliateClick(title, href, { partner: link.name, placering: placement })}
             className={`block p-4 transition-colors ${
               link.highlight 
                 ? "bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 hover:from-green-100 hover:to-blue-100 dark:hover:from-green-900/30 dark:hover:to-blue-900/30" 

@@ -2,19 +2,33 @@
 
 import { useLocale } from '@/components/LocaleProvider';
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { AarVaelger, CopyResultButton, ResetButton } from "@/components/ui";
 import { initScrollDepthTracking, trackCalculation } from "@/lib/analytics";
 import { CalculationState, ShareableLink, generateShareableLink, getStateFromUrl } from "@/lib/calculation-state";
 import { formatNumber as formatNum, getCurrencySuffix } from '@/lib/format';
 import { beregnSkattefradrag } from '@/lib/skattefradrag';
-import { RENTEFRADRAG_2026, SATSER_2026, SKATTEFRADRAG_2026 } from '@/lib/satser-2026';
-
-const RENTEFRADRAG_HOEJ_PCT = (RENTEFRADRAG_2026.highRate * 100).toLocaleString('da-DK');
-const RENTEFRADRAG_LAV_PCT = (RENTEFRADRAG_2026.lowRate * 100).toLocaleString('da-DK');
+import { erSatsAar, satserFor } from '@/lib/satser';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-export default function SkattefradragBeregner() {
+export interface SkattefradragBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function SkattefradragBeregner({
+  standardAar = 2026,
+  valgbareAar = [],
+}: SkattefradragBeregnerProps = {}) {
   const { locale } = useLocale();
+  const [aar, setAar] = useState(standardAar);
+  const satser = satserFor(aar);
+  const SATSER = satser.skat;
+  const RENTEFRADRAG = satser.rentefradrag;
+  const SKATTEFRADRAG = satser.skattefradrag;
+  const RENTEFRADRAG_HOEJ_PCT = (RENTEFRADRAG.highRate * 100).toLocaleString('da-DK');
+  const RENTEFRADRAG_LAV_PCT = (RENTEFRADRAG.lowRate * 100).toLocaleString('da-DK');
   // Kørselsfradrag
   const [afstandKm, setAfstandKm] = useState<string>("");
   const [arbejdsdage, setArbejdsdage] = useState<string>("216");
@@ -52,15 +66,16 @@ export default function SkattefradragBeregner() {
       if (i.serviceydelser !== undefined) setServiceydelser(String(i.serviceydelser));
       if (i.donationer !== undefined) setDonationer(String(i.donationer));
       if (i.oevrigeFradrag !== undefined) setOevrigeFradrag(String(i.oevrigeFradrag));
+      if (erSatsAar(Number(i.aar))) setAar(Number(i.aar));
     }
   }, []);
 
   const getShareableLink = useCallback((): ShareableLink => {
     return generateShareableLink({
       type: "skattefradrag", timestamp: Date.now(),
-      inputs: { afstandKm: Number(afstandKm), arbejdsdage: Number(arbejdsdage), aarligRente: Number(aarligRente), fagforening: Number(fagforening), aKasse: Number(aKasse), haandvaerker: Number(haandvaerker), serviceydelser: Number(serviceydelser), donationer: Number(donationer), oevrigeFradrag: Number(oevrigeFradrag) },
+      inputs: { afstandKm: Number(afstandKm), arbejdsdage: Number(arbejdsdage), aarligRente: Number(aarligRente), fagforening: Number(fagforening), aKasse: Number(aKasse), haandvaerker: Number(haandvaerker), serviceydelser: Number(serviceydelser), donationer: Number(donationer), oevrigeFradrag: Number(oevrigeFradrag), aar },
     });
-  }, [afstandKm, arbejdsdage, aarligRente, fagforening, aKasse, haandvaerker, serviceydelser, donationer, oevrigeFradrag]);
+  }, [aar, afstandKm, arbejdsdage, aarligRente, fagforening, aKasse, haandvaerker, serviceydelser, donationer, oevrigeFradrag]);
 
   useEffect(() => initScrollDepthTracking("skattefradrag"), []);
 
@@ -75,25 +90,28 @@ export default function SkattefradragBeregner() {
       serviceydelser: Number(serviceydelser),
       donationer: Number(donationer),
       oevrigeFradrag: Number(oevrigeFradrag),
+      aar,
     });
     if (r && !hasTracked.current) {
       hasTracked.current = true;
       trackCalculation("skattefradrag");
     }
     return r;
-  }, [afstandKm, arbejdsdage, aarligRente, fagforening, aKasse, haandvaerker, serviceydelser, donationer, oevrigeFradrag]);
+  }, [aar, afstandKm, arbejdsdage, aarligRente, fagforening, aKasse, haandvaerker, serviceydelser, donationer, oevrigeFradrag]);
 
   const handleReset = useCallback(() => {
     setAfstandKm(""); setArbejdsdage("216"); setAarligRente("");
     setFagforening(""); setAKasse(""); setHaandvaerker("");
     setServiceydelser(""); setDonationer(""); setOevrigeFradrag("");
+    setAar(standardAar);
     hasTracked.current = false;
-  }, []);
+  }, [standardAar]);
 
   const formatKr = (n: number) => formatNum(n, locale) + " " + getCurrencySuffix(locale);
 
   return (
     <div className="space-y-6">
+      <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} />
       {/* Kørselsfradrag */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 space-y-4">
         <div className="flex justify-between items-center">
@@ -122,10 +140,10 @@ export default function SkattefradragBeregner() {
           </div>
         </div>
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          Bundgrænse: {SATSER_2026.koerselBundgraense} km dagligt (12 km én vej), herefter{" "}
-          {SATSER_2026.koerselSatsLav.toLocaleString("da-DK")} kr./km op til{" "}
-          {SATSER_2026.koerselHoejGraense} km og{" "}
-          {SATSER_2026.koerselSatsHoej.toLocaleString("da-DK")} kr./km over. Fradrag gælder
+          Bundgrænse: {SATSER.koerselBundgraense} km dagligt (12 km én vej), herefter{" "}
+          {SATSER.koerselSatsLav.toLocaleString("da-DK")} kr./km op til{" "}
+          {SATSER.koerselHoejGraense} km og{" "}
+          {SATSER.koerselSatsHoej.toLocaleString("da-DK")} kr./km over. Fradrag gælder
           uanset transportmiddel. Samme satser som på{" "}
           <a href="/befordringsfradrag" className="underline hover:text-gray-700 dark:hover:text-gray-200">
             befordringsfradraget
@@ -150,7 +168,7 @@ export default function SkattefradragBeregner() {
         </div>
         <p className="text-xs text-gray-500 dark:text-gray-400">
           Rentefradrag har en skatteværdi på {RENTEFRADRAG_HOEJ_PCT} % af de første{" "}
-          {RENTEFRADRAG_2026.highRateLimitSingle.toLocaleString("da-DK")} kr. renteudgifter
+          {RENTEFRADRAG.highRateLimitSingle.toLocaleString("da-DK")} kr. renteudgifter
           (beregnet som enlig) og {RENTEFRADRAG_LAV_PCT} % af beløbet over.
         </p>
       </div>
@@ -161,7 +179,7 @@ export default function SkattefradragBeregner() {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label htmlFor="fagforening" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Fagforening (max {formatKr(SKATTEFRADRAG_2026.fagforeningMax)})
+              Fagforening (max {formatKr(SKATTEFRADRAG.fagforeningMax)})
             </label>
             <div className="relative">
               <input id="fagforening" type="number" value={fagforening} onChange={(e) => setFagforening(e.target.value)}
@@ -190,7 +208,7 @@ export default function SkattefradragBeregner() {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label htmlFor="haandvaerker" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Energibesparende arbejder (max {formatKr(SKATTEFRADRAG_2026.haandvaerkerMax)})
+              Energibesparende arbejder (max {formatKr(SKATTEFRADRAG.haandvaerkerMax)})
             </label>
             <div className="relative">
               <input id="haandvaerker" type="number" value={haandvaerker} onChange={(e) => setHaandvaerker(e.target.value)}
@@ -201,7 +219,7 @@ export default function SkattefradragBeregner() {
           </div>
           <div>
             <label htmlFor="serviceydelser" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Rengøring, have m.fl. (max {formatKr(SKATTEFRADRAG_2026.servicefradragMax)})
+              Rengøring, have m.fl. (max {formatKr(SKATTEFRADRAG.servicefradragMax)})
             </label>
             <div className="relative">
               <input id="serviceydelser" type="number" value={serviceydelser} onChange={(e) => setServiceydelser(e.target.value)}
@@ -213,7 +231,7 @@ export default function SkattefradragBeregner() {
         </div>
         <p className="text-xs text-gray-500 dark:text-gray-400">
           Kun arbejdsløn kan fradrages (ikke materialer), og betalingen skal ske digitalt.
-          Beløb pr. person pr. år. Loftet for 2026 er endnu ikke verificeret mod en
+          Beløb pr. person pr. år. Loftet for {aar} er endnu ikke verificeret mod en
           myndighedskilde, så de to felter er vejledende — tjek beløbet hos skat.dk.
         </p>
       </div>
@@ -302,14 +320,14 @@ export default function SkattefradragBeregner() {
               <p className="text-sm text-blue-700 dark:text-blue-400">
                 Dine renteudgifter på {formatKr(resultat.renteFradrag)} giver en skattebesparelse
                 på {formatKr(resultat.renteBesparelse)} ({RENTEFRADRAG_HOEJ_PCT} % op til{" "}
-                {RENTEFRADRAG_2026.highRateLimitSingle.toLocaleString("da-DK")} kr., derefter{" "}
+                {RENTEFRADRAG.highRateLimitSingle.toLocaleString("da-DK")} kr., derefter{" "}
                 {RENTEFRADRAG_LAV_PCT} %).
               </p>
             </div>
           )}
 
           <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            Beregningen er vejledende og baseret på 2026-satser. Faktisk besparelse afhænger af din kommune, indkomst og skatteforhold. Se skat.dk for præcise oplysninger.
+            Beregningen er vejledende og baseret på {aar}-satserne. Faktisk besparelse afhænger af din kommune, indkomst og skatteforhold. Se skat.dk for præcise oplysninger.
           </p>
         </div>
       )}

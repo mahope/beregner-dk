@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getCurrentDomainConfig } from "@/lib/get-locale";
+import { getRequestDomainConfig } from "@/lib/request-domain";
 import type { DomainConfig } from "@/lib/domain-config";
 import { BLOG_ARTIKLER } from "@/lib/blog-artikler";
 import { isCalculatorAvailable } from "@/lib/calculator-list";
@@ -19,6 +19,8 @@ import { getArbejdsdagePath } from "@/lib/arbejdsdage";
 import { getHelligdagPath } from "@/lib/helligdage";
 import { getUgerIAaretPath } from "@/lib/uger-i-aret";
 import { VALUTA_PAR } from "@/lib/valuta";
+import { KALENDER_AAR } from "@/lib/kalender";
+import { OMREGN_PAR, omregnSti } from "@/lib/omregn";
 
 // The sitemap route is rendered per request (it resolves the host from
 // headers), so a wall-clock default would stamp every URL with the moment
@@ -32,8 +34,10 @@ export function buildSitemap(
   now = new Date()
 ): MetadataRoute.Sitemap {
   const { locale, baseUrl } = domainConfig;
-  const availableSlugs = getAvailableSlugs(locale).filter((slug) =>
-    isCalculatorAvailable(`/${slug}`, locale)
+  // `/kalender` har årssiden som canonical, så kun `/kalender/<år>` står i
+  // sitemap (se `kalenderEntries`).
+  const availableSlugs = getAvailableSlugs(locale).filter(
+    (slug) => slug !== "kalender" && isCalculatorAvailable(`/${slug}`, locale)
   );
   const highPriority = new Set([
     "bmi", "moms", "procent", "valuta", "boliglaan", "laaneberegner",
@@ -266,6 +270,27 @@ export function buildSitemap(
       }))
     : [];
 
+  // «Kalender 2027» og de andre år. `/kalender` selv er udeladt: den viser et
+  // af årene og har årssiden som kanonisk URL. Årssiderne ændrer sig ikke med
+  // dagens dato, så de står uden `lastmod`.
+  const kalenderEntries: MetadataRoute.Sitemap = locale === "da"
+    ? KALENDER_AAR.map((aar) => ({
+        url: `${baseUrl}/kalender/${aar}`,
+        changeFrequency: "monthly" as const,
+        priority: 0.8,
+      }))
+    : [];
+
+  // The unit pair pages (/omregn/tommer-til-cm …) are Danish only. They are
+  // not in `page-data`, because one table generates all of them.
+  const omregnEntries: MetadataRoute.Sitemap = locale === "da"
+    ? OMREGN_PAR.map((par) => ({
+        url: `${baseUrl}${omregnSti(par.slug)}`,
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+      }))
+    : [];
+
   return [
     {
       url: baseUrl,
@@ -286,13 +311,15 @@ export function buildSitemap(
     ...arbejdsdageEntries,
     ...ugerIAaretEntries,
     ...helligdagEntries,
+    ...kalenderEntries,
     ...klokkenEntries,
+    ...omregnEntries,
     ...infoEntries,
   ];
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  return buildSitemap(await getCurrentDomainConfig());
+  return buildSitemap(await getRequestDomainConfig());
 }
 
 function getBlogSlugs(locale: Locale): string[] {

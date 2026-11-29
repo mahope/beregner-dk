@@ -1,5 +1,6 @@
 import { describe, test, expect } from "vitest";
 import { getPageData, getAvailableSlugs } from "./page-data";
+import { AKTIVT_AAR } from "./aktivt-aar";
 import { getCalculatorHrefs, isCalculatorAvailable } from "./calculator-list";
 import { beregnPromille, PROMILLEGRANSE, PROMILLEGRANSE_UDLAND } from "./promille";
 import { genstandeTilGraense } from "./promille-genstande";
@@ -1080,6 +1081,9 @@ describe("getAvailableSlugs", () => {
 
 describe("2026-skattetall i lønsidernes FAQ", () => {
   const supersede = ["24,94", "25,07", "0,68%", "15% topskat"];
+  // svmn.dk's average municipal tax per year, written by hand so a page that
+  // prints the other year's figure fails (claude-satser.md, `kommuneskatSnit`).
+  const kommuneskatSnit = ({ 2026: "25,049", 2027: "25,067" } as Record<number, string>)[AKTIVT_AAR];
 
   test.each(["loen-efter-skat", "brutto-netto"])(
     "%s nævner kun den verificerede kommuneskat",
@@ -1089,7 +1093,7 @@ describe("2026-skattetall i lønsidernes FAQ", () => {
         " "
       );
 
-      expect(text).toContain("25,049");
+      expect(text).toContain(kommuneskatSnit);
       for (const stale of supersede) {
         expect(text, `${slug} nævner ${stale}`).not.toContain(stale);
       }
@@ -1354,7 +1358,7 @@ describe("/promille — svar på udlandsklyngen", () => {
   const da = getPageData("promille", "da")!;
 
   test("de tre nye spørgsmål er i den danske FAQ, som også går i JSON-LD", () => {
-    // FAQ'en er mocket væk i src/app/promille/page.test.tsx (C85's fælde),
+    // FAQ'en er mocket væk i src/app/[domain]/promille/page.test.tsx (C85's fælde),
     // så den skal testes her, hvor den ligger som data.
     for (const spoergsmaal of [
       "Hvad er promillegrænsen i Tyskland?",
@@ -1520,7 +1524,7 @@ describe("svensk CTR på tid- og dato-siderne", () => {
 });
 
 describe("/brok — svar på regneregel-klyngen", () => {
-  // FAQ'en er mocket væk i src/app/brok/page.test.tsx (C85's fælde), så de tre
+  // FAQ'en er mocket væk i src/app/[domain]/brok/page.test.tsx (C85's fælde), så de tre
   // nye spørgsmål testes her, hvor de ligger som data — og dermed også som
   // JSON-LD, som er der Google's snippet læser.
   const da = getPageData("brok", "da")!;

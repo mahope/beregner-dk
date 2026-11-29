@@ -13,7 +13,7 @@
  * The tax itself comes from the shared engine in skattefordeling.ts.
  */
 
-import { SATSER_2026 } from "../satser-2026";
+import { satserFor } from "../satser";
 import { beregnSkat } from "../skattefordeling";
 
 export interface NettoInput {
@@ -25,6 +25,8 @@ export interface NettoInput {
   kommuneskat?: number;
   /** Include the average church tax for members of the folkekirke. */
   kirkeskat?: boolean;
+  /** Rate year, default 2026. */
+  aar?: number;
 }
 
 export interface NettoResult {
@@ -39,12 +41,16 @@ export function estimerNettoMaaned(input: NettoInput): NettoResult {
   const loen = Math.max(0, input.loen || 0);
   const ydelse = Math.max(0, input.ydelse || 0);
   const brutto = loen + ydelse;
-  const skat = beregnSkat({
-    bruttoloen: loen * 12,
-    ydelser: ydelse * 12,
-    kommuneskat: input.kommuneskat ?? SATSER_2026.kommuneskatSnit,
-    kirkeskat: input.kirkeskat ? SATSER_2026.kirkeskatSnitMedlemmer : 0,
-  });
+  const satser = satserFor(input.aar ?? 2026).skat;
+  const skat = beregnSkat(
+    {
+      bruttoloen: loen * 12,
+      ydelser: ydelse * 12,
+      kommuneskat: input.kommuneskat ?? satser.kommuneskatSnit,
+      kirkeskat: input.kirkeskat ? satser.kirkeskatSnitMedlemmer : 0,
+    },
+    satser
+  );
   if (!skat) return { brutto, amBidrag: 0, skat: 0, netto: brutto };
 
   const amMaaned = skat.amBidrag / 12;

@@ -4,6 +4,7 @@ import { getTranslations } from "@/lib/i18n";
 import { getRelatedCalculators, getCalculatorsByLocale } from "@/lib/calculator-list";
 import type { Calculator } from "@/lib/calculator-list";
 import { CalcIcon } from "@/components/ui/icons";
+import { omregnSti, parSomLinkerTil } from "@/lib/omregn";
 
 interface RelatedCalculatorsProps {
   current?: string;
@@ -27,7 +28,11 @@ export async function RelatedCalculators({
     items = getCalculatorsByLocale(locale).slice(0, 5);
   }
 
-  if (items.length === 0) return null;
+  // The unit pair pages (/omregn) are Danish only and are not in the
+  // calculator list; link back to the ones that link to this page.
+  const omregnere = current && locale === "da" ? parSomLinkerTil(current) : [];
+
+  if (items.length === 0 && omregnere.length === 0) return null;
 
   return (
     <section className="mt-12 pt-8 border-t dark:border-gray-700">
@@ -47,6 +52,22 @@ export async function RelatedCalculators({
           </Link>
         ))}
       </div>
+      {omregnere.length > 0 && (
+        <nav aria-labelledby="omregn-direkte" className="mt-6">
+          <h3 id="omregn-direkte" className="mb-2 text-base font-semibold text-ink">
+            Omregn direkte
+          </h3>
+          <ul className="flex flex-wrap gap-x-4 gap-y-2">
+            {omregnere.map((p) => (
+              <li key={p.slug}>
+                <Link href={omregnSti(p.slug)} className="text-accent underline underline-offset-2 hover:text-accent-hover">
+                  {p.navn}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </section>
   );
 }

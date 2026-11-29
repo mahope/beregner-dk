@@ -317,10 +317,14 @@ const daCalculators: HomeCalculator[] = [
   { title: "Løbetidsberegner", description: "Beregn tempo i min/km og holdtider pr. kilometer", href: "/pace", popular: false, category: "Hverdag" },
   { title: "Del regningen", description: "Fordel regningen ligeligt mellem flere personer", href: "/del-regning", popular: false, category: "Hverdag" },
   { title: "Nedtælling", description: "Tæl dage til en fødselsdag, ferie eller jul", href: "/nedtaelling", popular: false, category: "Hverdag" },
+  { title: "Stopur", description: "Stopur online med omgangstider og hundrededele", href: "/stopur", popular: false, category: "Hverdag" },
+  { title: "Timer", description: "Nedtælling på minutter med alarm og notifikation", href: "/timer", popular: false, category: "Hverdag" },
+  { title: "Pomodoro-timer", description: "Fokus og pauser efter pomodoro-teknikken", href: "/pomodoro", popular: false, category: "Hverdag" },
   { title: "Flyttebudget Beregner", description: "Beregn dit samlede flyttebudget", href: "/flyttebudget", popular: false, category: "Hverdag" },
 
   // Praktisk
   { title: "Ugenummer", description: "Se ISO-ugenummer for enhver dato", href: "/ugenummer", popular: false, category: "Praktisk" },
+  { title: "Kalender med ugenumre", description: "Kalender med ugenumre, helligdage og flagdage. Print året", href: "/kalender", popular: false, category: "Praktisk" },
   { title: "Hundeår", description: "Omregn hundeår til menneskeår efter størrelse", href: "/hundealder", popular: false, category: "Praktisk" },
 
   // Matematik
