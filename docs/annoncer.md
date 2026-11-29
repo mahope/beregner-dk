@@ -45,10 +45,17 @@ v2.3). Vi har ikke længere vores eget annoncesamtykke. Baggrunden står i
 ## Ydelse
 
 Tagget indsættes aldrig i `<head>` ved render. `AdSlot` lægger annoncen i
-køen, og `scheduleAdSenseScript` indsætter scriptet én gang. Det sker, når
-browseren er ledig (`requestIdleCallback`, timeout 4 sekunder), eller ved
-første scroll, pointerdown, keydown eller touchstart, hvis det kommer før.
-Browsere uden `requestIdleCallback` venter 4 sekunder.
+køen, og `scheduleAdSenseScript` indsætter scriptet én gang. Det sker efter
+sidens `load`-hændelse, når browseren er ledig (`requestIdleCallback`,
+timeout 4 sekunder), eller ved første scroll, pointerdown, keydown eller
+touchstart, hvis det kommer før. Browsere uden `requestIdleCallback` venter
+4 sekunder efter `load`.
+
+Lighthouse mobil 28/11-2026 (median af 3, Docker-image, dummy-slot, ingen
+udfyldt annonce): master uden flag gav 100/100/100/100 på `/`, `/bmi`,
+`/dato` og `/barselsdagpenge`. Med flaget gav denne gren 100/98/97/97. Prisen
+er AdSense-scriptets egen kørsel (TBT cirka +130 ms) og Speed Index. CLS er 0
+på alle sider.
 
 ## Aktivering og slukning
 

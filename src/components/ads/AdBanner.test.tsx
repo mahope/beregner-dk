@@ -159,6 +159,20 @@ test.each(["scroll", "pointerdown", "keydown", "touchstart"] as const)(
   },
 );
 
+test("før load-hændelsen venter scriptet på load og derefter på ledig tid", async () => {
+  const readyState = vi.spyOn(document, "readyState", "get").mockReturnValue("interactive");
+  await renderPage(BMIPage, "da", "/bmi");
+  expect(idleCallbacks).toHaveLength(0);
+
+  readyState.mockReturnValue("complete");
+  fireEvent(window, new Event("load"));
+  expect(idleCallbacks).toHaveLength(1);
+  expect(getScripts()).toHaveLength(0);
+
+  runIdleCallbacks();
+  expect(getScripts()).toHaveLength(1);
+});
+
 test("uden requestIdleCallback indlæses scriptet efter en timeout", async () => {
   vi.stubGlobal("requestIdleCallback", undefined);
   vi.useFakeTimers();

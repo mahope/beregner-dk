@@ -55,7 +55,7 @@ function insertScript() {
   document.head.append(script);
 }
 
-/** Inserts the AdSense tag once: on idle (with a timeout) or first interaction. */
+/** Inserts the AdSense tag once: after load on idle (with a timeout), or at the first interaction. */
 export function scheduleAdSenseScript() {
   if (scriptInserted || cancelScheduled) return;
   const onInteraction = () => insertScript();
@@ -63,19 +63,27 @@ export function scheduleAdSenseScript() {
   let idleHandle: number | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
+  const requestIdle = () => {
+    if (typeof window.requestIdleCallback === "function") {
+      idleHandle = window.requestIdleCallback(insertScript, { timeout: IDLE_TIMEOUT_MS });
+    } else {
+      timer = setTimeout(insertScript, IDLE_TIMEOUT_MS);
+    }
+  };
+
   cancelScheduled = () => {
     cancelScheduled = undefined;
     for (const type of INTERACTION_EVENTS) window.removeEventListener(type, onInteraction, listenerOptions);
+    window.removeEventListener("load", requestIdle);
     if (idleHandle !== undefined) window.cancelIdleCallback?.(idleHandle);
     if (timer !== undefined) clearTimeout(timer);
   };
 
   for (const type of INTERACTION_EVENTS) window.addEventListener(type, onInteraction, listenerOptions);
-  if (typeof window.requestIdleCallback === "function") {
-    idleHandle = window.requestIdleCallback(insertScript, { timeout: IDLE_TIMEOUT_MS });
-  } else {
-    timer = setTimeout(insertScript, IDLE_TIMEOUT_MS);
-  }
+  // Idle time before the load event still competes with the page's own
+  // resources. Wait for load, then for the first idle period.
+  if (document.readyState === "complete") requestIdle();
+  else window.addEventListener("load", requestIdle, { once: true });
 }
 
 /** Test hook: forget the module state between tests. */
