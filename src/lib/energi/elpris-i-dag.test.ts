@@ -22,7 +22,7 @@ import {
   tilTimer,
   vindueTekst,
 } from "./elpris-i-dag";
-import { datoTekst, ELPRIS_SATSER, elafgiftFor, energinetFor, nettarifCTimer, oereTekst, procentTekst, satsFor } from "./elpris-satser";
+import { datoTekst, ELPRIS_SATSER, elafgiftFor, energinetFor, nettarifCFor, nettarifCTimer, oereTekst, procentTekst, satsFor } from "./elpris-satser";
 
 const grundlag: AfgiftsGrundlag = {
   dato: "2026-11-29",
@@ -197,13 +197,27 @@ describe("rate file", () => {
   });
 
   it("builds a time-of-use C tariff with peak 17-21 and low 00-06", () => {
-    const t = nettarifCTimer("DK2");
+    const t = nettarifCTimer("DK2", "2026-11-29");
     expect(t).toHaveLength(24);
-    expect(t[0]).toBe(ELPRIS_SATSER.nettarifC.DK2.lav);
-    expect(t[6]).toBe(ELPRIS_SATSER.nettarifC.DK2.hoej);
-    expect(t[17]).toBe(ELPRIS_SATSER.nettarifC.DK2.spids);
-    expect(t[20]).toBe(ELPRIS_SATSER.nettarifC.DK2.spids);
-    expect(t[21]).toBe(ELPRIS_SATSER.nettarifC.DK2.hoej);
+    expect(t[0]).toBe(0.106175);
+    expect(t[6]).toBe(0.318524);
+    expect(t[17]).toBe(0.955573);
+    expect(t[20]).toBe(0.955573);
+    expect(t[21]).toBe(0.318524);
+  });
+
+  it("picks the summer or winter C tariff by date", () => {
+    expect(nettarifCFor("DK2", "2026-06-15")).toMatchObject({ saeson: "sommer", spids: 0.414082 });
+    expect(nettarifCFor("DK2", "2026-12-01")).toMatchObject({ saeson: "vinter", spids: 0.955573 });
+    expect(nettarifCFor("DK1", "2027-10-15")).toMatchObject({ saeson: "sommer", spids: 0.383474 });
+  });
+
+  it("falls back to the latest period of the same season after the last published one", () => {
+    // Radius has nothing published after 2027-10-01: winter dates must not get the summer tariff.
+    expect(nettarifCFor("DK2", "2027-12-01")).toMatchObject({ saeson: "vinter", fra: "2027-01-01" });
+    expect(nettarifCFor("DK2", "2028-06-01")).toMatchObject({ saeson: "sommer", fra: "2027-04-01" });
+    // Before the first published DK2 period: the earliest winter one.
+    expect(nettarifCFor("DK2", "2026-02-01")).toMatchObject({ saeson: "vinter", fra: "2026-10-01" });
   });
 });
 
@@ -393,5 +407,11 @@ describe("text", () => {
     expect(
       vindueTekst({ ...base, start: { dato: "2026-11-29", time: 14, minut: 0 }, slut: { dato: "2026-11-29", time: 15, minut: 0 }, starterNu: true }, "2026-11-29"),
     ).toBe("fra nu til kl. 15:00");
+    expect(
+      vindueTekst({ ...base, start: { dato: "2026-11-29", time: 22, minut: 0 }, slut: { dato: "2026-11-30", time: 0, minut: 0 }, starterNu: true }, "2026-11-29"),
+    ).toBe("fra nu til kl. 00:00");
+    expect(
+      vindueTekst({ ...base, start: { dato: "2026-11-29", time: 23, minut: 0 }, slut: { dato: "2026-11-30", time: 1, minut: 0 }, starterNu: true }, "2026-11-29"),
+    ).toBe("fra nu til i morgen kl. 01:00");
   });
 });

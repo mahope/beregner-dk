@@ -67,11 +67,19 @@ describe("afgiftsGrundlag", () => {
     expect(g.moms).toBe(ELPRIS_SATSER.moms);
   });
 
+  it("uses the summer fallback tariff in summer when the pricelist fails", () => {
+    const g = afgiftsGrundlag(null, "DK2", "2027-06-15");
+    expect(g.tarifKilde).toBe("standard");
+    expect(g.nettarif[17]).toBe(0.452139);
+    expect(g.nettarif[7]).toBe(0.1739);
+  });
+
   it("falls back to the rate file when the pricelist is missing or has no row", () => {
     const g = afgiftsGrundlag(null, "DK1", "2027-01-05");
     expect(g.tarifKilde).toBe("standard");
     expect(g.netselskab).toBe("N1");
-    expect(g.nettarif).toEqual(nettarifCTimer("DK1"));
+    expect(g.nettarif).toEqual(nettarifCTimer("DK1", "2027-01-05"));
+    expect(g.nettarif[18]).toBe(0.884941);
     expect(g.transmission).toBe(0.056);
     expect(g.system).toBe(0.049);
   });

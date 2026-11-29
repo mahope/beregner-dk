@@ -14,6 +14,10 @@
 
 export type SatsPeriode<T> = { fra: string; til: string } & T;
 
+/** Season of a C-tariff period. */
+export type Saeson = "sommer" | "vinter";
+export type NettarifCPeriode = SatsPeriode<{ saeson: Saeson; lav: number; hoej: number; spids: number }>;
+
 export const ELPRIS_SATSER = {
   verifiedAt: "2026-11-29",
   moms: 0.25,
@@ -31,15 +35,34 @@ export const ELPRIS_SATSER = {
   ] as SatsPeriode<{ transmission: number; system: number }>[],
   /**
    * Typical C customer (household on a time-of-use tariff): N1 in DK1 and
-   * Radius in DK2, winter tariff from 1/10-2026 (DatahubPricelist, codes CD
-   * and DT_C_01). Hours: lav 00-06, høj 06-17 and 21-24, spids 17-21.
+   * Radius in DK2 (DatahubPricelist, codes CD and DT_C_01). Both companies
+   * charge a summer tariff from April and a winter tariff the rest of the
+   * year. Hours: lav 00-06, høj 06-17 and 21-24, spids 17-21.
    */
   nettarifC: {
-    DK1: { netselskab: "N1", gyldigFra: "2026-10-01", lav: 0.087854, hoej: 0.263563, spids: 0.79069 },
-    DK2: { netselskab: "Radius", gyldigFra: "2026-10-01", lav: 0.106175, hoej: 0.318524, spids: 0.955573 },
-  },
-  /** Hours of the C tariff levels (Danish time): lav [0, lavTil), spids [spidsFra, spidsTil), høj the rest. */
-  tarifTimer: { lavTil: 6, spidsFra: 17, spidsTil: 21 },
+    DK1: {
+      netselskab: "N1",
+      perioder: [
+        { fra: "2026-01-01", til: "2026-04-01", saeson: "vinter", lav: 0.087854, hoej: 0.263563, spids: 0.79069 },
+        { fra: "2026-04-01", til: "2026-10-01", saeson: "sommer", lav: 0.087854, hoej: 0.131782, spids: 0.342632 },
+        { fra: "2026-10-01", til: "2027-01-01", saeson: "vinter", lav: 0.087854, hoej: 0.263563, spids: 0.79069 },
+        { fra: "2027-01-01", til: "2027-04-01", saeson: "vinter", lav: 0.098327, hoej: 0.29498, spids: 0.884941 },
+        { fra: "2027-04-01", til: "2027-11-01", saeson: "sommer", lav: 0.098327, hoej: 0.14749, spids: 0.383474 },
+        { fra: "2027-11-01", til: "2028-03-01", saeson: "vinter", lav: 0.098327, hoej: 0.29498, spids: 0.884941 },
+      ],
+    },
+    DK2: {
+      netselskab: "Radius",
+      perioder: [
+        { fra: "2026-04-01", til: "2026-10-01", saeson: "sommer", lav: 0.106175, hoej: 0.159262, spids: 0.414082 },
+        { fra: "2026-10-01", til: "2027-01-01", saeson: "vinter", lav: 0.106175, hoej: 0.318524, spids: 0.955573 },
+        { fra: "2027-01-01", til: "2027-04-01", saeson: "vinter", lav: 0.115933, hoej: 0.3478, spids: 1.043399 },
+        { fra: "2027-04-01", til: "2027-10-01", saeson: "sommer", lav: 0.115933, hoej: 0.1739, spids: 0.452139 },
+      ],
+    },
+  } as Record<"DK1" | "DK2", { netselskab: string; perioder: NettarifCPeriode[] }>,
+  /** Hours of the C tariff levels (Danish time): lav [lavFra, lavTil), spids [spidsFra, spidsTil), høj the rest. */
+  tarifTimer: { lavFra: 0, lavTil: 6, spidsFra: 17, spidsTil: 21 },
   /** Day-ahead prices for the next day are published around this Danish hour. */
   offentliggoerelseTime: 13,
   /** First delivery day with 15-minute day-ahead prices (before: hourly Elspotprices). */
@@ -87,9 +110,28 @@ export function datoTekst(iso: string): string {
   );
 }
 
-/** 24 hourly C-customer net tariffs (index = Danish hour) from the lav/høj/spids levels. */
-export function nettarifCTimer(area: "DK1" | "DK2"): number[] {
-  const t = ELPRIS_SATSER.nettarifC[area];
-  const { lavTil, spidsFra, spidsTil } = ELPRIS_SATSER.tarifTimer;
-  return Array.from({ length: 24 }, (_, h) => (h < lavTil ? t.lav : h >= spidsFra && h < spidsTil ? t.spids : t.hoej));
+/** April-September is summer for the C tariffs; the rest of the year is winter. */
+export function saesonFor(dato: string): Saeson {
+  const m = Number(dato.slice(5, 7));
+  return m >= 4 && m <= 9 ? "sommer" : "vinter";
+}
+
+/**
+ * The C-tariff period for `area` on `dato`. When no published period covers
+ * the date, use the latest period of the same season, so a summer day is
+ * never priced with winter peak tariffs (or the other way round).
+ */
+export function nettarifCFor(area: "DK1" | "DK2", dato: string): NettarifCPeriode {
+  const perioder = ELPRIS_SATSER.nettarifC[area].perioder;
+  const covering = perioder.find((p) => p.fra <= dato && dato < p.til);
+  if (covering) return covering;
+  const sammeSaeson = perioder.filter((p) => p.saeson === saesonFor(dato));
+  return sammeSaeson.filter((p) => p.fra <= dato).at(-1) ?? sammeSaeson.at(0) ?? satsFor(perioder, dato);
+}
+
+/** 24 hourly C-customer net tariffs (index = Danish hour) on `dato` from the lav/høj/spids levels. */
+export function nettarifCTimer(area: "DK1" | "DK2", dato: string): number[] {
+  const t = nettarifCFor(area, dato);
+  const { lavFra, lavTil, spidsFra, spidsTil } = ELPRIS_SATSER.tarifTimer;
+  return Array.from({ length: 24 }, (_, h) => (h >= lavFra && h < lavTil ? t.lav : h >= spidsFra && h < spidsTil ? t.spids : t.hoej));
 }

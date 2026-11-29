@@ -142,7 +142,7 @@ timer fra nu. Prisområdet står i URL'en (`?omraade=DK1`), ikke i en cookie.
   vises sidste gode hentning med tidsstempel; uden den en tom tilstand, aldrig 500.
 - Satser med kilde og `verifiedAt`: `ELPRIS_SATSER` i
   [`src/lib/energi/elpris-satser.ts`](src/lib/energi/elpris-satser.ts) (elafgift, moms,
-  Energinets tariffer og en typisk C-kundes nettarif som fallback). Nettarif og
+  Energinets tariffer og en typisk C-kundes nettarif som fallback, med sommer- og vintertarif pr. periode). Nettarif og
   Energinets tariffer hentes live fra `DatahubPricelist`, elafgiften altid fra satsfilen.
 - Logik og tests: `src/lib/energi/elpris-i-dag.ts`, `elpris-i-dag-hent.ts` med fixtures
   i `src/lib/energi/__fixtures__/`.

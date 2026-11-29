@@ -25,7 +25,7 @@ import {
   vindueTekst,
 } from "@/lib/energi/elpris-i-dag";
 import { type ElprisIDagData, grundlagFor } from "@/lib/energi/elpris-i-dag-hent";
-import { ELPRIS_SATSER } from "@/lib/energi/elpris-satser";
+import { ELPRIS_SATSER, nettarifCFor } from "@/lib/energi/elpris-satser";
 
 const OMRAADER: Record<PriceArea, { kort: string; navn: string; hint: string }> = {
   DK1: { kort: "Vest (DK1)", navn: "Vestdanmark (DK1)", hint: "Jylland og Fyn" },
@@ -144,7 +144,7 @@ export default function ElprisIDag({ data, fraFallback, nuIso, startOmraade }: P
           onChange={setMedNettarif}
           description={
             grundlagIdag
-              ? `Typisk C-kunde hos ${grundlagIdag.netselskab}, tidsdifferentieret (${grundlagIdag.tarifKilde === "live" ? "dagens tarif fra DatahubPricelist" : `standardtarif fra ${formatDato(ELPRIS_SATSER.nettarifC[omraade].gyldigFra)}`}).`
+              ? `Typisk C-kunde hos ${grundlagIdag.netselskab}, tidsdifferentieret (${grundlagIdag.tarifKilde === "live" ? "dagens tarif fra DatahubPricelist" : `standardtarif fra ${formatDato(nettarifCFor(omraade, grundlagIdag.dato).fra)}`}).`
               : "Typisk C-kunde, tidsdifferentieret."
           }
         />

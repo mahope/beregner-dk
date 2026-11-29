@@ -5,6 +5,7 @@ import RelatedCalculators from "@/components/RelatedCalculators";
 import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import { dkNu, type PriceArea } from "@/lib/energi/elpriser";
+import { grundlagFor } from "@/lib/energi/elpris-i-dag-hent";
 import { getElprisIDag } from "@/lib/energi/elpris-i-dag-server";
 import { datoTekst, ELPRIS_SATSER, elafgiftFor, energinetFor, oereTekst, procentTekst } from "@/lib/energi/elpris-satser";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
@@ -34,7 +35,10 @@ export default async function ElprisIDagPage({ searchParams }: { searchParams: P
 
   const s = ELPRIS_SATSER;
   const elafgift = elafgiftFor(idag);
-  const energinet = energinetFor(idag);
+  // Energinet's tariffs are national: quote the ones the prices are computed
+  // with (live from DatahubPricelist when it answered), else the rate file.
+  const grundlag = data ? grundlagFor(data.omraader.DK1, idag) : null;
+  const energinet = grundlag ?? energinetFor(idag);
   const t = s.tarifTimer;
 
   return (
@@ -114,7 +118,7 @@ export default async function ElprisIDagPage({ searchParams }: { searchParams: P
               </p>
               <p>
                 Med nettarif er aftenen kl. {t.spidsFra}-{t.spidsTil} næsten altid dyrest, fordi netselskabet tager
-                spidslasttarif dér. Om natten kl. 0-{t.lavTil} er nettariffen lavest. Derfor kan den billigste periode skifte,
+                spidslasttarif dér. Om natten kl. {t.lavFra}-{t.lavTil} er nettariffen lavest. Derfor kan den billigste periode skifte,
                 når du slår nettariffen til eller fra.
               </p>
               <p>

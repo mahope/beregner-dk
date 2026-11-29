@@ -66,7 +66,7 @@ export function afgiftsGrundlag(pricelist: unknown, area: PriceArea, dato: strin
   const sys = findRow(list, ENERGINET_GLN, ENERGINET_CODES.system, dato, false);
   const standardEnerginet = energinetFor(dato);
 
-  let nettarif = nettarifCTimer(area);
+  let nettarif = nettarifCTimer(area, dato);
   let tarifKilde: AfgiftsGrundlag["tarifKilde"] = "standard";
   if (netRow) {
     const p1 = netRow.Price1 as number;

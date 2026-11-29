@@ -311,10 +311,11 @@ export function dagOrd(dato: string, idag: string): string {
 /** "i morgen kl. 02:00-05:00", "fra nu til kl. 15:00" or "i dag kl. 23:00 til i morgen kl. 01:00". */
 export function vindueTekst(v: Vindue, idag: string): string {
   const slut = klokken(v.slut);
-  if (v.starterNu) return v.slut.dato === v.start.dato ? `fra nu til kl. ${slut}` : `fra nu til ${dagOrd(v.slut.dato, idag)} kl. ${slut}`;
-  const start = `${dagOrd(v.start.dato, idag)} kl. ${klokken(v.start)}`;
   // A window ending at 00:00 belongs to the day it started.
   const endsAtMidnight = v.slut.time === 0 && v.slut.minut === 0;
+  const sammeDag = v.slut.dato === v.start.dato || endsAtMidnight;
+  if (v.starterNu) return sammeDag ? `fra nu til kl. ${slut}` : `fra nu til ${dagOrd(v.slut.dato, idag)} kl. ${slut}`;
+  const start = `${dagOrd(v.start.dato, idag)} kl. ${klokken(v.start)}`;
   if (v.slut.dato === v.start.dato || endsAtMidnight) return `${start}-${slut}`;
   return `${start} til ${dagOrd(v.slut.dato, idag)} kl. ${slut}`;
 }
