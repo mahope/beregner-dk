@@ -159,6 +159,7 @@ export default async function PensionPage() {
         <p>
           Folkepensionsalderen afhænger af dit fødselsår. Du kan søge om folkepension
           6 måneder inden, du har ret til den, og du skal selv søge — den udbetales ikke automatisk.
+          Se også <Link href="/pensionsalder">pensionsalder-beregneren</Link>.
         </p>
         <FolkepensionsalderBeregner />
         <table>
@@ -318,11 +319,6 @@ export default async function PensionPage() {
             personlig vejledning.
           </p>
         </div>
-
-        <h2>Læs videre</h2>
-        <ul>
-          <li><Link href="/pensionsalder">Pensionsalder-beregner</Link> - se hvornår du selv kan gå på pension</li>
-        </ul>
 
         <h2>Nyttige links</h2>
         <ul>

@@ -294,8 +294,8 @@ function sammenlignOrd(sammenlign: LeasingSammenlign, locale: Locale): string {
  * egne tal svarer — og det er **modulet** der svarer, ikke siden, så et tal i
  * FAQ'en og et tal i værktøjet ikke kan glide fra hinanden.
  *
- * Kun den svenske side har brødtekst om sammenligningen i dag. Dansk og norsk
- * har generiske FAQ'er, så de får svaret, når de oversættes.
+ * Den danske og den svenske side bruger svaret i FAQ'en. Norsk har generiske
+ * FAQ'er, så den får svaret, når den oversættes.
  */
 export function leasingSammenlignFaqSvar(
   sammenlign: LeasingSammenlign,
