@@ -1,5 +1,4 @@
 import { buildDageTilMetadata, DageTilRoute } from "@/components/DageTilPage";
-import { getDomainConfigForSegment } from "@/lib/domain-config";
 import { getDageTilSlugs } from "@/lib/dage-til";
 
 // The answer follows today's date: rebuilt in the background at most five
@@ -12,18 +11,13 @@ interface PageProps {
   params: Promise<{ dato: string }>;
 }
 
-// Without a list, Next renders the route per request and caches nothing.
-// The Danish slugs are prerendered on the Danish domain; any other slug or
-// domain renders on first request and is cached after that.
-export function generateStaticParams({
-  params,
-}: {
-  params: { domain: string };
-}) {
-  const { locale } = getDomainConfigForSegment(params.domain);
-  return locale === "da"
-    ? getDageTilSlugs("da").map((dato) => ({ dato }))
-    : [];
+// The layout allows only prerendered params (`dynamicParams = false`), so
+// every Danish slug is listed. The list is the same for every domain: when
+// it was empty for the non-Danish ones, Next 16.4 prerendered none at all.
+// The proxy never sends another domain here (it redirects or 404s first),
+// and the page answers 404 for a domain without Danish countdowns.
+export function generateStaticParams() {
+  return getDageTilSlugs("da").map((dato) => ({ dato }));
 }
 
 export async function generateMetadata({ params }: PageProps) {

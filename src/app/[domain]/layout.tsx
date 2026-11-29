@@ -35,6 +35,10 @@ import {
  */
 export const revalidate = 3600;
 
+// Only the values from generateStaticParams are domains (see
+// `getPrerenderedDomainSegments`).
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return getPrerenderedDomainSegments().map((domain) => ({ domain }));
 }

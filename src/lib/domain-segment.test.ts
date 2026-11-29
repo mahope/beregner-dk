@@ -21,8 +21,13 @@ describe("domain segment values", () => {
     expect(getDomainSegmentForHost(host)).toBe(segment);
   });
 
-  test("prerenders only the live domains", () => {
-    expect(getPrerenderedDomainSegments()).toEqual(["minberegner.dk", "beraknare.se"]);
+  test("prerenders every value the proxy can write", () => {
+    expect(getPrerenderedDomainSegments()).toEqual([
+      "minberegner.dk",
+      "beregner.no",
+      "beraknare.se",
+      "localhost",
+    ]);
   });
 
   test("a segment value gives the same config as its host", () => {

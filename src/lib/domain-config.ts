@@ -105,13 +105,14 @@ export function getDomainSegmentForHost(hostname: string): DomainSegment {
 }
 
 /**
- * Segments prerendered at build time: the domains that are live. The hidden
- * domains (`localhost`, `beregner.no`) render on first request and are then
- * cached like the others (ISR), so they keep working without doubling the
- * build.
+ * Every segment value, prerendered at build time. The layout sets
+ * `dynamicParams = false`, so any other first path part (`/x.php`,
+ * `/favicon.ico`, which bypass the proxy) is a 404 without a render and
+ * without a cache entry per URL. That is why the hidden domains (`localhost`
+ * for unknown hosts, `beregner.no`) are built too.
  */
 export function getPrerenderedDomainSegments(): DomainSegment[] {
-  return Object.keys(domainConfigs).filter((key) => !hiddenDomains.has(key));
+  return Object.keys(domainConfigs);
 }
 
 /**
