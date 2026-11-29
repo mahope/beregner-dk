@@ -107,7 +107,8 @@ describe("isOutsideDomainSegment", () => {
 describe("fromDomainSegmentPath", () => {
   test("strips the domain segment the page is prerendered under", () => {
     expect(fromDomainSegmentPath("/minberegner.dk/valuta/sek-til-dkk")).toBe("/valuta/sek-til-dkk");
-    expect(fromDomainSegmentPath("/beraknare.se/datum")).toBe("/datum");
+    // beraknare.se pages render from the internal Danish folder name.
+    expect(fromDomainSegmentPath("/beraknare.se/dato")).toBe("/dato");
     expect(fromDomainSegmentPath("/minberegner.dk")).toBe("/");
   });
 
