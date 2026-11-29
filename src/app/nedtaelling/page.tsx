@@ -17,7 +17,7 @@ import { PopularRail } from "@/components/shell/PopularRail";
 import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
 import NedtaellingUr from "@/components/tid/NedtaellingUr";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
-import { TID_KILDER } from "@/lib/tidsvaerktoej";
+import { TID_KILDER, TID_KILDER_VERIFIED_AT } from "@/lib/tidsvaerktoej";
 
 export async function generateMetadata() {
   return generatePageMetadata("nedtaelling");
@@ -164,7 +164,7 @@ export default async function NedtaellingPage() {
                 <RelatedCalculators current="/nedtaelling" />
               </>
             }
-            sources={{ items: TID_KILDER }}
+            sources={{ verifiedAt: TID_KILDER_VERIFIED_AT, items: TID_KILDER }}
           >
             {/* Guarded here too: the scanner looks for the guard near the mount. */}
             {locale === "da" && <NedtaellingUr />}

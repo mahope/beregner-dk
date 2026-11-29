@@ -2539,7 +2539,7 @@ const daPages: Record<string, PageData> = {
         { question: "Går stopuret rigtigt, hvis jeg skifter fane?", answer: "Ja. Stopuret gemmer det tidspunkt, du trykkede start, og regner tiden ud fra uret, hver gang det vises. Browseren må gerne sænke farten på en fane i baggrunden, men tiden bliver ikke forkert af det." },
         { question: "Hvad er forskellen på omgangstid og samlet tid?", answer: "Omgangstiden er tiden for den ene omgang, fra du trykkede omgang sidst. Den samlede tid (mellemtiden) er hele tiden fra start. Den hurtigste og langsomste omgang bliver markeret, når du har mindst to." },
         { question: "Slukker skærmen, mens stopuret kører?", answer: "Ikke i browsere, der understøtter Wake Lock (fx Chrome, Edge og Safari på nyere iPhones). Så holder siden skærmen tændt, mens uret kører, og slipper igen, når du stopper." },
-        { question: "Hvor præcist er et stopur i browseren?", answer: "Uret regner med millisekunder og viser hundrededele. Din egen reaktionstid på knappen er den største usikkerhed, typisk en til to tiendedele af et sekund." },
+        { question: "Hvor præcist er et stopur i browseren?", answer: "Uret regner med millisekunder og viser hundrededele. Din egen reaktionstid, når du trykker på knappen, er langt den største usikkerhed." },
       ],
     },
     "timer": {

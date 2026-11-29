@@ -9,7 +9,7 @@ import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import { generatePageMetadata } from "@/lib/page-helpers";
-import { TID_KILDER } from "@/lib/tidsvaerktoej";
+import { TID_KILDER, TID_KILDER_VERIFIED_AT } from "@/lib/tidsvaerktoej";
 
 export async function generateMetadata() {
   return generatePageMetadata("stopur");
@@ -96,7 +96,7 @@ export default async function StopurPage() {
             <RelatedCalculators current="/stopur" />
           </>
         }
-        sources={{ items: TID_KILDER }}
+        sources={{ verifiedAt: TID_KILDER_VERIFIED_AT, items: TID_KILDER }}
       >
         <StopurVaerktoej />
       </CalculatorShell>

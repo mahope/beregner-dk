@@ -234,6 +234,9 @@ export function varighedFraFelter(timer: number | null, minutter: number | null,
   return Math.round(t * MS_PR_TIME + m * MS_PR_MINUT + s * MS_PR_SEKUND);
 }
 
+/** When the browser sources below were last checked. */
+export const TID_KILDER_VERIFIED_AT = "2026-11-28";
+
 /** The browser behaviour the page texts explain, for "Kilder". */
 export const TID_KILDER = [
   { label: "W3C: Screen Wake Lock API", url: "https://www.w3.org/TR/screen-wake-lock/" },

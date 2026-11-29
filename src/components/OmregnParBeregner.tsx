@@ -58,10 +58,7 @@ export default function OmregnParBeregner({ fra, til, standard }: OmregnParBereg
         >
           <ArrowDownUp aria-hidden="true" size={18} />
           Byt om
-          <span className="sr-only">
-            {" "}
-            til {b.flertal} til {a.flertal}
-          </span>
+          <span className="sr-only">, så der regnes fra {b.flertal} til {a.flertal}</span>
         </button>
       </div>
       <ResultCard

@@ -10,7 +10,7 @@ import Sidebar from "@/components/Sidebar";
 import Link from "next/link";
 import { PopularRail } from "@/components/shell/PopularRail";
 import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
-import { OMREGN_VERIFIED_AT, DEFINITIONER, findPar, kortSvar, omregnSti, parPrDimension } from "@/lib/omregn";
+import { OMREGN_VERIFIED_AT, DEFINITIONER, findPar, formatOmregnet, kortSvar, omregnSti, parPrDimension } from "@/lib/omregn";
 
 export async function generateMetadata() {
   return generatePageMetadata("enheder");
@@ -96,10 +96,11 @@ export default async function EnhederPage() {
                 </ContentSection>
                 <ContentSection title="Pas på ordet »mil«">
                   <p>
-                    En <strong>engelsk mil</strong> er 1.609 meter, mens en <strong>skandinavisk mil</strong>{" "}
-                    er 10 kilometer. Denne beregner bruger den engelske mil, som er den, du møder i
-                    amerikanske opskrifter, film og rejseinfo. 1 tomme er præcis 2,54 cm, og 1 kg er cirka
-                    2,2 pund.
+                    En <strong>engelsk mil</strong> er {formatOmregnet(DEFINITIONER.mile.faktor)} meter, mens en{" "}
+                    <strong>skandinavisk mil</strong> er 10 kilometer. Denne beregner bruger den engelske mil, som
+                    er den, du møder i amerikanske opskrifter, film og rejseinfo. 1 tomme er præcis{" "}
+                    {formatOmregnet(DEFINITIONER.tomme.faktor * 100)} cm, og 1 kg er cirka{" "}
+                    {formatOmregnet(1 / DEFINITIONER.pund.faktor)} pund.
                   </p>
                 </ContentSection>
                 <FaqSection items={pageData.faqItems} />

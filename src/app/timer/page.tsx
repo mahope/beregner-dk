@@ -9,7 +9,7 @@ import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import { generatePageMetadata } from "@/lib/page-helpers";
-import { TID_KILDER, TIMER_GENVALG } from "@/lib/tidsvaerktoej";
+import { TID_KILDER, TID_KILDER_VERIFIED_AT, TIMER_GENVALG } from "@/lib/tidsvaerktoej";
 
 export async function generateMetadata() {
   return generatePageMetadata("timer");
@@ -83,7 +83,8 @@ export default async function TimerPage() {
               <p>
                 Siger du ja til notifikationer, får du også en besked fra browseren, når tiden er gået. Den virker på
                 computer og Android. På iPhone kræver notifikationer fra en hjemmeside, at siden er lagt på
-                hjemmeskærmen, så her er lyden den sikre vej.
+                hjemmeskærmen, og Safari sætter sider i baggrunden på pause. Lad derfor siden være åben på
+                skærmen, så lyden kan spille, når tiden er gået.
               </p>
             </ContentSection>
             <ContentSection title="Hvad bruger folk de forskellige tider til?">
@@ -107,7 +108,7 @@ export default async function TimerPage() {
             <RelatedCalculators current="/timer" />
           </>
         }
-        sources={{ items: TID_KILDER }}
+        sources={{ verifiedAt: TID_KILDER_VERIFIED_AT, items: TID_KILDER }}
       >
         <TimerVaerktoej />
       </CalculatorShell>
