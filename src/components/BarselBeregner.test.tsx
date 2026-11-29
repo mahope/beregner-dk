@@ -73,6 +73,7 @@ describe("BarselBeregner year switch", () => {
     expect(fordeling()).toContain("28 uger");
     expect(fordeling()).toContain("4 uger før fødslen + 24 uger efter fødslen");
     expect(screen.getByText(/Planlagte ugers orlov:/).textContent).toContain("28 uger");
+    expect(screen.getByText(/Vejledende beregning efter/).textContent).toContain("efter 2026-satser");
 
     fireEvent.click(screen.getByLabelText("2027"));
 
@@ -80,5 +81,7 @@ describe("BarselBeregner year switch", () => {
     expect(fordeling()).toContain("30 uger");
     expect(fordeling()).toContain("4 uger før fødslen + 26 uger efter fødslen");
     expect(screen.getByText(/Planlagte ugers orlov:/).textContent).toContain("30 uger");
+    // The disclaimer names the chosen year, not a fixed 2026.
+    expect(screen.getByText(/Vejledende beregning efter/).textContent).toContain("efter 2027-satser");
   });
 });

@@ -266,7 +266,7 @@ export default function AktieskatBeregner({ standardAar = 2026, valgbareAar = []
               )}
 
               <div className="text-xs text-gray-500 dark:text-gray-400 mt-4">
-                * Beregningen er vejledende og baseret på 2026-satser. Progressionsgrænse: {formatKr(PROGRESSION_LIMIT)} kr.
+                * Beregningen er vejledende og baseret på {aar}-satser. Progressionsgrænse: {formatKr(PROGRESSION_LIMIT)} kr.
               </div>
             </div>
           ) : (

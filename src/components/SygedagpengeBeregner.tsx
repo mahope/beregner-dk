@@ -425,7 +425,7 @@ export default function SygedagpengeBeregner({ standardAar = 2026, valgbareAar =
           </div>
 
           <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            Beregningen er vejledende og baseret på 2026-satser. Faktisk udbetaling kan variere. Kontakt din kommune for præcise oplysninger.
+            Beregningen er vejledende og baseret på {aar}-satser. Faktisk udbetaling kan variere. Kontakt din kommune for præcise oplysninger.
           </p>
         </div>
       )}
