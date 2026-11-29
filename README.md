@@ -78,7 +78,9 @@ skabelon, `src/app/omregn/[par]/page.tsx`, bygger siderne; hver side er sin
 egen canonical. `/omregn` er dansk-only (`danishOnlySections` i
 `routing.ts`), siderne står i sitemap og søgning fra samme tabel, og
 `/enheder` er hub. `/gram-til-dl` er sin egen side og linkes fra rumfangs-
-parrene. Nyt par: tilføj det og dets omvendte i `PAR`, og testene i
+parrene. Linkene går begge veje: `RelatedCalculators` viser under
+"Omregn direkte" de par, hvis `relaterede` peger på den aktuelle side
+(`parSomLinkerTil`), kun på dansk. Nyt par: tilføj det og dets omvendte i `PAR`, og testene i
 `omregn.test.ts` tjekker titellængde, unikt indhold og links.
 
 ## Låneplan (annuitetslån og forbrugslån)
