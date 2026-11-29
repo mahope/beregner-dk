@@ -16,6 +16,9 @@ const VEJ_A_KASSE = "https://www.retsinformation.dk/eli/retsinfo/2026/10295";
 /** VEJ nr. 10334 af 25/11-2026, regulering pr. 1/1-2027 (boligstøtte, folkepension, børnetilskud, børnebidrag). */
 const VEJ_BM = "https://www.retsinformation.dk/eli/retsinfo/2026/10334";
 
+/** Førtidspension, tidlig pension, fleksjob and fratrædelse were read on this day. */
+const JOB_YDELSER_VERIFICERET = "2026-11-29";
+
 const REFORM =
   "Skattereformaftalen af 12/11-2026 vil ændre beløbet, men loven var ikke vedtaget 28/11-2026. Tallet er gældende lov (PSL § 20-listen).";
 
@@ -218,6 +221,38 @@ export const SATSER_2027_DATA: DanskeSatser = {
   },
   // Elafgiften er 0,8 øre/kWh til og med 31/12-2027 (lov nr. 1775 af 29/12-2025).
   energi: { ...F.energi, verifiedAt: VERIFICERET },
+  // VEJ 10334 tabel 5 og 6.
+  foertidspension: {
+    ...F.foertidspension,
+    source: VEJ_BM,
+    verifiedAt: JOB_YDELSER_VERIFICERET,
+    fuldEnlig: 270_324,
+    fuldSamlevende: 229_776,
+    fradragPartnerIkkePensionist: 306_084,
+    maksPartnerPensionist: 474_800,
+    maksPartnerIkkePensionist: 314_000,
+    fradragEnlig: 96_500,
+    fradragSamlevende: 153_300,
+  },
+  // VEJ 10334 tabel 20 og 21.
+  tidligPension: {
+    ...F.tidligPension,
+    source: VEJ_BM,
+    verifiedAt: JOB_YDELSER_VERIFICERET,
+    maanedsbeloeb: 15_986,
+    bundfradragArbejde: 29_000,
+    bundfradragPensionsformue: 121_200,
+  },
+  // STAR's satsvejledning for 2027 var ikke udkommet 29/11-2026. Maksimum følger
+  // af § 123, stk. 1: 98 % af den højeste dagpengesats for 2027 (22.515 kr.,
+  // VEJ 10295). Lønindtægtsgrænsen er 2026-beløbet og markeret som foreløbig.
+  fleksjob: {
+    ...F.fleksjob,
+    source: VEJ_A_KASSE,
+    verifiedAt: JOB_YDELSER_VERIFICERET,
+    maksTilskudMaaned: 22_065,
+  },
+  fratraedelse: { ...F.fratraedelse, verifiedAt: JOB_YDELSER_VERIFICERET },
   // svmn.dk, "Kommuneskatteændringer i 2027" (26/10-2026). Alle andre kommuner er uændrede.
   kommuneAendringer: {
     source: `${SVMN}/statistik-i-kommunerne/kommuneskatteaendringer-i-2027`,
@@ -284,6 +319,11 @@ export const SATSER_2027_DATA: DanskeSatser = {
       sti: "boligstoette.maximumMonthly.nonPensioner.noChildren",
       art: "ikke-offentliggjort",
       grund: "Standardmaksimum uden børn står ikke i satsvejledningen for 2027.",
+    },
+    {
+      sti: "fleksjob.loenindtaegtsGraense",
+      art: "ikke-offentliggjort",
+      grund: "Styrelsen for Arbejdsmarked og Rekruttering offentliggør satsvejledningen for 2027 i december 2026. Indtil da står 2026-grænsen.",
     },
   ],
 };

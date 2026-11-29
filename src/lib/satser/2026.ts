@@ -365,6 +365,52 @@ export const SATSER_2026_DATA: DanskeSatser = {
     verifiedAt: "2026-11-28",
     elafgift: 0.008,
   },
+  // VEJ nr. 9336, regulering pr. 1/1-2026, tabel 5 og 6.
+  foertidspension: {
+    source: "https://www.retsinformation.dk/eli/retsinfo/2026/9336",
+    borgerSource: "https://www.borger.dk/pension-og-efterloen/foertidspension-oversigt/foertidspension-nye-regler",
+    verifiedAt: "2026-11-29",
+    fuldEnlig: 264_636,
+    fuldSamlevende: 224_940,
+    fradragPartnerIkkePensionist: 298_332,
+    maksPartnerPensionist: 462_800,
+    maksPartnerIkkePensionist: 306_000,
+    fradragEnlig: 94_100,
+    fradragSamlevende: 149_400,
+    nedsaettelsePct: 0.3,
+    nedsaettelsePctPartnerPension: 0.15,
+  },
+  // VEJ nr. 9336, tabel 21 og 22; procenterne står i lov om social pension §§ 32 e og 32 h.
+  tidligPension: {
+    source: "https://www.retsinformation.dk/eli/retsinfo/2026/9336",
+    borgerSource: "https://www.borger.dk/pension-og-efterloen/tidlig-pension/om-tidlig-pension",
+    verifiedAt: "2026-11-29",
+    maanedsbeloeb: 15_650,
+    bundfradragArbejde: 28_300,
+    arbejdeNedsaettelsePct: 0.64,
+    bundfradragPensionsformue: 118_100,
+    depotAfkastPct: 0.05,
+    livsvarigAndel: 0.8,
+  },
+  // VEJ nr. 10246 af 12/12-2025 (satser m.v. 2026), tabel 9; metode og ATP-bidrag
+  // fra VEJ nr. 9258 af 24/4-2024 om fleksløntilskud.
+  fleksjob: {
+    source: "https://www.retsinformation.dk/eli/retsinfo/2025/10246",
+    vejledningSource: "https://www.retsinformation.dk/eli/retsinfo/2024/9258",
+    verifiedAt: "2026-11-29",
+    maksTilskudMaaned: 21_600,
+    loenindtaegtsGraense: 17_672,
+    nedsaettelseLav: 0.3,
+    nedsaettelseHoej: 0.55,
+    atpPct: 0.05,
+    atpMaks: 500,
+  },
+  fratraedelse: {
+    source: "https://info.skat.dk/data.aspx?oid=1976813",
+    lovSource: "https://www.retsinformation.dk/eli/lta/2017/1002",
+    verifiedAt: "2026-11-29",
+    skattefriBundgraense: 8000,
+  },
   kommuneAendringer: {
     source: `${SVMN}/statistik-i-kommunerne/kommuneskatteprocenter-siden-1977`,
     verifiedAt: "2026-11-28",

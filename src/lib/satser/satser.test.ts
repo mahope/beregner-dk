@@ -208,6 +208,11 @@ describe("regulerede beløb ændrer sig fra 2026 til 2027", () => {
     "folkepension.grundbeloeb", "folkepension.tillaeg.enlig", "boerneydelse.alder0til2",
     "barnetilskud.ordinaert", "boernebidrag.grundbeloebMaaned", "boligsikring.maksBoligsikring",
     "aldersopsparing.hoejtBeloeb", "barsel.maxWeeklyRate", "sygedagpenge.maxUgeSats",
+    "foertidspension.fuldEnlig", "foertidspension.fuldSamlevende", "foertidspension.fradragEnlig",
+    "foertidspension.fradragSamlevende", "foertidspension.fradragPartnerIkkePensionist",
+    "foertidspension.maksPartnerPensionist", "foertidspension.maksPartnerIkkePensionist",
+    "tidligPension.maanedsbeloeb", "tidligPension.bundfradragArbejde", "tidligPension.bundfradragPensionsformue",
+    "fleksjob.maksTilskudMaaned", "fleksjob.loenindtaegtsGraense",
   ];
   test.each(REGULERES)("%s", (sti) => {
     const nu = vaerdiVedSti(SATSER_2027_DATA, sti);

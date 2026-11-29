@@ -354,6 +354,69 @@ export interface EnergiSatser extends Kilde {
 }
 
 /**
+ * Førtidspension (and seniorpension) granted after 1/1-2003, lov om social
+ * pension §§ 32 a-32 c and § 49. Amounts are kr. per year before tax.
+ */
+export interface FoertidspensionSatser extends Kilde {
+  /** borger.dk page with the same amounts and the cut-off incomes. */
+  borgerSource: string;
+  fuldEnlig: number;
+  fuldSamlevende: number;
+  /** Deducted from a non-pensioner partner's income (§ 49, stk. 1, nr. 9). */
+  fradragPartnerIkkePensionist: number;
+  /** Most of a pensioner partner's income that counts (§ 49, stk. 1, nr. 11). */
+  maksPartnerPensionist: number;
+  /** Most of a non-pensioner partner's income that counts (§ 49, stk. 1, nr. 11). */
+  maksPartnerIkkePensionist: number;
+  /** Income allowance before the pension is reduced (§ 49, stk. 1, nr. 10). */
+  fradragEnlig: number;
+  fradragSamlevende: number;
+  /** Reduction per krone of income above the allowance (§ 32 c). */
+  nedsaettelsePct: number;
+  /** Reduction when the partner also has a right to social pension. */
+  nedsaettelsePctPartnerPension: number;
+}
+
+/** Tidlig pension ("Arne-pension"), lov om social pension §§ 26 g-26 s, 32 e-32 h and 48 a. */
+export interface TidligPensionSatser extends Kilde {
+  borgerSource: string;
+  /** Full amount per month before tax (§ 48 a). */
+  maanedsbeloeb: number;
+  /** Yearly earned income (incl. AM-bidrag) that does not reduce it (§ 32 e). */
+  bundfradragArbejde: number;
+  /** Share of earned income above the allowance that is deducted (§ 32 e). */
+  arbejdeNedsaettelsePct: number;
+  /** Yearly pension yield that does not reduce it (§ 32 h, stk. 2). */
+  bundfradragPensionsformue: number;
+  /** Yield counted from a savings depot (5 %) and from lifelong pensions (80 %). */
+  depotAfkastPct: number;
+  livsvarigAndel: number;
+}
+
+/** Fleksløntilskud, lov om en aktiv beskæftigelsesindsats § 123. Kr. per month. */
+export interface FleksjobSatser extends Kilde {
+  /** Vejledning om fleksløntilskud with the method and worked examples. */
+  vejledningSource: string;
+  /** 98 % of the highest dagpenge amount (§ 123, stk. 1). */
+  maksTilskudMaaned: number;
+  /** Wage income (incl. pension) reduced by 30 %; above it 55 % (§ 123, stk. 2). */
+  loenindtaegtsGraense: number;
+  nedsaettelseLav: number;
+  nedsaettelseHoej: number;
+  /** Higher ATP contribution: a share of the subsidy, capped per month. */
+  atpPct: number;
+  atpMaks: number;
+}
+
+/** Fratrædelsesgodtgørelse: funktionærloven § 2 a and ligningsloven § 7 U. */
+export interface FratraedelseSatser extends Kilde {
+  /** Funktionærloven on retsinformation.dk. */
+  lovSource: string;
+  /** Tax-free amount per income year (LL § 7 U). Not regulated. */
+  skattefriBundgraense: number;
+}
+
+/**
  * Rates that are not final for the year: either not published yet (the year
  * file repeats the previous year's value) or awaiting a bill. Every
  * calculator that shows such a field renders `ForeloebigSats`.
@@ -397,6 +460,10 @@ export interface DanskeSatser {
   boligsikring: BoligsikringSatser;
   aldersopsparing: AldersopsparingSatser;
   energi: EnergiSatser;
+  foertidspension: FoertidspensionSatser;
+  tidligPension: TidligPensionSatser;
+  fleksjob: FleksjobSatser;
+  fratraedelse: FratraedelseSatser;
   kommuneAendringer: KommuneAendringer;
   foreloebige: readonly ForeloebigFelt[];
 }
