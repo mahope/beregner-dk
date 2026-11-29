@@ -232,11 +232,25 @@ export interface SliderProps {
   className?: string;
 }
 
+/**
+ * Inline style for a `.mb-range` input: how far the accent track fills.
+ * Every `.mb-range` must set it, or the track stays at a fixed width.
+ */
+export function rangeFill(value: number | string, min: number | string, max: number | string): React.CSSProperties {
+  const v = Number(value);
+  const lo = Number(min);
+  const hi = Number(max);
+  const raw = hi > lo ? ((v - lo) / (hi - lo)) * 100 : 0;
+  // A hand-edited share link can carry a non-number; show no fill then.
+  const pct = Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : 0;
+  // Unitless; globals.css turns it into a percentage of the track.
+  return { "--mb-range-pct": pct } as React.CSSProperties;
+}
+
 /** Range input with a 28 px thumb on a 44 px tall hit area. */
 export function Slider({ label, value, onChange, min, max, step = 1, valueText, id: idProp, className }: SliderProps) {
   const autoId = useId();
   const id = idProp ?? autoId;
-  const fill = max > min ? ((value - min) / (max - min)) * 100 : 0;
   return (
     <div className={className}>
       <div className="mb-1 flex items-baseline justify-between gap-4">
@@ -257,7 +271,7 @@ export function Slider({ label, value, onChange, min, max, step = 1, valueText, 
         aria-valuetext={valueText}
         onChange={(e) => onChange(Number(e.target.value))}
         className="mb-range"
-        style={{ "--mb-range-fill": `${fill}%` } as React.CSSProperties}
+        style={rangeFill(value, min, max)}
       />
     </div>
   );
