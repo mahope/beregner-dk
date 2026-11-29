@@ -45,9 +45,11 @@ Danish crawler rules allow Next.js rendering assets. The chat widget's Danish
 synonyms now work in the existing homepage search. Exact synonym matches
 appear before partial matches.
 
-Danish cookie settings, the consent banner and the AdSense sections in the
-policies require both an enabled AdSense flag and a numeric result slot ID.
-The policies explain how to withdraw consent when ads are enabled.
+The Danish site has no cookie banner of its own. Google's CMP asks for ad
+consent (see `docs/annoncer.md`). The footer link "Annonceindstillinger" and
+the AdSense sections in the policies require both an enabled AdSense flag and
+a numeric result slot ID. The policies explain how to withdraw consent when
+ads are enabled.
 
 The SU form and default estimate are available in the server HTML. The time
 calculator formats Danish seconds with an explicit locale, and the percentage

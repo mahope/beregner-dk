@@ -6,7 +6,7 @@ import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import KvadratmeterPage from "./page";
 
 vi.mock("@/components/ads/AdBanner", () => ({
-  ResultAd: () => <p>Annonce</p>,
+  AdSlot: () => <p>Annonce</p>,
 }));
 
 vi.mock("@/components/KvadratmeterBeregner", () => ({

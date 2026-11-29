@@ -47,7 +47,6 @@ export default async function AfstandMellemAdresserPage() {
           { href: "/braendstof", title: "Brændstofberegner", description: "Hvad koster turen i benzin, diesel eller strøm?" },
           { href: "/rejsebudget", title: "Rejsebudget", description: "Planlæg turen efter hvor langt der faktisk er" },
         ]}
-        adPage={`/${SLUG}`}
         content={
           locale === "da" ? (
             <>

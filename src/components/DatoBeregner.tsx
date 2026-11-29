@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef, useCallback, type ReactNode } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { CopyResultButton, ResetButton } from "@/components/ui";
 import { NumberInput } from "@/components/ui/NumberInput";
@@ -169,7 +169,7 @@ const labels = {
   },
 } as const;
 
-export default function DatoBeregner({ resultAd }: { resultAd?: ReactNode }) {
+export default function DatoBeregner() {
   const { locale } = useLocale();
   const intlLocale = getIntlLocale(locale);
   const l = labels[locale as keyof typeof labels] || labels.da;
@@ -664,7 +664,6 @@ export default function DatoBeregner({ resultAd }: { resultAd?: ReactNode }) {
         </div>
       )}
 
-      {resultat && resultAd}
     </div>
   );
 }

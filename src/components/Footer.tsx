@@ -5,7 +5,8 @@ import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { getFooterCategories, getFooterBlogLinks } from "@/lib/footer-data";
 import { getHomeCalculatorCount } from "@/lib/home-data";
 import { getAllDomainConfigs } from "@/lib/domain-config";
-import { showsCookieConsent } from "@/lib/ads";
+import { showsAdSettings, showsCookieConsent } from "@/lib/ads";
+import { AdSettingsButton } from "./ads/AdBanner";
 import { CookieSettingsButton } from "./CookieConsent";
 import CountryFlag from "./CountryFlag";
 import { CalcIcon, CategoryIcon } from "@/components/ui/icons";
@@ -106,6 +107,11 @@ export default async function Footer() {
               {showsCookieConsent(locale) && (
                 <li>
                   <CookieSettingsButton label={t.footer.cookieSettings} />
+                </li>
+              )}
+              {showsAdSettings(locale) && (
+                <li>
+                  <AdSettingsButton label="Annonceindstillinger" />
                 </li>
               )}
             </ul>

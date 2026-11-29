@@ -16,24 +16,42 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-test.each([
-  ["da", "Cookieindstillinger"],
-  ["se", "Cookieinställningar"],
-] as const)("privatlivspolitikken på %s viser kun AdSense-afsnittet med flaget til", async (locale, settings) => {
-  vi.mocked(getLocale).mockResolvedValue(locale);
+test("den danske privatlivspolitik beskriver AdSense og Googles samtykkeløsning kun med flaget til", async () => {
+  vi.mocked(getLocale).mockResolvedValue("da");
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "0");
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", "1234567890");
   render(await PrivacyPolicy());
-  expect(screen.queryByRole("heading", { name: "Google AdSense" })).not.toBeInTheDocument();
-
-  if (locale === "da") expect(screen.queryByText(settings)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Google AdSense/)).not.toBeInTheDocument();
+  expect(screen.queryByText("Annonceindstillinger")).not.toBeInTheDocument();
+  expect(screen.queryByText("Cookieindstillinger")).not.toBeInTheDocument();
 
   cleanup();
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
-  if (locale === "se") vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", undefined);
+  render(await PrivacyPolicy());
+  const heading = screen.getByRole("heading", { name: "Google AdSense og Googles samtykkeløsning" });
+  expect(heading).toHaveAttribute("id", "annoncer");
+  expect(screen.getByText("Annonceindstillinger", { selector: "strong" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /hvordan Google bruger oplysninger/ })).toHaveAttribute(
+    "href",
+    "https://policies.google.com/technologies/partner-sites?hl=da",
+  );
+  // Our own ad consent is gone: no banner choice to change on the Danish site.
+  expect(screen.queryByText("Cookieindstillinger")).not.toBeInTheDocument();
+  expect(screen.queryByText(/ikke-personaliserede annoncer\./)).not.toBeInTheDocument();
+});
+
+test("den frosne svenske privatlivspolitik viser kun AdSense-afsnittet med flaget til", async () => {
+  vi.mocked(getLocale).mockResolvedValue("se");
+  vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "0");
+  render(await PrivacyPolicy());
+  expect(screen.queryByRole("heading", { name: "Google AdSense" })).not.toBeInTheDocument();
+
+  cleanup();
+  vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
+  vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", undefined);
   render(await PrivacyPolicy());
   expect(screen.getByRole("heading", { name: "Google AdSense" })).toBeInTheDocument();
-  expect(screen.getAllByText(settings, { selector: "strong" })[0]).toBeInTheDocument();
+  expect(screen.getAllByText("Cookieinställningar", { selector: "strong" })[0]).toBeInTheDocument();
 });
 
 test.each([undefined, "", "footer"])("danske politikker skjuler AdSense med flaget til og slot %s", async (slot) => {
@@ -62,7 +80,9 @@ test("den danske cookiepolitik omtaler kun AdSense med flaget til", async () => 
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
   render(await CookiePolicy());
   expect(screen.getByRole("heading", { name: /Google AdSense/ })).toBeInTheDocument();
-  expect(screen.getByText("Cookieindstillinger")).toBeInTheDocument();
+  expect(screen.getByText("Annonceindstillinger")).toBeInTheDocument();
+  expect(screen.queryByText("Cookieindstillinger")).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "vores privatlivspolitik" })).toHaveAttribute("href", "/privatlivspolitik#annoncer");
   expect((await generateMetadata()).description).toContain("Google AdSense");
 });
 

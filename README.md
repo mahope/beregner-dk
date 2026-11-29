@@ -164,11 +164,13 @@ statistik pr. sub-id står i [docs/affiliate-subid.md](docs/affiliate-subid.md).
 
 Annoncer er slået fra som standard. Ved build tænder
 `NEXT_PUBLIC_ADSENSE_ENABLED=1` eller `true` for den manuelle annonceenhed,
-hvis `NEXT_PUBLIC_ADSENSE_SLOT_RESULT` indeholder dens numeriske slot-id.
-Det danske samtykkebanner og Cookieindstillinger i sidefoden vises kun, når
-både flaget og det numeriske slot-id er sat. Brugere kan ændre deres gemte valg
-under Cookieindstillinger. Sæt flaget til `0` og byg igen for at slå annoncerne
-fra og skjule banneret og linket.
+hvis `NEXT_PUBLIC_ADSENSE_SLOT_RESULT` indeholder dens numeriske slot-id
+(`NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM` er valgfri). Annoncer vises kun på det
+danske domæne, højst to pr. beregnerside via `CalculatorShell`, og aldrig på
+`/embed/*` eller siderne i `AD_FREE_PATHS`. Samtykket styres af Googles egen
+CMP fra AdSense, og **Annonceindstillinger** i sidefoden åbner den igen.
+Scriptet indlæses først, når browseren er ledig eller ved første interaktion.
+Sæt flaget til `0` og byg igen for at fjerne pladser, script og link.
 
 Se [.env.example](.env.example) og [annonceopsætningen](docs/annoncer.md)
 for placering, samtykke og Docker-build.

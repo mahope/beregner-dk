@@ -38,7 +38,7 @@ import {
 } from "@/lib/dage-til";
 
 vi.mock("@/components/ads/AdBanner", () => ({
-  ResultAd: () => <p>Annonce</p>,
+  AdSlot: () => <p>Annonce</p>,
 }));
 
 vi.mock("@/components/TidsBeregner", () => ({

@@ -58,6 +58,17 @@ awaiting it in the request error hook. Keep event data limited to technical
 fields. Use an isolated test project or local collector for production-build
 smoke tests. See README for the DSN and release build arguments.
 
+## Ads
+
+AdSense code lives only in `src/components/ads/AdBanner.tsx` (guarded by
+`src/lib/ads-source.test.ts`). Google's own CMP handles consent; do not add our
+own ad-consent gate or a Danish cookie banner. `CalculatorShell` places at most
+two `AdSlot`s itself, so pages pass no ad prop; opt a page out in
+`AD_FREE_PATHS` (`src/lib/ads.ts`). Ads are Danish-only, never on `/embed/*`,
+and never between inputs and result. Slots keep a fixed height (CLS 0), and the
+script loads on idle or first interaction, never in `<head>`. Build arg
+`NEXT_PUBLIC_ADSENSE_ENABLED=0` removes everything. See `docs/annoncer.md`.
+
 ## Test
 
 Vitest uses isolated VM threads. Tests run in Node by default, and
