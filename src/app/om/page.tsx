@@ -162,7 +162,7 @@ function DaContent({ baseUrl }: { baseUrl: string }) {
         </div>
         <div className="flex items-baseline justify-between gap-4 px-4 py-3">
           <dt className="text-ink-2">Satser senest kontrolleret</dt>
-          <dd data-fakta="kontrolleret" className="text-right font-semibold tabular-nums text-ink">
+          <dd data-fakta="kontrolleret" className="whitespace-nowrap font-semibold tabular-nums text-ink">
             <time dateTime={fakta.senestKontrolleret}>{datoDa(fakta.senestKontrolleret)}</time>
           </dd>
         </div>
