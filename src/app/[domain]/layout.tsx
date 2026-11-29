@@ -23,7 +23,7 @@ import {
 } from "@/lib/domain-config";
 
 /**
- * Every page renders once per live domain at build time (`src/proxy.ts`
+ * Every page renders once per domain segment at build time (`src/proxy.ts`
  * rewrites `host + path` to `/[domain]/path`), so the HTML is a file Next and
  * Cloudflare can cache instead of a render per request.
  *
