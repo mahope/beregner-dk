@@ -18,6 +18,7 @@ import { hentKurser } from "@/lib/valutakurser-server";
 import {
   ECB_KILDE_URL,
   findValuta,
+  formatBeloeb,
   formatKurs,
   formatKursDato,
   KURS_FAKTA,
@@ -25,6 +26,10 @@ import {
   VALUTA_PAR,
 } from "@/lib/valuta";
 import { kildeKort } from "@/lib/valuta-indhold";
+
+/** Example amounts for the "regn selv" paragraph. */
+const EKS_EUR = 50;
+const EKS_DKK = 1000;
 
 export async function generateMetadata() {
   return generatePageMetadata("valuta");
@@ -35,116 +40,117 @@ export default async function ValutaPage() {
   const domainConfig = await getCurrentDomainConfig();
   const pageData = getPageData("valuta", locale) || getPageData("valuta", "da")!;
 
-  if (locale !== "da") {
-    return <LegacyValutaPage locale={locale} baseUrl={domainConfig.baseUrl} pageData={pageData} />;
-  }
-
-  // Nationalbanken, then ECB, then the static rates: never an empty page.
-  const kursData = await hentKurser();
-  const eur = kursMellem("EUR", "DKK", kursData.kurser);
-  const dato = formatKursDato(kursData.dato);
+  // Danish site: Nationalbanken, then ECB, then the static rates, so never an empty page.
+  const kursData = locale === "da" ? await hentKurser() : null;
+  const eur = kursData ? kursMellem("EUR", "DKK", kursData.kurser) : null;
+  const dato = kursData ? formatKursDato(kursData.dato) : "";
 
   return (
     <>
-      <CalculatorSchema
-        name={pageData.schemaName}
-        description={pageData.schemaDescription}
-        url={`${domainConfig.baseUrl}/valuta`}
-        category={pageData.schemaCategory}
-      />
-      <FAQSchema items={pageData.faqItems} />
-      <CalculatorShell
-        breadcrumbs={<Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/valuta" }]} />}
-        title={pageData.title}
-        intro={
-          <>
-            {eur !== null && <>1 euro koster {formatKurs(eur)} kr. </>}
-            ({kildeKort(kursData.kilde)}, {dato}).
-          </>
-        }
-        next={[
-          { href: "/rejsebudget", title: "Rejsebudget", description: "Læg en plan for, hvad ferien koster i alt" },
-          { href: "/moms", title: "Momsberegner", description: "Læg moms til eller træk den fra en pris" },
-          { href: "/procent", title: "Procentberegner", description: "Regn ud, hvor mange procent kursen har flyttet sig" },
-        ]}
-        content={
-          <>
-            <ContentSection title={`Dagens valutakurser (${dato})`} defaultOpen>
-              <p>
-                Her er kursen på de valutaer, danskerne veksler mest. Klik på en valuta for at se en tabel over typiske beløb og kursen de seneste 30 dage.
-              </p>
-              <DagensKurser kursData={kursData} />
-            </ContentSection>
-            <ContentSection title="Valutapar: tabel og kurshistorik" defaultOpen>
-              <ul className="grid gap-x-6 sm:grid-cols-2">
-                {VALUTA_PAR.map((p) => (
-                  <li key={p.slug}>
-                    <Link href={`/valuta/${p.slug}`} className="font-medium text-accent underline underline-offset-2">
-                      {p.fra} til {p.til}
-                    </Link>{" "}
-                    <span className="text-ink-3">
-                      ({findValuta(p.fra)?.kortNavn} til {findValuta(p.til)?.kortNavn})
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </ContentSection>
-            <ContentSection title="Hvor kommer kurserne fra?">
-              <p>
-                Vi bruger <strong>Danmarks Nationalbanks officielle valutakurser</strong>. Nationalbanken fastsætter {KURS_FAKTA.antalKurser} kurser hver bankdag på en telekonference med Den Europæiske Centralbank kl. {KURS_FAKTA.fastsaettesKl}, og kurserne offentliggøres omkring kl. {KURS_FAKTA.offentliggoeresKl}. Kursen er midtpunktet mellem købs- og salgsprisen på interbankmarkedet.
-              </p>
-              <p>
-                Kurserne opdateres derfor én gang om dagen på hverdage. I weekender og på helligdage gælder den seneste bankdags kurs, og datoen står altid ved resultatet. Svarer Nationalbanken ikke, bruger vi ECB's referencekurser, og svarer ingen af dem, viser vi de seneste kurser, vi har gemt, og skriver det tydeligt.
-              </p>
-            </ContentSection>
-            <ContentSection title="Kronen og euroen: fastkurspolitikken">
-              <p>
-                Danmark fører fastkurspolitik over for euroen. Nationalbanken holder kronen tæt på <strong>centralkursen på {formatKurs(KURS_FAKTA.centralkursEur)} kr. pr. euro</strong>, så kursen mellem DKK og EUR kun flytter sig i små decimaler.
-                {eur !== null && <> I dag er kursen {formatKurs(eur)} kr.</>}
-              </p>
-              <p>
-                Alle andre valutaer, for eksempel dollar, pund, svenske og norske kroner, flyder frit og kan flytte sig flere procent på en måned. Skal du veksle mange penge til en rejse, kan det betale sig at følge kursen et par uger.
-              </p>
-            </ContentSection>
-            <ContentSection title="Hvad koster det at veksle?">
-              <p>
-                Kurserne her er <strong>midtkurser</strong>. Den kurs, du får i banken, i en vekselautomat eller på kortet, er lidt dårligere, fordi banken lægger en kursmargin og ofte et gebyr oveni.
-              </p>
-              <ul>
-                <li>Betal altid i den lokale valuta, når kortterminalen spørger. Vælger du kroner, regner butikkens bank om med sin egen, dyrere kurs.</li>
-                <li>Hæv eller veksl et større beløb én gang frem for mange små, hvis der er et fast gebyr pr. gang.</li>
-                <li>Vekselkontorer i lufthavne har ofte den største margin.</li>
-                <li>Tjek dit korts gebyr for betaling i udlandet. Det står i bankens prisliste.</li>
-              </ul>
-            </ContentSection>
-            <ContentSection title="Sådan regner du valuta om i hånden">
-              <p>
-                Kursen fortæller, hvor mange kroner én enhed af valutaen koster. Fra valuta til kroner ganger du med kursen, og fra kroner til valuta dividerer du.
-                {eur !== null && (
-                  <>
-                    {" "}Med dagens eurokurs er 50 euro altså 50 × {formatKurs(eur)} = {formatKurs(50 * eur)} kr., og 1.000 kr. er 1.000 ÷ {formatKurs(eur)} = {formatKurs(1000 / eur)} euro.
-                  </>
-                )}
-              </p>
-              <p>
-                Mellem to fremmede valutaer går omregningen via kronen: først til kroner, så til den anden valuta. Det gør omregneren automatisk.
-              </p>
-            </ContentSection>
-            <FaqSection items={pageData.faqItems} />
-            <RelatedCalculators current="/valuta" />
-          </>
-        }
-        sources={{
-          verifiedAt: KURS_FAKTA.verifiedAt,
-          note: <>Kurserne på siden er fra {dato} ({kildeKort(kursData.kilde)}).</>,
-          items: [
-            { label: "Danmarks Nationalbank: valutakurser og fastkurspolitik", url: KURS_FAKTA.source },
-            { label: "Den Europæiske Centralbank: referencekurser", url: ECB_KILDE_URL },
-          ],
-        }}
-      >
-        <ValutaOmregner kursData={kursData} />
-      </CalculatorShell>
+      {locale === "da" && kursData && (
+      <>
+        <CalculatorSchema
+          name={pageData.schemaName}
+          description={pageData.schemaDescription}
+          url={`${domainConfig.baseUrl}/valuta`}
+          category={pageData.schemaCategory}
+        />
+        <FAQSchema items={pageData.faqItems} />
+        <CalculatorShell
+          breadcrumbs={<Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/valuta" }]} />}
+          title={pageData.title}
+          intro={
+            <>
+              {eur !== null && <>1 euro koster {formatKurs(eur)} kr. </>}
+              ({kildeKort(kursData.kilde)}, {dato}).
+            </>
+          }
+          next={[
+            { href: "/rejsebudget", title: "Rejsebudget", description: "Læg en plan for, hvad ferien koster i alt" },
+            { href: "/moms", title: "Momsberegner", description: "Læg moms til eller træk den fra en pris" },
+            { href: "/procent", title: "Procentberegner", description: "Regn ud, hvor mange procent kursen har flyttet sig" },
+          ]}
+          content={
+            <>
+              <ContentSection title={`Dagens valutakurser (${dato})`} defaultOpen>
+                <p>
+                  Her er kursen på de valutaer, danskerne veksler mest. Klik på en valuta for at se en tabel over typiske beløb og kursen de seneste 30 dage.
+                </p>
+                <DagensKurser kursData={kursData} />
+              </ContentSection>
+              <ContentSection title="Valutapar: tabel og kurshistorik" defaultOpen>
+                <ul className="grid gap-x-6 sm:grid-cols-2">
+                  {VALUTA_PAR.map((p) => (
+                    <li key={p.slug}>
+                      <Link href={`/valuta/${p.slug}`} className="font-medium text-accent underline underline-offset-2">
+                        {p.fra} til {p.til}
+                      </Link>{" "}
+                      <span className="text-ink-3">
+                        ({findValuta(p.fra)?.kortNavn} til {findValuta(p.til)?.kortNavn})
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </ContentSection>
+              <ContentSection title="Hvor kommer kurserne fra?">
+                <p>
+                  Vi bruger <strong>Danmarks Nationalbanks officielle valutakurser</strong>. Nationalbanken fastsætter {KURS_FAKTA.antalKurser} kurser hver bankdag på en telekonference med Den Europæiske Centralbank kl. {KURS_FAKTA.fastsaettesKl}, og kurserne offentliggøres omkring kl. {KURS_FAKTA.offentliggoeresKl}. Kursen er midtpunktet mellem købs- og salgsprisen på interbankmarkedet.
+                </p>
+                <p>
+                  Kurserne opdateres derfor én gang om dagen på hverdage. I weekender og på helligdage gælder den seneste bankdags kurs, og datoen står altid ved resultatet. Svarer Nationalbanken ikke, bruger vi ECB's referencekurser, og svarer ingen af dem, viser vi de seneste kurser, vi har gemt, og skriver det tydeligt.
+                </p>
+              </ContentSection>
+              <ContentSection title="Kronen og euroen: fastkurspolitikken">
+                <p>
+                  Danmark fører fastkurspolitik over for euroen. Nationalbanken holder kronen tæt på <strong>centralkursen på {formatKurs(KURS_FAKTA.centralkursEur)} kr. pr. euro</strong>, så kursen mellem DKK og EUR kun flytter sig i små decimaler.
+                  {eur !== null && <> I dag er kursen {formatKurs(eur)} kr.</>}
+                </p>
+                <p>
+                  Alle andre valutaer, for eksempel dollar, pund, svenske og norske kroner, flyder frit og kan flytte sig flere procent på en måned. Skal du veksle mange penge til en rejse, kan det betale sig at følge kursen et par uger.
+                </p>
+              </ContentSection>
+              <ContentSection title="Hvad koster det at veksle?">
+                <p>
+                  Kurserne her er <strong>midtkurser</strong>. Den kurs, du får i banken, i en vekselautomat eller på kortet, er lidt dårligere, fordi banken lægger en kursmargin og ofte et gebyr oveni.
+                </p>
+                <ul>
+                  <li>Betal altid i den lokale valuta, når kortterminalen spørger. Vælger du kroner, regner butikkens bank om med sin egen, dyrere kurs.</li>
+                  <li>Hæv eller veksl et større beløb én gang frem for mange små, hvis der er et fast gebyr pr. gang.</li>
+                  <li>Vekselkontorer i lufthavne har ofte den største margin.</li>
+                  <li>Tjek dit korts gebyr for betaling i udlandet. Det står i bankens prisliste.</li>
+                </ul>
+              </ContentSection>
+              <ContentSection title="Sådan regner du valuta om i hånden">
+                <p>
+                  Kursen fortæller, hvor mange kroner én enhed af valutaen koster. Fra valuta til kroner ganger du med kursen, og fra kroner til valuta dividerer du.
+                  {eur !== null && (
+                    <>
+                      {" "}Med dagens eurokurs er {EKS_EUR} euro altså {EKS_EUR} × {formatKurs(eur)} = {formatBeloeb(EKS_EUR * eur)} kr., og {EKS_DKK.toLocaleString("da-DK")} kr. er {EKS_DKK.toLocaleString("da-DK")} ÷ {formatKurs(eur)} = {formatBeloeb(EKS_DKK / eur)} euro.
+                    </>
+                  )}
+                </p>
+                <p>
+                  Mellem to fremmede valutaer går omregningen via kronen: først til kroner, så til den anden valuta. Det gør omregneren automatisk.
+                </p>
+              </ContentSection>
+              <FaqSection items={pageData.faqItems} />
+              <RelatedCalculators current="/valuta" />
+            </>
+          }
+          sources={{
+            verifiedAt: KURS_FAKTA.verifiedAt,
+            note: <>Kurserne på siden er fra {dato} ({kildeKort(kursData.kilde)}).</>,
+            items: [
+              { label: "Danmarks Nationalbank: valutakurser og fastkurspolitik", url: KURS_FAKTA.source },
+              { label: "Den Europæiske Centralbank: referencekurser", url: ECB_KILDE_URL },
+            ],
+          }}
+        >
+          <ValutaOmregner kursData={kursData} />
+        </CalculatorShell>
+      </>
+      )}
+      {locale !== "da" && <LegacyValutaPage locale={locale} baseUrl={domainConfig.baseUrl} pageData={pageData} />}
     </>
   );
 }
