@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getAdSenseResultSlot, showsCookieConsent } from "@/lib/ads";
+import { LOEN_SPAND_TEKST } from "@/lib/analytics-buckets";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { CONSENT_STORAGE_KEY } from "@/lib/cookie-consent";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
@@ -69,21 +70,22 @@ function DaContent({ showAdPolicy, showConsent }: { showAdPolicy: boolean; showC
         Disse data forbliver i din browser og sendes ikke til vores servere.
       </p>
 
-      <h2>2. Analyse (Plausible Analytics og Umami)</h2>
+      <h2>2. Statistik (Umami)</h2>
       <p>
-        Vi bruger <strong>Plausible Analytics</strong> og <strong>Umami</strong> til
-        anonym trafikmåling. Begge er privacy-fokuserede analyseværktøjer, der:
+        Vi bruger <strong>Umami</strong> til statistik. Umami kører på vores egen
+        server i EU og:
       </p>
       <ul>
-        <li>Ikke bruger cookies</li>
-        <li>Ikke indsamler personhenførbare oplysninger</li>
-        <li>Ikke tracker brugere på tværs af sider</li>
-        <li>Er hostet på vores egne servere i EU (ingen tredjepartsdata)</li>
+        <li>bruger ingen cookies og gemmer intet i localStorage eller sessionStorage</li>
+        <li>gemmer ingen IP-adresser og bruger ingen bruger-id&apos;er</li>
+        <li>får aldrig de tal, du indtaster, men kun intervaller som årsløn i spand på {LOEN_SPAND_TEKST} kr.</li>
+        <li>ikke deler data med tredjeparter</li>
       </ul>
       <p>
-        Da Plausible og Umami er cookiefrie, kræver de ikke samtykke under
-        ePrivacy-direktivet. Data er aggregerede og bruges udelukkende til at
-        forbedre siden.
+        Da Umami hverken gemmer eller læser noget på din enhed for at måle, kræver det
+        ikke samtykke efter cookiereglerne (ePrivacy-direktivet). Data bruges kun til
+        at forbedre siden. Hvad vi præcis måler, står i{" "}
+        <a href="/privatlivspolitik#statistik">privatlivspolitikken</a>.
       </p>
 
       {showAdPolicy && (

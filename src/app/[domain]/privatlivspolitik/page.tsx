@@ -5,6 +5,7 @@ import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import type { Metadata } from "next";
 import { OG_IMAGE } from "@/lib/page-helpers";
 import { ruteCacheSætning } from "@/lib/rute-cache";
+import { LOEN_SPAND_TEKST } from "@/lib/analytics-buckets";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -82,7 +83,7 @@ function CvrAfsnit() {
       </ul>
       <p>
         Dette er det eneste sted, hvor vi gemmer noget, der stammer fra en IP-adresse, og kun når du selv har givet
-        samtykke. Vores analytics (se nedenfor) indsamler stadig ingen IP-adresser.
+        samtykke. Vores statistik (se nedenfor) gemmer stadig ingen IP-adresser.
       </p>
     </>
   );
@@ -95,8 +96,8 @@ function DaContent({ showConsent }: { showConsent: boolean }) {
       <div className="prose max-w-none dark:prose-invert">
         <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
           <strong>TL;DR:</strong> Vi lagrer ikke dine personlige input i nogen database. Alle
-          beregninger sker lokalt i din browser. Vi bruger privacy-fokuseret
-          analytics uden cookies og uden persondata.
+          beregninger sker lokalt i din browser. Vi bruger cookiefri statistik,
+          der ikke gemmer IP-adresser, og de tal, du indtaster, sendes aldrig.
           {isMomsCvrEnabled() && (
             <>
               {" "}
@@ -196,27 +197,60 @@ function DaContent({ showConsent }: { showConsent: boolean }) {
           vores server og kan slettes ved at rydde browserdata.
         </p>
 
-        <h2>Analytics</h2>
+        <h2 id="statistik">Statistik (Umami)</h2>
         <p>
-          Vi bruger <strong>Plausible Analytics</strong> og <strong>Umami</strong>{" "}
-          (begge self-hosted på vores egne servere i EU) til at
-          forstå hvilke beregnere der er populære og hvordan vi kan forbedre
-          sitet. Vi har valgt dem fordi de:
+          Vi bruger <strong>Umami</strong> til at forstå, hvilke beregnere der bliver
+          brugt, og hvor de kan blive bedre. Umami kører på vores egen server i EU,
+          og data sendes ikke videre til andre. Umami bruger ingen cookies og gemmer
+          intet i din browser, hverken i localStorage eller sessionStorage.
         </p>
+        <p>Det måler vi:</p>
         <ul>
-          <li><strong>Ikke bruger cookies</strong> — ingen cookie-banner nødvendig for analytics</li>
-          <li><strong>Ikke tracker individuelle brugere</strong> — ingen personprofiler</li>
           <li>
-            <strong>Ikke indsamler persondata</strong> — ingen IP-adresser, fingerprints eller device IDs
-            {isMomsCvrEnabled() && " (det samtykkebaserede CVR-felt ovenfor er adskilt fra vores analytics)"}
+            <strong>Sidevisninger:</strong> hvilken side du ser, hvilken side du kom fra,
+            browser, styresystem, skærmstørrelse, sprog og omtrentlig placering (land,
+            region og by). Adressen sendes uden query-streng og uden det, der står efter #.
           </li>
-          <li><strong>Er GDPR-kompatible</strong> uden samtykke, da de ikke er personhenførbare</li>
-          <li><strong>Er self-hosted</strong> — data forlader ikke vores egne servere</li>
+          <li>
+            <strong>Brug af beregnerne:</strong> at en beregning er udført, hvilke felter
+            du brugte (feltets navn, aldrig indholdet), hvor lang tid der gik til første
+            resultat, hvor mange gange du regnede om, og hvilke felter der gav en fejl.
+          </li>
+          <li>
+            <strong>Klik:</strong> nulstil, kopiér resultat, del (og hvordan),
+            «Næste beregning», links til andre beregnere, links til andre sites (kun
+            domænet), klik på annoncer fra samarbejdspartnere, fold-ud-afsnit, resultatbjælken
+            på mobil, tema, mobilmenu og udskrift.
+          </li>
+          <li>
+            <strong>Søgning:</strong> om søgningen ramte en beregner, og hvor mange
+            resultater der var. Det, du skriver, sendes kun, når det er navnet på en
+            beregner. Ellers sender vi kun, hvor mange tegn søgningen havde.
+          </li>
+          <li>
+            <strong>Læsning og hastighed:</strong> hvor langt ned på siden du kommer (25,
+            50, 75 og 100 %), sider der ikke findes, hvilke sites der viser vores
+            beregnere (kun domænet), og hvor hurtigt siden indlæses og reagerer.
+          </li>
         </ul>
         <p>
-          Vi måler aggregerede tal som sidevisninger, mest besøgte beregnere,
-          og antal beregninger. Vi kan ikke identificere individuelle brugere.
+          <strong>Tal, du indtaster, sendes aldrig.</strong> Hvor et tal giver os indsigt,
+          sender vi kun et interval, fx årsløn i spand på {LOEN_SPAND_TEKST} kr. og alder i
+          10-års-spand.
         </p>
+        <p>
+          For at kunne tælle besøg uden cookies danner Umami et pseudonymt besøgs-id ud
+          fra din IP-adresse og din browsers user agent sammen med en hemmelig nøgle, som
+          skiftes ud med jævne mellemrum. Id&apos;et indeholder ikke dit navn eller din
+          IP-adresse, men det er stadig en personoplysning, fordi det samme id kan
+          dannes igen fra samme IP-adresse og browser, indtil nøglen skiftes.
+          IP-adressen bruges også til at finde den omtrentlige placering, men selve
+          IP-adressen gemmes ikke. Vi bruger ingen bruger-id&apos;er og ingen
+          fingerprinting, og vi kan ikke se, hvem du er. Vi behandler oplysningerne på
+          grundlag af vores legitime interesse i at måle og forbedre sitet
+          (databeskyttelsesforordningens artikel 6, stk. 1, litra f).
+        </p>
+        {isMomsCvrEnabled() && <p>Det samtykkebaserede CVR-felt ovenfor er adskilt fra statistikken.</p>}
 
         {getAdSenseResultSlot() && (
           <>
@@ -306,13 +340,13 @@ function DaContent({ showConsent }: { showConsent: boolean }) {
           <p className="font-medium text-green-800 dark:text-green-300">Vores løfte</p>
           <p className="text-green-700 dark:text-green-400">
             Vi tror på privatliv by design. Alle beregninger sker i din browser.
-            Vi bruger privacy-fokuseret analytics uden cookies. Vores trafikmåling
-            følger ikke individuelle brugere.
+            Vores statistik bruger ingen cookies, de tal, du indtaster, sendes aldrig,
+            og vi kan ikke se, hvem du er.
           </p>
         </div>
 
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-8">
-          Sidst opdateret: 18. november 2026
+          Sidst opdateret: 29. november 2026
         </p>
       </div>
     </>

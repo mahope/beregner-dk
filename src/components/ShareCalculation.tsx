@@ -11,6 +11,7 @@
 
 import { useLocale } from '@/components/LocaleProvider';
 import { trackResultCopied, trackShare } from '@/lib/analytics';
+import { trackDa } from '@/lib/analytics-da';
 import {
   ShareableLink,
   copyToClipboard,
@@ -181,7 +182,9 @@ export function ShareCalculation({
     setIsCopied(success);
     setHasCopyError(!success);
     if (success) {
-      trackResultCopied(calculatorName);
+      // Danish site: a link copy is a share, not a copied result (docs/analytics.md).
+      if (locale !== 'da') trackResultCopied(calculatorName);
+      trackDa('del_klikket', { calculator: calculatorName, platform: 'link' });
       setTimeout(() => setIsCopied(false), 2000);
     }
   };
@@ -332,7 +335,10 @@ export function ShareCalculation({
                     <Mail className="w-5 h-5" />
                   </a>
                   <button type="button"
-                    onClick={() => setShowQr(!showQr)}
+                    onClick={() => {
+                      if (!showQr) trackDa('del_klikket', { calculator: calculatorName, platform: 'qr' });
+                      setShowQr(!showQr);
+                    }}
                     className={`flex items-center justify-center w-12 h-12 rounded-full transition-colors ${
                       showQr
                         ? 'bg-blue-600 text-white'
