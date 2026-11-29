@@ -125,11 +125,6 @@ export function isDomainSegment(value: string): value is DomainSegment {
   return Object.hasOwn(domainConfigs, value);
 }
 
-/** Config for a `[domain]` segment value; unknown values get the fallback. */
-export function getDomainConfigForSegment(segment: string): DomainConfig {
-  return getDomainConfig(segment);
-}
-
 /**
  * Get all LIVE domain configs (for hreflang and footer cross-links).
  * Excludes localhost and domains not yet launched.

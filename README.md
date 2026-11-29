@@ -41,7 +41,9 @@ Det betyder for nye sider:
   `opengraph-image.tsx`) og `/api` læser stadig værten fra headers via
   `src/lib/request-domain.ts`. De ligger uden for segmentet, og proxyen
   præfikser dem ikke (`src/lib/domain-segment.ts`). Det samme gælder filer i
-  `public/`, som kendes på et punktum i sidste del af stien.
+  `public/`, som kendes på et punktum i sidste del af stien. Undtagelsen er
+  stier, hvis første del er en domæneværdi (`/beregner.no`): de præfikses
+  altid og giver 404, så ét domæne aldrig viser et andet domænes sider.
 - Offentlige URL'er, canonicals, hreflang, sitemap, robots, redirects og
   `/api/v1` er uændrede. `src/app/sitemap-urls.test.ts` sammenligner sitemap
   med listen fra før omlægningen og tjekker, at en side svarer på hver URL.

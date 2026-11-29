@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
-  getDomainConfigForSegment,
+  getDomainConfig,
   getDomainSegmentForHost,
   getPrerenderedDomainSegments,
   isDomainSegment,
@@ -32,11 +32,11 @@ describe("domain segment values", () => {
 
   test("a segment value gives the same config as its host", () => {
     for (const host of ["minberegner.dk", "beraknare.se", "beregner.no", "localhost"]) {
-      const config = getDomainConfigForSegment(getDomainSegmentForHost(host));
-      expect(config.baseUrl, host).toBe(getDomainConfigForSegment(host).baseUrl);
+      const config = getDomainConfig(getDomainSegmentForHost(host));
+      expect(config.baseUrl, host).toBe(getDomainConfig(host).baseUrl);
     }
-    expect(getDomainConfigForSegment("beraknare.se").locale).toBe("se");
-    expect(getDomainConfigForSegment("minberegner.dk").locale).toBe("da");
+    expect(getDomainConfig("beraknare.se").locale).toBe("se");
+    expect(getDomainConfig("minberegner.dk").locale).toBe("da");
   });
 
   test("only the proxy's values are segments", () => {
@@ -70,6 +70,13 @@ describe("isOutsideDomainSegment", () => {
 
   test.each(["/", "/bmi", "/blog/skat-2026-alt-du-skal-vide", "/dage-til/1-december", "/apifoo", "/kategori/oekonomi"])(
     "%s is a page in the segment",
+    (path) => {
+      expect(isOutsideDomainSegment(path)).toBe(false);
+    }
+  );
+
+  test.each(["/minberegner.dk", "/beregner.no", "/beraknare.se", "/beraknare.se/datum", "/beregner.no/favicon.ico"])(
+    "%s starts with a domain value and stays in the segment",
     (path) => {
       expect(isOutsideDomainSegment(path)).toBe(false);
     }

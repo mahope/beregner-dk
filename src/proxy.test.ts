@@ -233,6 +233,19 @@ describe("proxy domain segment", () => {
     }
   });
 
+  // A domain value as the first path part must not reach the router
+  // unprefixed, or `minberegner.dk/beregner.no` renders the hidden Norwegian
+  // front page. Prefixed, it hits the catch-all and answers 404.
+  test.each([
+    ["minberegner.dk", "/beregner.no", "https://minberegner.dk/minberegner.dk/beregner.no"],
+    ["minberegner.dk", "/beraknare.se", "https://minberegner.dk/minberegner.dk/beraknare.se"],
+    ["beraknare.se", "/minberegner.dk", "https://beraknare.se/beraknare.se/minberegner.dk"],
+    ["minberegner.dk", "/minberegner.dk", "https://minberegner.dk/minberegner.dk/minberegner.dk"],
+  ])("keeps %s%s in its own segment (%s)", (host, path, target) => {
+    const response = proxy(makeRequest(host, path));
+    expect(response.headers.get("x-middleware-rewrite")).toBe(target);
+  });
+
   test("still redirects before it rewrites", () => {
     const response = proxy(makeRequest("minberegner.dk", "/bmi/"));
     expect(response.status).toBe(308);

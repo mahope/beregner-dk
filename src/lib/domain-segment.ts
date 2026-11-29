@@ -1,4 +1,4 @@
-import type { DomainSegment } from "./domain-config";
+import { type DomainSegment, isDomainSegment } from "./domain-config";
 
 /**
  * Routes on the app root, outside the `[domain]` segment. They are route
@@ -23,6 +23,11 @@ const ROOT_ROUTES = new Set([
  * slug has one (`domain-segment.test.ts` checks every sitemap URL), and a page
  * that got one would answer 404 instead of being served with the wrong host,
  * which the snapshot tests catch.
+ *
+ * Domain values have a dot too, so a path that starts with one
+ * (`/beregner.no`, `/beraknare.se/dato`) stays in the segment. Prefixed, it
+ * becomes `/minberegner.dk/beregner.no` and answers 404, instead of reaching
+ * the router unprefixed and rendering the other domain's page.
  */
 export function isOutsideDomainSegment(pathname: string): boolean {
   if (pathname === "/api" || pathname.startsWith("/api/")) return true;
@@ -30,6 +35,7 @@ export function isOutsideDomainSegment(pathname: string): boolean {
     return true;
   }
   if (ROOT_ROUTES.has(pathname)) return true;
+  if (isDomainSegment(pathname.split("/", 2)[1] ?? "")) return false;
   const last = pathname.slice(pathname.lastIndexOf("/") + 1);
   return last.includes(".");
 }

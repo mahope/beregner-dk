@@ -1,6 +1,6 @@
 import { domain } from "next/root-params";
 import type { Locale } from "./i18n";
-import { getDomainConfigForSegment, type DomainConfig } from "./domain-config";
+import { getDomainConfig, type DomainConfig } from "./domain-config";
 
 /**
  * Get the current locale from the `[domain]` root param (set by the proxy's
@@ -19,5 +19,5 @@ export async function getLocale(): Promise<Locale> {
  * Use this in server components for baseUrl, siteName, etc.
  */
 export async function getCurrentDomainConfig(): Promise<DomainConfig> {
-  return getDomainConfigForSegment(await domain());
+  return getDomainConfig(await domain());
 }
