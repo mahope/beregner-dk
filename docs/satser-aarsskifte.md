@@ -76,7 +76,11 @@ is passed. Use current law and mark the field `art: "afventer-lov"`.
    when no page or blog post still reads it.
 9. Blog posts with year slugs (`-2026-`) keep their URL. They show
    `<SatsAarNote />` ("Satserne gælder for 2026"). Write a new post for the new
-   year instead of renaming a slug.
+   year instead of renaming a slug. The 2027 posts show the pattern: copy
+   `src/lib/blog-2027.ts` and `blog-2027-meta.ts` for the new year (new
+   slugs, `BLOG_AAR`), register the posts in `blog-artikler.ts` and
+   `blog-kobling.ts`, and set `forgaenger` so the old post shows
+   `<NyereUdgave />`. `blog-2027.test.ts` fails on any hand-written number.
 10. Run the gates (`pnpm run lint`, `pnpm run typecheck`, `pnpm test`,
     `pnpm run build`) and deploy on or after 1 December.
 

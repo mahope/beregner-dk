@@ -92,7 +92,7 @@ export default function Skat2027Page() {
           intro={
             <p>
               Fra {AARSSKIFTE} {retning(s.personfradrag, g.personfradrag)} personfradraget til{" "}
-              <strong>{kr(s.personfradrag)}</strong>, og alle grænserne for mellem- og topskat følger med op.
+              <strong>{kr(s.personfradrag)}</strong>, og alle grænserne for mellem- og topskat følger med op.{" "}
               {uaendredeProcenter
                 ? `Skatteprocenterne er de samme som i ${FORRIGE_AAR}.`
                 : "Også nogle af skatteprocenterne ændrer sig, se nedenfor."}

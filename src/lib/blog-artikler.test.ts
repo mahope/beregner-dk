@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { BLOG_2027 } from "@/lib/blog-2027-meta";
 import {
   BLOG_ARTIKLER,
   blogArtikel,
@@ -16,6 +17,17 @@ const ARTIKLER = readdirSync(BLOG_DIR, { withFileTypes: true })
   .sort();
 
 const INDEX = readFileSync(path.join(BLOG_DIR, "page.tsx"), "utf8");
+
+/**
+ * The 2027 rate articles render their schema through the shared
+ * `Artikel2027` frame (`src/components/blog/Artikel2027.tsx`), which passes
+ * the page's own `SLUG` on to `BlogArticleSchema`. For them the lock reads
+ * the page's `SLUG` and the frame's source instead of a literal in the page.
+ */
+const RAMME = readFileSync(path.join(process.cwd(), "src/components/blog/Artikel2027.tsx"), "utf8");
+const brugerRamme = (src: string) => src.includes("<Artikel2027");
+const rammeSlug = (src: string) =>
+  /<Artikel2027\s+slug=\{SLUG\}/.test(src) ? src.match(/const SLUG = "([^"]+)"/)?.[1] : undefined;
 
 /**
  * Bloggen sendte `og:type: "article"` på alle 27 indlæg uden at ét af dem
@@ -52,8 +64,14 @@ describe("bloggens artikelschema og datoer", () => {
   });
 
   it("alle 27 indlæg renderer BlogArticleSchema", () => {
+    expect(RAMME).toContain("<BlogArticleSchema slug={slug}");
+    expect(RAMME).toContain('from "@/components/BlogArticleSchema"');
     for (const dir of ARTIKLER) {
       const src = readFileSync(path.join(BLOG_DIR, dir, "page.tsx"), "utf8");
+      if (brugerRamme(src)) {
+        expect(src, `${dir} importerer ikke Artikel2027`).toContain('from "@/components/blog/Artikel2027"');
+        continue;
+      }
       expect(src, `${dir} sender ingen BlogArticleSchema`).toContain("<BlogArticleSchema");
       expect(src, `${dir} importerer ikke BlogArticleSchema`).toContain(
         'from "@/components/BlogArticleSchema"',
@@ -64,7 +82,7 @@ describe("bloggens artikelschema og datoer", () => {
   it("skemaet får præcis den slug sit eget directory hedder", () => {
     for (const dir of ARTIKLER) {
       const src = readFileSync(path.join(BLOG_DIR, dir, "page.tsx"), "utf8");
-      const slug = src.match(/<BlogArticleSchema[\s\S]*?slug="([^"]+)"/)?.[1];
+      const slug = brugerRamme(src) ? rammeSlug(src) : src.match(/<BlogArticleSchema[\s\S]*?slug="([^"]+)"/)?.[1];
       expect(slug, `${dir} giver ikke sin slug til skemaet`).toBe(dir);
     }
   });
@@ -80,8 +98,11 @@ describe("bloggens artikelschema og datoer", () => {
     // ISO-datoen var det, læseren så: "2026-09-24" stod 54 gange i HTML'en.
     const iso = INDEX.match(/<time dateTime=\{artikel\.publiceret\}>/g) ?? [];
     expect(iso.length).toBe(1);
+    // The 2027 articles come onto the list from `BLOG_2027` (`...artikler2027`).
+    expect(INDEX).toContain("...artikler2027");
+    const fra2027 = new Set(BLOG_2027.map((i) => i.slug));
     for (const dir of ARTIKLER) {
-      const slug = INDEX.match(new RegExp(`slug: "${dir}"`)) ? dir : null;
+      const slug = INDEX.match(new RegExp(`slug: "${dir}"`)) || fra2027.has(dir) ? dir : null;
       expect(slug, `${dir} mangler på /blog's liste`).not.toBeNull();
     }
   });

@@ -7,6 +7,7 @@ import {
   arbejdsdageIAar,
   BLOG_AAR,
   bevaegeligeHelligdage,
+  kortDato,
   datoTekst,
   FORRIGE_AAR,
   friPerioder,
@@ -94,7 +95,7 @@ export default function PaaskeHelligdage2027Page() {
       >
         <KortSvar
           titel={`Kort svar: helligdage ${BLOG_AAR}`}
-          kolonner={["Helligdag", String(FORRIGE_AAR), String(BLOG_AAR), `Ugedag ${BLOG_AAR}`]}
+          kolonner={["Helligdag", String(BLOG_AAR), "Ugedag", `Dato i ${FORRIGE_AAR}`]}
           intro={
             <p>
               Påskedag er <strong>{datoTekst(paaskedagNy)}</strong>. Året har {antal.total} officielle helligdage, og{" "}
@@ -104,9 +105,9 @@ export default function PaaskeHelligdage2027Page() {
           }
           raekker={raekker.map((r) => ({
             navn: r.officiel ? r.navn : `${r.navn} (ikke officiel)`,
-            gammel: forrige.get(r.navn)?.datoTekst ?? "",
-            ny: r.datoTekst,
-            aendring: r.ugedag,
+            gammel: kortDato(r.iso),
+            ny: r.ugedag,
+            aendring: kortDato(forrige.get(r.navn)?.iso),
           }))}
           beregner={{ href: "/helligdage", tekst: "Se helligdagene for i år og næste år", medAar: false }}
         />

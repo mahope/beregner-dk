@@ -108,6 +108,7 @@ describe("the eight 2027 articles", () => {
   test("the digit scanner catches every way a number can be written", () => {
     const fixture = [
       'const a = "Satsen er 2,44 kr.";',
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture is source code with a template literal in it
       "const b = `Grænsen er ${x} og 12 km`;",
       "const c = <p>Fra 1. januar</p>;",
       "const d = x * 12;",

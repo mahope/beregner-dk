@@ -175,6 +175,20 @@ i `foreloebige`, og beregneren viser "Foreløbig sats, opdateres når ministerie
 offentliggør 2027-satsen" (`ForeloebigSats`). Titler, FAQ og schema skriver
 "(foreløbig sats)" efter et foreløbigt beløb (`foreloebigMarkering`). Skat-, løn-,
 fradrags-, arve-, gave-, pensions- og ydelsesberegnerne har en årsvælger (`AarVaelger`).
+Et link med `?aar=2027` forvælger året i årsvælgeren én gang efter indlæsning
+(`src/lib/aar-fra-url.ts`); et år uden satsfil ignoreres.
+
+### Blogindlæg om næste års satser
+
+De otte 2027-indlæg (`/blog/*-2027-*`) bygges af `src/lib/blog-2027.ts`
+(satser, formattering, eksempelinput og kalenderhjælpere) og
+`src/lib/blog-2027-meta.ts` (titel, beskrivelse, beregner, relaterede indlæg og
+det 2026-indlæg, der linker videre). Siderne bruger rammen i
+`src/components/blog/Artikel2027.tsx` på designsystemets tokens. Ingen tal må
+skrives i hånden i indlæggene: `src/lib/blog-2027.test.ts` scanner kilden for
+cifre og låser titel (under 60 tegn), beskrivelse (under 155), links begge veje
+(`blog-kobling.ts`), sitemap og blogoversigt. Knappen til beregneren sender
+`?aar=2027` med. 2026-indlæg om samme emne viser `<NyereUdgave />` øverst.
 Fra 2027 hører søskende til den nærmeste familie ved arv og gave.
 De gamle `*_2026`-navne i `src/lib/satser-2026.ts` er tynde aliaser.
 

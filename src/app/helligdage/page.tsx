@@ -1,6 +1,6 @@
 import { buildHelligdagMetadata, HelligdagRoute } from "@/components/Helligdag";
 import RelateredeArtikler from "@/components/RelateredeArtikler";
-import { getLocale } from "@/lib/get-locale";
+import { getCurrentDomainConfig } from "@/lib/get-locale";
 
 const STI = "/helligdage";
 
@@ -21,7 +21,7 @@ export async function generateMetadata() {
  * blokken, og `RelateredeArtikler` viser sig kun på dansk.
  */
 export default async function HelligdagPage() {
-  const locale = await getLocale();
+  const { locale } = await getCurrentDomainConfig();
   return (
     <>
       {await HelligdagRoute({ prefix: STI })}

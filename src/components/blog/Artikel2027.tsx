@@ -146,12 +146,13 @@ export function KortSvar({
       <div className="mt-4">
         <ForeloebigSats aar={BLOG_AAR} felter={foreloebigeFelter} />
       </div>
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be focusable (WCAG 2.1.1) */}
       <div className="mb-scroll-x" role="region" aria-label={titel} tabIndex={0}>
         <table className="w-full border-collapse text-left text-[0.9375rem] tabular-nums">
           <thead>
             <tr className="bg-surface-2 text-ink">
               {kolonner.map((k, i) => (
-                <th key={k} scope="col" className={`px-3 py-2 font-semibold ${i === 0 ? "" : "text-right"}`}>
+                <th key={k} scope="col" className={`px-2 py-2 font-semibold sm:px-3 ${i === 0 ? "" : "whitespace-nowrap text-right"}`}>
                   {k}
                 </th>
               ))}
@@ -162,15 +163,15 @@ export function KortSvar({
               const foreloebig = r.sti !== undefined && foreloebigeFelter.some((f) => f === r.sti);
               return (
                 <tr key={r.navn} className="border-t border-line text-ink-2">
-                  <th scope="row" className="px-3 py-2 font-medium text-ink">
+                  <th scope="row" className="px-2 py-2 font-medium text-ink sm:px-3">
                     {r.navn}
                   </th>
-                  <td className="px-3 py-2 text-right">{r.gammel}</td>
-                  <td className="px-3 py-2 text-right font-semibold text-ink">
+                  <td className="whitespace-nowrap px-2 py-2 text-right sm:px-3">{r.gammel}</td>
+                  <td className="whitespace-nowrap px-2 py-2 text-right font-semibold text-ink sm:px-3">
                     {r.ny}
                     {foreloebig ? <span className="block text-[0.8125rem] font-normal text-warn">foreløbig</span> : null}
                   </td>
-                  <td className="px-3 py-2 text-right">{r.aendring}</td>
+                  <td className="whitespace-nowrap px-2 py-2 text-right sm:px-3">{r.aendring}</td>
                 </tr>
               );
             })}

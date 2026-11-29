@@ -409,6 +409,13 @@ export function arbejdsdageIAar(aar: number): number {
   return n;
 }
 
+/** ISO date (`2027-03-28`) → `28. marts`, for table columns that already name the year. */
+export function kortDato(iso: string | undefined): string {
+  if (!iso) return "";
+  const [aar, maaned, dag] = iso.split("-").map(Number);
+  return datoTekst(new Date(aar, maaned - 1, dag), false);
+}
+
 /** `datoTekst` plus the weekday: `fredag 7. maj 2027`. */
 export function ugedagOgDato(d: Date, medAar = true): string {
   return `${UGEDAGE_DA[d.getDay()]} ${datoTekst(d, medAar)}`;
