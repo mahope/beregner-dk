@@ -147,7 +147,9 @@ export default function LykkehjulBeregner() {
   function removeWinner() {
     if (!winner) return;
     const next = [...names];
-    next.splice(winner.index, 1);
+    // The list may have been edited while the wheel was spinning.
+    const index = next[winner.index] === winner.name ? winner.index : next.indexOf(winner.name);
+    if (index >= 0) next.splice(index, 1);
     setText(next.join("\n"));
     setWinner(null);
   }
