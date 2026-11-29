@@ -2,13 +2,17 @@ import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
-import { BARSEL_2026 } from "@/lib/satser-2026";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { satserFor } from "@/lib/satser";
 import TerminBeregner from "@/components/TerminBeregner";
 import FAQ from "@/components/FAQ";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import Sidebar from "@/components/Sidebar";
+
+/** Barsel weeks of the shown year (`AKTIVT_AAR`). */
+const BARSEL_VIST = satserFor(AKTIVT_AAR).barsel;
 
 export async function generateMetadata() {
   return generatePageMetadata("termin");
@@ -55,17 +59,17 @@ export default async function TerminPage() {
             <li><strong>3. trimester (uge 27-40):</strong> Barnet modnes og gør sig klar til fødsel. Fra uge 37 regnes barnet som fuldbårent.</li>
           </ul>
 
-          <h2>Barsel i Danmark 2026</h2>
+          <h2>Barsel i Danmark {AKTIVT_AAR}</h2>
           <p>
-            Mor har ret til {BARSEL_2026.motherBeforeBirthWeeks} uger før terminsdatoen. Når forældrene bor sammen ved fødslen, har hver forælder som udgangspunkt {BARSEL_2026.afterBirthWeeks} uger med barselsdagpenge efter fødslen:
+            Mor har ret til {BARSEL_VIST.motherBeforeBirthWeeks} uger før terminsdatoen. Når forældrene bor sammen ved fødslen, har hver forælder som udgangspunkt {BARSEL_VIST.afterBirthWeeks} uger med barselsdagpenge efter fødslen:
           </p>
           <ul>
-            <li>{BARSEL_2026.motherAtBirthWeeks} uger ved fødsel til mor</li>
-            <li>{BARSEL_2026.motherEarlyAfterBirthWeeks} uger efter fødsel til mor inden for de første {BARSEL_2026.firstTenWeeksAfterBirth} uger</li>
-            <li>{BARSEL_2026.motherLateTransferableWeeks} uger efter de første {BARSEL_2026.firstTenWeeksAfterBirth} uger til mor</li>
-            <li>{BARSEL_2026.fatherAtBirthWeeks} uger til far/medmor i de første {BARSEL_2026.firstTenWeeksAfterBirth} uger, som kan fordeles fleksibelt efter aftale med arbejdsgiveren</li>
-            <li>{BARSEL_2026.earmarkedWeeks} øremærkede uger til hver forælder</li>
-            <li>Op til {BARSEL_2026.maxTransferableWeeks} uger kan overdrages under særlige betingelser og som udgangspunkt inden for barnets første år</li>
+            <li>{BARSEL_VIST.motherAtBirthWeeks} uger ved fødsel til mor</li>
+            <li>{BARSEL_VIST.motherEarlyAfterBirthWeeks} uger efter fødsel til mor inden for de første {BARSEL_VIST.firstTenWeeksAfterBirth} uger</li>
+            <li>{BARSEL_VIST.motherLateTransferableWeeks} uger efter de første {BARSEL_VIST.firstTenWeeksAfterBirth} uger til mor</li>
+            <li>{BARSEL_VIST.fatherAtBirthWeeks} uger til far/medmor i de første {BARSEL_VIST.firstTenWeeksAfterBirth} uger, som kan fordeles fleksibelt efter aftale med arbejdsgiveren</li>
+            <li>{BARSEL_VIST.earmarkedWeeks} øremærkede uger til hver forælder</li>
+            <li>Op til {BARSEL_VIST.maxTransferableWeeks} uger kan overdrages under særlige betingelser og som udgangspunkt inden for barnets første år</li>
           </ul>
           <p>
             Brug vores <Link href="/barselsdagpenge">barselsdagpenge-beregner</Link> for at se, hvad du kan få udbetalt under barsel.

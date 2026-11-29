@@ -5,6 +5,12 @@ import path from "path";
 // Date uses the parent process's time zone in worker threads.
 process.env.TZ = "Europe/Copenhagen";
 
+// Rate pages pick their year from SATS_DATO (see src/lib/satser/index.ts),
+// which defaults to today. The suite must pass on any date: a test that
+// judges an amount pins its year (`satserFor(2026)`, a mocked `aktivt-aar`)
+// or derives the expectation from `satserFor(AKTIVT_AAR)`. CI also runs the
+// suite with SATS_DATO=2026-12-01 and 2027-01-04 (see .github/workflows/ci.yml).
+
 // Component tests that inspect server-rendered markup or source need no DOM.
 const serverComponentTests = [
   "BlogNaesteSkridt",

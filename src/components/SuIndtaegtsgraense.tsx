@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLocale } from "@/components/LocaleProvider";
 import { formatCurrency } from "@/lib/format";
-import { SU_2026 } from "@/lib/satser-2026";
+import { satserFor } from "@/lib/satser";
 import {
   beregnIndtaegtsgraense,
   type FribeloeStatus,
@@ -36,11 +36,12 @@ function satsSætning(
  * tool rather than a table. The rates on /su were already listed; what was
  * missing was the answer, which is a sum over 12 months plus a gross figure
  * a student can compare with a payslip. All numbers come from
- * {@link beregnIndtaegtsgraense}, which reads the same `SU_2026.freeAllowance`
- * the table and the FAQ read.
+ * {@link beregnIndtaegtsgraense}, which reads the same
+ * `satserFor(aar).su.freeAllowance` the table and the FAQ read.
  */
-export default function SuIndtaegtsgraense() {
+export default function SuIndtaegtsgraense({ aar = 2026 }: { aar?: number }) {
   const { locale } = useLocale();
+  const fribeloeb = satserFor(aar).su.freeAllowance;
   const [uddannelse, setUddannelse] = useState<"videregaaende" | "ungdom">("videregaaende");
   const [suMaaneder, setSuMaaneder] = useState(12);
   const [statusUdenSu, setStatusUdenSu] = useState<"mellemste" | "hoejeste">("mellemste");
@@ -48,8 +49,8 @@ export default function SuIndtaegtsgraense() {
   const [handicaptillaeg, setHandicaptillaeg] = useState(false);
 
   const input: IndtaegtsgraenseInput = useMemo(
-    () => ({ education: uddannelse, suMonths: suMaaneder, statusUdenSu, childUnder18: barnUnder18, handicaptillaeg }),
-    [uddannelse, suMaaneder, statusUdenSu, barnUnder18, handicaptillaeg],
+    () => ({ education: uddannelse, suMonths: suMaaneder, statusUdenSu, childUnder18: barnUnder18, handicaptillaeg, aar }),
+    [uddannelse, suMaaneder, statusUdenSu, barnUnder18, handicaptillaeg, aar],
   );
   const result = useMemo(() => beregnIndtaegtsgraense(input), [input]);
 
@@ -91,7 +92,7 @@ export default function SuIndtaegtsgraense() {
 
         <div>
           <label htmlFor="su-graense-maaneder" className={labelKlasse}>
-            Antal måneder med SU eller slutlån i 2026
+            Antal måneder med SU eller slutlån i {aar}
           </label>
           <select
             id="su-graense-maaneder"
@@ -144,7 +145,7 @@ export default function SuIndtaegtsgraense() {
             ))}
           </select>
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Hvert barn hæver årsfribeløbet med {kr(SU_2026.freeAllowance.childUnder18Annual)}
+            Hvert barn hæver årsfribeløbet med {kr(fribeloeb.childUnder18Annual)}
           </p>
         </div>
       </div>
@@ -160,7 +161,7 @@ export default function SuIndtaegtsgraense() {
           />
           <span className="text-sm text-gray-700 dark:text-gray-300">
             Jeg har handicaptillæg, så mine SU-måneder bruger det nedsatte fribeløb på{" "}
-            {kr(SU_2026.freeAllowance.disabilityMonth)}
+            {kr(fribeloeb.disabilityMonth)}
           </span>
         </label>
       </div>
@@ -172,7 +173,7 @@ export default function SuIndtaegtsgraense() {
         >
           <p className="text-sm text-blue-900 dark:text-blue-100">
             Du må højst tjene{" "}
-            <strong className="text-lg">{kr(result.aarsfribeloeb)}</strong> i løbet af 2026
+            <strong className="text-lg">{kr(result.aarsfribeloeb)}</strong> i løbet af {aar}
             ved siden af din SU, efter AM-bidrag.
           </p>
           <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-blue-900 dark:text-blue-100">
@@ -211,7 +212,7 @@ export default function SuIndtaegtsgraense() {
             nedsat eller tilbagebetalt — det endelige beløb beregnes af Udbetaling Danmark.
           </p>
           <p className="mt-2 text-xs text-blue-800 dark:text-blue-200">
-            Satserne er fra su.dk og gælder for 2026. De er før skat, men efter
+            Satserne er fra su.dk og gælder for {aar}. De er før skat, men efter
             AM-bidrag, så fribeløbet ikke kan læses som et løntal.
           </p>
         </div>

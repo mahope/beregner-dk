@@ -27,8 +27,16 @@ const securityHeaders = [
   },
 ];
 
+// The rate year (`src/lib/satser`) follows this date. Inline it into both the
+// server and browser bundles so they agree; set SATS_DATO=YYYY-MM-DD to build
+// the site as of another day. Defaults to the build date in Denmark.
+const SATS_DATO =
+  process.env.SATS_DATO ||
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Copenhagen' }).format(new Date());
+
 const nextConfig: NextConfig = {
   output: 'standalone',
+  env: { SATS_DATO },
   // CI and the Docker builder require TypeScript checks with generated route types.
   typescript: { ignoreBuildErrors: true },
   reactStrictMode: true,

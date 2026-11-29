@@ -7,11 +7,16 @@ import RelatedCalculators from "@/components/RelatedCalculators";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { formatBelob } from "@/lib/format";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { satserFor, valgbareAar } from "@/lib/satser";
 import {
   ALDERSOPSPARING_2026,
   ALDERSOPSPARING_KILDER,
   PENSIONSUDBETALINGSALDER,
 } from "@/lib/aldersopsparing";
+
+/** Contribution limits for the displayed year. */
+const AKTIV = satserFor(AKTIVT_AAR).aldersopsparing;
 
 const kr = (vaerdi: number) => `${formatBelob(vaerdi, "da")} kr.`;
 
@@ -48,7 +53,7 @@ export default async function AldersopsparingPage() {
           </header>
 
           <section className="mb-12">
-            <AldersopsparingsBeregner />
+            <AldersopsparingsBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
           </section>
 
           {locale === "da" && (
@@ -58,10 +63,10 @@ export default async function AldersopsparingPage() {
               </h2>
               <div className="prose max-w-none text-gray-700 space-y-4">
                 <p>
-                  Der er to beløbsgrænser i 2026: <strong>{kr(ALDERSOPSPARING_2026.grundbeloeb)}</strong>{" "}
+                  Der er to beløbsgrænser i {AKTIVT_AAR}: <strong>{kr(AKTIV.grundbeloeb)}</strong>{" "}
                   er grundbeløbet, alle kan indbetale uden at betale afgift. Fra det syvende indkomstår
                   før det indkomstår, hvor du når din folkepensionsalder, stiger beløbet til{" "}
-                  <strong>{kr(ALDERSOPSPARING_2026.hoejtBeloeb)}</strong> pr. år.
+                  <strong>{kr(AKTIV.hoejtBeloeb)}</strong> pr. år.
                 </p>
                 <p>
                   Grænsen aftales af dig og din arbejdsgiver tilsammen. Indbetaler arbejdsgiveren
@@ -85,16 +90,16 @@ export default async function AldersopsparingPage() {
                 <tbody>
                   <tr>
                     <td className="border p-3">8 år eller mere</td>
-                    <td className="border p-3">{kr(ALDERSOPSPARING_2026.grundbeloeb)}</td>
+                    <td className="border p-3">{kr(AKTIV.grundbeloeb)}</td>
                   </tr>
                   <tr>
                     <td className="border p-3">7 år eller mindre</td>
-                    <td className="border p-3">{kr(ALDERSOPSPARING_2026.hoejtBeloeb)}</td>
+                    <td className="border p-3">{kr(AKTIV.hoejtBeloeb)}</td>
                   </tr>
                 </tbody>
               </table>
               <p className="text-sm text-gray-600 mt-2">
-                Beløbsgrænserne er skat.dk's egne tal for 2026.
+                Beløbsgrænserne er de fastsatte beløb for {AKTIVT_AAR}.
               </p>
             </section>
           )}

@@ -3,7 +3,11 @@ import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
-import { BARSEL_2026 } from "@/lib/satser-2026";
+import { ForeloebigSats } from "@/components/ui";
+import { satserFor } from "@/lib/satser";
+
+/** Barselsreglerne for det viste år. */
+const BARSEL_VIST = satserFor(AKTIVT_AAR).barsel;
 import { REGLER } from "@/lib/barsel/regler";
 import BarselPlanlaegger from "@/components/barsel/BarselPlanlaegger";
 import FAQ from "@/components/FAQ";
@@ -15,7 +19,7 @@ export async function generateMetadata() {
   return generatePageMetadata("barselsplanlaegger");
 }
 
-const maxUge = BARSEL_2026.maxWeeklyRate.toLocaleString("da-DK");
+const maxUge = BARSEL_VIST.maxWeeklyRate.toLocaleString("da-DK");
 
 const REGEL_RAEKKER: { situation: string; foer: string; efter: string; oe: string; delbar: string }[] = [
   { situation: "Mor (fødende)", foer: "4 uger", efter: "24 uger (10 + 14)", oe: "11 (2 + 9)", delbar: "5 + op til 8 af uge 3-10" },
@@ -55,8 +59,8 @@ export default async function BarselsplanlaeggerPage() {
             Se jeres barsel uge for uge, hvad I får udbetalt, og hvornår I skal give arbejdsgiveren besked. Vælg familie og dato, så står planen klar.
           </p>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            Vejledende efter reglerne for 2026. Tjek altid med{" "}
-            <a href={BARSEL_2026.source} className="underline underline-offset-2" rel="noopener">
+            Vejledende efter reglerne for {AKTIVT_AAR}. Tjek altid med{" "}
+            <a href={BARSEL_VIST.source} className="underline underline-offset-2" rel="noopener">
               borger.dk
             </a>{" "}
             og din arbejdsgiver. Planen gemmes kun i din browser.
@@ -114,8 +118,9 @@ export default async function BarselsplanlaeggerPage() {
                 <li>Barselsdagpenge søges senest 8 uger efter fødslen eller første fraværsdag – eller 8 uger efter, at lønnen stopper.</li>
               </ul>
               <h3>Økonomi</h3>
+              <ForeloebigSats aar={AKTIVT_AAR} felter={["barsel.maxWeeklyRate", "barsel.maxHourlyRate"]} />
               <p>
-                Barselsdagpenge er højst {maxUge} kr. om ugen før skat i 2026 og beregnes af timelønnen efter AM-bidrag. Mange har løn under barsel efter
+                Barselsdagpenge er højst {maxUge} kr. om ugen før skat i {AKTIVT_AAR} og beregnes af timelønnen efter AM-bidrag. Mange har løn under barsel efter
                 overenskomsten i en del af perioden. Beregn satsen alene med <Link href="/barselsdagpenge">barselsdagpenge-beregneren</Link>, eller læs
                 den korte version i <Link href="/blog/barsel-2026-regler-og-satser">guiden til barsel 2026</Link>.
               </p>

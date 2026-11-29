@@ -6,8 +6,12 @@ import { formatNumber } from "@/lib/format";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { SATSER_2026 } from "@/lib/satser-2026";
+import { FOLKEPENSION_2026 } from "@/lib/folkepension";
+
+const fpKr = (n: number) => n.toLocaleString("da-DK");
 import { OG_IMAGE } from "@/lib/page-helpers";
 import { AlertTriangle } from "lucide-react";
+import { SatsAarNote } from "@/components/SatsAarNote";
 
 /**
  * Loftene for ratepension og aldersopsparing leses fra SATSER_2026, saa denne
@@ -65,7 +69,7 @@ const faqItems = [
   },
   {
     question: "Kan jeg leve af folkepension alene?",
-    answer: "Folkepensionen er 16.273 kr/måned før skat for enlige (grundbeløb 7.544 kr + pensionstillæg 8.729 kr) og 12.011 kr for gifte/samlevende i 2026. Pensionstillægget sættes ned af andre indkomster, fx arbejdsmarkedspension og ATP. De fleste har svært ved at opretholde deres levestandard kun på folkepension, så supplerende opsparing er vigtig.",
+    answer: `Folkepensionen er ${fpKr(FOLKEPENSION_2026.iAlt.enlig)} kr/måned før skat for enlige (grundbeløb ${fpKr(FOLKEPENSION_2026.grundbeloeb)} kr + pensionstillæg ${fpKr(FOLKEPENSION_2026.tillaeg.enlig)} kr) og ${fpKr(FOLKEPENSION_2026.iAlt.samlevende)} kr for gifte/samlevende i 2026. Pensionstillægget sættes ned af andre indkomster, fx arbejdsmarkedspension og ATP. De fleste har svært ved at opretholde deres levestandard kun på folkepension, så supplerende opsparing er vigtig.`,
   },
   {
     question: "Hvad er forskellen på ratepension og aldersopsparing?",
@@ -103,6 +107,7 @@ export default function PensionGuidePage() {
           <h1 className="text-3xl md:text-4xl font-bold mt-2 mb-4 text-gray-900 dark:text-white">
             Pension: Hvor Meget Skal Du Spare Op?
           </h1>
+          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
             <span>13. februar 2026</span>
             <span>•</span>
@@ -172,15 +177,15 @@ export default function PensionGuidePage() {
             <tbody className="text-gray-700 dark:text-gray-300">
               <tr className="border-b border-green-200 dark:border-green-700">
                 <td className="py-2">Grundbeløb</td>
-                <td className="text-right">~7.544 kr/md</td>
+                <td className="text-right">~{fpKr(FOLKEPENSION_2026.grundbeloeb)} kr/md</td>
               </tr>
               <tr className="border-b border-green-200 dark:border-green-700">
                 <td className="py-2">Pensionstillæg (enlig)</td>
-                <td className="text-right">~8.729 kr/md</td>
+                <td className="text-right">~{fpKr(FOLKEPENSION_2026.tillaeg.enlig)} kr/md</td>
               </tr>
               <tr className="border-b border-green-200 dark:border-green-700">
                 <td className="py-2">Pensionstillæg (par)</td>
-                <td className="text-right">~4.467 kr/md</td>
+                <td className="text-right">~{fpKr(FOLKEPENSION_2026.tillaeg.samlevende)} kr/md</td>
               </tr>
               <tr className="border-b border-green-200 dark:border-green-700">
                 <td className="py-2">ATP (typisk)</td>

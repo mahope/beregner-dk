@@ -10,9 +10,11 @@ import {
   FAQSchema,
 } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { FOLKEPENSION_2026, folkepensionMedFormel, folkepensionsalderRækker } from "@/lib/folkepension";
+import { folkepensionMedFormel, folkepensionsalderRækker } from "@/lib/folkepension";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { satserFor, valgbareAar } from "@/lib/satser";
+import { parseIsoDato } from "@/lib/lokal-dato";
 import { formatNumber } from "@/lib/format";
-import { SATSER_2026 } from "@/lib/satser-2026";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import RelateredeArtikler from "@/components/RelateredeArtikler";
 
@@ -24,10 +26,16 @@ export default async function PensionPage() {
   const locale = await getLocale();
   const domainConfig = await getCurrentDomainConfig();
   const pageData = getPageData("pension", locale) || getPageData("pension", "da")!;
-  const folk = FOLKEPENSION_2026;
+  const satserVist = satserFor(AKTIVT_AAR);
+  const folk = satserVist.folkepension;
+  const verificeret = (parseIsoDato(folk.verifiedAt) ?? new Date()).toLocaleDateString("da-DK", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   const alderRaekker = folkepensionsalderRækker();
   const eksempelIndkomst = 110000;
-  const eksempel = { indkomst: eksempelIndkomst, ...folkepensionMedFormel("enlig", eksempelIndkomst) };
+  const eksempel = { indkomst: eksempelIndkomst, ...folkepensionMedFormel("enlig", eksempelIndkomst, false, folk) };
   /** Arbejdsmarkedspension-eksemplet fra afsnittet ovenfor: 40.000 kr i løn, 15 %. */
   const ampLon = 40000;
   const ampSats = 0.15;
@@ -54,7 +62,7 @@ export default async function PensionPage() {
         {pageData.description}
       </p>
 
-      <PensionBeregner />
+      <PensionBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
 
       {locale === "da" && (
       <div className="mt-12 prose max-w-none">
@@ -68,7 +76,7 @@ export default async function PensionPage() {
           <li><strong>Privat pension:</strong> Din egen opsparing (ratepension, aldersopsparing, frie midler)</li>
         </ol>
 
-        <h2 id="folkepension-2026">Folkepension 2026</h2>
+        <h2 id="folkepension-2026">Folkepension {AKTIVT_AAR}</h2>
         <p>
           Alle danske statsborgere med fast bopæl i Danmark har ret til <strong>folkepension</strong> fra
           folkepensionsalderen, hvis de har boet i Danmark i mindst tre år fra de fyldte 15 år.
@@ -105,7 +113,7 @@ export default async function PensionPage() {
           <strong>Grundbeløbet påvirkes ikke af andre indkomster</strong> — du kan arbejde så meget,
           du vil, uden at det påvirker grundbeløbet. <strong>Pensionstillægget sættes derimod ned</strong>,
           hvis du eller din samlever har indkomster ud over arbejdsindkomst, fx arbejdsmarkedspension,
-          ATP, rateudbetalinger, nettokapitalindkomst og aktieindkomst. Grænserne for 2026:
+          ATP, rateudbetalinger, nettokapitalindkomst og aktieindkomst. Grænserne for {AKTIVT_AAR}:
         </p>
         <table>
           <thead>
@@ -150,7 +158,7 @@ export default async function PensionPage() {
           {" "}<a href="https://www.pensionsinfo.dk" target="_blank" rel="noreferrer noopener">PensionsInfo.dk</a>.
         </p>
         <p className="text-sm text-gray-500">
-          Kilde: borger.dk, verificeret 25. september 2026. Folkepensionsalderen kan hæves,
+          Kilde: borger.dk, verificeret {verificeret}. Folkepensionsalderen kan hæves,
           fordi den løbende tilpasses den gennemsnitlige levealder.
         </p>
 
@@ -268,14 +276,14 @@ export default async function PensionPage() {
         <ul>
           <li>Udbetales over 10-30 år</li>
           <li>Beskattes som almindelig indkomst ved udbetaling</li>
-          <li>Fradrag for indbetalinger (op til {formatNumber(SATSER_2026.ratepensionMax, "da")} kr/år i 2026)</li>
+          <li>Fradrag for indbetalinger (op til {formatNumber(satserVist.skat.ratepensionMax, "da")} kr/år i {AKTIVT_AAR})</li>
         </ul>
 
         <h3>Aldersopsparing</h3>
         <ul>
           <li>Udbetales skattefrit</li>
           <li>Ingen fradrag for indbetalinger</li>
-          <li>Max {formatNumber(SATSER_2026.aldersopsparingMax, "da")} kr/år (2026)</li>
+          <li>Max {formatNumber(satserVist.skat.aldersopsparingMax, "da")} kr/år ({AKTIVT_AAR})</li>
         </ul>
 
         <h3>Livrente</h3>

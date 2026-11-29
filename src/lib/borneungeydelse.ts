@@ -9,6 +9,7 @@
  */
 
 import { erArbejdsdag, foegArbejdsdage } from "./helligdage";
+import { satserFor } from "./satser";
 
 export interface BoernSats {
   /** Aldersgruppe, som den står hos borger.dk. */
@@ -25,12 +26,19 @@ export interface BoernSats {
   halv: number;
 }
 
-export const BOERNE_SATSER_2026: readonly BoernSats[] = [
-  { alder: "0-2 år", fraAar: 0, interval: "kvartal", intervalNavn: "kvartal", hel: 5370, halv: 2685 },
-  { alder: "3-6 år", fraAar: 3, interval: "kvartal", intervalNavn: "kvartal", hel: 4248, halv: 2124 },
-  { alder: "7-14 år", fraAar: 7, interval: "kvartal", intervalNavn: "kvartal", hel: 3342, halv: 1671 },
-  { alder: "15-17 år", fraAar: 15, interval: "maaned", intervalNavn: "måned", hel: 1114, halv: 557 },
-] as const;
+/** Satserne for `aar` (2026, 2027, ...) fra sats-filerne i `src/lib/satser/`. */
+export function boerneSatserFor(aar: number): readonly BoernSats[] {
+  const y = satserFor(aar).boerneydelse;
+  const halv = (n: number) => n / 2;
+  return [
+    { alder: "0-2 år", fraAar: 0, interval: "kvartal", intervalNavn: "kvartal", hel: y.alder0til2, halv: halv(y.alder0til2) },
+    { alder: "3-6 år", fraAar: 3, interval: "kvartal", intervalNavn: "kvartal", hel: y.alder3til6, halv: halv(y.alder3til6) },
+    { alder: "7-14 år", fraAar: 7, interval: "kvartal", intervalNavn: "kvartal", hel: y.alder7til14, halv: halv(y.alder7til14) },
+    { alder: "15-17 år", fraAar: 15, interval: "maaned", intervalNavn: "måned", hel: y.alder15til17, halv: halv(y.alder15til17) },
+  ];
+}
+
+export const BOERNE_SATSER_2026: readonly BoernSats[] = boerneSatserFor(2026);
 
 export const BOERNEUNGEYDELSE_2026 = {
   source:
@@ -44,9 +52,9 @@ export const BOERNEUNGEYDELSE_2026 = {
    */
   aftrapning: {
     /** Årligt indtægtsgrundlag, hvor nedsættelsen begynder. */
-    graense: 961100,
+    graense: satserFor(2026).boerneydelse.aftrapningGraense,
     /** Nedsættelsen er 2 % af beløbet over grænsen. */
-    pct: 0.02,
+    pct: satserFor(2026).boerneydelse.aftrapningPct,
   },
   udbetaling: {
     /**
@@ -66,9 +74,9 @@ export function udbetalingerPrAar(interval: BoernSats["interval"]): number {
 }
 
 /** Satsen for et barn med den givne alder, eller `undefined` hvis barnet er fyldt 18. */
-export function satsForAlder(alder: number): BoernSats | undefined {
+export function satsForAlder(alder: number, aar = 2026): BoernSats | undefined {
   if (!Number.isFinite(alder) || alder < 0) return undefined;
-  return BOERNE_SATSER_2026.filter((sats) => alder >= sats.fraAar).at(-1);
+  return boerneSatserFor(aar).filter((sats) => alder >= sats.fraAar).at(-1);
 }
 
 /** Hele årsbeløbet for en sats, beregnet af de officielle intervalbeløb. */
@@ -218,11 +226,12 @@ export function naesteUdbetalingsdato(
  * Årlig nedsættelse ved indkomst over grænsen. Beregnes på indtægtsgrundlaget,
  * som hos Udbetaling Danmark svarer til beskatningsgrundlaget for mellemskat.
  */
-export function beregnAftrapning(indtægtsgrundlag: number): number {
+export function beregnAftrapning(indtægtsgrundlag: number, aar = 2026): number {
   if (!Number.isFinite(indtægtsgrundlag)) return 0;
-  const over = indtægtsgrundlag - BOERNEUNGEYDELSE_2026.aftrapning.graense;
+  const { aftrapningGraense, aftrapningPct } = satserFor(aar).boerneydelse;
+  const over = indtægtsgrundlag - aftrapningGraense;
   if (over <= 0) return 0;
-  return over * BOERNEUNGEYDELSE_2026.aftrapning.pct;
+  return over * aftrapningPct;
 }
 
 export interface DinBoerneydelse {
@@ -251,12 +260,12 @@ export interface DinBoerneydelse {
 export function beregnDinBoerneydelse(
   samletAarlig: number,
   egenIndkomst: number,
-  { deles }: { deles: boolean }
+  { deles, aar = 2026 }: { deles: boolean; aar?: number }
 ): DinBoerneydelse {
   const samlet = Math.max(0, Number.isFinite(samletAarlig) ? samletAarlig : 0);
   const delt = deles;
   const andelFoerNedsaettelse = delt ? samlet / 2 : samlet;
-  const aftrapning = Math.min(beregnAftrapning(egenIndkomst), andelFoerNedsaettelse);
+  const aftrapning = Math.min(beregnAftrapning(egenIndkomst, aar), andelFoerNedsaettelse);
   return {
     samletAarlig: samlet,
     andelFoerNedsaettelse,

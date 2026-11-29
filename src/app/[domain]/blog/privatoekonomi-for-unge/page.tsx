@@ -6,6 +6,7 @@ import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { SU_2026 } from "@/lib/satser-2026";
 import { OG_IMAGE } from "@/lib/page-helpers";
+import { SatsAarNote } from "@/components/SatsAarNote";
 
 const kr = (value: number) => value.toLocaleString("da-DK");
 
@@ -83,6 +84,7 @@ export default function PrivatoekonomieGuidePage() {
           <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">
             Privatøkonomi for unge: 5 beregnere du skal kende
           </h1>
+          <SatsAarNote />
           <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
             <time dateTime="2026-09-24">Opdateret 24. september 2026</time>
             <span aria-hidden="true">•</span>

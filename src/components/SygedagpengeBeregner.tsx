@@ -2,7 +2,8 @@
 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { AarVaelger, CopyResultButton, ForeloebigSats, ResetButton, SatsGaelderFra } from "@/components/ui";
+import { erSatsAar, satserFor } from "@/lib/satser";
 import { generateShareableLink, getStateFromUrl, CalculationState, ShareableLink } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from '@/components/LocaleProvider';
@@ -11,12 +12,18 @@ import { AffiliateBox } from "./AffiliateBox";
 import { adtractionLink } from "@/lib/adtraction";
 import { SYGEDAGPENGE_2026, UGER_PR_MAANED, beregnSygedagpengeUge, fordelSygeperiode, type Ansaettelse } from "@/lib/sygedagpenge";
 
-// Sygedagpenge 2026: satser og formel fra src/lib/sygedagpenge.ts
-const SATSER_2026 = SYGEDAGPENGE_2026;
+interface SygedagpengeBeregnerProps {
+  /** Rate year selected on load (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
 
-
-export default function SygedagpengeBeregner() {
+// Satser og formel fra src/lib/sygedagpenge.ts; loftet følger det valgte år.
+export default function SygedagpengeBeregner({ standardAar = 2026, valgbareAar = [] }: SygedagpengeBeregnerProps = {}) {
   const { locale } = useLocale();
+  const [aar, setAar] = useState(standardAar);
+  const SATSER = { ...SYGEDAGPENGE_2026, ...satserFor(aar).sygedagpenge };
   const [ansaettelse, setAnsaettelse] = useState<Ansaettelse>("loenmodtager");
   const [maanedsloen, setMaanedsloen] = useState<string>("");
   const [arbejdstimer, setArbejdstimer] = useState<string>("37");
@@ -35,6 +42,7 @@ export default function SygedagpengeBeregner() {
       if (inputs.maanedsloen !== undefined) setMaanedsloen(String(inputs.maanedsloen));
       if (inputs.arbejdstimer !== undefined) setArbejdstimer(String(inputs.arbejdstimer));
       if (inputs.sygedage !== undefined) setSygedage(String(inputs.sygedage));
+      if (erSatsAar(Number(inputs.aar))) setAar(Number(inputs.aar));
     }
   }, []);
 
@@ -47,10 +55,11 @@ export default function SygedagpengeBeregner() {
         maanedsloen: Number(maanedsloen),
         arbejdstimer: Number(arbejdstimer),
         sygedage: Number(sygedage),
+        aar,
       },
     };
     return generateShareableLink(state);
-  }, [ansaettelse, maanedsloen, arbejdstimer, sygedage]);
+  }, [ansaettelse, maanedsloen, arbejdstimer, sygedage, aar]);
 
   useEffect(() => {
     return initScrollDepthTracking("sygedagpenge");
@@ -65,7 +74,7 @@ export default function SygedagpengeBeregner() {
 
     // 100 % af timelønnen efter AM-bidrag, højst ugesatsen
     const ugerPrMaaned = UGER_PR_MAANED;
-    const uge = beregnSygedagpengeUge(loen, timer, ansaettelse);
+    const uge = beregnSygedagpengeUge(loen, timer, ansaettelse, aar);
     if (!uge) return null;
     const ugeSats = uge.ugeSats;
     const erMaxSats = uge.erMaxSats;
@@ -96,7 +105,7 @@ export default function SygedagpengeBeregner() {
 
     // Varighedsvurdering
     const ugerSyg = dage / 7;
-    const overVarighedsgraense = ugerSyg > SATSER_2026.varighedUger;
+    const overVarighedsgraense = ugerSyg > SATSER.varighedUger;
 
     if (!hasTracked.current && loen > 0) {
       hasTracked.current = true;
@@ -123,20 +132,28 @@ export default function SygedagpengeBeregner() {
       overVarighedsgraense,
       ugerSyg: Math.round(ugerSyg * 10) / 10,
     };
-  }, [ansaettelse, maanedsloen, arbejdstimer, sygedage]);
+  }, [ansaettelse, maanedsloen, arbejdstimer, sygedage, aar]);
 
   const handleReset = useCallback(() => {
     setAnsaettelse("loenmodtager");
     setMaanedsloen("");
     setArbejdstimer("37");
     setSygedage("60");
+    setAar(standardAar);
     hasTracked.current = false;
-  }, []);
+  }, [standardAar]);
 
   const formatKr = (n: number) => formatNum(n, locale) + " " + getCurrencySuffix(locale);
 
   return (
     <div className="space-y-6">
+      {locale === "da" && (
+        <>
+          <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} />
+          <SatsGaelderFra ydelse="sygedagpenge" aar={aar} />
+          <ForeloebigSats aar={aar} felter={["sygedagpenge.maxUgeSats", "sygedagpenge.maxTimeSats"]} />
+        </>
+      )}
       {/* Inputs */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 space-y-5">
         <div className="flex justify-between items-center">
@@ -265,9 +282,9 @@ export default function SygedagpengeBeregner() {
 
             {resultat.erMaxSats && (
               <p className="mt-3 text-sm text-blue-700 dark:text-blue-300 bg-blue-200/50 dark:bg-blue-800/50 rounded-lg px-3 py-2">
-                {resultat.loft < SATSER_2026.maxUgeSats
-                  ? `Du rammer loftet på ${formatKr(resultat.loft)}/uge for ${resultat.timer} timer om ugen (maksimumsatsen ${formatKr(SATSER_2026.maxUgeSats)}/uge gælder ved 37 timer). Din beregnede sats er højere.`
-                  : `Du rammer maksimumsatsen på ${formatKr(SATSER_2026.maxUgeSats)}/uge. Din beregnede sats er højere.`}
+                {resultat.loft < SATSER.maxUgeSats
+                  ? `Du rammer loftet på ${formatKr(resultat.loft)}/uge for ${resultat.timer} timer om ugen (maksimumsatsen ${formatKr(SATSER.maxUgeSats)}/uge gælder ved 37 timer). Din beregnede sats er højere.`
+                  : `Du rammer maksimumsatsen på ${formatKr(SATSER.maxUgeSats)}/uge. Din beregnede sats er højere.`}
               </p>
             )}
 
@@ -367,10 +384,10 @@ export default function SygedagpengeBeregner() {
           {resultat.overVarighedsgraense && (
             <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-5">
               <h3 className="font-semibold text-amber-800 dark:text-amber-300 mb-2">
-                Revurdering efter {SATSER_2026.varighedUger} uger
+                Revurdering efter {SATSER.varighedUger} uger
               </h3>
               <p className="text-sm text-amber-700 dark:text-amber-400">
-                Din sygeperiode ({resultat.ugerSyg} uger) overskrider revurderingsgrænsen på {SATSER_2026.varighedUger} uger.
+                Din sygeperiode ({resultat.ugerSyg} uger) overskrider revurderingsgrænsen på {SATSER.varighedUger} uger.
                 Kommunen skal senest ved uge 22 vurdere, om du kan forlænges. Forlængelse kan ske ved f.eks. afventning af behandling, revalidering eller fleksjob-afklaring.
               </p>
             </div>
@@ -408,7 +425,7 @@ export default function SygedagpengeBeregner() {
           </div>
 
           <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            Beregningen er vejledende og baseret på 2026-satser. Faktisk udbetaling kan variere. Kontakt din kommune for præcise oplysninger.
+            Beregningen er vejledende og baseret på {aar}-satser. Faktisk udbetaling kan variere. Kontakt din kommune for præcise oplysninger.
           </p>
         </div>
       )}

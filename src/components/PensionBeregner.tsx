@@ -4,11 +4,13 @@ import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { CalculationLoading, useCalculationLoading } from "./LoadingSpinner";
 import { InputField } from "./InputField";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { AarVaelger, CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from '@/components/LocaleProvider';
 import { formatCurrency } from '@/lib/format';
+import { erSatsAar, satserFor } from '@/lib/satser';
+import { parseIsoDato } from '@/lib/lokal-dato';
 import { beregnFolkepension2026, formatFolkepensionsalder, folkepensionsalderForAlder, type FolkepensionSamliv } from '@/lib/folkepension';
 
 interface AarData {
@@ -19,7 +21,18 @@ interface AarData {
   afkast: number;
 }
 
-export default function PensionBeregner() {
+export interface PensionBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function PensionBeregner({
+  standardAar = 2026,
+  valgbareAar = [],
+}: PensionBeregnerProps = {}) {
+  const [aar, setAar] = useState(standardAar);
   const { locale } = useLocale();
   const [alder, setAlder] = useState<number>(30);
   const [pensionsalder, setPensionsalder] = useState<number>(68);
@@ -37,7 +50,7 @@ export default function PensionBeregner() {
   const isLoading = useCalculationLoading([
     alder, pensionsalder, maanedligIndbetaling, nuværendeOpsparing,
     forventetAfkast, inflation, udbetalingsperiode, oensketMaanedlig,
-    samliv, samleverErPensionist, aarligIndkomst, aarligSamleverIndkomst,
+    samliv, samleverErPensionist, aarligIndkomst, aarligSamleverIndkomst, aar,
   ]);
 
   const hasLoadedUrl = useRef(false);
@@ -60,6 +73,7 @@ export default function PensionBeregner() {
       if (inputs.udbetalingsperiode !== undefined) setUdbetalingsperiode(inputs.udbetalingsperiode);
       if (inputs.oensketMaanedlig !== undefined) setOensketMaanedlig(inputs.oensketMaanedlig);
       if (inputs.samliv === "enlig" || inputs.samliv === "samlevende") setSamliv(inputs.samliv);
+      if (erSatsAar(Number(inputs.aar))) setAar(Number(inputs.aar));
       if (typeof inputs.samleverErPensionist === "boolean") setSamleverErPensionist(inputs.samleverErPensionist);
       if (inputs.aarligIndkomst !== undefined) setAarligIndkomst(inputs.aarligIndkomst);
       if (inputs.aarligSamleverIndkomst !== undefined) setAarligSamleverIndkomst(inputs.aarligSamleverIndkomst);
@@ -83,14 +97,14 @@ export default function PensionBeregner() {
       inputs: {
         alder, pensionsalder, maanedligIndbetaling, nuværendeOpsparing,
         forventetAfkast, inflation, udbetalingsperiode, oensketMaanedlig,
-        samliv, samleverErPensionist, aarligIndkomst, aarligSamleverIndkomst,
+        samliv, samleverErPensionist, aarligIndkomst, aarligSamleverIndkomst, aar,
       },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
   }, [alder, pensionsalder, maanedligIndbetaling, nuværendeOpsparing,
       forventetAfkast, inflation, udbetalingsperiode, oensketMaanedlig,
-      samliv, samleverErPensionist, aarligIndkomst, aarligSamleverIndkomst]);
+      samliv, samleverErPensionist, aarligIndkomst, aarligSamleverIndkomst, aar]);
 
   const handleReset = useCallback(() => {
     setAlder(30);
@@ -105,7 +119,8 @@ export default function PensionBeregner() {
     setSamleverErPensionist(false);
     setAarligIndkomst(0);
     setAarligSamleverIndkomst(0);
-  }, []);
+    setAar(standardAar);
+  }, [standardAar]);
 
   const resultat = useMemo(() => {
     const aarTilPension = pensionsalder - alder;
@@ -146,14 +161,17 @@ export default function PensionBeregner() {
       ? 500 * antalMaaneder
       : 500 * ((Math.pow(1 + maanedligRealAfkast, antalMaaneder) - 1) / maanedligRealAfkast);
 
-    // Folkepension 2026: grundbeløb + pensionstillæg, nedsat af andre indkomster
-    // Kilde: borger.dk, verificeret 2026-09-25 — se src/lib/folkepension.ts
-    const folkepension = beregnFolkepension2026({
-      samliv,
-      aarligIndkomst,
-      samleverErPensionist,
-      aarligSamleverIndkomst,
-    });
+    // Folkepension for the selected year: grundbeløb + pensionstillæg, nedsat af andre indkomster
+    // Satser: src/lib/satser/<år>.ts (folkepension), regnereglen står i src/lib/folkepension.ts
+    const folkepension = beregnFolkepension2026(
+      {
+        samliv,
+        aarligIndkomst,
+        samleverErPensionist,
+        aarligSamleverIndkomst,
+      },
+      satserFor(aar).folkepension,
+    );
 
     // Folkepension + udbetaling fra egen opsparing
     const samletMaanedlig = folkepension.iAlt + Math.round(maanedligUdbetaling);
@@ -199,8 +217,12 @@ export default function PensionBeregner() {
       gap,
       aarligData,
     };
-  }, [alder, pensionsalder, maanedligIndbetaling, nuværendeOpsparing, forventetAfkast, inflation, udbetalingsperiode, oensketMaanedlig, samliv, aarligIndkomst, samleverErPensionist, aarligSamleverIndkomst]);
+  }, [alder, pensionsalder, maanedligIndbetaling, nuværendeOpsparing, forventetAfkast, inflation, udbetalingsperiode, oensketMaanedlig, samliv, aarligIndkomst, samleverErPensionist, aarligSamleverIndkomst, aar]);
 
+  const verificeretTekst = (parseIsoDato(satserFor(aar).folkepension.verifiedAt) ?? new Date()).toLocaleDateString(
+    "da-DK",
+    { day: "numeric", month: "long", year: "numeric" }
+  );
   const formatKr = (amount: number) => formatCurrency(amount, locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
   const folkepensionsalder = useMemo(
@@ -214,6 +236,7 @@ export default function PensionBeregner() {
 
   return (
     <div className="space-y-8">
+      <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} label="Satser for folkepension" />
       {/* Input */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-4">
@@ -407,7 +430,7 @@ export default function PensionBeregner() {
                 </div>
               </div>
               <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg text-xs dark:text-gray-300">
-                <p className="font-medium dark:text-gray-200 mb-1">Folkepension 2026 — sådan er den sat sammen</p>
+                <p className="font-medium dark:text-gray-200 mb-1">Folkepension {aar}: sådan er den sat sammen</p>
                 <ul className="space-y-1">
                   <li className="flex justify-between gap-4">
                     <span>Grundbeløb</span>
@@ -449,7 +472,7 @@ export default function PensionBeregner() {
                 </p>
                 <p className="mt-2 text-gray-500 dark:text-gray-400">
                   Grundbeløbet påvirkes aldrig af andre indkomster, så du får det uanset hvad du
-                  tjener. Kilde: borger.dk, verificeret 25. september 2026. Din egen
+                  tjener. Kilde: borger.dk, verificeret {verificeretTekst}. Din egen
                   arbejdsmarkedspension er ikke medregnet, fordi den afhænger af din arbejdsgiver —
                   se hele din pension på PensionsInfo.dk.
                 </p>

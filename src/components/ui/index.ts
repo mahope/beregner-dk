@@ -10,3 +10,8 @@ export { InfoTooltip } from "./InfoTooltip";
 export { ResetButton } from "./ResetButton";
 
 export { CalcIcon, CategoryIcon, getCategoryColor } from "./icons";
+
+export { AarVaelger } from "./AarVaelger";
+export type { AarVaelgerProps } from "./AarVaelger";
+export { ForeloebigSats } from "./ForeloebigSats";
+export { SatsGaelderFra } from "./SatsGaelderFra";

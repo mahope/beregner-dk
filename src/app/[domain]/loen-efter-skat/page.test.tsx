@@ -4,8 +4,9 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { formatNumber } from "@/lib/format";
-import { KOMMUNER, KOMMUNER_ANTAL, KOMMUNER_SNIT } from "@/lib/kommuner";
-import { SATSER_2026 } from "@/lib/satser-2026";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { KOMMUNER_ANTAL, kommunerFor, kommunerSnitFor } from "@/lib/kommuner";
+import { satserFor } from "@/lib/satser";
 import LoenPage from "./page";
 
 vi.mock("next/dynamic", () => ({ default: () => () => <div>Værktøj</div> }));
@@ -45,6 +46,10 @@ describe("/loen-efter-skat — kommuneskat-afsnittet", () => {
   const talTekst = (procent: number) =>
     formatNumber(procent, "da", { maximumFractionDigits: 3 });
 
+  // The page shows the table and rates for the shown year, whichever it is.
+  const KOMMUNER = kommunerFor(AKTIVT_AAR);
+  const KOMMUNER_SNIT = kommunerSnitFor(AKTIVT_AAR);
+  const SATSER = satserFor(AKTIVT_AAR).skat;
   const stigende = [...KOMMUNER].sort((a, b) => a.kommuneskat - b.kommuneskat);
 
   test("gennemsnit, laveste og højeste i samme afsnit kommer alle fra KOMMUNER", async () => {
@@ -56,10 +61,10 @@ describe("/loen-efter-skat — kommuneskat-afsnittet", () => {
     expect(afsnit, "afsnittet med kommuneskattens gennemsnit findes ikke").not.toBeNull();
     const tekst = (afsnit as RegExpMatchArray)[0];
 
-    // Mutation: sæt gennemsnittet tilbage til SATSER_2026.kommuneskatSnit —
+    // Mutation: sæt gennemsnittet tilbage til SATSER.kommuneskatSnit —
     // porten skal blive rød, fordi 25,05 ikke er tabellens middeltal.
     expect(tekst).toContain(`I tabellen med de ${KOMMUNER_ANTAL} kommuner er gennemsnittet ${snitTekst(KOMMUNER_SNIT)} %`);
-    expect(tekst).not.toContain(talTekst(SATSER_2026.kommuneskatSnit * 100));
+    expect(tekst).not.toContain(talTekst(SATSER.kommuneskatSnit * 100));
 
     // De to ekstremer skal også være pr. tabellens egne rækker, så et par
     // hårdkodede tal i brødteksten ikke kan overleve ved siden af dem.
@@ -77,7 +82,7 @@ describe("/loen-efter-skat — kommuneskat-afsnittet", () => {
     const kildeAfsnit = html.match(/<p><small>(?:(?!<\/p>)[\s\S])*?svmn\.dk(?:(?!<\/p>)[\s\S])*?<\/p>/);
     expect(kildeAfsnit, "kildeafsnittet for satsfilens gennemsnit findes ikke").not.toBeNull();
     expect((kildeAfsnit as RegExpMatchArray)[0]).toContain(
-      `${talTekst(SATSER_2026.kommuneskatSnit * 100)} %`
+      `${talTekst(SATSER.kommuneskatSnit * 100)} %`
     );
     expect(html).not.toContain("Landsgennemsnittet er ca.");
   });

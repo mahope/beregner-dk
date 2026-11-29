@@ -2,7 +2,9 @@ import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
-import { BUNDFRADRAG, EFFEKTIV_MARGINAL_SATS, EKSEMPEL_BARN, EKSEMPLER_GUIDE } from "@/lib/arveafgift";
+import { arveSatserFor, eksempelBarnFor, EKSEMPLER_GUIDE } from "@/lib/arveafgift";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { valgbareAar } from "@/lib/satser";
 import ArveafgiftBeregner from "@/components/ArveafgiftBeregner";
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
@@ -13,13 +15,7 @@ import {
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { TestamenteAffiliate } from "@/components/AffiliateBox";
 
-/** Bundfradraget i den skrivemåde brødteksten bruger: «392.300 kr». */
-const BUND_TEKST = BUNDFRADRAG.toLocaleString("da-DK");
-
-/** Den effektive marginale sats for søskende: 36,25. */
-const EFFEKTIV_PCT = (EFFEKTIV_MARGINAL_SATS * 100).toLocaleString("da-DK", {
-  maximumFractionDigits: 2,
-});
+const pct = (sats: number) => (sats * 100).toLocaleString("da-DK", { maximumFractionDigits: 2 });
 
 export async function generateMetadata() {
   return generatePageMetadata("arveafgift");
@@ -29,6 +25,14 @@ export default async function ArveafgiftPage() {
   const locale = await getLocale();
   const domainConfig = await getCurrentDomainConfig();
   const pageData = getPageData("arveafgift", locale) || getPageData("arveafgift", "da")!;
+  const satser = arveSatserFor(AKTIVT_AAR);
+  const EKSEMPEL_BARN = eksempelBarnFor(AKTIVT_AAR);
+  /** Bundfradraget i den skrivemåde brødteksten bruger: «392.300 kr». */
+  const BUND_TEKST = satser.bundfradrag.toLocaleString("da-DK");
+  /** Den effektive marginale sats for dem med tillægsafgift: 36,25. */
+  const EFFEKTIV_PCT = pct(satser.effektivMarginalSats);
+  const BOAFGIFT_PCT = pct(satser.boafgift);
+  const TILLAEG_PCT = pct(satser.tillaegsboafgift);
 
   return (
     <div>
@@ -45,7 +49,7 @@ export default async function ArveafgiftPage() {
         {pageData.description}
       </p>
 
-      <ArveafgiftBeregner />
+      <ArveafgiftBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
 
       <TestamenteAffiliate className="mt-8" />
 
@@ -57,7 +61,7 @@ export default async function ArveafgiftPage() {
           efter en persons død. Reglerne varierer afhængigt af din <strong>relation til afdøde</strong>.
         </p>
 
-        <h2>Bundfradrag og satser (2026)</h2>
+        <h2>Bundfradrag og satser ({AKTIVT_AAR})</h2>
         <table>
           <thead>
             <tr>
@@ -76,20 +80,20 @@ export default async function ArveafgiftPage() {
             </tr>
             <tr>
               <td>Børn, børnebørn, forældre</td>
-              <td>15 %</td>
+              <td>{BOAFGIFT_PCT} %</td>
               <td>0 %</td>
               <td>{BUND_TEKST} kr</td>
             </tr>
             <tr>
               <td>Søskende</td>
-              <td>15 %</td>
-              <td>25 % af arv efter boafgift</td>
+              <td>{BOAFGIFT_PCT} %</td>
+              <td>{satser.soeskendeNaerKreds ? "0 %" : `${TILLAEG_PCT} % af arv efter boafgift`}</td>
               <td>{BUND_TEKST} kr</td>
             </tr>
             <tr>
               <td>Andre (venner, fjern familie)</td>
-              <td>15 %</td>
-              <td>25 % af arv efter boafgift</td>
+              <td>{BOAFGIFT_PCT} %</td>
+              <td>{TILLAEG_PCT} % af arv efter boafgift</td>
               <td>{BUND_TEKST} kr</td>
             </tr>
           </tbody>
@@ -106,7 +110,7 @@ export default async function ArveafgiftPage() {
 
         <h3>Børn, børnebørn og forældre</h3>
         <p>
-          Nærmeste familie betaler <strong>15 % i boafgift</strong> af beløbet over bundfradraget
+          Nærmeste familie betaler <strong>{BOAFGIFT_PCT} % i boafgift</strong> af beløbet over bundfradraget
           på <strong>{BUND_TEKST} kr</strong>. Der er ingen <strong>tillægsafgift</strong> for denne gruppe.
         </p>
         <ul>
@@ -116,30 +120,39 @@ export default async function ArveafgiftPage() {
         </ul>
 
         <h3>Søskende</h3>
-        <p>
-          Søskende betaler <strong>15 % boafgift</strong> plus <strong>25 % tillægsafgift</strong> af arven efter
-          boafgift. Den <strong>effektive marginale sats</strong> er for store arvebeløb <strong>{EFFEKTIV_PCT} %</strong>.
-          <strong>Bemærk:</strong> Fra 1. januar 2027 afskaffes tillægsafgiften for
-          søskende, så de fremover kun betaler 15 % boafgift.
-        </p>
+        {satser.soeskendeNaerKreds ? (
+          <p>
+            Fra 1. januar 2027 hører søskende til den nærmeste familie. De betaler kun{" "}
+            <strong>{BOAFGIFT_PCT} % boafgift</strong> af beløbet over bundfradraget og ingen tillægsafgift.
+            Til og med 2026 betalte søskende også <strong>{TILLAEG_PCT} % tillægsafgift</strong> af arven efter
+            boafgift, og den effektive marginale sats var for store arvebeløb <strong>{EFFEKTIV_PCT} %</strong>.
+          </p>
+        ) : (
+          <p>
+            I 2026 betaler søskende <strong>{BOAFGIFT_PCT} % boafgift</strong> plus <strong>{TILLAEG_PCT} % tillægsafgift</strong> af arven efter
+            boafgift. Den <strong>effektive marginale sats</strong> er for store arvebeløb <strong>{EFFEKTIV_PCT} %</strong>.{" "}
+            <strong>Bemærk:</strong> Fra 1. januar 2027 afskaffes tillægsafgiften for
+            søskende, så de fremover kun betaler {BOAFGIFT_PCT} % boafgift.
+          </p>
+        )}
 
         <h3>Andre arvinger</h3>
         <p>
           Venner, fjern familie og andre uden direkte familiemæssig tilknytning
-          betaler <strong>15 % boafgift + 25 % tillægsafgift</strong> af arven efter boafgift.
+          betaler <strong>{BOAFGIFT_PCT} % boafgift + {TILLAEG_PCT} % tillægsafgift</strong> af arven efter boafgift.
           Der er <strong>intet bundfradrag</strong> for tillægsafgiften.
         </p>
 
         <h2>Bundfradraget</h2>
         <p>
-          <strong>Bundfradraget</strong> på <strong>{BUND_TEKST} kr</strong> (2026) gælder for alle arvinger undtagen
+          <strong>Bundfradraget</strong> på <strong>{BUND_TEKST} kr</strong> ({AKTIVT_AAR}) gælder for alle arvinger undtagen
           ægtefæller. Det betyder, at de første {BUND_TEKST} kr af arven er
           <strong>afgiftsfri</strong> — uanset hvem der arver.
         </p>
         <p>
           <strong>Eksempel:</strong> Et barn arver {EKSEMPEL_BARN.arv.toLocaleString("da-DK")} kr.
           Arveafgiften beregnes således:{" "}
-          ({EKSEMPEL_BARN.arv.toLocaleString("da-DK")} − {BUND_TEKST}) × 15 % ={" "}
+          ({EKSEMPEL_BARN.arv.toLocaleString("da-DK")} − {BUND_TEKST}) × {BOAFGIFT_PCT} % ={" "}
           {EKSEMPEL_BARN.boafgift.toLocaleString("da-DK")} kr i afgift.
         </p>
 
@@ -153,7 +166,7 @@ export default async function ArveafgiftPage() {
         <div className="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 dark:border-yellow-500 p-4 my-6 not-prose">
           <p className="font-medium text-yellow-800">Vigtigt</p>
           <p className="text-yellow-700">
-            Denne beregner giver et estimat baseret på gældende 2026-satser.
+            Denne beregner giver et estimat baseret på {AKTIVT_AAR}-satserne.
             De faktiske afgifter kan variere afhængigt af boets specifikke
             forhold. Vi anbefaler at kontakte en bobestyrer eller advokat
             for præcis beregning.

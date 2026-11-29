@@ -1,4 +1,5 @@
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getHomeCalculatorCount } from "@/lib/home-data";
 import type { Locale } from "@/lib/i18n";
@@ -65,7 +66,7 @@ function DaContent({ locale }: { locale: Locale }) {
 
         <h3>Økonomi og skat</h3>
         <ul>
-          <li><Link href="/loen-efter-skat">Løn efter skat</Link> - beregn din nettoløn med 2026-satser</li>
+          <li><Link href="/loen-efter-skat">Løn efter skat</Link> - beregn din nettoløn med {AKTIVT_AAR}-satser</li>
           <li><Link href="/moms">Momsberegner</Link> - tillæg og fratræk 25% moms</li>
           <li><Link href="/dagpenge">Dagpengeberegner</Link> - beregn din dagpengesats</li>
           <li><Link href="/feriepenge">Feriepenge</Link> - beregn dine feriepenge</li>

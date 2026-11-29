@@ -2,6 +2,8 @@ import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import AktieskatBeregner from "@/components/AktieskatBeregner";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { valgbareAar } from "@/lib/satser";
 import FAQ from "@/components/FAQ";
 import {
   aktieBelob,
@@ -46,18 +48,18 @@ export default async function AktieskatPage() {
           {pageData.description}
         </p>
 
-        <AktieskatBeregner />
+        <AktieskatBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
 
         {locale === "da" && (
         <div className="mt-12 prose dark:prose-invert max-w-none">
-          <h2>Aktieskat i Danmark 2026</h2>
+          <h2>Aktieskat i Danmark {AKTIVT_AAR}</h2>
           <p>
             Når du sælger aktier med gevinst i Danmark, skal du betale skat af gevinsten. Skatten afhænger af om du investerer via et <strong>frit depot</strong> eller en <strong>aktiesparekonto (ASK)</strong>.
           </p>
 
           <h2>Frit depot — realisationsbeskatning</h2>
           <p>
-            I et <strong>frit depot</strong> beskattes du kun når du <strong>realiserer en gevinst</strong> (sælger aktier med overskud). Skattesatsen i 2026 er:
+            I et <strong>frit depot</strong> beskattes du kun når du <strong>realiserer en gevinst</strong> (sælger aktier med overskud). Skattesatsen i {AKTIVT_AAR} er:
           </p>
           <ul>
             <li><strong>{AKTIE_SATS_LAV}</strong> af de første {aktieBelob(AKTIE_GRAENSE)} i aktieindkomst</li>
@@ -72,7 +74,7 @@ export default async function AktieskatPage() {
             En <strong>aktiesparekonto</strong> beskattes med kun <strong>{ASK_SATS}</strong>, men der er <strong>lagerbeskatning</strong>. Det betyder at du betaler skat af årets værdistigning — også selvom du ikke har solgt. Til gengæld er satsen markant lavere.
           </p>
           <p>
-            I 2026 er det maksimale indskud på en ASK <strong>{aktieBelob(ASK_LOFT)}</strong> Gevinster ud over indskuddet kan forblive på kontoen, men du kan ikke indsætte mere end loftet.
+            I {AKTIVT_AAR} er det maksimale indskud på en ASK <strong>{aktieBelob(ASK_LOFT)}</strong> Gevinster ud over indskuddet kan forblive på kontoen, men du kan ikke indsætte mere end loftet.
           </p>
 
           <h2>Hvornår er ASK bedst?</h2>

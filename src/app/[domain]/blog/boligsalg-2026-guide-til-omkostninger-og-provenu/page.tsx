@@ -5,6 +5,7 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { OG_IMAGE } from "@/lib/page-helpers";
+import { SatsAarNote } from "@/components/SatsAarNote";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -89,6 +90,7 @@ export default function Boligsalg2026GuidePage() {
         <header className="not-prose mb-8">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Bolig & Økonomi</span>
           <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">Boligsalg 2026: Guide til omkostninger og salgsprovenu</h1>
+          <SatsAarNote />
           <p className="text-gray-500 dark:text-gray-400 mt-2">24. august 2026 · 9 min læsetid</p>
         </header>
 

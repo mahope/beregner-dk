@@ -3,10 +3,11 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { Baby, Calculator, Contact, Heart, Percent, UserRound, Users, UsersRound, type LucideIcon } from "lucide-react";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { AarVaelger, CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
-import { SATSER_2026 } from "@/lib/satser-2026";
+import { erSatsAar } from "@/lib/satser";
+import { arveSatserFor, beregnArveafgift, harTillaegsafgift, type ArveGruppe } from "@/lib/arveafgift";
 import { useLocale } from '@/components/LocaleProvider';
 import { formatCurrency, formatNumber, getCurrencySuffix } from '@/lib/format';
 
@@ -25,58 +26,53 @@ interface RelationOption {
   icon: LucideIcon;
 }
 
-const BUNDFRADRAG = SATSER_2026.arveBundfradrag;
-const BOAFGIFT_PROCENT = SATSER_2026.boafgift;
-const TILLAEG_PROCENT = SATSER_2026.tillaegsboafgift;
-
-const relationOptions: RelationOption[] = [
-  {
-    value: "aegtefaelle",
-    label: "Ægtefælle",
-    description: "Fritaget for arveafgift",
-    icon: Heart,
-  },
-  {
-    value: "barn",
-    label: "Barn",
-    description: "15 % boafgift",
-    icon: Baby,
-  },
-  {
-    value: "barnebarn",
-    label: "Barnebarn",
-    description: "15 % boafgift",
-    icon: UserRound,
-  },
-  {
-    value: "foraeldre",
-    label: "Forældre",
-    description: "15 % boafgift",
-    icon: Users,
-  },
-  {
-    value: "soeskende",
-    label: "Søskende",
-    description: "15 % boafgift + 25 % tillægsafgift (op til 36,25 %)",
-    icon: UsersRound,
-  },
-  {
-    value: "andre",
-    label: "Andre (ven, fjern familie mv.)",
-    description: "15 % boafgift + 25 % tillægsafgift (op til 36,25 %)",
-    icon: Contact,
-  },
-];
-
-function erNaermesteFamily(relation: Relation): boolean {
-  return ["barn", "barnebarn", "foraeldre"].includes(relation);
+function pctTekst(sats: number): string {
+  return (sats * 100).toLocaleString("da-DK", { maximumFractionDigits: 2 });
 }
 
-function harTillaeg(relation: Relation): boolean {
-  return ["soeskende", "andre"].includes(relation);
+function relationOptionsFor(aar: number): RelationOption[] {
+  const satser = arveSatserFor(aar);
+  const boafgiftTekst = `${pctTekst(satser.boafgift)} % boafgift`;
+  const medTillaeg = `${boafgiftTekst} + ${pctTekst(satser.tillaegsboafgift)} % tillægsafgift (op til ${pctTekst(
+    satser.effektivMarginalSats
+  )} %)`;
+  return [
+    { value: "aegtefaelle", label: "Ægtefælle", description: "Fritaget for arveafgift", icon: Heart },
+    { value: "barn", label: "Barn", description: boafgiftTekst, icon: Baby },
+    { value: "barnebarn", label: "Barnebarn", description: boafgiftTekst, icon: UserRound },
+    { value: "foraeldre", label: "Forældre", description: boafgiftTekst, icon: Users },
+    {
+      value: "soeskende",
+      label: "Søskende",
+      description: satser.soeskendeNaerKreds
+        ? `${boafgiftTekst}, ingen tillægsafgift (nærmeste familie fra 2027)`
+        : medTillaeg,
+      icon: UsersRound,
+    },
+    { value: "andre", label: "Andre (ven, fjern familie mv.)", description: medTillaeg, icon: Contact },
+  ];
 }
 
-export default function ArveafgiftBeregner() {
+function gruppeFor(relation: Relation): ArveGruppe {
+  if (relation === "soeskende") return "soeskende";
+  if (relation === "andre") return "andre";
+  return "naerme";
+}
+
+export interface ArveafgiftBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function ArveafgiftBeregner({
+  standardAar = 2026,
+  valgbareAar = [],
+}: ArveafgiftBeregnerProps = {}) {
+  const [aar, setAar] = useState(standardAar);
+  const satser = arveSatserFor(aar);
+  const relationOptions = relationOptionsFor(aar);
   const { locale } = useLocale();
   const formatKr = (amount: number) => formatCurrency(amount, locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
   const formatPct = (pct: number) => formatNumber(pct, locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -95,6 +91,7 @@ export default function ArveafgiftBeregner() {
       const inputs = urlState.inputs;
       if (inputs.arvebeloeb !== undefined) setArvebeloeb(String(inputs.arvebeloeb));
       if (inputs.relation) setRelation(inputs.relation);
+      if (erSatsAar(Number(inputs.aar))) setAar(Number(inputs.aar));
     }
   }, []);
 
@@ -112,16 +109,17 @@ export default function ArveafgiftBeregner() {
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: 'arveafgift',
-      inputs: { arvebeloeb, relation },
+      inputs: { arvebeloeb, relation, aar },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [arvebeloeb, relation]);
+  }, [arvebeloeb, relation, aar]);
 
   const handleReset = useCallback(() => {
     setArvebeloeb("");
     setRelation("barn");
-  }, []);
+    setAar(standardAar);
+  }, [standardAar]);
 
   const resultat = useMemo(() => {
     const beloeb = parseFloat(arvebeloeb.replace(/\./g, "").replace(",", "."));
@@ -140,26 +138,20 @@ export default function ArveafgiftBeregner() {
       };
     }
 
-    const afgiftsgrundlag = Math.max(0, beloeb - BUNDFRADRAG);
-    const boafgift = afgiftsgrundlag * BOAFGIFT_PROCENT;
-    const tillaegAfgift = harTillaeg(relation)
-      ? (beloeb - boafgift) * TILLAEG_PROCENT
-      : 0;
-    const samletAfgift = boafgift + tillaegAfgift;
-    const arvEfterAfgift = beloeb - samletAfgift;
-    const effektivSats = beloeb > 0 ? (samletAfgift / beloeb) * 100 : 0;
+    const e = beregnArveafgift(beloeb, gruppeFor(relation), aar);
+    const effektivSats = beloeb > 0 ? (e.iAlt / beloeb) * 100 : 0;
 
     return {
       arvebeloeb: beloeb,
-      bundfradrag: Math.min(beloeb, BUNDFRADRAG),
-      afgiftsgrundlag,
-      boafgift,
-      tillaegAfgift,
-      samletAfgift,
-      arvEfterAfgift,
+      bundfradrag: Math.min(beloeb, satser.bundfradrag),
+      afgiftsgrundlag: e.grundlag,
+      boafgift: e.boafgift,
+      tillaegAfgift: e.tillaeg,
+      samletAfgift: e.iAlt,
+      arvEfterAfgift: e.modtager,
       effektivSats,
     };
-  }, [arvebeloeb, relation]);
+  }, [arvebeloeb, relation, aar, satser.bundfradrag]);
 
   return (
     <div className="space-y-8">
@@ -170,6 +162,8 @@ export default function ArveafgiftBeregner() {
           <Calculator className="w-5 h-5 text-blue-600" />
           Indtast oplysninger
         </h2>
+
+        <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} />
 
         <div className="space-y-6">
           {/* Arvebeløb */}
@@ -291,7 +285,7 @@ export default function ArveafgiftBeregner() {
               </div>
               <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-700">
                 <span className="text-gray-600 dark:text-gray-300">
-                  Bundfradrag (2026)
+                  Bundfradrag ({aar})
                 </span>
                 <span className="font-medium text-green-600 dark:text-green-400">
                   − {formatKr(resultat.bundfradrag)}
@@ -307,17 +301,17 @@ export default function ArveafgiftBeregner() {
               </div>
               <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-700">
                 <span className="text-gray-600 dark:text-gray-300">
-                  Boafgift (15 %)
+                  Boafgift ({pctTekst(satser.boafgift)} %)
                 </span>
                 <span className="font-medium text-red-600 dark:text-red-400">
                   {formatKr(resultat.boafgift)}
                 </span>
               </div>
 
-              {harTillaeg(relation) && (
+              {harTillaegsafgift(gruppeFor(relation), aar) && (
                 <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-700">
                   <span className="text-gray-600 dark:text-gray-300">
-                    Tillægsafgift (25 % af arv efter boafgift)
+                    Tillægsafgift ({pctTekst(satser.tillaegsboafgift)} % af arv efter boafgift)
                   </span>
                   <span className="font-medium text-red-600 dark:text-red-400">
                     {formatKr(resultat.tillaegAfgift)}
@@ -355,13 +349,13 @@ export default function ArveafgiftBeregner() {
             </div>
 
             {/* Forklaring */}
-            {harTillaeg(relation) && (
+            {harTillaegsafgift(gruppeFor(relation), aar) && (
               <div className="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 p-4">
                 <p className="text-sm text-yellow-800 dark:text-yellow-200">
                   <strong>Bemærk:</strong> Som{" "}
                   {relation === "soeskende" ? "søskende" : "fjernere arving"}{" "}
-                  betales der både 15 % boafgift og yderligere 25%
-                  tillægsafgift. Tillægsafgiften beregnes af arven efter fradrag
+                  betales der både {pctTekst(satser.boafgift)} % boafgift og
+                  yderligere {pctTekst(satser.tillaegsboafgift)} % tillægsafgift. Tillægsafgiften beregnes af arven efter fradrag
                   af boafgiften (ikke af selve boafgiften). Der er intet
                   bundfradrag for tillægsafgiften.
                 </p>

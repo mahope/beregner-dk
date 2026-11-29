@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getTranslations } from "@/lib/i18n";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { getFooterCategories, getFooterBlogLinks } from "@/lib/footer-data";
+import { getHomeCalculatorCount } from "@/lib/home-data";
 import { getAllDomainConfigs } from "@/lib/domain-config";
 import { showsCookieConsent } from "@/lib/ads";
 import { CookieSettingsButton } from "./CookieConsent";
@@ -17,8 +19,15 @@ export default async function Footer() {
   const blogLinks = getFooterBlogLinks(locale);
   const allDomains = getAllDomainConfigs();
   const year = new Date().getFullYear();
+  // Danske satser følger sats-filerne (2027 fra 1/12-2026), ikke kalenderåret.
+  const satsAar = locale === "da" ? AKTIVT_AAR : year;
 
-  const totalCalcs = categories.reduce((sum, cat) => sum + cat.links.length, 0);
+  // On da, count every calculator (as the homepage does), not the footer's
+  // link sample. The frozen non-Danish locale keeps its old count.
+  const totalCalcs =
+    locale === "da"
+      ? getHomeCalculatorCount("da")
+      : categories.reduce((sum, cat) => sum + cat.links.length, 0);
 
   return (
     <footer className="mt-auto border-t border-line bg-surface text-ink-2">
@@ -29,7 +38,7 @@ export default async function Footer() {
             <Calculator className="h-5 w-5 text-accent" aria-hidden="true" /> <strong className="text-ink">{totalCalcs}</strong> {t.footer.freeCalculators}
           </span>
           <span className="flex items-center gap-2">
-            <CalendarDays className="h-5 w-5 text-accent" aria-hidden="true" /> {t.footer.updatedRates.replace("{year}", String(year))}
+            <CalendarDays className="h-5 w-5 text-accent" aria-hidden="true" /> {t.footer.updatedRates.replace("{year}", String(satsAar))}
           </span>
           <span className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-accent" aria-hidden="true" /> <strong className="text-ink">{t.footer.noLogin}</strong>

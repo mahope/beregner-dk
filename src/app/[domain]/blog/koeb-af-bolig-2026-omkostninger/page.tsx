@@ -6,6 +6,7 @@ import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { OG_IMAGE } from "@/lib/page-helpers";
 import { EJENDOMSVAERDISKAT } from "@/lib/ejendomsvaerdiskat";
+import { SatsAarNote } from "@/components/SatsAarNote";
 
 const PROGRESSIONSGRAENSE = EJENDOMSVAERDISKAT.progressionsgraense.toLocaleString("da-DK");
 
@@ -83,6 +84,7 @@ export default function BoligkoebGuidePage() {
           <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">
             Køb af bolig 2026: Alle omkostninger du skal kende
           </h1>
+          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
             <time dateTime="2026-02-17">17. februar 2026</time>
             <span>•</span>

@@ -17,6 +17,7 @@ import {
   beregnBoernebidrag,
   indkomstNiveauRækker,
 } from "@/lib/boernebidrag";
+import { SatsAarNote } from "@/components/SatsAarNote";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -154,6 +155,7 @@ export default function BoernebidragBlogPage() {
 
       <article className="prose dark:prose-invert max-w-none">
         <h1>Børnebidrag {BOERNEBIDRAG_AAR}: satser, regler og hvad du får i skat</h1>
+        <SatsAarNote />
         <p className="lead">
           Børnebidrag er det bidrag, den ene forælder betaler til den anden, når
           barnet bor fast hos hende eller ham. Når der ikke er aftalt noget andet,

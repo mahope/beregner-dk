@@ -2,6 +2,8 @@ import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import SygedagpengeBeregner from "@/components/SygedagpengeBeregner";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { valgbareAar } from "@/lib/satser";
 import FAQ from "@/components/FAQ";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -34,7 +36,7 @@ export default async function SygedagpengePage() {
           {pageData.description}
         </p>
 
-        <SygedagpengeBeregner />
+        <SygedagpengeBeregner standardAar={locale === "da" ? AKTIVT_AAR : 2026} valgbareAar={valgbareAar()} />
 
         {locale === "da" && (
         <div className="mt-12 prose dark:prose-invert max-w-none">

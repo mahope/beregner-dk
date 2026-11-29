@@ -185,8 +185,8 @@ beløbet efter skat.
 
 - Beregning og regler: [`src/lib/barselsdagpenge.ts`](src/lib/barselsdagpenge.ts)
   (genbruger `ugesats()` og skatteestimatet fra barselsplanlæggeren).
-- Satser og kilder med dato: `BARSEL_2026` i `src/lib/satser-2026.ts`
-  (Borger.dk, barselsloven). Regelgrundlag: [docs/barsel/regler-2026.md](docs/barsel/regler-2026.md).
+- Satser og kilder med dato: `barsel` i `src/lib/satser/<år>.ts` (aliaset
+  `BARSEL_2026` findes stadig). 2027-maksimum er foreløbigt indtil december 2026. Regelgrundlag: [docs/barsel/regler-2026.md](docs/barsel/regler-2026.md).
 - Tests: `src/lib/barselsdagpenge.test.ts` (kendte eksempler) og `src/app/[domain]/barselsdagpenge/page.test.tsx`.
 - Annoncer: kun godkendte programmer, mærket "Annonce". A-kasse-boksen bruger ASE
   (Adtraction, `src/lib/adtraction.ts`). Det Faglige Hus er ikke godkendt til denne side.
@@ -202,13 +202,51 @@ brutto/netto, skatteprocent, topskat, barsel/dagpenge-estimaterne og
 - Bundskat af personlig indkomst minus personfradrag. Beskæftigelses- og
   jobfradrag regnes af lønnen før AM-bidrag og sænker kun kommune- og kirkeskat.
 - Skatteloftet (44,57 %) giver nedslag i mellemskatten i de dyreste kommuner.
-- Satser: `SATSER_2026` med kilder i `SATSER_2026_KILDER`
-  (`src/lib/satser-2026.ts`). Kommune- og kirkeskat for alle 98 kommuner står i
-  `src/lib/kommuner.ts`, indlæst fra svmn.dk's regneark for 2026.
+- Satser: `satserFor(aar).skat` med kilder i `skatKilder` (`src/lib/satser/`).
+  Kommune- og kirkeskat for alle 98 kommuner står i `src/lib/kommuner.ts`
+  (svmn.dk's regneark for 2026), og `kommunerFor(aar)` lægger hvert års
+  ændringsliste oveni.
 - `/api/v1/loen` har samme svarform som før. `skat.topskat` indeholder også
   toptopskatten, så delbeløbene summerer til `skat.total`.
 - Tests: `src/lib/skattefordeling.test.ts` (håndregnede eksempler),
   `src/lib/kommuner.test.ts` og `src/app/api/v1/loen/route.test.ts`.
+
+## Satser pr. år
+
+Alle årsafhængige satser står i én fil pr. år: `src/lib/satser/2026.ts` og
+`src/lib/satser/2027.ts`. Begge har typen `DanskeSatser` (`types.ts`), så
+compileren afviser en årsfil, der mangler et felt. `src/lib/satser/index.ts`
+har `satserFor(aar)` og vælger året ud fra datoen:
+
+- `AKTIVE_SATSER`: satserne i kraft (skat og SU fra 1. januar, barsels- og
+  sygedagpenge fra første mandag i januar, ferieåret fra 1. september).
+- `AKTIVT_AAR` / `VIST_SATS_AAR`: året, sitet viser i titler, FAQ og som
+  standard i årsvælgeren. Det skifter allerede 1. december.
+- Datoen er `SATS_DATO` (ISO-dato). `next.config.ts` sætter den til byggedatoen,
+  så server og browser er enige. Statiske sider skifter derfor år, når sitet
+  bygges på eller efter skiftedatoen. Byg med `SATS_DATO=2026-12-01` for at se
+  sitet, som det ser ud 1. december.
+- Testene kører med dagens dato og skal være grønne på enhver dato. En test,
+  der dømmer et beløb, låser sit år (`satserFor(2026)` eller en mock af
+  `@/lib/aktivt-aar`) eller regner forventningen ud fra `satserFor(AKTIVT_AAR)`.
+  CI kører desuden hele suiten med `SATS_DATO=2026-12-01` og `2027-01-04`
+  (jobbet `test_dates`). Lokalt: `SATS_DATO=2027-01-04 pnpm test`.
+- `/api/health` viser `satser.foraeldet: true`, når bygget er ældre end et
+  årsskifte (1/12, 1/1 og første mandag i januar), så overvågningen kan bede
+  om et nyt deploy. Se `docs/satser-aarsskifte.md`.
+
+Satser, som ministeriet ikke har offentliggjort endnu, står med sidste års værdi
+i `foreloebige`, og beregneren viser "Foreløbig sats, opdateres når ministeriet
+offentliggør 2027-satsen" (`ForeloebigSats`). Titler, FAQ og schema skriver
+"(foreløbig sats)" efter et foreløbigt beløb (`foreloebigMarkering`). Skat-, løn-,
+fradrags-, arve-, gave-, pensions- og ydelsesberegnerne har en årsvælger (`AarVaelger`).
+Fra 2027 hører søskende til den nærmeste familie ved arv og gave.
+De gamle `*_2026`-navne i `src/lib/satser-2026.ts` er tynde aliaser.
+
+Tjeklisten til næste årsskifte: [docs/satser-aarsskifte.md](docs/satser-aarsskifte.md).
+Tests: `src/lib/satser/satser.test.ts` (felter, foreløbige satser, officielle
+eksempler for begge år) og `src/lib/satser/visning-2027.test.ts` (ingen
+2026-beløb på satssiderne, når året er 2027).
 
 ## Titler og direkte svar (GSC-løft, 21/11-2026)
 
@@ -227,7 +265,7 @@ Tests: `src/lib/gsc-titler.test.ts`, `src/app/[domain]/ugenummer/page.test.tsx`,
 
 20 prioriterede beregnersider har nye sidetitler og metabeskrivelser. Titlerne
 på `/dage-til/*` ligger fast, mens nedtællingen opdateres på siden. Satsåret i
-beregnermetadata styres via `AKTIVT_AAR` i `src/lib/aktivt-aar.ts`. Skift først
-året, når beregnerne har satserne for det nye år.
+beregnermetadata er `AKTIVT_AAR` i `src/lib/aktivt-aar.ts`. Det følger datoen
+(se Satser pr. år nedenfor).
 
 [Se titelændringer og måleplan for Search Console](docs/audit-2026-11/ctr-titler.md).

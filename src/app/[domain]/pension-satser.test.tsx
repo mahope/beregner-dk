@@ -51,11 +51,12 @@ describe("pensionssatserne i `/pension` og pensionsguiden", () => {
 
   test("begge sider læser loftene fra det delte satsmodul", () => {
     expect(guide).toContain('from "@/lib/satser-2026"');
-    expect(pensionPage).toContain('from "@/lib/satser-2026"');
+    // `/pension` follows the displayed rate year (`AKTIVT_AAR`), so it reads `satserFor(...)`.
+    expect(pensionPage).toContain('from "@/lib/satser"');
     expect(guide).toContain("SATSER_2026.ratepensionMax");
     expect(guide).toContain("SATSER_2026.aldersopsparingMax");
-    expect(pensionPage).toContain("SATSER_2026.ratepensionMax");
-    expect(pensionPage).toContain("SATSER_2026.aldersopsparingMax");
+    expect(pensionPage).toContain("satserVist.skat.ratepensionMax");
+    expect(pensionPage).toContain("satserVist.skat.aldersopsparingMax");
   });
 
   test.each(staleLiterals)("indeholder ikke den forældede sats %s", (literal) => {

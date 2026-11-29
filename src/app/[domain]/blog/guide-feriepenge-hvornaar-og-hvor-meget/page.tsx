@@ -6,6 +6,7 @@ import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { OG_IMAGE } from "@/lib/page-helpers";
 import { Calendar, Sun, Lightbulb } from "lucide-react";
+import { SatsAarNote } from "@/components/SatsAarNote";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -91,6 +92,7 @@ export default function FeriepengeGuidePage() {
           <h1 className="text-3xl md:text-4xl font-bold mt-2 mb-4 text-gray-900 dark:text-white">
             Guide: Feriepenge - Hvornår og Hvor Meget?
           </h1>
+          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
             <span>13. februar 2026</span>
             <span>•</span>
