@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { AboutPageSchema } from "@/components/StructuredData";
-import { showsCookieConsent } from "@/lib/ads";
+import { showsAdSettings } from "@/lib/ads";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import type { DomainConfig } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
@@ -121,7 +121,7 @@ function Raekker({ rows, label }: { rows: Array<{ term: ReactNode; text: ReactNo
 function DaContent({ baseUrl }: { baseUrl: string }) {
   const fakta = getOmFakta();
   const { title, description } = daOmMeta("MinBeregner.dk");
-  const annoncerMedSamtykke = showsCookieConsent("da");
+  const viserAnnoncer = showsAdSettings("da");
   const afsender = `${UDGIVER.firma} v/ ${UDGIVER.ansvarlig}`;
   const mailFejl = `mailto:${UDGIVER.email}?subject=${encodeURIComponent("Fejl i en sats")}`;
   const noegletal: Array<{ key: string; label: string; value: ReactNode }> = [
@@ -279,9 +279,9 @@ function DaContent({ baseUrl }: { baseUrl: string }) {
           opslag går via vores server: CVR-nummer på momsberegneren, adresser i BBR-opslaget og ruter
           mellem to adresser. Privatlivspolitikken beskriver, hvad der sendes videre, og hvornår noget gemmes. Der er
           ingen login, og statistikken er cookiefri (Umami). Deler du en beregning, står dine tal i linket.{" "}
-          {annoncerMedSamtykke
-            ? "Annoncer fra Google vises kun, hvis du har sagt ja til dem, og du kan ændre dit valg under Cookieindstillinger nederst på siden."
-            : "Vi viser ikke annoncer fra Google i dag. Kommer de, vises de kun, hvis du siger ja til dem."}{" "}
+          {viserAnnoncer
+            ? "Annoncer fra Google styres af Googles samtykkeløsning, hvor du vælger, om de må være personaliserede. Du kan ændre dit valg under Annonceindstillinger nederst på siden."
+            : "Vi viser ikke annoncer fra Google i dag."}{" "}
           Læs mere i{" "}
           <Link href="/privatlivspolitik" className={linkClass}>
             privatlivspolitikken
