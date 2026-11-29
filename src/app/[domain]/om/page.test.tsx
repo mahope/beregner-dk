@@ -60,7 +60,7 @@ describe("/om on the hidden Norwegian domain", () => {
   // build date (AKTIVT_AAR), as it does on master's shared Danish body.
   test("renders exactly the pre-redesign markup", async () => {
     const html = (await renderOm("no"))
-      .replace(/Vores \d+\+ beregnere/, "Vores N+ beregnere")
+      .replace(/Vores (?:<!-- -->)?\d+(?:<!-- -->)?\+ beregnere/, "Vores N+ beregnere")
       .replace(/nettoløn med (?:<!-- -->)?\d{4}(?:<!-- -->)?-satser/, "nettoløn med ÅÅÅÅ-satser");
     expect(html).toMatchSnapshot();
   });

@@ -320,6 +320,7 @@ const daCalculators: HomeCalculator[] = [
 
   // Praktisk
   { title: "Ugenummer", description: "Se ISO-ugenummer for enhver dato", href: "/ugenummer", popular: false, category: "Praktisk" },
+  { title: "Kalender med ugenumre", description: "Kalender med ugenumre, helligdage og flagdage. Print året", href: "/kalender", popular: false, category: "Praktisk" },
   { title: "Hundeår", description: "Omregn hundeår til menneskeår efter størrelse", href: "/hundealder", popular: false, category: "Praktisk" },
 
   // Matematik

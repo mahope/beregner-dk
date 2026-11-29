@@ -75,7 +75,7 @@ const SIDER_UDEN_DESCRIPTION = new Set([
  */
 function paramsFor(dato: string, slug: string) {
   return {
-    params: Promise.resolve({ dato, slug, land: "usa" }),
+    params: Promise.resolve({ dato, slug, land: "usa", aar: "2027" }),
     searchParams: Promise.resolve({}),
   };
 }

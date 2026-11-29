@@ -293,7 +293,7 @@ describe("blogindlæggets verdens-tabel", () => {
     // ikke have en svensk arm — det ville være kode uden en side at vise den
     // på. Målt, ikke antaget.
     const kilde = laes("src/lib/routing.ts");
-    expect(kilde).toContain('const danishOnlySections = ["/blog", "/kategori"]');
+    expect(kilde).toContain('const danishOnlySections = ["/blog", "/kategori", "/kalender"]');
 
     // Og forskellen er et tal, ikke en tekst, så den kan ikke lække dansk
     // til en svensk side (C73's R4).

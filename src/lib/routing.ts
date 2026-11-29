@@ -112,7 +112,7 @@ export const swedishAliases: Record<string, string> = {
   "/enhudspris": "/enhedspris",
 };
 
-const danishOnlySections = ["/blog", "/kategori"] as const;
+const danishOnlySections = ["/blog", "/kategori", "/kalender"] as const;
 
 function normalizePathname(pathname: string): string {
   if (pathname === "/") return pathname;

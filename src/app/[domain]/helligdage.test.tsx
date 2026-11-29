@@ -20,6 +20,7 @@ import {
   type HelligdagLocale,
 } from "@/lib/helligdage";
 import { buildHelligdagMetadata } from "@/components/Helligdag";
+import { helligdageAar, helligdageDaFaq, helligdageDaMetaTekst } from "@/components/HelligdageDa";
 import { buildSitemap } from "../sitemap";
 import HelligdagPage from "./helligdage/page";
 import HelgdagarPage from "./helgdagar/page";
@@ -40,6 +41,11 @@ vi.mock("@/components/FAQ", () => ({
   ),
 }));
 vi.mock("@/components/StructuredData", () => ({
+  CalculatorSchema: ({ name, url }: { name: string; url: string }) => (
+    <script type="application/ld+json" data-schema="WebApplication" data-url={url}>
+      {name}
+    </script>
+  ),
   FAQSchema: ({ items }: { items: Spg }) => (
     <script
       type="application/ld+json"
@@ -82,13 +88,54 @@ describe("helligdagssiden regner datoerne, den skriver dem ikke", () => {
     expect(helligdagAntal(ar, "da")).toEqual(a);
     // Sætningen i den blå boks er den samme sum som tabellen giver.
     expect(html).toContain(`${a.paaHverdag} af dem falder på en hverdag`);
-    expect(html).toContain(`${a.total} helligdage`);
+    expect(html).toContain(`${a.total} officielle helligdage`);
   });
 
   test("grundlovsdag og juleaftensdag står som ikke officielle uden ekstra fridag", async () => {
     const html = await render("da");
-    // Én gang pr. dag i årstabellen (borger.dk: ingen lovfæstet ret til fri).
-    expect(html.match(/Nej, ikke officiel helligdag/g)).toHaveLength(2);
+    // Én gang pr. dag i hver af de to årstabeller (borger.dk: ingen lovfæstet ret til fri).
+    expect(html.match(/Nej, ikke officiel helligdag/g)).toHaveLength(4);
+  });
+
+  test("den danske side har næste år øverst fra 1. oktober og begge år som tabel", async () => {
+    expect(helligdageDaMetaTekst(new Date("2026-11-28T12:00:00Z")).title).toBe(
+      `Helligdage 2027: alle ${helligdagAntal(2027, "da").total} med dato og ugedag`
+    );
+    expect(helligdageDaMetaTekst(new Date("2026-06-01T12:00:00Z")).title).toContain("Helligdage 2026");
+    expect(helligdageAar(new Date("2026-11-28T12:00:00Z"))).toEqual({ primaer: 2027, sekundaer: 2026 });
+    expect(helligdageAar(new Date("2026-06-01T12:00:00Z"))).toEqual({ primaer: 2026, sekundaer: 2027 });
+    for (const d of ["2026-11-28T12:00:00Z", "2027-02-01T12:00:00Z"]) {
+      const { title, description } = helligdageDaMetaTekst(new Date(d));
+      expect(title.length).toBeLessThan(60);
+      expect(description.length).toBeLessThan(155);
+    }
+    const html = await render("da");
+    const { primaer, sekundaer } = helligdageAar(new Date());
+    expect(html).toContain(`Helligdage ${primaer} i Danmark`);
+    expect(html).toContain(`Helligdage ${sekundaer}`);
+    expect(html).toContain(`href="/kalender/`);
+    expect(html).toContain(`href="/dage-i-aaret"`);
+    expect(html).not.toContain("—");
+  });
+
+  test("den danske side har WebApplication-schema med sidens egen URL", async () => {
+    const html = await render("da");
+    const { primaer } = helligdageAar(new Date());
+    expect(html).toContain(
+      `data-schema="WebApplication" data-url="${getDomainConfigByLocale("da").baseUrl}/helligdage"`
+    );
+    expect(html).toContain(`Helligdage ${primaer} i Danmark</script>`);
+  });
+
+  test("FAQ'ens afstand til påskedag er regnet af datoerne", () => {
+    const r = helligdagRaekker(2027, "da");
+    const dag = (navn: string) => Date.parse(r.find((x) => x.navn === navn)!.iso);
+    const efter = (navn: string) => (dag(navn) - dag("Påskedag")) / 86_400_000;
+    const svar = helligdageDaFaq(2027, 2026).find((f) => f.question.startsWith("Hvornår er Kristi"))!.answer;
+    expect(svar).toContain(
+      `${efter("Kristi himmelfartsdag")}, ${efter("Pinsedag")} og ${efter("2. pinsedag")} dage efter påskedag`
+    );
+    expect(efter("Pinsedag")).not.toBe(efter("2. pinsedag"));
   });
 
   test("svensken får svenske navne og datoformat", async () => {
@@ -161,7 +208,7 @@ describe("metadata, canonical og sitemap", () => {
       host.locale = locale;
       const sti = getHelligdagPath(locale)!;
       const meta = await buildHelligdagMetadata(sti, new Date());
-      const ar = new Date().getFullYear();
+      const ar = locale === "da" ? helligdageAar(new Date()).primaer : new Date().getFullYear();
       const title = meta.title as { absolute: string };
       expect(title.absolute).toContain(String(ar));
       expect(title.absolute).toContain(String(helligdagAntal(ar, locale).total));

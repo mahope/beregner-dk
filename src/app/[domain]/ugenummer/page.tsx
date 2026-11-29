@@ -65,6 +65,9 @@ export default async function UgenummerPage() {
               Vi er i uge <strong>{iDagUge.uge}</strong> i {iDagUge.isoAar}. I dag er det {iDagTekst}.
               Ugenummeret følger ISO 8601, hvor ugen starter på mandag.
             </p>
+            <p className="mt-2">
+              Se alle årets ugenumre med helligdage i <Link href="/kalender">kalenderen med ugenumre</Link>.
+            </p>
           </div>
         )}
 

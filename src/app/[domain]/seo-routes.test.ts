@@ -41,6 +41,12 @@ describe("host-aware sitemap", () => {
       const config = getDomainConfigByLocale(locale);
       const urls = buildSitemap(config, lastModified).map((entry) => String(entry.url));
       for (const slug of getAvailableSlugs(locale)) {
+        // `/kalender` has the year page as canonical; `/kalender/<år>` is listed instead.
+        if (slug === "kalender") {
+          expect(urls).not.toContain(`${config.baseUrl}/kalender`);
+          expect(urls).toContain(`${config.baseUrl}/kalender/2027`);
+          continue;
+        }
         const matches = urls.filter(
           (url) => url === `${config.baseUrl}/${localizedSlug(slug, locale)}`,
         );

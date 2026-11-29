@@ -35,6 +35,8 @@ const TABELSIDER = new Set([
   "klokken-i", "klockan-i", "dage-til", "dagar-till",
   // Samme komponent som /dage-mellem-datoer; skemaet ligger i komponenten.
   "dage-mellem-datoer", "dagar-mellan-datum",
+  // Skemaet ligger i KalenderSide, som både /kalender og /kalender/[aar] bruger.
+  "kalender",
 ]);
 
 describe("WebApplication på hver beregner", () => {

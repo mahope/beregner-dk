@@ -7,6 +7,7 @@ import {
   getDageTilPrefix,
   daysBetween,
   dagensDatoAnker,
+  getDageTilAnswer,
 } from "@/lib/dage-til";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getRouteDecision } from "@/lib/routing";
@@ -427,6 +428,20 @@ describe("dage-til titler", () => {
     ];
     for (const event of getDageTilEvents("da")) {
       const { slug } = event.da;
+      if (event.da.copy.metaTitle) {
+        // «Påske 2027», «vinterferie 2027»: titlen bærer målets årstal og
+        // skifter kun år, når nedtællingen går videre til næste år.
+        for (const dato of datoer) {
+          const aar = getDageTilAnswer(event, "da", dato).targetDate.getUTCFullYear();
+          const titel = await titelFor("da", slug, dato);
+          expect(titel, `${slug} ${dato.toISOString()}`).toBe(
+            event.da.copy.metaTitle.replace("{aar}", String(aar))
+          );
+          expect(titel, slug).not.toMatch(/\b\d+ dage?\b/);
+          expect(titel.length, slug).toBeLessThan(60);
+        }
+        continue;
+      }
       const titel = await titelFor("da", slug, datoer[0]);
       expect(titel, slug).toContain("Nedtælling");
       expect(titel, slug).not.toMatch(/\b\d+ dage?\b/);
