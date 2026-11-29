@@ -44,6 +44,8 @@ Det betyder for nye sider:
   `public/`, som kendes på et punktum i sidste del af stien. Undtagelsen er
   stier, hvis første del er en domæneværdi (`/beregner.no`): de præfikses
   altid og giver 404, så ét domæne aldrig viser et andet domænes sider.
+  Tjekket sker på den afkodede stidel, fordi routeren afkoder stien
+  (`/%62eregner.no` er også `/beregner.no`).
 - Offentlige URL'er, canonicals, hreflang, sitemap, robots, redirects og
   `/api/v1` er uændrede. `src/app/sitemap-urls.test.ts` sammenligner sitemap
   med listen fra før omlægningen og tjekker, at en side svarer på hver URL.

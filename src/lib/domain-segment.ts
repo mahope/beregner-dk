@@ -27,7 +27,10 @@ const ROOT_ROUTES = new Set([
  * Domain values have a dot too, so a path that starts with one
  * (`/beregner.no`, `/beraknare.se/dato`) stays in the segment. Prefixed, it
  * becomes `/minberegner.dk/beregner.no` and answers 404, instead of reaching
- * the router unprefixed and rendering the other domain's page.
+ * the router unprefixed and rendering the other domain's page. The check runs
+ * on the decoded first segment, because the router decodes the path before
+ * matching: `/%62eregner.no` would otherwise slip through as a file and
+ * render `/beregner.no`.
  */
 export function isOutsideDomainSegment(pathname: string): boolean {
   if (pathname === "/api" || pathname.startsWith("/api/")) return true;
@@ -35,9 +38,23 @@ export function isOutsideDomainSegment(pathname: string): boolean {
     return true;
   }
   if (ROOT_ROUTES.has(pathname)) return true;
-  if (isDomainSegment(pathname.split("/", 2)[1] ?? "")) return false;
+  if (startsWithDomainSegment(pathname)) return false;
   const last = pathname.slice(pathname.lastIndexOf("/") + 1);
   return last.includes(".");
+}
+
+function startsWithDomainSegment(pathname: string): boolean {
+  const first = pathname.split("/", 2)[1] ?? "";
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(first);
+  } catch {
+    // A malformed escape cannot be a file in public/. Keeping the path in
+    // the host's segment makes it answer 404 there.
+    return true;
+  }
+  // `%2F` decodes to a slash; only the part before it names the segment.
+  return isDomainSegment(decoded.split("/", 1)[0] ?? "");
 }
 
 /** `/bmi` on minberegner.dk is rendered from `/minberegner.dk/bmi`. */

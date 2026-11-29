@@ -82,6 +82,22 @@ describe("isOutsideDomainSegment", () => {
     }
   );
 
+  // The router decodes the path, so an encoded domain value must be caught too.
+  test.each([
+    "/%62eregner.no",
+    "/%62eraknare.se/datum",
+    "/minberegner%2Edk",
+    "/beregner%2eno/x.png",
+    "/beregner.no%2Fbmi.png",
+    "/%E0%A4%A.png",
+  ])("%s is an encoded domain value or malformed and stays in the segment", (path) => {
+    expect(isOutsideDomainSegment(path)).toBe(false);
+  });
+
+  test("keeps encoded public files outside the segment", () => {
+    expect(isOutsideDomainSegment("/billeder/%C3%A6ble.png")).toBe(true);
+  });
+
   test("prefixes the path with the segment", () => {
     expect(toDomainSegmentPath("minberegner.dk", "/")).toBe("/minberegner.dk");
     expect(toDomainSegmentPath("beraknare.se", "/dato")).toBe("/beraknare.se/dato");

@@ -241,6 +241,9 @@ describe("proxy domain segment", () => {
     ["minberegner.dk", "/beraknare.se", "https://minberegner.dk/minberegner.dk/beraknare.se"],
     ["beraknare.se", "/minberegner.dk", "https://beraknare.se/beraknare.se/minberegner.dk"],
     ["minberegner.dk", "/minberegner.dk", "https://minberegner.dk/minberegner.dk/minberegner.dk"],
+    // The router decodes `%62` to `b`, so the encoded form must be caught too.
+    ["minberegner.dk", "/%62eregner.no", "https://minberegner.dk/minberegner.dk/%62eregner.no"],
+    ["minberegner.dk", "/%62eraknare.se", "https://minberegner.dk/minberegner.dk/%62eraknare.se"],
   ])("keeps %s%s in its own segment (%s)", (host, path, target) => {
     const response = proxy(makeRequest(host, path));
     expect(response.headers.get("x-middleware-rewrite")).toBe(target);
