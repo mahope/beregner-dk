@@ -50,9 +50,10 @@ describe("kommunerSnitFor", () => {
 
   it("følger 2027-ændringerne, så snittet passer til tabellen det år", () => {
     // Frederikssund, Gentofte and others lower their tax in 2027.
-    const raekker = kommunerFor(2027);
-    const snit = raekker.reduce((sum, k) => sum + k.kommuneskat, 0) / raekker.length;
-    expect(kommunerSnitFor(2027)).toBeCloseTo(snit, 10);
+    // Fixed value for the 2027 table (98 rows after the 2027 change list), so a
+    // change to the list or the stacking shows up here.
+    expect(kommunerFor(2027)).toHaveLength(98);
+    expect(kommunerSnitFor(2027)).toBeCloseTo(25.457551, 6);
     expect(kommunerSnitFor(2027)).not.toBeCloseTo(KOMMUNER_SNIT, 4);
   });
 });
