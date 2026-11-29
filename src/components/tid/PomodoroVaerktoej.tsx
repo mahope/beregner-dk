@@ -54,9 +54,10 @@ export default function PomodoroVaerktoej() {
     if (fase.type === "arbejde") setFaerdige((n) => n + 1);
     const naeste = pomodoroFase(indeks + 1, ind);
     if (lyd) alarm.spil(fase.type === "arbejde" ? 3 : 2);
+    const minutter = naeste.varighed / MS_PR_MINUT;
     notifikation.send(
       fase.type === "arbejde" ? "Tid til pause" : "Tilbage til arbejdet",
-      `${FASE_NAVN[naeste.type]}: ${naeste.varighed / MS_PR_MINUT} minutter.`,
+      `${FASE_NAVN[naeste.type]}: ${minutter} ${minutter === 1 ? "minut" : "minutter"}.`,
     );
     gaaTil(indeks + 1, autostart);
   });
@@ -89,7 +90,10 @@ export default function PomodoroVaerktoej() {
   useGenveje({ skift, nulstil });
 
   const opdater = (felt: keyof PomodoroIndstillinger, v: number | null) => {
-    const ny = { ...ind, [felt]: Math.max(1, v ?? 1) };
+    // An empty field is the user typing a new number: keep the old setting
+    // instead of turning the phase into 1 minute.
+    if (v === null) return;
+    const ny = { ...ind, [felt]: Math.max(1, v) };
     setInd(ny);
     // A changed length applies to the current phase only while it has not started.
     if (!koerer && timer.rest === timer.varighed) setTimer(nyTimer(pomodoroFase(indeks, ny).varighed));

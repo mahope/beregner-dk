@@ -53,6 +53,8 @@ export default function NedtaellingUr() {
   const [dato, setDato] = useState("");
   const [tid, setTid] = useState("00:00");
   const [navn, setNavn] = useState("");
+  // The quick pick the target came from; cleared when the date or time is edited.
+  const [valgtId, setValgtId] = useState<string | null>(null);
   const [koerer, setKoerer] = useState(false);
   const [frosset, setFrosset] = useState<number | null>(null);
   const [link, setLink] = useState("");
@@ -72,6 +74,7 @@ export default function NedtaellingUr() {
       setDato(nytaar.dato);
       setTid(nytaar.tid);
       setNavn(NEDTAELLING_MAAL[0].navn);
+      setValgtId(NEDTAELLING_MAAL[0].id);
     }
     setKoerer(true);
   }, []);
@@ -111,6 +114,7 @@ export default function NedtaellingUr() {
     setDato(t.dato);
     setTid(t.tid);
     setNavn(m.navn);
+    setValgtId(m.id);
     setFrosset(null);
     setKoerer(true);
   };
@@ -177,9 +181,9 @@ export default function NedtaellingUr() {
               key={m.id}
               type="button"
               onClick={() => vaelg(i)}
-              aria-pressed={navn === m.navn}
+              aria-pressed={valgtId === m.id}
               className={`min-h-11 rounded-md border px-3 text-[0.9375rem] font-medium transition-colors ${
-                navn === m.navn ? "border-accent bg-accent-soft text-accent-ink" : "border-line-strong bg-surface text-ink hover:bg-surface-2"
+                valgtId === m.id ? "border-accent bg-accent-soft text-accent-ink" : "border-line-strong bg-surface text-ink hover:bg-surface-2"
               }`}
             >
               {m.navn}
@@ -191,13 +195,31 @@ export default function NedtaellingUr() {
             <label htmlFor={`${id}-dato`} className="mb-1.5 block text-base font-medium text-ink">
               Dato
             </label>
-            <input id={`${id}-dato`} type="date" value={dato} onChange={(e) => setDato(e.target.value)} className={feltKlasse} />
+            <input
+              id={`${id}-dato`}
+              type="date"
+              value={dato}
+              onChange={(e) => {
+                setDato(e.target.value);
+                setValgtId(null);
+              }}
+              className={feltKlasse}
+            />
           </div>
           <div>
             <label htmlFor={`${id}-tid`} className="mb-1.5 block text-base font-medium text-ink">
               Klokkeslæt
             </label>
-            <input id={`${id}-tid`} type="time" value={tid} onChange={(e) => setTid(e.target.value)} className={feltKlasse} />
+            <input
+              id={`${id}-tid`}
+              type="time"
+              value={tid}
+              onChange={(e) => {
+                setTid(e.target.value);
+                setValgtId(null);
+              }}
+              className={feltKlasse}
+            />
           </div>
         </div>
         <div className="mt-4">

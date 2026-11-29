@@ -177,6 +177,132 @@ describe("timer", () => {
   });
 });
 
+describe("pomodoro", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-28T12:00:00Z"));
+  });
+
+  const visning = () => screen.getByTestId("pomodoro-visning").textContent;
+
+  test("med autostart går fokus over i en kørende kort pause", () => {
+    render(<PomodoroVaerktoej />);
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /Start/ }));
+    });
+    act(() => {
+      vi.advanceTimersByTime(25 * 60_000 + 1_000);
+    });
+    expect(screen.getByText(/Næste: pomodoro 2 af 4/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Pause/ })).toBeTruthy();
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    // 5 min. pause, of which about a minute has passed.
+    expect(visning()).toMatch(/^0(3:5\d|4:0\d)$/);
+    expect(screen.getByText(/1 pomodoro færdig/)).toBeTruthy();
+  });
+
+  test("uden autostart venter den korte pause på Start", () => {
+    render(<PomodoroVaerktoej />);
+    act(() => {
+      fireEvent.click(screen.getByRole("checkbox", { name: "Start næste fase automatisk" }));
+    });
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /Start/ }));
+    });
+    act(() => {
+      vi.advanceTimersByTime(25 * 60_000 + 1_000);
+    });
+    expect(screen.getByText(/Næste: pomodoro 2 af 4/)).toBeTruthy();
+    expect(visning()).toBe("05:00");
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(visning()).toBe("05:00");
+    expect(screen.getByRole("button", { name: /^Start$/ })).toBeTruthy();
+  });
+
+  test("efter fire pomodoros kommer den lange pause", () => {
+    render(<PomodoroVaerktoej />);
+    for (let i = 0; i < 7; i++) {
+      act(() => {
+        fireEvent.click(screen.getByRole("button", { name: /Spring over/ }));
+      });
+    }
+    expect(screen.getByText("Lang pause efter et helt sæt")).toBeTruthy();
+    expect(visning()).toBe("15:00");
+  });
+
+  test("et tømt felt gør ikke fasen til 1 minut", () => {
+    render(<PomodoroVaerktoej />);
+    act(() => {
+      fireEvent.change(screen.getByLabelText("Fokus"), { target: { value: "" } });
+    });
+    expect(visning()).toBe("25:00");
+    act(() => {
+      fireEvent.change(screen.getByLabelText("Fokus"), { target: { value: "40" } });
+    });
+    expect(visning()).toBe("40:00");
+  });
+});
+
+describe("nedtælling", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    // 13:00 in Copenhagen.
+    vi.setSystemTime(new Date("2026-11-28T12:00:00Z"));
+  });
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
+  const tal = () => Array.from(document.querySelectorAll("[data-tid-visning]")).map((el) => el.textContent);
+
+  test("læser et delt link med dato, klokkeslæt og navn", () => {
+    window.history.replaceState(null, "", "/nedtaelling?dato=2026-12-24&tid=18:00#navn=Julefrokost");
+    render(medSprog(<NedtaellingUr />));
+    expect(screen.getByText("Julefrokost")).toBeTruthy();
+    // 24 December 18:00 CET is 26 days and 5 hours after 28 November 13:00.
+    expect(tal()).toEqual(["26", "05", "00", "00"]);
+    expect(screen.getByRole("button", { name: "Nytår" }).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  test("stop fryser tallene, og start tæller videre fra uret", () => {
+    window.history.replaceState(null, "", "/nedtaelling?dato=2026-11-28&tid=14:00");
+    render(medSprog(<NedtaellingUr />));
+    expect(tal()).toEqual(["0", "01", "00", "00"]);
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /Stop/ }));
+    });
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+    expect(tal()).toEqual(["0", "01", "00", "00"]);
+    expect(screen.getByText(/Nedtællingen er stoppet/)).toBeTruthy();
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /Start/ }));
+    });
+    expect(tal()).toEqual(["0", "00", "59", "50"]);
+  });
+
+  test("viser at tiden er nået for en dato, der er passeret", () => {
+    window.history.replaceState(null, "", "/nedtaelling?dato=2026-11-01");
+    render(medSprog(<NedtaellingUr />));
+    expect(screen.getByText("Tiden er nået")).toBeTruthy();
+  });
+
+  test("hurtigvalget er kun markeret, indtil datoen ændres", () => {
+    render(medSprog(<NedtaellingUr />));
+    const nytaar = screen.getByRole("button", { name: "Nytår" });
+    expect(nytaar.getAttribute("aria-pressed")).toBe("true");
+    act(() => {
+      fireEvent.change(screen.getByLabelText("Dato"), { target: { value: "2027-01-02" } });
+    });
+    expect(nytaar.getAttribute("aria-pressed")).toBe("false");
+  });
+});
+
 const medSprog = (el: React.ReactNode) => (
   <LocaleProvider locale="da" domainConfig={getDomainConfig("localhost")}>
     {el}
