@@ -5,6 +5,12 @@ import path from "path";
 // Date uses the parent process's time zone in worker threads.
 process.env.TZ = "Europe/Copenhagen";
 
+// Rate pages pick their year from SATS_DATO (see src/lib/satser/index.ts),
+// which defaults to today. The suite must pass on any date: a test that
+// judges an amount pins its year (`satserFor(2026)`, a mocked `aktivt-aar`)
+// or derives the expectation from `satserFor(AKTIVT_AAR)`. CI also runs the
+// suite with SATS_DATO=2026-12-01 and 2027-01-04 (see .github/workflows/ci.yml).
+
 // Component tests that inspect server-rendered markup or source need no DOM.
 const serverComponentTests = [
   "BlogNaesteSkridt",
@@ -17,10 +23,13 @@ const serverComponentTests = [
   "procent-i-synlig-tekst",
 ];
 
+// Paths are globs: the brackets of the `[domain]` route segment must be
+// escaped, or they match one of the letters d, o, m, a, i, n.
 const browserTests = [
-  "src/app/embed/moms/page.test.tsx",
-  "src/app/privatlivspolitik/page.test.tsx",
+  "src/app/\\[domain\\]/embed/moms/page.test.tsx",
+  "src/app/\\[domain\\]/privatlivspolitik/page.test.tsx",
   "src/lib/analytics.test.ts",
+  "src/lib/analytics-tracker.test.ts",
   "src/lib/calculation-state.test.ts",
   "src/lib/fejlspor-browser.test.ts",
   "src/lib/fejlspor/index.test.ts",
@@ -29,7 +38,7 @@ const browserTests = [
 ];
 
 // vmThreads makes jsdom's window.location non-configurable, so tests that stub it run in forks.
-const locationStubTests = ["src/app/error.test.tsx"];
+const locationStubTests = ["src/app/\\[domain\\]/error.test.tsx"];
 
 // These tests change TZ during execution, which only affects Date in forks.
 const timezoneTests = [
@@ -43,6 +52,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
+      "next/root-params": path.resolve(__dirname, "vitest.root-params.ts"),
     },
   },
   test: {

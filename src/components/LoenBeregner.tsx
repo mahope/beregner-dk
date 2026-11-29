@@ -6,25 +6,34 @@ import { PrintResult } from "@/components/PrintResult";
 import { InputField } from "@/components/InputField";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
-import { SATSER_2026 } from "@/lib/satser-2026";
-import { KOMMUNER } from "@/lib/kommuner";
+import { setCalculationContext } from "@/lib/analytics-da";
+import { bucketAmount, LOEN_SPAND_KR } from "@/lib/analytics-buckets";
+import { erSatsAar, satserFor } from "@/lib/satser";
+import { kommunerFor } from "@/lib/kommuner";
 import { beregnSkat } from "@/lib/skattefordeling";
-import { AnimatedNumber, CopyResultButton, ResetButton } from "@/components/ui";
+import { AarVaelger, AnimatedNumber, CopyResultButton, ForeloebigSats, ResetButton } from "@/components/ui";
 import { useLocale } from '@/components/LocaleProvider';
 import { formatCurrency, formatNumber } from '@/lib/format';
 
-// 2026-satser fra den fælles kilde (src/lib/satser-2026.ts). Selve skatten
-// regnes af den fælles skattemotor (src/lib/skattefordeling.ts).
-const SKATTESATSER = {
-  amBidrag: SATSER_2026.amBidrag,
-  bundSkat: SATSER_2026.bundskat,
-  kommuneSkatSnit: SATSER_2026.kommuneskatSnit,
-  // Medlem af folkekirken uden valgt kommune: gennemsnittet for medlemmer.
-  kirkeSkat: SATSER_2026.kirkeskatSnitMedlemmer,
-};
+// Satserne for det valgte år fra sats-filerne (src/lib/satser/<år>.ts). Selve
+// skatten regnes af den fælles skattemotor (src/lib/skattefordeling.ts).
+function skattesatserFor(aar: number) {
+  const s = satserFor(aar).skat;
+  return {
+    amBidrag: s.amBidrag,
+    bundSkat: s.bundskat,
+    kommuneSkatSnit: s.kommuneskatSnit,
+    // Medlem af folkekirken uden valgt kommune: gennemsnittet for medlemmer.
+    kirkeSkat: s.kirkeskatSnitMedlemmer,
+  };
+}
 
-/** Forudindstillet kommuneskat i procent (landsgennemsnittet 2026). */
-const KOMMUNESKAT_STANDARD = Math.round(SATSER_2026.kommuneskatSnit * 100 * 1000) / 1000;
+/** Forudindstillet kommuneskat i procent (landsgennemsnittet for `aar`). */
+const kommuneskatStandard = (aar: number) =>
+  Math.round(satserFor(aar).skat.kommuneskatSnit * 100 * 1000) / 1000;
+
+/** Felter, som beregneren viser, til mærket for foreløbige satser. */
+const VISTE_FELTER = ["skat.mellemskatGraense", "skat.personfradrag", "skat.topskatGraense"] as const;
 
 /**
  * Hvad «+ X kr mere i bruttoløn» regnes på. Stod håndskrevet som `1000` inde i
@@ -33,12 +42,23 @@ const KOMMUNESKAT_STANDARD = Math.round(SATSER_2026.kommuneskatSnit * 100 * 1000
  */
 const EKSTRA_BRUTTO = 1000;
 
-export default function LoenBeregner() {
+export interface LoenBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function LoenBeregner({ standardAar = 2026, valgbareAar = [] }: LoenBeregnerProps = {}) {
   const { locale } = useLocale();
+  const [aar, setAar] = useState(standardAar);
+  const SATSER = useMemo(() => satserFor(aar).skat, [aar]);
+  const SKATTESATSER = useMemo(() => skattesatserFor(aar), [aar]);
+  const KOMMUNER = useMemo(() => kommunerFor(aar), [aar]);
   const [bruttoLoen, setBruttoLoen] = useState<number>(40000);
   const [periode, setPeriode] = useState<"maaned" | "aar">("maaned");
   const [medKirkeskat, setMedKirkeskat] = useState(true);
-  const [kommuneSkat, setKommuneSkat] = useState(KOMMUNESKAT_STANDARD);
+  const [kommuneSkat, setKommuneSkat] = useState(() => kommuneskatStandard(standardAar));
   const [valgtKommune, setValgtKommune] = useState("");
   const [pension, setPension] = useState(0);
   const hasLoadedUrl = useRef(false);
@@ -57,6 +77,7 @@ export default function LoenBeregner() {
       if (inputs.medKirkeskat !== undefined) setMedKirkeskat(inputs.medKirkeskat);
       if (inputs.kommuneSkat !== undefined) setKommuneSkat(inputs.kommuneSkat);
       if (inputs.pension !== undefined) setPension(inputs.pension);
+      if (inputs.aar !== undefined && erSatsAar(Number(inputs.aar))) setAar(Number(inputs.aar));
     }
   }, []);
 
@@ -71,23 +92,38 @@ export default function LoenBeregner() {
     return () => { clearTimeout(timer); cleanupScroll(); };
   }, []);
 
+  // Analytics: yearly salary in 100.000 kr. intervals, never the amount.
+  useEffect(() => {
+    setCalculationContext({ loen_spand: bucketAmount(periode === "aar" ? bruttoLoen : bruttoLoen * 12, LOEN_SPAND_KR) });
+  }, [bruttoLoen, periode]);
+
   const handleReset = useCallback(() => {
     setBruttoLoen(40000);
     setPeriode("maaned");
     setMedKirkeskat(true);
-    setKommuneSkat(KOMMUNESKAT_STANDARD);
+    setAar(standardAar);
+    setKommuneSkat(kommuneskatStandard(standardAar));
     setValgtKommune("");
     setPension(0);
-  }, []);
+  }, [standardAar]);
+
+  // Et nyt år giver den valgte kommunes sats for det år, eller årets gennemsnit,
+  // hvis brugeren stadig har gennemsnittet.
+  const skiftAar = useCallback((nyt: number) => {
+    const kommune = valgtKommune ? kommunerFor(nyt).find((k) => k.navn === valgtKommune) : undefined;
+    if (kommune) setKommuneSkat(kommune.kommuneskat);
+    else if (kommuneSkat === kommuneskatStandard(aar)) setKommuneSkat(kommuneskatStandard(nyt));
+    setAar(nyt);
+  }, [aar, kommuneSkat, valgtKommune]);
 
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: 'loen',
-      inputs: { bruttoLoen, periode, medKirkeskat, kommuneSkat, pension },
+      inputs: { bruttoLoen, periode, medKirkeskat, kommuneSkat, pension, aar },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [bruttoLoen, periode, medKirkeskat, kommuneSkat, pension]);
+  }, [bruttoLoen, periode, medKirkeskat, kommuneSkat, pension, aar]);
 
   const kirkeSkatPct = valgtKommune
     ? (KOMMUNER.find(k => k.navn === valgtKommune)?.kirkeskat ?? SKATTESATSER.kirkeSkat * 100) / 100
@@ -102,7 +138,7 @@ export default function LoenBeregner() {
       pensionsbidrag: pensionsBidrag,
       kommuneskat: kommuneSkat / 100,
       kirkeskat: medKirkeskat ? kirkeSkatPct : 0,
-    });
+    }, SATSER);
 
     const amBidrag = skat?.amBidrag ?? 0;
     const loenEfterAM = skat?.indkomstEfterAm ?? 0;
@@ -122,7 +158,7 @@ export default function LoenBeregner() {
       loenEfterAM,
       beskaeftigelsesfradrag: skat?.beskFradrag ?? 0,
       jobfradrag: skat?.jobFradrag ?? 0,
-      personfradrag: SATSER_2026.personfradrag,
+      personfradrag: SATSER.personfradrag,
       bundGrundlag: skat?.bundGrundlag ?? 0,
       skattepligtigIndkomst: skat?.skattepligtig ?? 0,
       bundSkat: skat?.bundSkat ?? 0,
@@ -137,7 +173,7 @@ export default function LoenBeregner() {
       effektivSkat,
       kirkeSkatPct,
     };
-  }, [bruttoLoen, periode, medKirkeskat, kommuneSkat, kirkeSkatPct, pension]);
+  }, [bruttoLoen, periode, medKirkeskat, kommuneSkat, kirkeSkatPct, pension, SATSER]);
 
   // Beregn gevinst ved den forhøjede bruttoløn
   const ekstraBeregning = useMemo(() => {
@@ -148,16 +184,20 @@ export default function LoenBeregner() {
       pensionsbidrag: nyBrutto * (pension / 100),
       kommuneskat: kommuneSkat / 100,
       kirkeskat: medKirkeskat ? kirkeSkatPct : 0,
-    });
+    }, SATSER);
     if (!skat) return null;
     return Math.round(skat.nettoAar / 12 - beregning.maanedligNetto);
-  }, [bruttoLoen, periode, medKirkeskat, kommuneSkat, kirkeSkatPct, pension, beregning.maanedligNetto]);
+  }, [bruttoLoen, periode, medKirkeskat, kommuneSkat, kirkeSkatPct, pension, beregning.maanedligNetto, SATSER]);
 
   const formatKr = (beloeb: number) => formatCurrency(beloeb, locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
   const formatPct = (pct: number) => formatNumber(pct, locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   return (
     <div className="space-y-8 print-area">
+      <div>
+        <AarVaelger aar={aar} valg={valgbareAar} onChange={skiftAar} />
+        <ForeloebigSats aar={aar} felter={VISTE_FELTER} />
+      </div>
       {/* Input */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-4">

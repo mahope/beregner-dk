@@ -129,3 +129,46 @@ describe("beregnBefordringsfradrag", () => {
     expect(r.almFradragPerAar).toBe(0);
   });
 });
+
+// BEK nr. 1008 af 17/11-2026 og skat.dk (2027): 2,44 / 1,22 / 2,70 kr. pr. km,
+// ekstra fradrag højst 15.400 kr., aftrapning fra 351.500 til 401.500 kr.
+describe("beregnBefordringsfradrag 2026 mod 2027", () => {
+  test("60 km i 225 dage: 2026 giver 36 × 3,17, 2027 giver 36 × 2,44", () => {
+    const r26 = beregnBefordringsfradrag({ ...base(), aar: 2026 })!;
+    const r27 = beregnBefordringsfradrag({ ...base(), aar: 2027 })!;
+    expect(r26.almFradragPerAar).toBeCloseTo(25677, 2);
+    expect(r27.almFradragPerAar).toBeCloseTo(19764, 2);
+    expect(r26.ekstraFradragPerAar).toBeCloseTo(16433.28, 2);
+    expect(r27.ekstraFradragPerAar).toBeCloseTo(12648.96, 2);
+  });
+
+  test("150 km: over 120 km falder satsen fra 1,59 til 1,22, og loftet halveres", () => {
+    const r26 = beregnBefordringsfradrag({ ...base(), kmPerDag: 150, aar: 2026 })!;
+    const r27 = beregnBefordringsfradrag({ ...base(), kmPerDag: 150, aar: 2027 })!;
+    expect(r26.almFradragPerAar).toBeCloseTo(79204.5, 2);
+    expect(r27.almFradragPerAar).toBeCloseTo(60939, 2);
+    expect(r26.ekstraFradragPerAar).toBe(30800);
+    expect(r27.ekstraFradragPerAar).toBe(15400);
+  });
+
+  test("yderkommune: 3,51 i 2026 og 2,70 i 2027 for alle km over 24", () => {
+    const r26 = beregnBefordringsfradrag({ ...base(), kmPerDag: 150, yderkommune: true, aar: 2026 })!;
+    const r27 = beregnBefordringsfradrag({ ...base(), kmPerDag: 150, yderkommune: true, aar: 2027 })!;
+    expect(r26.almFradragPerAar).toBeCloseTo(126 * 3.51 * 225, 2);
+    expect(r27.almFradragPerAar).toBeCloseTo(126 * 2.7 * 225, 2);
+  });
+
+  test("aftrapningen starter ved 341.500 kr. i 2026 og 351.500 kr. i 2027", () => {
+    const r26 = beregnBefordringsfradrag({ ...base(), kmPerDag: 150, indkomstFørAms: 361500, aar: 2026 })!;
+    const r27 = beregnBefordringsfradrag({ ...base(), kmPerDag: 150, indkomstFørAms: 361500, aar: 2027 })!;
+    // 2026: 20 tusinder over, loft 30.800 × 0,6. 2027: 10 tusinder over, loft 15.400 × 0,8.
+    expect(r26.ekstraFradragPerAar).toBeCloseTo(18480, 2);
+    expect(r27.ekstraFradragPerAar).toBeCloseTo(12320, 2);
+  });
+
+  test("intet ekstra fradrag fra 401.500 kr. i 2027, men stadig under 391.500 kr. i 2026", () => {
+    expect(beregnBefordringsfradrag({ ...base(), indkomstFørAms: 401500, aar: 2027 })!.ekstraFradragPerAar).toBe(0);
+    expect(beregnBefordringsfradrag({ ...base(), indkomstFørAms: 395000, aar: 2027 })!.ekstraFradragPerAar).toBeGreaterThan(0);
+    expect(beregnBefordringsfradrag({ ...base(), indkomstFørAms: 395000, aar: 2026 })!.ekstraFradragPerAar).toBe(0);
+  });
+});

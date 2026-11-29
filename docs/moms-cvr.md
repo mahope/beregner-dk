@@ -22,7 +22,7 @@ cvrradar to recognise the company's network.
 | `src/lib/moms-cvr.ts` | Flag, CVR validation, client IP and prefix, mail domain, request builder, answer parser |
 | `src/lib/cvrradar-klient.ts` | HTTP client for cvrradar without browser headers |
 | `src/lib/momsfrister.ts` | Period names, cvrradar deadlines to dates, `.ics` |
-| `src/app/privatlivspolitik/page.tsx` | Section `#cvr` (shown with the flag on) |
+| `src/app/[domain]/privatlivspolitik/page.tsx` | Section `#cvr` (shown with the flag on) |
 
 ## Browser -> `/api/cvr`
 

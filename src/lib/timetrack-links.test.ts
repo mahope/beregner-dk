@@ -20,7 +20,7 @@ describe("timetrack links", () => {
 
   test("each page uses at most one contextual tip and footer has no nofollow", () => {
     for (const p of ["timepris", "moms", "loen-konverter"]) {
-      const src = readFileSync(path.join(process.cwd(), `src/app/${p}/page.tsx`), "utf8");
+      const src = readFileSync(path.join(process.cwd(), `src/app/[domain]/${p}/page.tsx`), "utf8");
       expect((src.match(/<TimeTrackTipBox/g) ?? []).length).toBe(1);
     }
     const footer = readFileSync(path.join(process.cwd(), "src/components/Footer.tsx"), "utf8");

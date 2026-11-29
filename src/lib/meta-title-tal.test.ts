@@ -6,6 +6,9 @@ import { alderLevet } from "./alder-levet";
 import { iDagISidensTidszone } from "./lokal-dato";
 import { formatNumber } from "./format";
 import type { Locale } from "./i18n";
+import { AKTIVT_AAR } from "./aktivt-aar";
+
+const ARVE_BOAFGIFT: Record<number, string> = { 2026: "91.155", 2027: "89.445" };
 
 // Check the actual examples on the routes that still publish them.
 const KVADRATMETER_EKSEMPEL = kvadratmeterEksempelLignelse("se");
@@ -36,7 +39,9 @@ const REGNETE_EKSEMPLER: {
   // fra de funktioner siden selv regner med — `hovedEksempel()` og
   // `EKSEMPEL_BARN` — så titlen ikke kan love en anden ydelse end beregneren.
   { slug: "renteberegner", resulter: { da: "100.000 kr. i 5 år = 1.887 kr./md.", se: "100 000 kr i 5 år = 1 887 kr/mån", no: "100 000 kr i 5 år = 1 887 kr/md" } },
-  { slug: "arveafgift", resulter: { da: "Arveafgift beregner: 1.000.000 kr. arv = 91.155 kr. boafgift" } },
+  // Boafgift of 1.000.000 kr. to a child: (1.000.000 - bundfradrag) × 15 %,
+  // with bundfradrag 392.300 kr. in 2026 and 403.700 kr. in 2027.
+  { slug: "arveafgift", resulter: { da: `Arveafgift beregner: 1.000.000 kr. arv = ${ARVE_BOAFGIFT[AKTIVT_AAR]} kr. boafgift` } },
   // `/idealvaegt` skrev «… 72 kg ved 175 cm 175 cm» (review-fund 4/10 04:2x):
   // `IDEALVAEGT_EKSEMPEL_175` er selv bygget med højden, og titlen satte så
   // « 175 cm» til igen. Titlen lå i Googles og i fanebladet, så porten dømmer

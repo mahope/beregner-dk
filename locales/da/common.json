@@ -6,7 +6,7 @@
     "ogTagline": "Gratis online beregnere til danskere",
     "ogFree": "100% gratis",
     "ogPrivate": "Privat & sikkert",
-    "ogRates": "2026-satser"
+    "ogRates": "{year}-satser"
   },
   "nav": {
     "home": "Forside",
@@ -55,7 +55,7 @@
     "cookieDecline": "Afvis",
     "cookieSaveError": "Dit valg kunne ikke gemmes. Prøv igen.",
     "newsletterHeading": "Få besked når satser ændres",
-    "newsletterBody": "Modtag opdateringer om nye 2026-satser og beregnere direkte i din indbakke. Gratis og ingen spam.",
+    "newsletterBody": "Modtag opdateringer om nye satser og beregnere direkte i din indbakke. Gratis og ingen spam.",
     "newsletterPlaceholder": "din@email.dk",
     "newsletterSending": "Sender...",
     "newsletterConfirmation": "Tak for din tilmelding!",

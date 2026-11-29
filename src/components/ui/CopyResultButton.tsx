@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { Copy, Check } from "lucide-react";
 import { useLocale } from "@/components/LocaleProvider";
+import { trackDa } from "@/lib/analytics-da";
 
 interface CopyResultButtonProps {
   text: string;
@@ -26,6 +27,7 @@ export function CopyResultButton({ text, className = "" }: CopyResultButtonProps
   const handleCopy = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(text);
+      trackDa("resultat_kopieret");
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -36,8 +38,9 @@ export function CopyResultButton({ text, className = "" }: CopyResultButtonProps
       textarea.style.opacity = "0";
       document.body.appendChild(textarea);
       textarea.select();
-      document.execCommand("copy");
+      const ok = document.execCommand("copy");
       document.body.removeChild(textarea);
+      if (ok) trackDa("resultat_kopieret");
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }

@@ -29,12 +29,15 @@
  * - A month with a handicap supplement uses the reduced rate instead of the
  *   normal one; the remaining months follow the chosen study status.
  *
- * All rates come from {@link SU_2026.freeAllowance} — the same object the
+ * All rates come from `satserFor(aar).su.freeAllowance` — the same object the
  * existing table, the FAQ and /su's own SU calculator read, so a rate change
- * in one place moves the tool, the prose and the table together.
+ * in one place moves the tool, the prose and the table together. `aar`
+ * defaults to 2026; /su passes the year it shows.
  */
 
-import { SATSER_2026, SU_2026 } from "./satser-2026";
+import { satserFor } from "./satser";
+
+const fribeloeb = (aar: number) => satserFor(aar).su.freeAllowance;
 
 /** Which of the three published monthly rates a month uses. */
 export type FribeloeStatus =
@@ -56,6 +59,8 @@ export interface IndtaegtsgraenseInput {
   childUnder18: number;
   /** Whether a month with a handicap supplement uses the reduced rate. */
   handicaptillaeg: boolean;
+  /** Rate year. Defaults to 2026. */
+  aar?: number;
 }
 
 export interface IndtaegtsgraenseResult {
@@ -81,28 +86,31 @@ export interface IndtaegtsgraenseResult {
   maanederUdenSu: number;
 }
 
-/** The 2026 rate for a month in the given status, after AM-bidrag. */
-export function maanedssats(status: FribeloeStatus, education: "videregaaende" | "ungdom"): number {
+/** The `aar` rate for a month in the given status, after AM-bidrag. */
+export function maanedssats(
+  status: FribeloeStatus,
+  education: "videregaaende" | "ungdom",
+  aar = 2026,
+): number {
+  const f = fribeloeb(aar);
   switch (status) {
     case "laveste":
-      return education === "ungdom"
-        ? SU_2026.freeAllowance.youthWithSu
-        : SU_2026.freeAllowance.videregaaendeWithSu;
+      return education === "ungdom" ? f.youthWithSu : f.videregaaendeWithSu;
     case "mellemste":
-      return SU_2026.freeAllowance.enrolledWithoutSu;
+      return f.enrolledWithoutSu;
     case "hoejeste":
-      return SU_2026.freeAllowance.notStudying;
+      return f.notStudying;
   }
 }
 
 /** The reduced rate that a month with a handicap supplement uses. */
-export function handicapMaanedsSats(): number {
-  return SU_2026.freeAllowance.disabilityMonth;
+export function handicapMaanedsSats(aar = 2026): number {
+  return fribeloeb(aar).disabilityMonth;
 }
 
 /** What one child under 18 adds to the year. */
-export function barnUnder18Tillaeg(): number {
-  return SU_2026.freeAllowance.childUnder18Annual;
+export function barnUnder18Tillaeg(aar = 2026): number {
+  return fribeloeb(aar).childUnder18Annual;
 }
 
 /**
@@ -111,8 +119,8 @@ export function barnUnder18Tillaeg(): number {
  * student must stay *under*, so a rounded-up number could promise a krone
  * that pushes the year over the limit.
  */
-export function bruttoForEfterAM(afterAM: number): number {
-  return Math.floor(afterAM / (1 - SATSER_2026.amBidrag));
+export function bruttoForEfterAM(afterAM: number, aar = 2026): number {
+  return Math.floor(afterAM / (1 - satserFor(aar).skat.amBidrag));
 }
 
 const clampMonths = (value: unknown): number => {
@@ -140,6 +148,7 @@ export function beregnIndtaegtsgraense(value: unknown): IndtaegtsgraenseResult |
   const statusUdenSu: Exclude<FribeloeStatus, "laveste"> =
     input.statusUdenSu === "hoejeste" ? "hoejeste" : "mellemste";
   const handicaptillaeg = input.handicaptillaeg === true;
+  const aar = typeof input.aar === "number" ? input.aar : 2026;
   const maanederUdenSu = 12 - suMonths;
 
   // Nothing was answered: no education type, no months, no children. A year
@@ -149,9 +158,9 @@ export function beregnIndtaegtsgraense(value: unknown): IndtaegtsgraenseResult |
     return null;
   }
 
-  const maanedMedSu = handicaptillaeg ? handicapMaanedsSats() : maanedssats("laveste", education);
-  const maanedUdenSu = maanedssats(statusUdenSu, education);
-  const barnTillaeg = barnUnder18Tillaeg();
+  const maanedMedSu = handicaptillaeg ? handicapMaanedsSats(aar) : maanedssats("laveste", education, aar);
+  const maanedUdenSu = maanedssats(statusUdenSu, education, aar);
+  const barnTillaeg = barnUnder18Tillaeg(aar);
   const aarsfribeloeb =
     maanedMedSu * suMonths + maanedUdenSu * maanederUdenSu + childUnder18 * barnTillaeg;
   // The month is the whole year — SU months, months without SU and every child
@@ -166,8 +175,8 @@ export function beregnIndtaegtsgraense(value: unknown): IndtaegtsgraenseResult |
     maanedUdenSu,
     aarsfribeloeb,
     aarsGennemsnitPrMaaned,
-    maanedBrutto: bruttoForEfterAM(aarsGennemsnitPrMaaned),
-    aarsBrutto: bruttoForEfterAM(aarsfribeloeb),
+    maanedBrutto: bruttoForEfterAM(aarsGennemsnitPrMaaned, aar),
+    aarsBrutto: bruttoForEfterAM(aarsfribeloeb, aar),
     barnUnder18: barnTillaeg,
     maanederUdenSu,
   };

@@ -57,7 +57,7 @@ vi.mock("@/components/StructuredData", () => ({
 
 const SLUG = "bmi-voksen-saadan-tolk-er-du-tallet";
 const source = readFileSync(
-  join(process.cwd(), "src", "app", "blog", SLUG, "page.tsx"),
+  join(process.cwd(), "src", "app", "[domain]", "blog", SLUG, "page.tsx"),
   "utf8",
 );
 const kildekode = readFileSync(
@@ -74,7 +74,7 @@ function tekst(indhold: string): string {
     .trim();
 }
 
-const Side = (await import("@/app/blog/bmi-voksen-saadan-tolk-er-du-tallet/page")).default;
+const Side = (await import("@/app/[domain]/blog/bmi-voksen-saadan-tolk-er-du-tallet/page")).default;
 const da = tekst(renderToStaticMarkup(<Side />));
 
 /** "18,5" og "18.5" er samme tal i to stavemåder. */
@@ -154,7 +154,7 @@ describe("/bmi's returlink til indlægget", () => {
   async function bmiMarkup(locale: "da" | "se"): Promise<string> {
     const { getLocale } = await import("@/lib/get-locale");
     (getLocale as unknown as { mockReturnValue: (v: string) => void }).mockReturnValue(locale);
-    const BmiPage = (await import("@/app/bmi/page")).default;
+    const BmiPage = (await import("@/app/[domain]/bmi/page")).default;
     return renderToStaticMarkup(await BmiPage());
   }
 

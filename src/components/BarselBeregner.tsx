@@ -3,9 +3,11 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { ChevronDown, Lightbulb, User, UserRound } from 'lucide-react';
 import { ShareCalculation } from '@/components/ShareCalculation';
-import { CopyResultButton, ResetButton } from '@/components/ui';
+import { AarVaelger, CopyResultButton, ForeloebigSats, ResetButton, SatsGaelderFra } from '@/components/ui';
+import { erSatsAar, satserFor } from "@/lib/satser";
 import { ResultCard } from '@/components/ui/ResultCard';
 import { NumberInput } from '@/components/ui/NumberInput';
+import { rangeFill } from '@/components/ui/controls';
 import { machineNumberOrNull } from '@/lib/parse-number';
 import { generateShareableLink, getStateFromUrl, CalculationState } from '@/lib/calculation-state';
 import {
@@ -16,7 +18,6 @@ import {
   type BarselEmployment,
   type BarselParent,
 } from '@/lib/barselsdagpenge';
-import { BARSEL_2026 } from '@/lib/satser-2026';
 import { trackCalculation, initScrollDepthTracking } from '@/lib/analytics';
 import { useLocale } from "@/components/LocaleProvider";
 import { getCurrencySuffix } from "@/lib/format";
@@ -26,21 +27,30 @@ import { adtractionLink } from "@/lib/adtraction";
 
 const DEFAULT_EMPLOYER_WEEKS = '14';
 
-export default function BarselBeregner() {
+interface BarselBeregnerProps {
+  /** Rate year selected on load (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function BarselBeregner({ standardAar = 2026, valgbareAar = [] }: BarselBeregnerProps = {}) {
   const { locale } = useLocale();
+  const [aar, setAar] = useState(standardAar);
+  const BARSEL = satserFor(aar).barsel;
 
   const labels = {
     da: {
       monthlyGross: "Månedlig bruttoløn (kr.)",
       placeholder: "F.eks. 35000",
       employmentType: "Beregningsgrundlag",
-      fulltime: `Lønmodtager, fuldtid (${BARSEL_2026.fullTimeHours} timer)`,
+      fulltime: `Lønmodtager, fuldtid (${BARSEL.fullTimeHours} timer)`,
       parttime: "Lønmodtager, deltid",
       selfemployed: "Selvstændig",
       unemployed: "Ledig (a-kasse)",
       monthlyProfit: "Månedligt overskud før skat (kr.)",
       monthlyBenefit: "Dine månedlige a-dagpenge (kr.)",
-      profitHint: `Satsen beregnes af virksomhedens overskud. Fuld sats kræver et årligt overskud på ca. ${BARSEL_2026.selfEmployedProfitForMaxRate.toLocaleString("da-DK")} kr. Kilde:`,
+      profitHint: `Satsen beregnes af virksomhedens overskud. Fuld sats kræver et årligt overskud på ca. ${BARSEL.selfEmployedProfitForMaxRate.toLocaleString("da-DK")} kr. Kilde:`,
       benefitHint: "Ledige får samme sats som deres a-dagpenge, dog højst maksimum. Kender du ikke dine dagpenge, så brug dagpengeberegneren. Kilde:",
       enterBenefit: "Indtast dine månedlige a-dagpenge for at se beregningen",
       enterProfit: "Indtast dit månedlige overskud for at se beregningen",
@@ -58,8 +68,8 @@ export default function BarselBeregner() {
       transferNone: "Ingen overdragelse",
       transferGive: "Du overdrager",
       transferTake: "Du overtager",
-      transferGiveShort: `Overdrager ${BARSEL_2026.maxTransferableWeeks} uger`,
-      transferTakeShort: `Overtager ${BARSEL_2026.maxTransferableWeeks} uger`,
+      transferGiveShort: `Overdrager ${BARSEL.maxTransferableWeeks} uger`,
+      transferTakeShort: `Overtager ${BARSEL.maxTransferableWeeks} uger`,
       splitTitle: "Fordeling af ugerne",
       yourWeeks: "Dine uger med barselsdagpenge",
       partnerWeeks: "Din partners uger",
@@ -85,17 +95,17 @@ export default function BarselBeregner() {
       incomeDrop: "Indkomstnedgang:",
       benefitsCover: "Dagpenge dækker ca.",
       ofYourSalary: "af din løn",
-      disclaimer: "* Vejledende beregning efter 2026-satser og et skøn over skatten (gennemsnitlig kommuneskat, uden kirkeskat). Den faktiske udbetaling kan variere. Kilde:",
+      disclaimer: `* Vejledende beregning efter ${aar}-satser og et skøn over skatten (gennemsnitlig kommuneskat, uden kirkeskat). Den faktiske udbetaling kan variere. Kilde:`,
       enterSalary: "Indtast din månedsløn for at se beregningen",
       motherLeave: "Mors orlov",
       fatherLeave: "Fars/medmors orlov",
-      motherWeek1: `${BARSEL_2026.motherBeforeBirthWeeks} uger før termin`,
-      motherWeek2: `${BARSEL_2026.motherAtBirthWeeks} + ${BARSEL_2026.motherEarlyAfterBirthWeeks} uger efter fødsel (${BARSEL_2026.motherEarlyAfterBirthWeeks} kan overdrages under særlige betingelser)`,
-      motherWeek3: `${BARSEL_2026.earmarkedWeeks} uger yderligere (øremærket)`,
-      motherWeek4: `${BARSEL_2026.motherLateTransferableWeeks} uger efter de første ${BARSEL_2026.firstTenWeeksAfterBirth} uger (kan overdrages)`,
-      fatherWeek1: `${BARSEL_2026.fatherAtBirthWeeks} uger i de første ${BARSEL_2026.firstTenWeeksAfterBirth} uger (kan fordeles fleksibelt efter aftale med arbejdsgiveren)`,
-      fatherWeek2: `${BARSEL_2026.earmarkedWeeks} uger yderligere (øremærket)`,
-      fatherWeek3: `Op til ${BARSEL_2026.maxTransferableWeeks} uger til overdragelse (som udgangspunkt inden for barnets første år)`,
+      motherWeek1: `${BARSEL.motherBeforeBirthWeeks} uger før termin`,
+      motherWeek2: `${BARSEL.motherAtBirthWeeks} + ${BARSEL.motherEarlyAfterBirthWeeks} uger efter fødsel (${BARSEL.motherEarlyAfterBirthWeeks} kan overdrages under særlige betingelser)`,
+      motherWeek3: `${BARSEL.earmarkedWeeks} uger yderligere (øremærket)`,
+      motherWeek4: `${BARSEL.motherLateTransferableWeeks} uger efter de første ${BARSEL.firstTenWeeksAfterBirth} uger (kan overdrages)`,
+      fatherWeek1: `${BARSEL.fatherAtBirthWeeks} uger i de første ${BARSEL.firstTenWeeksAfterBirth} uger (kan fordeles fleksibelt efter aftale med arbejdsgiveren)`,
+      fatherWeek2: `${BARSEL.earmarkedWeeks} uger yderligere (øremærket)`,
+      fatherWeek3: `Op til ${BARSEL.maxTransferableWeeks} uger til overdragelse (som udgangspunkt inden for barnets første år)`,
       tip: "Tip",
       tipText: "Tjek din overenskomst eller ansættelseskontrakt. Mange arbejdsgivere supplerer barselsdagpenge med løn, så du får fuld eller delvis løn under barslen.",
     },
@@ -103,7 +113,7 @@ export default function BarselBeregner() {
       monthlyGross: "Månatlig bruttolön (kr)",
       placeholder: "T.ex. 35000",
       employmentType: "Beräkningsunderlag",
-      fulltime: `Heltid (${BARSEL_2026.fullTimeHours} timmar)`,
+      fulltime: `Heltid (${BARSEL.fullTimeHours} timmar)`,
       parttime: "Deltid",
       selfemployed: "Egenföretagare – se Min barsel",
       unemployed: "Arbetslös – se Min barsel",
@@ -143,7 +153,7 @@ export default function BarselBeregner() {
       monthlyGross: "Månedlig bruttolønn (kr)",
       placeholder: "F.eks. 35000",
       employmentType: "Beregningsgrunnlag",
-      fulltime: `Fulltid (${BARSEL_2026.fullTimeHours} timer)`,
+      fulltime: `Fulltid (${BARSEL.fullTimeHours} timer)`,
       parttime: "Deltid",
       selfemployed: "Selvstendig – se Min barsel",
       unemployed: "Arbeidsledig – se Min barsel",
@@ -184,11 +194,11 @@ export default function BarselBeregner() {
 
   const [monthlyIncome, setMonthlyIncome] = useState<string>('');
   const [employment, setEmployment] = useState<BarselEmployment>('fulltime');
-  const [weeklyHours, setWeeklyHours] = useState<string>(`${BARSEL_2026.fullTimeHours}`);
+  const [weeklyHours, setWeeklyHours] = useState<string>(`${BARSEL.fullTimeHours}`);
   const [parent, setParent] = useState<BarselParent>('mor');
   const [transfer, setTransfer] = useState<string>('0');
   const [weeksPlanned, setWeeksPlanned] = useState<string>(
-    `${fordelBarselsUger('mor').total}`
+    `${fordelBarselsUger('mor', 0, standardAar).total}`
   );
   const [employerPays, setEmployerPays] = useState<boolean>(false);
   const [employerWeeks, setEmployerWeeks] = useState<string>(DEFAULT_EMPLOYER_WEEKS);
@@ -212,6 +222,7 @@ export default function BarselBeregner() {
       if (typeof inputs.employerPays === 'boolean') setEmployerPays(inputs.employerPays);
       if (inputs.employerWeeks !== undefined) setEmployerWeeks(String(inputs.employerWeeks));
       if (inputs.employerPercent !== undefined) setEmployerPercent(String(inputs.employerPercent));
+      if (erSatsAar(Number(inputs.aar))) setAar(Number(inputs.aar));
     }
   }, []);
 
@@ -227,44 +238,50 @@ export default function BarselBeregner() {
 
   const isEmployee = employment === 'fulltime' || employment === 'parttime';
   const split = useMemo(
-    () => fordelBarselsUger(parent, Number.parseInt(transfer, 10)),
-    [parent, transfer]
+    () => fordelBarselsUger(parent, Number.parseInt(transfer, 10), aar),
+    [parent, transfer, aar]
   );
 
   // Weeks follow the split until the reader moves the slider themselves.
   const changeParent = useCallback((next: BarselParent) => {
     setParent(next);
-    setWeeksPlanned(String(fordelBarselsUger(next, Number.parseInt(transfer, 10)).total));
-  }, [transfer]);
+    setWeeksPlanned(String(fordelBarselsUger(next, Number.parseInt(transfer, 10), aar).total));
+  }, [transfer, aar]);
 
   const changeTransfer = useCallback((value: string) => {
     setTransfer(value);
-    setWeeksPlanned(String(fordelBarselsUger(parent, Number.parseInt(value, 10)).total));
-  }, [parent]);
+    setWeeksPlanned(String(fordelBarselsUger(parent, Number.parseInt(value, 10), aar).total));
+  }, [parent, aar]);
+
+  const changeAar = useCallback((next: number) => {
+    setAar(next);
+    setWeeksPlanned(String(fordelBarselsUger(parent, Number.parseInt(transfer, 10), next).total));
+  }, [parent, transfer]);
 
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: 'barsel',
       inputs: {
         monthlyIncome, employment, weeklyHours, parent, weeksPlanned,
-        transfer, employerPays, employerWeeks, employerPercent,
+        transfer, employerPays, employerWeeks, employerPercent, aar,
       },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [monthlyIncome, employment, weeklyHours, parent, weeksPlanned, transfer, employerPays, employerWeeks, employerPercent]);
+  }, [monthlyIncome, employment, weeklyHours, parent, weeksPlanned, transfer, employerPays, employerWeeks, employerPercent, aar]);
 
   const handleReset = useCallback(() => {
     setMonthlyIncome('');
     setEmployment('fulltime');
-    setWeeklyHours(`${BARSEL_2026.fullTimeHours}`);
+    setWeeklyHours(`${BARSEL.fullTimeHours}`);
     setParent('mor');
     setTransfer('0');
-    setWeeksPlanned(`${fordelBarselsUger('mor').total}`);
+    setWeeksPlanned(`${fordelBarselsUger('mor', 0, standardAar).total}`);
     setEmployerPays(false);
     setEmployerWeeks(DEFAULT_EMPLOYER_WEEKS);
     setEmployerPercent('100');
-  }, []);
+    setAar(standardAar);
+  }, [BARSEL.fullTimeHours, standardAar]);
 
   const result = useMemo(() => {
     const income = Number.parseFloat(monthlyIncome);
@@ -272,7 +289,7 @@ export default function BarselBeregner() {
     const hours =
       employment === 'parttime' && Number.isFinite(parsedHours)
         ? parsedHours
-        : BARSEL_2026.fullTimeHours;
+        : BARSEL.fullTimeHours;
     const weeks = Number.parseInt(weeksPlanned, 10);
     const parsedEmployerWeeks = Number.parseInt(employerWeeks, 10);
     const parsedPercent = Number.parseFloat(employerPercent);
@@ -287,6 +304,7 @@ export default function BarselBeregner() {
       employment,
       employerWeeks: withEmployer ? Math.min(parsedEmployerWeeks, weeks) : 0,
       employerPercent: withEmployer ? parsedPercent : 100,
+      aar,
     });
     if (!calculated) return null;
 
@@ -302,7 +320,7 @@ export default function BarselBeregner() {
       coveragePercent: Math.round(calculated.coveragePercent),
       monthlyLoss: Math.round(calculated.monthlyLoss),
     };
-  }, [monthlyIncome, weeklyHours, weeksPlanned, employment, isEmployee, employerPays, employerWeeks, employerPercent]);
+  }, [monthlyIncome, weeklyHours, weeksPlanned, employment, isEmployee, employerPays, employerWeeks, employerPercent, aar, BARSEL.fullTimeHours]);
 
   const fmtNum = (n: number) => n.toLocaleString(locale === "se" ? "sv-SE" : locale === "no" ? "nb-NO" : "da-DK");
 
@@ -315,9 +333,9 @@ export default function BarselBeregner() {
     : employment === 'unemployed' ? l.benefitHint
     : null;
   const incomeSource =
-    employment === 'selfemployed' ? BARSEL_2026.sourceSelfEmployed
-    : employment === 'unemployed' ? BARSEL_2026.sourceUnemployed
-    : BARSEL_2026.source;
+    employment === 'selfemployed' ? BARSEL.sourceSelfEmployed
+    : employment === 'unemployed' ? BARSEL.sourceUnemployed
+    : BARSEL.source;
 
   const transferValue = split.transferred;
   const transferText =
@@ -332,6 +350,13 @@ export default function BarselBeregner() {
 
   return (
     <div className="space-y-6">
+      {locale === "da" && (
+        <div>
+          <AarVaelger aar={aar} valg={valgbareAar} onChange={changeAar} />
+          <SatsGaelderFra ydelse="barsel" aar={aar} />
+          <ForeloebigSats aar={aar} felter={["barsel.maxWeeklyRate", "barsel.maxHourlyRate", "barsel.selfEmployedProfitForMaxRate"]} />
+        </div>
+      )}
       <div className="space-y-6">
         {/* Input Section */}
         <div className="space-y-5">
@@ -381,7 +406,7 @@ export default function BarselBeregner() {
                 value={machineNumberOrNull(weeklyHours)}
                 onValueChange={(v) => setWeeklyHours(v === null ? "" : String(v))}
                 min={1}
-                max={BARSEL_2026.maxHoursForEstimate}
+                max={BARSEL.maxHoursForEstimate}
                 unit={l.hoursUnit}
               />
             </div>
@@ -425,6 +450,7 @@ export default function BarselBeregner() {
               value={transferValue}
               onChange={(e) => changeTransfer(e.target.value)}
               className="mb-range"
+              style={rangeFill(transferValue, -split.transferable, split.transferable)}
             />
             <div className="flex justify-between text-sm text-ink-3">
               <span>{l.transferTakeShort}</span>
@@ -440,15 +466,16 @@ export default function BarselBeregner() {
               id="barsel-planned-weeks"
               type="range"
               min="1"
-              max={BARSEL_2026.maxWeeks}
+              max={BARSEL.maxWeeks}
               value={weeksPlanned}
               onChange={(e) => setWeeksPlanned(e.target.value)}
               className="mb-range"
+              style={rangeFill(weeksPlanned, 1, BARSEL.maxWeeks)}
             />
             <div className="flex justify-between text-sm text-ink-3">
               <span>1 {l.weekUnit}</span>
               <span>26 {l.weeksUnit}</span>
-              <span>{BARSEL_2026.maxWeeks} {l.weeksUnit}</span>
+              <span>{BARSEL.maxWeeks} {l.weeksUnit}</span>
             </div>
           </div>
 
@@ -478,6 +505,7 @@ export default function BarselBeregner() {
                       value={shownEmployerWeeks}
                       onChange={(e) => setEmployerWeeks(e.target.value)}
                       className="mb-range"
+                      style={rangeFill(shownEmployerWeeks, 1, maxEmployerWeeks)}
                     />
                   </div>
                   <div>
@@ -551,7 +579,7 @@ export default function BarselBeregner() {
             <p className="mt-3 text-sm text-ink-3">
               {l.disclaimer}{' '}
               <a href={incomeSource} className="underline" target="_blank" rel="noopener noreferrer">Borger.dk</a>
-              {', '}{l.verified} {BARSEL_2026.verifiedAt}.
+              {', '}{l.verified} {BARSEL.verifiedAt}.
             </p>
           )}
           <details className="mb-details mt-4 border-t border-line pt-1">

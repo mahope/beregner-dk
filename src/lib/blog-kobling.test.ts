@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import { BEREGNER_ARTIKLER, beregnerForArtikler, kobledeBeregnere } from "@/lib/blog-kobling";
 
 const root = join(__dirname, "..", "..");
-const appDir = join(root, "src", "app");
+const appDir = join(root, "src", "app", "[domain]");
 
 function pageExists(route: string): boolean {
   return existsSync(join(appDir, route, "page.tsx"));

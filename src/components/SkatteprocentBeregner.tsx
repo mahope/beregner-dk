@@ -7,7 +7,8 @@ import { CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { beregnSkat } from "@/lib/skattefordeling";
-import { KOMMUNER, KOMMUNER_SNIT } from "@/lib/kommuner";
+import { kommunerFor, kommunerSnitFor } from "@/lib/kommuner";
+import { satserFor } from "@/lib/satser";
 const fmt = (n: number) => Math.round(n).toLocaleString("da-DK");
 const fmtPct = (n: number) =>
   n.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -20,7 +21,15 @@ interface KommuneRække {
   skat: number;
 }
 
-export default function SkatteprocentBeregner() {
+interface Props {
+  /** Rate year for the taxes and the municipality table (the page passes `AKTIVT_AAR`). */
+  aar?: number;
+}
+
+export default function SkatteprocentBeregner({ aar = 2026 }: Props = {}) {
+  const SATSER = useMemo(() => satserFor(aar).skat, [aar]);
+  const KOMMUNER = useMemo(() => kommunerFor(aar), [aar]);
+  const KOMMUNER_SNIT = useMemo(() => kommunerSnitFor(aar), [aar]);
   const [kommune, setKommune] = useState<string>("København");
   const [indkomst, setIndkomst] = useState<string>("500000");
 
@@ -69,8 +78,8 @@ export default function SkatteprocentBeregner() {
   const resultat = useMemo(() => {
     const tal = parseFloat(indkomst) || 0;
     if (tal <= 0) return null;
-    return beregnSkat({ bruttoloen: tal, kommuneskat: komPct, kirkeskat: kirPct });
-  }, [indkomst, komPct, kirPct]);
+    return beregnSkat({ bruttoloen: tal, kommuneskat: komPct, kirkeskat: kirPct }, SATSER);
+  }, [indkomst, komPct, kirPct, SATSER]);
 
   const tabel = useMemo<KommuneRække[]>(() => {
     const tal = parseFloat(indkomst) || 0;
@@ -79,7 +88,7 @@ export default function SkatteprocentBeregner() {
         bruttoloen: tal,
         kommuneskat: k.kommuneskat / 100,
         kirkeskat: k.kirkeskat / 100,
-      });
+      }, SATSER);
       return {
         navn: k.navn,
         kommuneskat: k.kommuneskat,
@@ -88,7 +97,7 @@ export default function SkatteprocentBeregner() {
         skat: skat ? skat.samletSkat : 0,
       };
     }).sort((a, b) => a.total - b.total);
-  }, [indkomst]);
+  }, [indkomst, KOMMUNER, SATSER]);
 
   const laveste = tabel[0];
   const hoejeste = tabel[tabel.length - 1];

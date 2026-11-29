@@ -1,9 +1,9 @@
 /**
  * Skattefradragsberegningen — ren logik, ingen UI.
  *
- * Alle satser og lofter læses fra `satser-2026.ts`, så `/skattefradrag` og
+ * Alle satser og lofter læses fra `satserFor(aar)` (`src/lib/satser/<år>.ts`), så `/skattefradrag` og
  * `/befordringsfradrag` ikke kan komme ud af trit om kørselsfradraget. Se
- * `SKATTEFRADRAG_2026` for kilde, verificeringsdato og hvilke tal der endnu
+ * `satserFor(aar).skattefradrag` for kilde, verificeringsdato og hvilke tal der endnu
  * mangler en primær kilde.
  *
  * Fradragsværdierne er forenklede: et ligningsmæssigt fradrag værdisættes
@@ -13,7 +13,7 @@
  * er vejledende.
  */
 import { beregnRentefradrag } from "./rentefradrag";
-import { SATSER_2026, SKATTEFRADRAG_2026 } from "./satser-2026";
+import { satserFor } from "./satser";
 
 export interface SkattefradragInput {
   /** Afstand til arbejde én vej, i km. */
@@ -30,6 +30,8 @@ export interface SkattefradragInput {
   serviceydelser: number;
   donationer: number;
   oevrigeFradrag: number;
+  /** Satsår, standard 2026. */
+  aar?: number;
 }
 
 export type FradragType = "ligningsmaessigt" | "kapitalindkomst" | "boligfradrag";
@@ -69,40 +71,49 @@ function rund(op: number): number {
  * km) giver høj sats, og km over 120 km giver lav sats. Fradraget gælder
  * uanset transportmiddel, fordi det beregnes på afstanden.
  */
-export function beregnKoerselsfradragAar(afstandKm: number, arbejdsdage: number): number {
+export function beregnKoerselsfradragAar(
+  afstandKm: number,
+  arbejdsdage: number,
+  aar = 2026,
+): number {
+  const SATSER = satserFor(aar).skat;
+  const SKATTEFRADRAG = satserFor(aar).skattefradrag;
   const dage = Math.min(
-    belob(arbejdsdage) || SKATTEFRADRAG_2026.koerselDageMax,
-    SKATTEFRADRAG_2026.koerselDageMax,
+    belob(arbejdsdage) || SKATTEFRADRAG.koerselDageMax,
+    SKATTEFRADRAG.koerselDageMax,
   );
   const turRetur = belob(afstandKm) * 2;
-  if (turRetur <= SATSER_2026.koerselBundgraense) return 0;
+  if (turRetur <= SATSER.koerselBundgraense) return 0;
 
-  const fradragsKm = turRetur - SATSER_2026.koerselBundgraense;
-  const hoejKm = Math.max(0, SATSER_2026.koerselHoejGraense - SATSER_2026.koerselBundgraense);
+  const fradragsKm = turRetur - SATSER.koerselBundgraense;
+  const hoejKm = Math.max(0, SATSER.koerselHoejGraense - SATSER.koerselBundgraense);
   const iHoejSats = Math.min(fradragsKm, hoejKm);
   const iLavSats = Math.max(0, fradragsKm - hoejKm);
 
   return rund(
-    (iHoejSats * SATSER_2026.koerselSatsLav + iLavSats * SATSER_2026.koerselSatsHoej) * dage,
+    (iHoejSats * SATSER.koerselSatsLav + iLavSats * SATSER.koerselSatsHoej) * dage,
   );
 }
 
 export function beregnSkattefradrag(input: SkattefradragInput): SkattefradragResultat | null {
-  const koerselsFradrag = beregnKoerselsfradragAar(input.afstandKm, input.arbejdsdage);
+  const aar = input.aar ?? 2026;
+  const SATSER = satserFor(aar).skat;
+  const SKATTEFRADRAG = satserFor(aar).skattefradrag;
+  const koerselsFradrag = beregnKoerselsfradragAar(input.afstandKm, input.arbejdsdage, aar);
 
   const renteFradrag = belob(input.aarligRente);
-  const renteBesparelse = rund(beregnRentefradrag(renteFradrag, "single").besparelse);
+  const renteBesparelse = rund(beregnRentefradrag(renteFradrag, "single", aar).besparelse);
 
-  const fagforeningBeloeb = Math.min(belob(input.fagforening), SKATTEFRADRAG_2026.fagforeningMax);
+  const fagforeningBeloeb = Math.min(belob(input.fagforening), SKATTEFRADRAG.fagforeningMax);
   const aKasseBeloeb = belob(input.aKasse);
   const fagOgAkasse = fagforeningBeloeb + aKasseBeloeb;
 
-  const haandvaerkerBeloeb = Math.min(belob(input.haandvaerker), SKATTEFRADRAG_2026.haandvaerkerMax);
-  const serviceBeloeb = Math.min(belob(input.serviceydelser), SKATTEFRADRAG_2026.servicefradragMax);
+  const haandvaerkerBeloeb = Math.min(belob(input.haandvaerker), SKATTEFRADRAG.haandvaerkerMax);
+  const serviceBeloeb = Math.min(belob(input.serviceydelser), SKATTEFRADRAG.servicefradragMax);
   const boligfradrag = haandvaerkerBeloeb + serviceBeloeb;
 
-  // LL § 8 A: højst 20.000 kr. i fradrag for gaver til godkendte foreninger (2026).
-  const donationerBeloeb = Math.min(belob(input.donationer), SKATTEFRADRAG_2026.velgoerenhedMax);
+  // LL § 8 A: højst 20.000 kr. i fradrag for gaver til godkendte foreninger (gældende år).
+  const donationerBeloeb = Math.min(belob(input.donationer), SKATTEFRADRAG.velgoerenhedMax);
   const oevrigeBeloeb = belob(input.oevrigeFradrag);
   const oevrigtTotal = donationerBeloeb + oevrigeBeloeb;
 
@@ -113,9 +124,9 @@ export function beregnSkattefradrag(input: SkattefradragInput): SkattefradragRes
   // den gennemsnitlige kommuneskat, som på /befordringsfradrag.
   // Boligjob-/servicefradrag har egen fradragsværdi, og rentefradrag
   // erstattes af sin egen to-trinssats.
-  const skattesats = SATSER_2026.kommuneskatSnit;
+  const skattesats = SATSER.kommuneskatSnit;
   const besparelseAlmindelig = rund(samletFradrag * skattesats);
-  const besparelseBoligfradrag = rund(boligfradrag * SKATTEFRADRAG_2026.boligfradragSkattevaerdi);
+  const besparelseBoligfradrag = rund(boligfradrag * SKATTEFRADRAG.boligfradragSkattevaerdi);
   const totalBesparelse =
     besparelseAlmindelig +
     besparelseBoligfradrag +

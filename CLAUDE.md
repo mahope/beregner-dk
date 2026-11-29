@@ -24,12 +24,13 @@ pnpm uses the locked Node 26 runtime for project scripts.
 
 ## Architecture
 
-- `src/app/` — App Router. One folder per calculator (e.g. `brutto-netto`, `boliglaan`, `bmi`, `valuta`), plus `blog/`, `kategori/`, `embed/`, and root metadata files (`sitemap.ts`, `robots.ts`, `manifest.ts`, `layout.tsx`).
+- `src/app/[domain]/` — App Router pages, rendered statically per domain. `src/proxy.ts` rewrites `host + path` to `/[domain]/path` (`minberegner.dk/bmi` → `/minberegner.dk/bmi`). Holds the root `layout.tsx`, one folder per calculator (e.g. `brutto-netto`, `boliglaan`, `bmi`, `valuta`), plus `blog/`, `kategori/`, `embed/`. New pages go here; a page directly in `src/app/` has no root layout. Pages read the domain with `getLocale()` / `getCurrentDomainConfig()` (root param, never `headers()`), so they stay prerendered. Paths in tests and vitest globs need `[domain]` (escaped as `\\[domain\\]` in globs). See README, "Rendering og caching", for revalidate values and Cache-Control.
+- `src/app/` root — route handlers outside the segment that read the host from headers (`src/lib/request-domain.ts`): `sitemap.ts`, `robots.ts`, `manifest.ts`, `opengraph-image.tsx`, plus `globals.css` and `global-error.tsx`.
 - `src/app/api/v1/` — public JSON API endpoints (`moms`, `bmi`, `loen`) with an index `route.ts` documenting them.
 - `src/app/api/health/` — health route used for deploy verification.
 - `src/components/` — one `*Beregner.tsx` component per calculator, plus shared UI (`Header`, `Footer`, `Sidebar`, `SearchBar`), `ads/`, and `ui/`.
 - `src/lib/` — pure logic and data: calculations, formatting, i18n (`i18n.ts`, `get-locale.ts`), `domain-config.ts`, `categories.ts`, `calculator-list.ts`, `kommuner.ts`. Co-located `*.test.ts` files hold the unit tests.
-- `src/proxy.ts` — request proxy (locale/domain handling; Next 16's rename of middleware).
+- `src/proxy.ts` — request proxy (Next 16's rename of middleware): redirects, locale slugs, and the `[domain]` segment rewrite. API routes, root metadata routes and `public/` files are not prefixed (`src/lib/domain-segment.ts`).
 - `locales/` — translation files. `public/` — static assets.
 - Multi-domain/locale aware (Danish primary; `beregner.no`, `beraknare.se` referenced).
 
@@ -42,6 +43,7 @@ The app is deployed via Dokploy (`.dokploy/preview.template.json`, `Dockerfile` 
 3. Dokploy auto-deploys from `master` (autoDeploy is on).
 4. Watch the Dokploy deploy log until it finishes.
 5. Verify on production: `curl -fsI https://minberegner.dk/api/health` must return `200`.
+6. Purge the Cloudflare cache for the domains: cached HTML points at the previous build's JavaScript chunks, which are gone after the deploy. Then check that a page answers with `cf-cache-status: HIT` on the second request.
 
 A deploy is not done until it is verified on production.
 
@@ -49,7 +51,7 @@ A deploy is not done until it is verified on production.
 
 `src/lib/fejlspor/` is a standalone JavaScript error client. Next.js wires browser
 listeners through `src/instrumentation-client.ts`, React boundaries through
-`src/app/error.tsx`, and server exceptions through `onRequestError`.
+`src/app/[domain]/error.tsx`, and server exceptions through `onRequestError`.
 The browser resets its error budget on route transitions independently of
 event metadata. The self-hosted Next.js server starts ingestion without
 awaiting it in the request error hook. Keep event data limited to technical
