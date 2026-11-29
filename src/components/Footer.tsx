@@ -7,6 +7,7 @@ import { getHomeCalculatorCount } from "@/lib/home-data";
 import { getAllDomainConfigs } from "@/lib/domain-config";
 import { showsAdSettings, showsCookieConsent } from "@/lib/ads";
 import { AdSettingsButton } from "./ads/AdBanner";
+import { AdPreferenceToggle } from "./ads/AdPreferenceToggle";
 import { CookieSettingsButton } from "./CookieConsent";
 import CountryFlag from "./CountryFlag";
 import { CalcIcon, CategoryIcon } from "@/components/ui/icons";
@@ -112,6 +113,11 @@ export default async function Footer() {
               {showsAdSettings(locale) && (
                 <li>
                   <AdSettingsButton label="Annonceindstillinger" />
+                </li>
+              )}
+              {showsAdSettings(locale) && (
+                <li>
+                  <AdPreferenceToggle source="sidefod" className="mt-1 max-w-64" />
                 </li>
               )}
             </ul>

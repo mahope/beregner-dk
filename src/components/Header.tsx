@@ -15,6 +15,8 @@ import { getNavigation, type NavItem } from "@/lib/navigation";
 import { CalcIcon } from "@/components/ui/icons";
 import { getTranslations } from "@/lib/i18n";
 import { trackDa } from "@/lib/analytics-da";
+import { showsAdSettings } from "@/lib/ads";
+import { AdPreferenceToggle } from "./ads/AdPreferenceToggle";
 
 /*
  * Site header: logo, search on every page, category menu and theme toggle.
@@ -123,6 +125,7 @@ function MobileMenu({
   label,
   closeLabel,
   id,
+  showAdPreference,
 }: {
   open: boolean;
   onClose: () => void;
@@ -131,6 +134,7 @@ function MobileMenu({
   label: string;
   closeLabel: string;
   id: string;
+  showAdPreference: boolean;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const [openCategory, setOpenCategory] = useState<string | null>(null);
@@ -244,6 +248,7 @@ function MobileMenu({
             </Link>
           ),
         )}
+        {showAdPreference && <AdPreferenceToggle source="menu" className="mt-4 border-t border-line px-3 pt-4 text-ink-2" />}
       </nav>
     </div>
   );
@@ -387,6 +392,7 @@ export default function Header() {
         label={l.main}
         closeLabel={l.closeMenu}
         id={menuId}
+        showAdPreference={showsAdSettings(locale)}
       />
     </header>
   );

@@ -28,6 +28,7 @@ const serverComponentTests = [
 const browserTests = [
   "src/app/\\[domain\\]/embed/moms/page.test.tsx",
   "src/app/\\[domain\\]/privatlivspolitik/page.test.tsx",
+  "src/lib/ad-preference.test.ts",
   "src/lib/analytics.test.ts",
   "src/lib/analytics-tracker.test.ts",
   "src/lib/calculation-state.test.ts",

@@ -3,6 +3,7 @@ import { showsAdSettings, showsCookieConsent } from "@/lib/ads";
 import { LOEN_SPAND_TEKST } from "@/lib/analytics-buckets";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { CONSENT_STORAGE_KEY } from "@/lib/cookie-consent";
+import { AD_PREFERENCE_STORAGE_KEY, HIDE_ADS_DAYS } from "@/lib/ad-preference";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { OG_IMAGE } from "@/lib/page-helpers";
 
@@ -46,7 +47,7 @@ function DaContent({ showAdPolicy, showConsent }: { showAdPolicy: boolean; showC
         bestræber os på at indsamle så lidt data som muligt.
       </p>
       <p>
-        <strong>Sidst opdateret:</strong> 28. november 2026
+        <strong>Sidst opdateret:</strong> 29. november 2026
       </p>
 
       <h2>1. Nødvendige cookies og localStorage</h2>
@@ -59,6 +60,15 @@ function DaContent({ showAdPolicy, showConsent }: { showAdPolicy: boolean; showC
           <strong>Tema-præference</strong> (<code>theme</code>) gemmer dit
           valg af lyst/mørkt tema, så det huskes mellem besøg.
         </li>
+        {showAdPolicy && (
+          <li>
+            <strong>Skjul annoncer</strong> (<code>{AD_PREFERENCE_STORAGE_KEY}</code>) gemmer,
+            at du har valgt at skjule annoncer, og hvornår valget udløber. Den gemmes kun,
+            når du selv klikker på Skjul annoncer, og slettes efter {HIDE_ADS_DAYS} dage,
+            eller når du klikker på Vis annoncer igen. Så længe den findes, indlæses
+            hverken annoncer eller Googles samtykkeløsning.
+          </li>
+        )}
         {showConsent && (
           <li>
             <strong>Cookiesamtykke</strong> (<code>{CONSENT_STORAGE_KEY}</code>) gemmer,
@@ -133,6 +143,12 @@ function DaContent({ showAdPolicy, showConsent }: { showAdPolicy: boolean; showC
           <li>
             Ændre eller trække dit samtykke til annoncecookies tilbage under{" "}
             <strong>Annonceindstillinger</strong> nederst på siden.
+          </li>
+        )}
+        {showAdPolicy && (
+          <li>
+            Skjule alle annoncer i {HIDE_ADS_DAYS} dage under <strong>Skjul annoncer</strong> nederst
+            på siden eller i menuen.
           </li>
         )}
       </ul>

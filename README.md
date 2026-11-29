@@ -199,6 +199,8 @@ danske domæne, højst to pr. beregnerside via `CalculatorShell`, og aldrig på
 `/embed/*` eller siderne i `AD_FREE_PATHS`. Samtykket styres af Googles egen
 CMP fra AdSense, og **Annonceindstillinger** i sidefoden åbner den igen.
 Scriptet indlæses først, når browseren er ledig eller ved første interaktion.
+**Skjul annoncer** (mobilmenu, sidefod og ved hver plads) slår annoncer og
+Googles CMP fra i 30 dage på enheden (`localStorage`, ingen cookie).
 Sæt flaget til `0` og byg igen for at fjerne pladser, script og link.
 
 Se [.env.example](.env.example) og [annonceopsætningen](docs/annoncer.md)

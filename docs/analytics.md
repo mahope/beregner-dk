@@ -84,6 +84,8 @@ only, *bucket* = interval string, *count* = 0..20 or `"20+"`.
 | `sticky_resultat` | | Click on the sticky result bar on phones. | Is the bar useful. |
 | `tema_skiftet` | `tema`: `light`, `dark`, `system` | `ThemeToggle`. | |
 | `mobilmenu_aabnet` | | Opening the mobile menu. | Navigation on phones. |
+| `annoncer_skjult` | `kilde`: `menu`, `sidefod`, `annonceplads` | "Skjul annoncer" clicked (`AdPreferenceToggle`, `HideAdsButton`). Danish site with AdSense only. | How many opt out of ads, and from where. |
+| `annoncer_vist` | `kilde`: `menu`, `sidefod` | "Vis annoncer igen" clicked. | How many come back. |
 | `soegning` | `soeg` (calculator slug, or `ingen_match`), `match` (`ja`/`nej`), `resultater` (count), `laengde` (count, only with `ingen_match`) | 1.2 s after typing stops in `SearchBar` or in the 404 page search (`NotFoundSearch`, only what the visitor typed, not the prefill from the URL). The text itself is only sent as the slug of a calculator it names exactly. | What people search for and fail to find. |
 | `soegeresultat_valgt` | `til` (path), `position` (count) | Click on a search result. | |
 | `404` | `path` | `NotFoundSearch`. | Broken links. |

@@ -783,3 +783,10 @@ table {
     page-break-inside: avoid;
   }
 }
+
+/* "Skjul annoncer" (src/lib/ad-preference.ts): the head script marks <html>
+   before first paint, so a slot in the server HTML never takes up space.
+   AdSlot then renders nothing after hydration. */
+html[data-ads-hidden] [data-ad-slot-reserved] {
+  display: none;
+}

@@ -1,16 +1,20 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { hydrateRoot } from "react-dom/client";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import Home from "@/app/[domain]/page";
 import BMIPage from "@/app/[domain]/bmi/page";
 import TidsberegnerPage from "@/app/[domain]/tidsberegner/page";
 import CookieConsent from "@/components/CookieConsent";
 import Footer from "@/components/Footer";
+import Header from "@/components/Header";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import type { Locale } from "@/lib/i18n";
+import { AD_PREFERENCE_STORAGE_KEY, resetAdPreferenceForTests } from "@/lib/ad-preference";
 import { AdSettingsButton, AdSlot, IDLE_TIMEOUT_MS, resetAdSenseScriptForTests } from "./AdBanner";
+import { AdPreferenceToggle } from "./AdPreferenceToggle";
 
 vi.mock("@/lib/get-locale", () => ({
   getLocale: vi.fn(),
@@ -25,6 +29,12 @@ vi.mock("next/navigation", async (importOriginal) => ({
 
 vi.mock("@/components/Breadcrumbs", () => ({ default: () => null }));
 vi.mock("@/components/RelatedCalculators", () => ({ default: () => null }));
+
+const analytics = vi.hoisted(() => ({ trackDa: vi.fn() }));
+vi.mock("@/lib/analytics-da", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/analytics-da")>()),
+  trackDa: analytics.trackDa,
+}));
 
 const consentKey = "mb_cookie_consent_v2";
 const getScripts = () => document.querySelectorAll<HTMLScriptElement>('script[src*="pagead2.googlesyndication.com"]');
@@ -81,6 +91,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   resetAdSenseScriptForTests();
+  resetAdPreferenceForTests();
   for (const script of getScripts()) script.remove();
   delete window.adsbygoogle;
   delete window.googlefc;
@@ -310,4 +321,133 @@ test("et svensk afslag erstatter tidligere samtykke selv med fuld lagerkvote", a
   } finally {
     vi.useRealTimers();
   }
+});
+
+describe("Skjul annoncer", () => {
+  const footer = () => within(screen.getByRole("contentinfo"));
+  const hideFor30Days = () =>
+    localStorage.setItem(AD_PREFERENCE_STORAGE_KEY, JSON.stringify({ until: Date.now() + 24 * 60 * 60 * 1000 }));
+
+  beforeEach(() => analytics.trackDa.mockClear());
+
+  test("ved hydrering af serverens HTML vinder det gemte valg, før en annonce bestilles", async () => {
+    navigation.pathname = "/bmi";
+    const tree = (
+      <LocaleProvider locale="da" domainConfig={getDomainConfigByLocale("da")}>
+        <AdSlot />
+      </LocaleProvider>
+    );
+    // The server never knows the choice, so its HTML has the slot.
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(tree);
+    document.body.append(container);
+    expect(container.querySelector("ins.adsbygoogle")).not.toBeNull();
+
+    hideFor30Days();
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    await act(async () => {
+      root = hydrateRoot(container, tree);
+    });
+    expect(container.querySelector("[data-ad-slot-reserved]")).toBeNull();
+    expect(window.adsbygoogle).toBeUndefined();
+    runIdleCallbacks();
+    expect(getScripts()).toHaveLength(0);
+    act(() => root?.unmount());
+    container.remove();
+  });
+
+  test("skjulte annoncer giver intet script, ingen ins.adsbygoogle og intet samtykkelink", async () => {
+    hideFor30Days();
+    await renderPage(BMIPage, "da", "/bmi");
+
+    expectNoAds();
+    expect(document.querySelector("ins.adsbygoogle")).toBeNull();
+    expect(window.adsbygoogle).toBeUndefined();
+    // Interaction would normally load the tag at once.
+    fireEvent(window, new Event("scroll"));
+    expect(getScripts()).toHaveLength(0);
+    expect(footer().queryByRole("button", { name: "Annonceindstillinger" })).toBeNull();
+    expect(footer().getByRole("button", { name: "Vis annoncer igen" })).toBeInTheDocument();
+  });
+
+  test("et udløbet valg viser annoncer igen", async () => {
+    localStorage.setItem(AD_PREFERENCE_STORAGE_KEY, JSON.stringify({ until: Date.now() - 1 }));
+    await renderPage(BMIPage, "da", "/bmi");
+    expect(reservedSlots()).toHaveLength(2);
+    expect(footer().getByRole("button", { name: "Skjul annoncer" })).toBeInTheDocument();
+  });
+
+  test("en ugyldig værdi viser annoncer som normalt", async () => {
+    localStorage.setItem(AD_PREFERENCE_STORAGE_KEY, "{ikke json");
+    await renderPage(BMIPage, "da", "/bmi");
+    expect(reservedSlots()).toHaveLength(2);
+    runIdleCallbacks();
+    expect(getScripts()).toHaveLength(1);
+  });
+
+  test("knappen i sidefoden skifter tekst, gemmer valget og fjerner pladserne", async () => {
+    await renderPage(BMIPage, "da", "/bmi");
+    expect(reservedSlots()).toHaveLength(2);
+    const button = footer().getByRole("button", { name: "Skjul annoncer" });
+    expect(button).toHaveAccessibleDescription(
+      "Annoncerne betaler for de gratis beregnere, og valget huskes i 30 dage på denne enhed.",
+    );
+
+    fireEvent.click(button);
+    expect(button).toHaveTextContent("Vis annoncer igen");
+    expect(reservedSlots()).toHaveLength(0);
+    expect(localStorage.getItem(AD_PREFERENCE_STORAGE_KEY)).not.toBeNull();
+    // The idle load that was already scheduled must not insert the tag now.
+    runIdleCallbacks();
+    expect(getScripts()).toHaveLength(0);
+    expect(analytics.trackDa).toHaveBeenLastCalledWith("annoncer_skjult", { kilde: "sidefod" });
+
+    fireEvent.click(button);
+    expect(button).toHaveTextContent("Skjul annoncer");
+    expect(localStorage.getItem(AD_PREFERENCE_STORAGE_KEY)).toBeNull();
+    expect(reservedSlots()).toHaveLength(2);
+    expect(analytics.trackDa).toHaveBeenLastCalledWith("annoncer_vist", { kilde: "sidefod" });
+  });
+
+  test("linket ved annoncepladsen skjuler begge pladser", async () => {
+    await renderPage(BMIPage, "da", "/bmi");
+    const slot = document.querySelector<HTMLElement>('[data-ad-slot-reserved="result"]');
+    fireEvent.click(within(slot as HTMLElement).getByRole("button", { name: "Skjul annoncer" }));
+    expect(reservedSlots()).toHaveLength(0);
+    expect(analytics.trackDa).toHaveBeenCalledWith("annoncer_skjult", { kilde: "annonceplads" });
+    expect(footer().getByRole("button", { name: "Vis annoncer igen" })).toBeInTheDocument();
+  });
+
+  test("mobilmenuen har knappen på det danske site", () => {
+    navigation.pathname = "/bmi";
+    render(
+      <LocaleProvider locale="da" domainConfig={getDomainConfigByLocale("da")}>
+        <Header />
+      </LocaleProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    const menu = within(screen.getByRole("dialog"));
+    fireEvent.click(menu.getByRole("button", { name: "Skjul annoncer" }));
+    expect(menu.getByRole("button", { name: "Vis annoncer igen" })).toBeInTheDocument();
+    expect(analytics.trackDa).toHaveBeenLastCalledWith("annoncer_skjult", { kilde: "menu" });
+  });
+
+  test("uden AdSense-flaget findes knappen ikke", async () => {
+    vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "0");
+    await renderPage(BMIPage, "da", "/bmi");
+    expect(footer().queryByRole("button", { name: "Skjul annoncer" })).toBeNull();
+  });
+
+  test.each(["/embed/bmi", "/minberegner.dk/embed/bmi"])("embed-ruter har hverken annoncer eller knap (%s)", async (path) => {
+    await renderPage(BMIPage, "da", path);
+    expectNoAds();
+    expect(screen.queryByRole("button", { name: "Skjul annoncer" })).toBeNull();
+    render(<AdPreferenceToggle source="menu" />);
+    expect(screen.queryByRole("button", { name: /annoncer/ })).toBeNull();
+  });
+
+  test("det svenske domæne har ingen knap", async () => {
+    await renderPage(TidsberegnerPage, "se", "/tidsberegner");
+    expect(footer().queryByRole("button", { name: "Skjul annoncer" })).toBeNull();
+  });
 });

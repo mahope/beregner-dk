@@ -47,6 +47,41 @@ v2.3). Vi har ikke længere vores eget annoncesamtykke. Baggrunden står i
   Derfor flytter en sen eller udeblevet annonce intet (CLS 0). Et større
   format kræver en ny annonceenhed i AdSense og en ny højde her.
 
+## Skjul annoncer
+
+Annoncer er frivillige. Den besøgende kan skjule dem i 30 dage på enheden
+(29/11-2026).
+
+- **Hvor:** "Skjul annoncer" / "Vis annoncer igen" står i mobilmenuen og i
+  sidefoden under Annonceindstillinger (`AdPreferenceToggle`). Hver
+  annonceplads har desuden et lille "Skjul annoncer" ved mærket "Annonce"
+  (`HideAdsButton`). Under knappen står én neutral sætning: "Annoncerne
+  betaler for de gratis beregnere, og valget huskes i 30 dage på denne enhed."
+  Kun på det danske site med AdSense tændt (`showsAdSettings`), aldrig på
+  `/embed/*`.
+- **Lagring:** `localStorage`-nøglen `mb_skjul_annoncer` med
+  `{"until": <epoch ms>}`, ingen cookie (`src/lib/ad-preference.ts`). Den
+  skrives kun ved klik og kræver derfor ikke samtykke. Cookiepolitikken nævner
+  den som nødvendig lagring. Udløbet tjekkes ved hver læsning. En udløbet,
+  ugyldig eller mere end 30 dage fremtidig værdi slettes, og annoncer vises som
+  normalt. Blokeret lager giver ingen fejl: annoncer vises, og et klik skjuler
+  dem kun resten af sidevisningen.
+- **Når skjult:** AdSense-tagget indsættes slet ikke (`insertScript` og
+  `scheduleAdSenseScript` tjekker valget, også når en indlæsning allerede var
+  planlagt), så hverken annoncer eller Googles CMP vises. `AdSlot` renderer
+  intet, og Annonceindstillinger skjules, fordi der ikke er nogen CMP at åbne.
+  Er tagget allerede indlæst på siden, fjernes pladserne, men tagget bliver
+  til næste sideindlæsning.
+- **Uden flash:** serveren kender ikke valget og renderer pladsen. Et lille
+  inline-script i `<head>` (`adPreferenceInitScript`, kun på det danske site
+  med AdSense) sætter `data-ads-hidden` på `<html>` før første paint, og
+  `globals.css` skjuler `[data-ad-slot-reserved]` med `display: none`. Pladsen
+  reserverer derfor aldrig højde. Efter hydrering fjerner `AdSlot` den helt,
+  og `AdUnit` bestiller ingen annonce.
+- **Statistik:** Umami-eventene `annoncer_skjult` og `annoncer_vist` med
+  `kilde` (`menu`, `sidefod`, `annonceplads`), uden id'er
+  ([analytics.md](analytics.md)).
+
 ## Ydelse
 
 Tagget indsættes aldrig i `<head>` ved render. `AdSlot` lægger annoncen i

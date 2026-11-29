@@ -1,16 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
 import { useLocaleOptional } from "@/components/LocaleProvider";
+import { getAdsHiddenSnapshot } from "@/lib/ad-preference";
 import { type AdPosition, getAdSenseSlot, hasAdFreePrefix, showsAds } from "@/lib/ads";
-import { fromDomainSegmentPath } from "@/lib/domain-segment";
-
-// Public path: prerendered pages see `/minberegner.dk/…` on the server.
-function usePublicPathname() {
-  const pathname = usePathname();
-  return pathname ? fromDomainSegmentPath(pathname) : pathname;
-}
+import { HideAdsButton, useAdsHidden, usePublicPathname } from "./AdPreferenceToggle";
 
 /*
  * The only place with AdSense code (src/lib/ads-source.test.ts).
@@ -48,7 +42,8 @@ let cancelScheduled: (() => void) | undefined;
 
 function insertScript() {
   cancelScheduled?.();
-  if (scriptInserted) return;
+  // "Skjul annoncer": no tag at all, so neither ads nor Google's CMP appear.
+  if (scriptInserted || getAdsHiddenSnapshot()) return;
   scriptInserted = true;
   const script = document.createElement("script");
   script.src = SCRIPT_URL;
@@ -64,7 +59,7 @@ function insertScript() {
 
 /** Inserts the AdSense tag once: after load on idle (with a timeout), or at the first interaction. */
 export function scheduleAdSenseScript() {
-  if (scriptInserted || cancelScheduled) return;
+  if (scriptInserted || cancelScheduled || getAdsHiddenSnapshot()) return;
   const onInteraction = () => insertScript();
   const listenerOptions = { passive: true, capture: true } as const;
   let idleHandle: number | undefined;
@@ -105,7 +100,8 @@ function AdUnit({ slot }: { slot: string }) {
 
   useEffect(() => {
     const ad = adRef.current;
-    if (!ad || requested.current === ad) return;
+    // Hydration renders the server snapshot (ads shown) first; the stored choice wins here.
+    if (!ad || requested.current === ad || getAdsHiddenSnapshot()) return;
     requested.current = ad;
     // The queue is a plain array until the tag loads, then AdSense drains it.
     const queue: AdQueue = window.adsbygoogle ?? ([] as Record<string, never>[]);
@@ -132,13 +128,16 @@ function AdUnit({ slot }: { slot: string }) {
 /**
  * A reserved ad slot. The height is fixed per breakpoint and rendered on the
  * server, so an ad that loads late, or never, cannot shift the layout.
- * Renders nothing off the Danish domain, on ad-free paths, or with
- * NEXT_PUBLIC_ADSENSE_ENABLED=0.
+ * Renders nothing off the Danish domain, on ad-free paths, with
+ * NEXT_PUBLIC_ADSENSE_ENABLED=0, or when the visitor chose "Skjul annoncer".
+ * In that last case the server HTML still has the slot, but the head script
+ * (src/lib/ad-preference.ts) marks <html> so CSS hides it before first paint.
  */
 export function AdSlot({ position = "result" }: { position?: AdPosition }) {
   const locale = useLocaleOptional()?.locale;
   const pathname = usePublicPathname();
-  if (!showsAds(locale, pathname)) return null;
+  const hidden = useAdsHidden();
+  if (hidden || !showsAds(locale, pathname)) return null;
   const slot = getAdSenseSlot(position);
   if (!slot) return null;
   return (
@@ -146,7 +145,10 @@ export function AdSlot({ position = "result" }: { position?: AdPosition }) {
       data-ad-slot-reserved={position}
       className="mt-8 flex h-[18rem] flex-col items-center overflow-hidden md:h-[19rem] md:justify-center print:hidden"
     >
-      <p className="mb-1 text-xs text-ink-3">Annonce</p>
+      <div className="mb-1 flex items-center gap-3 text-xs text-ink-3">
+        <p>Annonce</p>
+        <HideAdsButton />
+      </div>
       <AdUnit key={slot} slot={slot} />
     </div>
   );
@@ -159,7 +161,9 @@ function showRevocationMessage() {
 /** Footer link that reopens Google's consent message, so consent can be withdrawn. */
 export function AdSettingsButton({ label }: { label: string }) {
   const pathname = usePublicPathname();
-  if (pathname && hasAdFreePrefix(pathname)) return null;
+  // Hidden ads load no tag, so there is no CMP to open.
+  const hidden = useAdsHidden();
+  if (hidden || (pathname && hasAdFreePrefix(pathname))) return null;
   return (
     <button
       type="button"
