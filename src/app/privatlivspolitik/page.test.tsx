@@ -80,11 +80,37 @@ test("CVR-afsnittet (#cvr) vises kun på dansk med flaget til og linker til tilb
     "href",
     "https://cvrradar.dk/slet-netvaerk",
   );
-  // The analytics promise still stands next to the consent-based CVR field.
-  expect(screen.getByText(/ingen IP-adresser, fingerprints eller device IDs/)).toBeInTheDocument();
+  // The statistics promise still stands next to the consent-based CVR field.
+  expect(screen.getByText(/selve IP-adressen gemmes ikke/)).toBeInTheDocument();
+  expect(screen.getByText(/CVR-felt ovenfor er adskilt fra statistikken/)).toBeInTheDocument();
 
   cleanup();
   vi.mocked(getLocale).mockResolvedValue("se");
   render(await PrivacyPolicy());
   expect(screen.queryByRole("heading", { name: "CVR-nummer på momsberegneren" })).not.toBeInTheDocument();
+});
+
+test.each([
+  ["privatlivspolitik", PrivacyPolicy],
+  ["cookiepolitik", CookiePolicy],
+] as const)("den danske %s nævner kun Umami, cookiefrit og med intervaller", async (_name, Page) => {
+  vi.mocked(getLocale).mockResolvedValue("da");
+  vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
+  const { container } = render(await Page());
+  const text = container.textContent ?? "";
+  expect(text).not.toMatch(/plausible/i);
+  expect(screen.getByRole("heading", { name: /Statistik \(Umami\)/ })).toBeInTheDocument();
+  expect(text).toMatch(/ingen cookies/);
+  expect(text).toMatch(/egen server i EU/);
+  expect(text).toMatch(/spand på 100\.000 kr\./);
+});
+
+test.each([
+  ["Integritetspolicy", PrivacyPolicy],
+  ["Cookiepolicy", CookiePolicy],
+] as const)("den frosne svenske %s beskriver stadig Plausible og Umami", async (_name, Page) => {
+  vi.mocked(getLocale).mockResolvedValue("se");
+  vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("se"));
+  const { container } = render(await Page());
+  expect(container.textContent).toMatch(/Vi använder Plausible Analytics och Umami/);
 });

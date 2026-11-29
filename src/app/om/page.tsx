@@ -162,7 +162,7 @@ function DaContent({ locale }: { locale: Locale }) {
           <li>Next.js 15 med React 19</li>
           <li>TypeScript for bedre kodekvalitet</li>
           <li>Tailwind CSS for responsivt design</li>
-          <li>Privacy-fokuseret analytics (Plausible og Umami — ingen persondata, ingen cookies)</li>
+          <li>Cookiefri statistik med Umami på vores egen server i EU (de tal, du indtaster, sendes aldrig)</li>
           <li>Alle beregninger sker lokalt i din browser</li>
         </ul>
       </div>
