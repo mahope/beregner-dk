@@ -77,7 +77,12 @@ Annoncer er frivillige. Den besøgende kan skjule dem i 30 dage på enheden
   med AdSense) sætter `data-ads-hidden` på `<html>` før første paint, og
   `globals.css` skjuler `[data-ad-slot-reserved]` med `display: none`. Pladsen
   reserverer derfor aldrig højde. Efter hydrering fjerner `AdSlot` den helt,
-  og `AdUnit` bestiller ingen annonce.
+  og `AdUnit` bestiller ingen annonce. Målt 29/11-2026 på `/dato`
+  (standalone-build med flag og dummy-slot, Playwright, 390 × 844 og
+  1440 × 900, lys og mørk): CLS 0 før og efter, både med viste og skjulte
+  annoncer. Med skjulte annoncer var der 0 forespørgsler til Google, også
+  efter scroll, og pladserne var 0 px høje allerede før Next.js' JavaScript
+  kørte (mod 306 px, når de vises).
 - **Statistik:** Umami-eventene `annoncer_skjult` og `annoncer_vist` med
   `kilde` (`menu`, `sidefod`, `annonceplads`), uden id'er
   ([analytics.md](analytics.md)).
