@@ -100,6 +100,7 @@ export default async function AeldrecheckPage() {
               </p>
               <ResponsiveTable
                 caption={`Personlig tillægsprocent ${aar}, kr. om året`}
+                hideCaption
                 columns={[
                   { key: "hvem", header: "Hvem" },
                   { key: "fradrag", header: "100 % op til", align: "right" },
@@ -124,6 +125,7 @@ export default async function AeldrecheckPage() {
               <h3>Ældrecheck ved forskellige indkomster</h3>
               <ResponsiveTable
                 caption={`Ældrecheck ${aar} efter indkomst ud over folkepensionen`}
+                hideCaption
                 columns={[
                   { key: "procent", header: "Tillægsprocent", align: "right" },
                   { key: "enlig", header: "Enlig, indkomst", align: "right" },
@@ -165,6 +167,7 @@ export default async function AeldrecheckPage() {
             <ContentSection title="Ældrecheck pr. år">
               <ResponsiveTable
                 caption="Ældrecheck og formuegrænse pr. år, før skat"
+                hideCaption
                 columns={[
                   { key: "aar", header: "År" },
                   { key: "maks", header: "Ældrecheck op til", align: "right" },

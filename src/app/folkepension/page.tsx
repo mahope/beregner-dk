@@ -75,6 +75,7 @@ export default async function FolkepensionPage() {
               </p>
               <ResponsiveTable
                 caption={`Folkepension ${aar} pr. måned før skat`}
+                hideCaption
                 columns={[
                   { key: "post", header: "Pr. måned" },
                   { key: "enlig", header: "Enlig", align: "right" },
@@ -100,6 +101,7 @@ export default async function FolkepensionPage() {
                 </p>
                 <ResponsiveTable
                   caption="Folkepension og ældrecheck pr. år"
+                  hideCaption
                   columns={[
                     { key: "post", header: "Før skat" },
                     ...aarListe.map((a) => ({ key: String(a), header: String(a), align: "right" as const })),
@@ -123,6 +125,7 @@ export default async function FolkepensionPage() {
               </p>
               <ResponsiveTable
                 caption={`Indkomstgrænser for pensionstillægget ${aar}, kr. om året`}
+                hideCaption
                 columns={[
                   { key: "hvem", header: "Hvem" },
                   { key: "ned", header: "Sættes ned over", align: "right" },
