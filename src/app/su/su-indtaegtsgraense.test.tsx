@@ -3,7 +3,14 @@ import { describe, expect, test, vi } from "vitest";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { satserFor } from "@/lib/satser";
 import SuPage from "./page";
+
+// /su shows the free allowance of the shown year, so the expected rates follow
+// `AKTIVT_AAR`; the CI date matrix runs the file in 2026 and 2027.
+const F = satserFor(AKTIVT_AAR).su.freeAllowance;
+const tal = (n: number) => new Intl.NumberFormat("da-DK").format(n);
 
 // Værktøjet er bevidst IKKE mocket: porten skal dømme de tal, en læser ser, og
 // en mockeret komponent ville gøge optællingen vakuum-grøn. SUBeregner
@@ -49,8 +56,9 @@ describe("/su: indtægtsgrænsen er et værktøj, ikke kun en tabel", () => {
     const html = await render("da");
     expect(html).toContain("Hvor meget må jeg tjene ved siden af min SU?");
     expect(html).toMatch(/Du må højst tjene/);
-    // Standardvalget er 12 måneder videregående SU: 12 × 20.749 = 248.988 kr.
-    expect(html).toContain("248.988");
+    // Standardvalget er 12 måneder videregående SU: i 2026 12 × 20.749 = 248.988 kr.
+    expect(html).toContain(tal(12 * F.videregaaendeWithSu));
+    expect(html).toContain(`i løbet af ${AKTIVT_AAR}`);
     // Og svaret må ikke være en forældet månedssats alene.
     expect(html).toContain("Det svarer til pr. måned");
     expect(html).toContain("Før AM-bidrag for hele året");
@@ -58,7 +66,7 @@ describe("/su: indtægtsgrænsen er et værktøj, ikke kun en tabel", () => {
 
   test("standard-svaret er 12 gange den laveste sats, ikke en sum der er gjort i hånden", async () => {
     const html = await render("da");
-    const aarssum = 12 * 20749;
+    const aarssum = 12 * F.videregaaendeWithSu;
     // Nøgletallene i markupken, formatteret da-DK med formatsvende af samme
     // slags som `formatCurrency` bruger.
     const da = (tal: number) =>
@@ -70,7 +78,7 @@ describe("/su: indtægtsgrænsen er et værktøj, ikke kun en tabel", () => {
       }).format(tal);
     expect(html).toContain(`<strong class="text-lg">${da(aarssum)}</strong>`);
     // Pr. måned = aarsfribeløbet / 12, altså præcis den laveste sats.
-    expect(html).toContain(`<dd class="font-medium">${da(20749)}</dd>`);
+    expect(html).toContain(`<dd class="font-medium">${da(F.videregaaendeWithSu)}</dd>`);
     // Brutto = efter-AM-tallet delt på 0,92, rundet ned.
     expect(html).toContain(da(Math.floor(aarssum / 0.92)));
   });
@@ -80,12 +88,12 @@ describe("/su: indtægtsgrænsen er et værktøj, ikke kun en tabel", () => {
     // Hver sats skal stå BÅDE i værktøjets markup OG i prose-tabellen, så de
     // ikke kan glide fra hinanden. Tællet dømmer forekomster, ikke substrings.
     const forekomster = (nål: string) => html.split(nål).length - 1;
-    // 20.749 (med SU) og 23.598 (uden SU) er i begge.
-    expect(forekomster("20.749")).toBeGreaterThanOrEqual(2);
-    expect(forekomster("23.598")).toBeGreaterThanOrEqual(2);
-    // 15.297, 45.420, 3.921 og 34.129 står i hvert fald i tabellen.
-    for (const sats of ["15.297", "45.420", "3.921", "34.129"]) {
-      expect(forekomster(sats)).toBeGreaterThanOrEqual(1);
+    // Satsen med SU (2026: 20.749) og uden SU (2026: 23.598) er i begge.
+    expect(forekomster(tal(F.videregaaendeWithSu))).toBeGreaterThanOrEqual(2);
+    expect(forekomster(tal(F.enrolledWithoutSu))).toBeGreaterThanOrEqual(2);
+    // De fire øvrige satser står i hvert fald i tabellen.
+    for (const sats of [F.youthWithSu, F.notStudying, F.disabilityMonth, F.childUnder18Annual]) {
+      expect(forekomster(tal(sats))).toBeGreaterThanOrEqual(1);
     }
   });
 

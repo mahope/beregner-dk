@@ -223,7 +223,7 @@ describe("løn-efter-skat læser satserne fra modulerne", () => {
   test("kommuneskatens gennemsnit på siden er middeltallet af KOMMUNER", () => {
     // Mutation: sæt «Landsgennemsnittet er ca. …» tilbage i afsnittet.
     expect(loenSide).not.toContain("Landsgennemsnittet");
-    expect(rå).toContain("KOMMUNER_SNIT");
+    expect(rå).toContain("kommunerSnitFor(AKTIVT_AAR)");
     expect(KOMMUNER_ANTAL).toBe(KOMMUNER.length);
     // Uvægtet middeltal af svmn.dk's 98 kommunesatser for 2026 (25,428 %).
     expect(KOMMUNER_SNIT).toBeCloseTo(25.428, 3);

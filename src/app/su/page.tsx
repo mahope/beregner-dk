@@ -56,7 +56,7 @@ export default async function SUPage() {
               </Link>{" "}
               med aldersgrænser, forældreindkomst, fribeløb og officielle kilder.
             </p>
-            <SuIndtaegtsgraense />
+            <SuIndtaegtsgraense aar={AKTIVT_AAR} />
             <ContentSection title={<>Om SU (Statens Uddannelsesstøtte)</>}>
           <p>
             <strong>SU</strong> er statens månedlige støtte til godkendte videregående uddannelser,

@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { satserFor } from "@/lib/satser";
 import { SU_2026 } from "@/lib/satser-2026";
 import SUPage from "./page";
 import { LocaleProvider } from "@/components/LocaleProvider";
@@ -42,6 +44,8 @@ const renderSide = async (locale: "da" | "se" | "no" = "da") => {
   );
 };
 const da = (n: number) => new Intl.NumberFormat("da-DK").format(n);
+/** The page shows the SU of the shown year; `SU_2026` only pins the 2026 file. */
+const SU = satserFor(AKTIVT_AAR).su;
 
 /**
  * C21 (2026-09-26): C20 verificerede forældreindkomstgrænserne, den lavere
@@ -66,10 +70,10 @@ describe("SU-siden", () => {
     expect(SU_2026.parentalIncome.maxSupplementAtOrBelow).toBe(419589);
     expect(SU_2026.parentalIncome.noSupplementAtOrAbove).toBe(710077);
 
-    expect(html).toContain(da(SU_2026.parentalIncome.maxSupplementAtOrBelow));
-    expect(html).toContain(da(SU_2026.parentalIncome.noSupplementAtOrAbove));
-    expect(html).toContain(da(SU_2026.parentalIncome.siblingUnder18Deduction));
-    expect(html).toContain(da(SU_2026.homewardMaximumSupplement));
+    expect(html).toContain(da(SU.parentalIncome.maxSupplementAtOrBelow));
+    expect(html).toContain(da(SU.parentalIncome.noSupplementAtOrAbove));
+    expect(html).toContain(da(SU.parentalIncome.siblingUnder18Deduction));
+    expect(html).toContain(da(SU.homewardMaximumSupplement));
   });
 
   test("renderer forsørgertillægget ved delt bolig og udlandsstudielånet", async () => {
@@ -78,33 +82,33 @@ describe("SU-siden", () => {
     expect(SU_2026.singleParentSupplementSharedHome).toBe(2966);
     expect(SU_2026.loan.abroadTotal).toBe(129106);
 
-    expect(html).toContain(da(SU_2026.singleParentSupplementSharedHome));
-    expect(html).toContain(da(SU_2026.loan.abroadTotal));
+    expect(html).toContain(da(SU.singleParentSupplementSharedHome));
+    expect(html).toContain(da(SU.loan.abroadTotal));
     expect(html).toContain("fødselsstøtte");
-    expect(html).toContain(String(SU_2026.rules.birthGrantSingleParentMonths));
+    expect(html).toContain(String(SU.rules.birthGrantSingleParentMonths));
   });
 
   test("beskriver den delte bolig-situation præcist", async () => {
     const html = await renderSide();
 
     expect(html).toContain("kontanthjælp");
-    expect(html).toContain(SU_2026.sources.parentalIncome);
+    expect(html).toContain(SU.sources.parentalIncome);
   });
 
   test("FAQ'en på /su svarer på de samme tre søgninger", () => {
     const faq = getPageData("su", "da")!.faqItems;
     const svar = faq.map((item) => item.answer).join(" ");
 
-    expect(svar).toContain(da(SU_2026.parentalIncome.maxSupplementAtOrBelow));
-    expect(svar).toContain(da(SU_2026.parentalIncome.noSupplementAtOrAbove));
-    expect(svar).toContain(da(SU_2026.singleParentSupplementSharedHome));
-    expect(svar).toContain(da(SU_2026.loan.abroadTotal));
+    expect(svar).toContain(da(SU.parentalIncome.maxSupplementAtOrBelow));
+    expect(svar).toContain(da(SU.parentalIncome.noSupplementAtOrAbove));
+    expect(svar).toContain(da(SU.singleParentSupplementSharedHome));
+    expect(svar).toContain(da(SU.loan.abroadTotal));
   });
 
   test("hjemmeboende-afsnittet står før fribeløbsafsnittet", async () => {
     const html = await renderSide();
-    const foraeldre = html.indexOf(`Forældrenes indkomstgrundlag i ${SU_2026.parentalIncomeYear}`);
-    const fribeloeb = html.indexOf("Fribeløb 2026");
+    const foraeldre = html.indexOf(`Forældrenes indkomstgrundlag i ${SU.parentalIncomeYear}`);
+    const fribeloeb = html.indexOf(`Fribeløb ${AKTIVT_AAR}`);
 
     expect(foraeldre).toBeGreaterThan(-1);
     expect(fribeloeb).toBeGreaterThan(-1);

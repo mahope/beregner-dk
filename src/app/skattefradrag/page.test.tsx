@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
-import { SKATTEFRADRAG_2026 } from "@/lib/satser-2026";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { satserFor } from "@/lib/satser";
 import SkattefradragPage from "./page";
 
 vi.mock("next/dynamic", () => ({ default: () => () => <div>Værktøj</div> }));
@@ -34,7 +35,14 @@ vi.mock("@/lib/get-locale", () => ({
  * fanger også en tekststreng, der ikke blev interpoleret — `${kr(...)}` nåede
  * bogstaveligt ud i HTML'en, da svaret stod i almindelige anførselstegn.
  */
-describe("/skattefradrag — boligjobordningens 2026-lofter", () => {
+/** The two ceilings per year as Danish text (LL § 8 V, claude-satser.md). */
+const LOFTER = ({
+  2026: { haandvaerker: "9.000 kr.", service: "18.300 kr." },
+  2027: { haandvaerker: "9.200 kr.", service: "18.800 kr." },
+} as Record<number, { haandvaerker: string; service: string }>)[AKTIVT_AAR];
+const SKATTEFRADRAG_VIST = satserFor(AKTIVT_AAR).skattefradrag;
+
+describe("/skattefradrag — boligjobordningens lofter i det viste år", () => {
   beforeEach(() => {
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
@@ -43,8 +51,8 @@ describe("/skattefradrag — boligjobordningens 2026-lofter", () => {
   test("siden viser begge lofter med dansk tusindtalsseparator", async () => {
     const markup = renderToStaticMarkup(await SkattefradragPage());
 
-    expect(markup).toContain("9.000 kr.");
-    expect(markup).toContain("18.300 kr.");
+    expect(markup).toContain(LOFTER.haandvaerker);
+    expect(markup).toContain(LOFTER.service);
     expect(markup).not.toContain("12.400");
     expect(markup).not.toContain("6.200");
   });
@@ -62,10 +70,10 @@ describe("/skattefradrag — boligjobordningens 2026-lofter", () => {
     const svar = faq?.answer ?? "";
 
     expect(svar).toContain(
-      formatAntal(SKATTEFRADRAG_2026.haandvaerkerMax),
+      formatAntal(SKATTEFRADRAG_VIST.haandvaerkerMax),
     );
     expect(svar).toContain(
-      formatAntal(SKATTEFRADRAG_2026.servicefradragMax),
+      formatAntal(SKATTEFRADRAG_VIST.servicefradragMax),
     );
     expect(svar).toContain("Maling");
     expect(svar).not.toContain("${");
