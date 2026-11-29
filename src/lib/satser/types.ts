@@ -302,6 +302,38 @@ export interface FolkepensionSatser extends Kilde {
   samleverAndelMedRegel: number;
 }
 
+/**
+ * Personlig tillægsprocent, ældrecheck (supplerende pensionsydelse) and
+ * helbredstillæg for folkepensionister. Amounts are DKK per year.
+ */
+export interface PensionstillaegSatser extends Kilde {
+  /** borger.dk page for the personal supplement percentage. */
+  sourceTillaegsprocent: string;
+  /** borger.dk page for helbredstillæg. */
+  sourceHelbredstillaeg: string;
+  tillaegsprocent: {
+    /** Income outside the pension up to `fradrag` keeps the percentage at 100. */
+    enlig: { fradrag: number; kronerPrProcentpoint: number };
+    /** Same for the couple's combined income. */
+    samlevende: { fradrag: number; kronerPrProcentpoint: number };
+    /** Your own work income up to this amount is left out (folkepensionister). */
+    arbejdsindkomstBundfradrag: number;
+  };
+  aeldrecheck: {
+    /** Full amount per year at a personal supplement percentage of 100. */
+    maksBeloeb: number;
+    /** The household's liquid wealth on 1 January may not exceed this. */
+    formuegraense: number;
+    /** Amounts below this are not paid out. */
+    mindsteUdbetaling: number;
+  };
+  helbredstillaeg: {
+    /** Share of your own expense covered at a percentage of 100. */
+    maksDaekning: number;
+    formuegraense: number;
+  };
+}
+
 /** Hele beløbet pr. udbetaling (kvartal for 0-14 år, måned for 15-17 år). */
 export interface BoerneydelseSatser extends Kilde {
   alder0til2: number;
@@ -391,6 +423,7 @@ export interface DanskeSatser {
   dagpenge: DagpengeSatser;
   sygedagpenge: SygedagpengeSatser;
   folkepension: FolkepensionSatser;
+  pensionstillaeg: PensionstillaegSatser;
   boerneydelse: BoerneydelseSatser;
   barnetilskud: BarnetilskudSatser;
   boernebidrag: BoernebidragSatser;

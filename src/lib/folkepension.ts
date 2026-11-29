@@ -1,12 +1,16 @@
 /**
- * Folkepension 2026 — single source of truth.
- * Alle beløb er pr. måned før skat, som de står hos borger.dk.
+ * Folkepension: grundbeløb, pensionstillæg og folkepensionsalder.
+ * Alle beløb er pr. måned før skat, som de står hos borger.dk, og læses fra
+ * `satserFor(aar).folkepension` (`src/lib/satser/<år>.ts`, med kilde og
+ * `verifiedAt`). Ældrecheck og personlig tillægsprocent står i `aeldrecheck.ts`;
+ * `beregnSamletFolkepension` lægger de to sammen.
  * Kilde: https://www.borger.dk/pension-og-efterloen/folkepension/foer-du-gaar-paa-folkepension
- * Verificeret: 2026-09-25 (beløb), 2026-11-28 (indkomstgrænser og alderskala)
  */
 
 import { parseIsoDato, plusIsoMaaneder } from "./lokal-dato";
-import { PENSIONSALDER_KOHORTER } from "./pensionsalder";
+import { type AeldrecheckResultat, beregnAeldrecheck, belobEllerNul } from "./aeldrecheck";
+import { PENSIONSALDER_KOHORTER, formaterAlder } from "./pensionsalder";
+import { satserFor } from "./satser";
 import { SATSER_2026_DATA } from "./satser/2026";
 import type { FolkepensionSatser } from "./satser/types";
 
@@ -65,9 +69,6 @@ export interface FolkepensionResult {
   samleverUdeladt: number;
 }
 
-function beligIndkomst(value: number | undefined): number {
-  return typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : 0;
-}
 
 /**
  * Beregner pensionstillægget (2026, eller året for `satser`).
@@ -76,7 +77,7 @@ function beligIndkomst(value: number | undefined): number {
  * Pensionstillægget sættes ned med en procentsats af indkomsten over grænsen
  * og forsvinder helt, når indkomsten overstiger bortfaldsgrænsen.
  */
-export function beregnFolkepension2026(
+export function beregnFolkepension(
   input: FolkepensionInput,
   satser: FolkepensionSatser = FOLKEPENSION_2026,
 ): FolkepensionResult {
@@ -93,9 +94,9 @@ export function beregnFolkepension2026(
         ? satser.indkomstgraenser.samlevendeMedPensionist
         : satser.indkomstgraenser.samlevendeUdenPensionist;
 
-  const egenIndkomst = beligIndkomst(input.aarligIndkomst);
+  const egenIndkomst = belobEllerNul(input.aarligIndkomst);
   const samleverIndkomst =
-    input.samliv === "samlevende" ? beligIndkomst(input.aarligSamleverIndkomst) : 0;
+    input.samliv === "samlevende" ? belobEllerNul(input.aarligSamleverIndkomst) : 0;
   const kun46Procent =
     input.samliv === "samlevende" && !input.samleverErPensionist;
   const samleverMedtalt = kun46Procent
@@ -143,7 +144,7 @@ export function beregnFolkepension2026(
  *
  * Den er skrevet uden `bortfaldOver` med vilje: `MIN(tillaegFuld, …)` kan aldrig
  * give mere end hele tillægget, så bortfaldet er indbygget i samme led, og
- * formelen og `beregnFolkepension2026` kan ikke komme til at give hver sit svar.
+ * formelen og `beregnFolkepension` kan ikke komme til at give hver sit svar.
  */
 export function folkepensionMedFormel(
   samliv: FolkepensionSamliv,
@@ -162,15 +163,82 @@ export function folkepensionMedFormel(
         : satser.indkomstgraenser.samlevendeUdenPensionist;
   const nedsatMed = Math.min(
     tillaegFuld,
-    Math.max(0, ((beligIndkomst(aarligIndkomst) - graense.nedsaetningOver) * graense.pct) / 12),
+    Math.max(0, ((belobEllerNul(aarligIndkomst) - graense.nedsaetningOver) * graense.pct) / 12),
   );
   const tillaeg = tillaegFuld - nedsatMed;
   return { grundbeloeb, tillaegFuld, tillaeg, iAlt: grundbeloeb + tillaeg };
 }
 
+export interface SamletFolkepensionInput {
+  samliv: FolkepensionSamliv;
+  /** Kun relevant for samlevende. */
+  samleverErPensionist: boolean;
+  /** Din årlige indkomst ud over folkepension og arbejdsindkomst (ATP, pensioner, renter, aktier), kr. */
+  egenAndenIndkomst: number;
+  /** Din årlige arbejdsindkomst, kr. Den påvirker ikke folkepensionen, men tæller i tillægsprocenten. */
+  egenArbejdsindkomst?: number;
+  /** Samleverens årlige indkomst ud over arbejdsindkomst og egen folke- eller førtidspension, kr. */
+  samleverAndenIndkomst?: number;
+  /** Jeres samlede likvide formue pr. 1. januar, kr. */
+  formue: number;
+}
+
+export interface SamletFolkepensionResultat {
+  aar: number;
+  folkepension: FolkepensionResult;
+  aeldrecheck: AeldrecheckResultat;
+  /** Folkepension for et helt år plus ældrechecken, kr. før skat. */
+  aarligIAlt: number;
+  /** `aarligIAlt` fordelt på 12 måneder, kr. før skat. */
+  gennemsnitPrMaaned: number;
+}
+
+/**
+ * Svaret på "hvad får jeg i folkepension?": folkepension pr. måned
+ * (grundbeløb + pensionstillæg efter modregning) og ældrechecken for året,
+ * med satserne for `aar`.
+ */
+export function beregnSamletFolkepension(input: SamletFolkepensionInput, aar: number): SamletFolkepensionResultat {
+  const satser = satserFor(aar);
+  const samlevende = input.samliv === "samlevende";
+  const folkepension = beregnFolkepension(
+    {
+      samliv: input.samliv,
+      aarligIndkomst: input.egenAndenIndkomst,
+      samleverErPensionist: samlevende && input.samleverErPensionist,
+      aarligSamleverIndkomst: samlevende ? input.samleverAndenIndkomst : 0,
+    },
+    satser.folkepension,
+  );
+  const aeldrecheck = beregnAeldrecheck(
+    {
+      samliv: input.samliv,
+      egenAndenIndkomst: input.egenAndenIndkomst,
+      egenArbejdsindkomst: input.egenArbejdsindkomst,
+      samleverAndenIndkomst: samlevende ? input.samleverAndenIndkomst : 0,
+      formue: input.formue,
+    },
+    satser.pensionstillaeg,
+  );
+  const aarligIAlt = folkepension.iAlt * 12 + aeldrecheck.beloeb;
+  return {
+    aar: satser.aar,
+    folkepension,
+    aeldrecheck,
+    aarligIAlt,
+    gennemsnitPrMaaned: aarligIAlt / 12,
+  };
+}
+
+/**
+ * The calendar date of `dato`. A `Date` is read in local time like the rest of
+ * the pension code (`PENSIONSALDER_KOHORTER` uses local midnight), not with
+ * `toISOString()`, which moved local midnight on 1 January 1954 back to
+ * 31 December 1953 in Danish time and gave 65 instead of 65 ½ years.
+ */
 function isoDato(dato: Date | string): string {
   if (typeof dato === "string") return dato.slice(0, 10);
-  return dato.toISOString().slice(0, 10);
+  return lokalIso(dato);
 }
 
 /** Folkepensionsalder for en fødselsdato. Født 31. december 1953 eller tidligere = 65 år. */
@@ -263,8 +331,7 @@ export function folkepensionsalderForAlder(
 /** "65 ½ år" — halve år skrives med ½, så tallene kan læses i løbende tekst. */
 export function formatFolkepensionsalder(alder: number): string {
   const heltal = Math.floor(alder);
-  const halv = alder - heltal === 0.5;
-  return `${heltal}${halv ? " ½" : ""} år`;
+  return formaterAlder(heltal, alder - heltal === 0.5);
 }
 
 /** Tekst til en fødselsdato-interval, fx "1. januar 1963 - 31. december 1966". */

@@ -311,6 +311,25 @@ export const SATSER_2026_DATA: DanskeSatser = {
     },
     samleverAndelMedRegel: 0.46,
   },
+  pensionstillaeg: {
+    source: "https://www.borger.dk/pension-og-efterloen/folkepension-oversigt/folkepension-aeldrecheck",
+    sourceTillaegsprocent:
+      "https://www.borger.dk/pension-og-efterloen/tillaeg-til-folke--og-foertidspension/personlig-tillaegsprocent",
+    sourceHelbredstillaeg:
+      "https://www.borger.dk/pension-og-efterloen/tillaeg-til-folke--og-foertidspension/helbredstillaeg",
+    verifiedAt: "2026-11-29",
+    // borger.dk, personlig tillægsprocent: 100 % op til 35.700 / 70.600 kr.,
+    // minus ét procentpoint pr. 635 / 1.282 kr. over (0 % ved 99.200 / 198.800 kr.).
+    tillaegsprocent: {
+      enlig: { fradrag: 35700, kronerPrProcentpoint: 635 },
+      samlevende: { fradrag: 70600, kronerPrProcentpoint: 1282 },
+      arbejdsindkomstBundfradrag: 122004,
+    },
+    // borger.dk, ældrecheck: op til 26.900 kr. om året, formue under 108.000 kr.
+    aeldrecheck: { maksBeloeb: 26900, formuegraense: 108000, mindsteUdbetaling: 200 },
+    // borger.dk, helbredstillæg: op til 85 % af egenbetalingen, formue højst 108.000 kr.
+    helbredstillaeg: { maksDaekning: 0.85, formuegraense: 108000 },
+  },
   boerneydelse: {
     source: `${SVMN}/satser-og-beloebsgraenser-i-lovgivningen/boerne-og-ungeydelsesloven`,
     verifiedAt: "2026-11-28",

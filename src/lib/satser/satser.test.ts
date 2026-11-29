@@ -5,7 +5,7 @@ import { beregnBoligsikring } from "../boligsikring";
 import { beregnBoernebidrag } from "../boernebidrag";
 import { boerneSatserFor, aarligBelob, beregnAftrapning } from "../borneungeydelse";
 import { barnetilskudSats, enligtilskudPrKvartal } from "../barnetilskud";
-import { beregnFolkepension2026 } from "../folkepension";
+import { beregnFolkepension } from "../folkepension";
 import { beregnGaveafgift } from "../gaveafgift";
 import { kommunerFor } from "../kommuner";
 import { beregnSkat } from "../skattefordeling";
@@ -208,6 +208,9 @@ describe("regulerede beløb ændrer sig fra 2026 til 2027", () => {
     "folkepension.grundbeloeb", "folkepension.tillaeg.enlig", "boerneydelse.alder0til2",
     "barnetilskud.ordinaert", "boernebidrag.grundbeloebMaaned", "boligsikring.maksBoligsikring",
     "aldersopsparing.hoejtBeloeb", "barsel.maxWeeklyRate", "sygedagpenge.maxUgeSats",
+    "pensionstillaeg.aeldrecheck.maksBeloeb", "pensionstillaeg.aeldrecheck.formuegraense",
+    "pensionstillaeg.helbredstillaeg.formuegraense",
+    "pensionstillaeg.tillaegsprocent.enlig.fradrag", "pensionstillaeg.tillaegsprocent.samlevende.kronerPrProcentpoint",
   ];
   test.each(REGULERES)("%s", (sti) => {
     const nu = vaerdiVedSti(SATSER_2027_DATA, sti);
@@ -326,10 +329,10 @@ describe("hver ydelse regnet for 2026 og 2027 med officielle tal", () => {
 
   test("folkepension: enlig uden indkomst 16.273 kr. (2026) og 16.672 kr. (2027), VEJ 10334", () => {
     const input = { samliv: "enlig" as const, aarligIndkomst: 0, samleverErPensionist: false };
-    expect(beregnFolkepension2026(input, satserFor(2026).folkepension).iAlt).toBe(16273);
-    expect(beregnFolkepension2026(input, satserFor(2027).folkepension).iAlt).toBe(16672);
+    expect(beregnFolkepension(input, satserFor(2026).folkepension).iAlt).toBe(16273);
+    expect(beregnFolkepension(input, satserFor(2027).folkepension).iAlt).toBe(16672);
     // Over den nye grænse på 100.800 kr. sættes tillægget ned med 30,9 % pr. år.
-    const r = beregnFolkepension2026({ ...input, aarligIndkomst: 110_800 }, satserFor(2027).folkepension);
+    const r = beregnFolkepension({ ...input, aarligIndkomst: 110_800 }, satserFor(2027).folkepension);
     expect(r.nedsatMed).toBeCloseTo((10_000 * 0.309) / 12, 6);
   });
 
