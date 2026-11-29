@@ -751,14 +751,9 @@ describe("Feltnavn for skærmlæsere — de fire mest besøgte beregnere", () =>
         expect(Number(felt.value)).toBe(før);
       });
 
-      test("cookie-banneret: acceptér/afvis er en gruppe med bannerets egen overskrift som navn", () => {
-        vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
-        vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", "1234567890");
-        try {
-          renderIn(locale, CookieConsent);
-        } finally {
-          vi.unstubAllEnvs();
-        }
+      // The Danish site has no banner of its own: Google's CMP asks for ad consent.
+      if (locale === "se") test("cookie-banneret: acceptér/afvis er en gruppe med bannerets egen overskrift som navn", () => {
+        renderIn(locale, CookieConsent);
         const gruppe = screen.getByRole("group", { name: t(locale, "ui.cookieTitle") });
         expect(gruppe.querySelectorAll("button").length).toBe(2);
         // Navnet skal være den synlige overskrift, så stemmestyringen stemmer

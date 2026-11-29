@@ -2,18 +2,22 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { CopyResultButton, ForeloebigSats, ResetButton } from "@/components/ui";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import {
-  BOERNEBIDRAG_AAR,
   BOERNEBIDRAG_EKSEMPEL,
-  BOERNEBIDRAG_2026,
+  boernebidragSatserFor,
   FRADRAGSVAERDI_PCT,
   MAX_ANTAL_BOERN,
   beregnBoernebidrag,
   formaterGrae,
 } from "@/lib/boernebidrag";
+
+/** Året beregneren og teksten følger: det viste år (`AKTIVT_AAR`). */
+const BOERNEBIDRAG_AAR = AKTIVT_AAR;
+const BOERNEBIDRAG_VIST = boernebidragSatserFor(BOERNEBIDRAG_AAR);
 
 const kr = (n: number, maks = 0) =>
   n.toLocaleString("da-DK", { maximumFractionDigits: maks });
@@ -77,12 +81,13 @@ export default function BoernebidragBeregner() {
   }, [antalBorn, aarligIndomst]);
 
   const resultat = useMemo(
-    () => beregnBoernebidrag({ antalBorn, aarligIndomst }),
+    () => beregnBoernebidrag({ antalBorn, aarligIndomst, aar: BOERNEBIDRAG_AAR }),
     [antalBorn, aarligIndomst],
   );
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
+      <ForeloebigSats aar={BOERNEBIDRAG_AAR} felter={["boernebidrag.indkomstniveauer"]} />
       <div className="grid md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
@@ -132,9 +137,9 @@ export default function BoernebidragBeregner() {
               Sådan er normalbidraget bygget op i {BOERNEBIDRAG_AAR}
             </p>
             <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">
-              Grundbeløb {kr(BOERNEBIDRAG_2026.grundbeloebMaaned)} kr. + tillæg{" "}
-              {kr(BOERNEBIDRAG_2026.tillaegMaaned)} kr. ={" "}
-              <strong>{kr(BOERNEBIDRAG_2026.normalbidragMaaned)} kr. pr. måned</strong>. Et
+              Grundbeløb {kr(BOERNEBIDRAG_VIST.grundbeloebMaaned)} kr. + tillæg{" "}
+              {kr(BOERNEBIDRAG_VIST.tillaegMaaned)} kr. ={" "}
+              <strong>{kr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned</strong>. Et
               forhøjet bidrag lægger procenttillægget oveni — og procenten regnes kun
               af grundbeløbet, ikke af hele normalbidraget.
             </p>
@@ -205,7 +210,7 @@ export default function BoernebidragBeregner() {
               <strong>{kr(resultat.bidragPrBarnMaaned)} kr. pr. barn pr. måned</strong>
               {resultat.niveauPct > 0
                 ? ` — normalbidraget plus ${resultat.niveauPct} % af grundbeløbet på ${kr(
-                    BOERNEBIDRAG_2026.grundbeloebMaaned,
+                    BOERNEBIDRAG_VIST.grundbeloebMaaned,
                   )} kr.`
                 : " — altså normalbidraget uden tillæg."}
             </p>

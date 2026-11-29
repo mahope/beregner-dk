@@ -8,6 +8,7 @@ import { CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from '@/components/LocaleProvider';
+import { useRenderTid } from "@/components/RenderTidProvider";
 import { getIntlLocale, formatNumber } from '@/lib/format';
 import {
   foegArbejdsdage,
@@ -177,7 +178,12 @@ export default function DatoBeregner({ resultAd }: { resultAd?: ReactNode }) {
   // Dage mellem mode. Datoerne er kalenderdatoer i læserens egen tidszone:
   // `toISOString()` skriver dem i UTC, så en dansk læser kl. 01.00 ville få
   // dagen i går som standard.
-  const today = tilIsoDato(new Date());
+  //
+  // Technical only (the page is cached HTML since the domain segment): the
+  // first render uses the server render's day so hydration matches, and the
+  // mount effect then switches untouched fields to the reader's today.
+  const renderTid = useRenderTid();
+  const today = renderTid.iDag;
   const [startDato, setStartDato] = useState<string>(today);
   const [slutDato, setSlutDato] = useState<string>(
     () => plusIsoMaaneder(today, 1) ?? today
@@ -191,7 +197,7 @@ export default function DatoBeregner({ resultAd }: { resultAd?: ReactNode }) {
   // ikke springer en dag mellem dansk og svensk aften.
   const dageMellemLocale: DageMellemLocale = locale === "se" ? "se" : "da";
   const [malDato, setMalDato] = useState<string>(() =>
-    naesteJuleaften(dageMellemLocale, new Date())
+    naesteJuleaften(dageMellemLocale, new Date(renderTid.nu))
   );
 
   // Tilføj dage mode
@@ -207,6 +213,15 @@ export default function DatoBeregner({ resultAd }: { resultAd?: ReactNode }) {
     if (hasLoadedUrl.current) return;
     hasLoadedUrl.current = true;
     const urlState = getStateFromUrl();
+    if (!urlState || urlState.type !== 'dato') {
+      const iDag = tilIsoDato(new Date());
+      if (iDag !== today) {
+        setStartDato(iDag);
+        setSlutDato(plusIsoMaaneder(iDag, 1) ?? iDag);
+        setBaseDato(iDag);
+      }
+      setMalDato(naesteJuleaften(dageMellemLocale, new Date()));
+    }
     if (urlState && urlState.type === 'dato') {
       const inputs = urlState.inputs;
       if (inputs.mode) setMode(inputs.mode);

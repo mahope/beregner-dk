@@ -3,7 +3,7 @@
 import { BbrKilde, HentFraBbr } from "@/components/HentFraBbr";
 import { useLocale } from "@/components/LocaleProvider";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { AarVaelger, CopyResultButton, ForeloebigSats, ResetButton } from "@/components/ui";
 import { initScrollDepthTracking, trackCalculation } from "@/lib/analytics";
 import {
   type BoligstoetteInput,
@@ -22,7 +22,7 @@ import {
 } from "@/lib/calculation-state";
 import { CALCULATION_STATE_HISTORY_KEY } from "@/lib/calculation-state-privacy";
 import { formatNumber } from "@/lib/format";
-import { BOLIGSTOETTE_2026 } from "@/lib/satser-2026";
+import { erSatsAar, satserFor } from "@/lib/satser";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AffiliateBox } from "./AffiliateBox";
 import { partnerAdsLink } from "@/lib/partner-ads";
@@ -89,14 +89,26 @@ function hasStateInLocation(): boolean {
   );
 }
 
-export default function BoligstoetteBeregner() {
+export interface BoligstoetteBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function BoligstoetteBeregner({
+  standardAar = 2026,
+  valgbareAar = [],
+}: BoligstoetteBeregnerProps = {}) {
   const { locale } = useLocale();
+  const [aar, setAar] = useState(standardAar);
+  const BOLIGSTOETTE = satserFor(aar).boligstoette;
   const tenPercentLabel = formatNumber(
-    BOLIGSTOETTE_2026.wealth.considerationRates.tenPercent * 100,
+    BOLIGSTOETTE.wealth.considerationRates.tenPercent * 100,
     locale,
   );
   const twentyPercentLabel = formatNumber(
-    BOLIGSTOETTE_2026.wealth.considerationRates.twentyPercent * 100,
+    BOLIGSTOETTE.wealth.considerationRates.twentyPercent * 100,
     locale,
   );
   const [maanedligHusleje, setMaanedligHusleje] = useState("");
@@ -115,8 +127,8 @@ export default function BoligstoetteBeregner() {
   const shouldFocusInvalidSharedField = useRef(false);
   const wealthThresholds =
     pensionStatus === "folkepension"
-      ? BOLIGSTOETTE_2026.wealth.pensioner
-      : BOLIGSTOETTE_2026.wealth.nonPensioner;
+      ? BOLIGSTOETTE.wealth.pensioner
+      : BOLIGSTOETTE.wealth.nonPensioner;
   const wealthLowerLabel = formatNumber(wealthThresholds.noEffect, locale);
   const wealthUpperLabel = formatNumber(wealthThresholds.tenPercent, locale);
 
@@ -130,7 +142,8 @@ export default function BoligstoetteBeregner() {
     setArealFraBbr(false);
     setPensionStatus("");
     setInvalidSharedFields([]);
-  }, []);
+    setAar(standardAar);
+  }, [standardAar]);
 
   const loadUrlState = useCallback(
     ({ resetIfNoState = false }: { resetIfNoState?: boolean } = {}) => {
@@ -228,11 +241,16 @@ export default function BoligstoetteBeregner() {
       setPensionStatus(
         hasValidInputObject && hasValidSharedPensionStatus ? inputs.pensionStatus : "",
       );
+      setAar(
+        hasValidInputObject && erSatsAar(Number(rawInputs?.aar))
+          ? Number(rawInputs?.aar)
+          : standardAar,
+      );
     } else if (hadState || resetIfNoState) {
       shouldFocusInvalidSharedField.current = false;
       resetInputs();
     }
-  }, [resetInputs]);
+  }, [resetInputs, standardAar]);
 
   useEffect(() => {
     loadUrlState();
@@ -299,11 +317,12 @@ export default function BoligstoetteBeregner() {
         ...(formue.trim() === "" ? {} : { formue: numberOrZero(formue) }),
         areal: numberOrZero(areal),
         pensionStatus: pensionStatus as BoligstoettePensionStatus,
+        aar,
       },
       timestamp: Date.now(),
     };
     return generateShareableLink(state, { useFragment: true });
-  }, [antalBorn, antalPersoner, areal, formue, husstandsindkomst, maanedligHusleje, pensionStatus]);
+  }, [aar, antalBorn, antalPersoner, areal, formue, husstandsindkomst, maanedligHusleje, pensionStatus]);
 
   const handleReset = useCallback(() => {
     resetInputs();
@@ -423,8 +442,9 @@ export default function BoligstoetteBeregner() {
       area: parsedArea ?? 0,
       pensionStatus: pensionStatus as BoligstoettePensionStatus,
     };
-    return beregnBoligstoette(input);
+    return beregnBoligstoette(input, aar);
   }, [
+    aar,
     antalBorn,
     antalPersoner,
     areal,
@@ -457,8 +477,8 @@ export default function BoligstoetteBeregner() {
     ? "Vejledende ordningsinterval"
     : "Vejledende månedsinterval";
   const maximumLabel = isPensionProfile
-    ? "Relevant standardmaksimum 2026"
-    : "Standardmaksimum 2026";
+    ? `Relevant standardmaksimum ${aar}`
+    : `Standardmaksimum ${aar}`;
   const screeningHighLabel = resultat
     ? formatNumber(resultat.screeningHighMonthly, locale, {
         maximumFractionDigits: 2,
@@ -486,6 +506,7 @@ export default function BoligstoetteBeregner() {
         {resultStatus}
       </p>
       <div className="space-y-6">
+        <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} />
         <p id="boligstoette-paakravede" className="rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
           Påkrævede felter: husleje, husstandsindkomst, husstandsprofil og areal. Formue er valgfri.
         </p>
@@ -518,7 +539,7 @@ export default function BoligstoetteBeregner() {
             </p>
           ) : (
             <p id="husleje-help" className="mt-2 text-xs text-gray-500">
-              Træk følgende fra huslejen: {BOLIGSTOETTE_2026.rentExcludes.join(", ")}. Betaler du særskilt for forbedringer som nyt køkken eller bad, lægger du beløbet til huslejen.
+              Træk følgende fra huslejen: {BOLIGSTOETTE.rentExcludes.join(", ")}. Betaler du særskilt for forbedringer som nyt køkken eller bad, lægger du beløbet til huslejen.
             </p>
           )}
         </div>
@@ -770,6 +791,7 @@ export default function BoligstoetteBeregner() {
                 </p>
               </div>
             </div>
+            <ForeloebigSats aar={aar} felter={["boligstoette.maximumMonthly.nonPensioner.noChildren"]} />
             <div className="mt-4 space-y-2 text-sm text-gray-700">
               {resultat.wealthAdjustedIncome !== null ? (
                 <p>
@@ -824,7 +846,7 @@ export default function BoligstoetteBeregner() {
             <p className="font-medium text-blue-900">Få den officielle beregning</p>
             <p className="mt-1 text-blue-800">
               <a
-                href={BOLIGSTOETTE_2026.sources.officialCalculator}
+                href={BOLIGSTOETTE.sources.officialCalculator}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline"
@@ -835,7 +857,7 @@ export default function BoligstoetteBeregner() {
             </p>
           </div>
           <p className="mt-3 text-xs text-gray-500">
-            Kilde: Udbetaling Danmark, verificeret {BOLIGSTOETTE_2026.verifiedAt}. Viste maksimumsbeløb og formuegrænser er hentet fra den officielle søgning.
+            Kilde: Udbetaling Danmark, verificeret {BOLIGSTOETTE.verifiedAt}. Viste maksimumsbeløb og formuegrænser er hentet fra den officielle søgning.
           </p>
         </div>
 

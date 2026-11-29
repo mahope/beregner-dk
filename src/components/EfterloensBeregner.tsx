@@ -3,25 +3,37 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { Lightbulb, Sparkles, TriangleAlert, Trophy } from 'lucide-react';
 import { ShareCalculation } from '@/components/ShareCalculation';
-import { CopyResultButton, ResetButton } from '@/components/ui';
+import { AarVaelger, CopyResultButton, ResetButton } from '@/components/ui';
 import { generateShareableLink, getStateFromUrl, CalculationState } from '@/lib/calculation-state';
 import { trackCalculation, initScrollDepthTracking } from '@/lib/analytics';
 import { AffiliateBox } from "./AffiliateBox";
 import { adtractionLink } from "@/lib/adtraction";
 import {
-  EFTERLOEN_MAX_SATS,
-  EFTERLOEN_MAX_SATS_DELTID,
+  efterloenMaxSatserFor,
   efterloenAlder,
   praemieManglerForudsætning,
   praemiePortioner,
-  SKATTEFRI_PRAEMIE_2026,
+  skattefriPraemieFor,
 } from "@/lib/efterloen";
+import { erSatsAar } from "@/lib/satser";
 
 /** Ét års timers i den toårige udskydelse — det beløb timerfeltet er forudfyldt med. */
 const FORUDFYLDT_TIMER =
-  SKATTEFRI_PRAEMIE_2026.udskydelseTimer.full / SKATTEFRI_PRAEMIE_2026.udskydelseAar;
+  skattefriPraemieFor(2026).udskydelseTimer.full / skattefriPraemieFor(2026).udskydelseAar;
 
-export default function EfterloensBeregner() {
+export interface EfterloensBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function EfterloensBeregner({
+  standardAar = 2026,
+  valgbareAar = [],
+}: EfterloensBeregnerProps = {}) {
+  const [aar, setAar] = useState<number>(standardAar);
+  const SKATTEFRI_PRAEMIE = skattefriPraemieFor(aar);
   const [birthYear, setBirthYear] = useState<string>('1963');
   const [insurance, setInsurance] = useState<'full' | 'part'>('full');
   const [yearsContributed, setYearsContributed] = useState<string>('30');
@@ -45,6 +57,7 @@ export default function EfterloensBeregner() {
       if (inputs.postpone2Years !== undefined) setPostpone2Years(inputs.postpone2Years);
       if (inputs.workWhileOnEfterloen !== undefined) setWorkWhileOnEfterloen(inputs.workWhileOnEfterloen);
       if (inputs.hoursPerYear !== undefined) setHoursPerYear(String(inputs.hoursPerYear));
+      if (erSatsAar(Number(inputs.aar))) setAar(Number(inputs.aar));
     }
   }, []);
 
@@ -62,11 +75,11 @@ export default function EfterloensBeregner() {
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: 'efterloen',
-      inputs: { birthYear, insurance, yearsContributed, postpone2Years, workWhileOnEfterloen, hoursPerYear },
+      inputs: { birthYear, insurance, yearsContributed, postpone2Years, workWhileOnEfterloen, hoursPerYear, aar },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [birthYear, insurance, yearsContributed, postpone2Years, workWhileOnEfterloen, hoursPerYear]);
+  }, [birthYear, insurance, yearsContributed, postpone2Years, workWhileOnEfterloen, hoursPerYear, aar]);
 
   const handleReset = useCallback(() => {
     setBirthYear('1963');
@@ -75,7 +88,8 @@ export default function EfterloensBeregner() {
     setPostpone2Years(false);
     setWorkWhileOnEfterloen(false);
     setHoursPerYear(String(FORUDFYLDT_TIMER));
-  }, []);
+    setAar(standardAar);
+  }, [standardAar]);
 
   const result = useMemo(() => {
     const year = parseInt(birthYear) || 1963;
@@ -102,13 +116,10 @@ export default function EfterloensBeregner() {
     const folkepensionAge = alder.folkepensionsalder!;
     const maxAarEfterloen = alder.maxAarPaaEfterloen!;
 
-    // Calculate monthly amount
-    let monthlyAmount: number;
-    if (postpone2Years) {
-      monthlyAmount = insurance === 'full' ? EFTERLOEN_MAX_SATS.medUdskydelse : EFTERLOEN_MAX_SATS_DELTID.medUdskydelse;
-    } else {
-      monthlyAmount = insurance === 'full' ? EFTERLOEN_MAX_SATS.udenUdskydelse : EFTERLOEN_MAX_SATS_DELTID.udenUdskydelse;
-    }
+    // Calculate monthly amount (a share of the selected year's maximum unemployment benefit)
+    const maxSatser = efterloenMaxSatserFor(aar);
+    const satsGruppe = insurance === 'full' ? maxSatser.fuldtid : maxSatser.deltid;
+    const monthlyAmount = postpone2Years ? satsGruppe.medUdskydelse : satsGruppe.udenUdskydelse;
 
     // Calculate efterløn period
     const efterloenYears = maxAarEfterloen - (postpone2Years ? 2 : 0);
@@ -123,7 +134,7 @@ export default function EfterloensBeregner() {
       ? praemiePortioner(hours, postpone2Years)
       : 0;
     const praemieMangler = workWhileOnEfterloen && praemieManglerForudsætning(hours, postpone2Years);
-    const totalPraemie = portioner * SKATTEFRI_PRAEMIE_2026.portion[insurance];
+    const totalPraemie = portioner * skattefriPraemieFor(aar).portion[insurance];
 
     return {
       eligible: true,
@@ -140,10 +151,11 @@ export default function EfterloensBeregner() {
       totalPraemie,
       postponeBonus: postpone2Years,
     };
-  }, [birthYear, insurance, yearsContributed, postpone2Years, workWhileOnEfterloen, hoursPerYear]);
+  }, [birthYear, insurance, yearsContributed, postpone2Years, workWhileOnEfterloen, hoursPerYear, aar]);
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
+      <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} />
       <div className="grid md:grid-cols-2 gap-6">
         {/* Input Section */}
         <div className="space-y-5">
@@ -257,14 +269,14 @@ export default function EfterloensBeregner() {
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 text-sm">timer</span>
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                Hver {SKATTEFRI_PRAEMIE_2026.timerPerPortion} timer giver én
+                Hver {SKATTEFRI_PRAEMIE.timerPerPortion} timer giver én
                 skattefri præmieportion på{" "}
-                {SKATTEFRI_PRAEMIE_2026.portion.full.toLocaleString('da-DK')} kr.
-                ({SKATTEFRI_PRAEMIE_2026.portion.part.toLocaleString('da-DK')} kr.
-                for deltidsforsikrede). Maks {SKATTEFRI_PRAEMIE_2026.maxPortioner}{" "}
+                {SKATTEFRI_PRAEMIE.portion.full.toLocaleString('da-DK')} kr.
+                ({SKATTEFRI_PRAEMIE.portion.part.toLocaleString('da-DK')} kr.
+                for deltidsforsikrede). Maks {SKATTEFRI_PRAEMIE.maxPortioner}{" "}
                 portioner. Forudfyldt er{" "}
                 {FORUDFYLDT_TIMER.toLocaleString('da-DK')} timer, som er de{" "}
-                {SKATTEFRI_PRAEMIE_2026.udskydelseTimer.full.toLocaleString('da-DK')}{" "}
+                {SKATTEFRI_PRAEMIE.udskydelseTimer.full.toLocaleString('da-DK')}{" "}
                 timer borger.dk kræver i de to års udskydelse
               </p>
             </div>
@@ -390,13 +402,13 @@ export default function EfterloensBeregner() {
         <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
           <h3 className="font-semibold text-green-800 dark:text-green-300 mb-2 flex items-center gap-2"><Trophy className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" focusable="false" />Præmieordningen</h3>
           <p className="text-sm text-green-700 dark:text-green-400">
-            Som udgangspunkt udløser {SKATTEFRI_PRAEMIE_2026.timerPerPortion}{" "}
+            Som udgangspunkt udløser {SKATTEFRI_PRAEMIE.timerPerPortion}{" "}
             arbejdstimer én skattefri præmieportion på{" "}
-            {SKATTEFRI_PRAEMIE_2026.portion.full.toLocaleString('da-DK')} kr. for
-            fuldtidsforsikrede ({SKATTEFRI_PRAEMIE_2026.portion.part.toLocaleString('da-DK')}{" "}
+            {SKATTEFRI_PRAEMIE.portion.full.toLocaleString('da-DK')} kr. for
+            fuldtidsforsikrede ({SKATTEFRI_PRAEMIE.portion.part.toLocaleString('da-DK')}{" "}
             kr. for deltidsforsikrede), og du kan højst optjene{" "}
-            {SKATTEFRI_PRAEMIE_2026.maxPortioner} portioner. Kilde: borger.dk,
-            verificeret 26/9 2026.
+            {SKATTEFRI_PRAEMIE.maxPortioner} portioner. Kilde: borger.dk og
+            Beskæftigelsesministeriets satser for {aar}.
           </p>
         </div>
       </div>

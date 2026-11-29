@@ -1,123 +1,173 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { useLocaleOptional } from "@/components/LocaleProvider";
-import { ADSENSE_PAGES, getAdSenseResultSlot, reloadAfterAdConsentWithdrawal } from "@/lib/ads";
-import { hasAdConsent, subscribeToCookieConsent } from "@/lib/cookie-consent";
+import { type AdPosition, getAdSenseSlot, hasAdFreePrefix, showsAds } from "@/lib/ads";
+
+/*
+ * The only place with AdSense code (src/lib/ads-source.test.ts).
+ *
+ * Consent: Google's CMP (Privacy & messaging, TCF v2.3). The AdSense tag below
+ * shows the published GDPR message itself and holds ad requests until the
+ * visitor has chosen, so we never gate the script on our own banner.
+ *
+ * Speed: the tag is inserted after the first render, when the browser is idle
+ * or at the first scroll or interaction, whichever comes first. Never in
+ * <head>. Each slot reserves its full height in the server HTML.
+ */
 
 const AD_CLIENT = "ca-pub-1902871361369866";
 const SCRIPT_URL = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CLIENT}`;
+/** requestIdleCallback timeout: load at the latest this long after hydration. */
+export const IDLE_TIMEOUT_MS = 4000;
+const INTERACTION_EVENTS = ["scroll", "pointerdown", "keydown", "touchstart"] as const;
 
-type AdQueue = {
-  requestNonPersonalizedAds?: 1;
-  push: (request: Record<string, never>) => unknown;
+type AdQueue = { push: (request: Record<string, never>) => unknown };
+type GoogleFc = {
+  callbackQueue?: Array<Record<string, () => void>>;
+  showRevocationMessage?: () => void;
 };
 
 declare global {
   interface Window {
     adsbygoogle?: AdQueue;
+    googlefc?: GoogleFc;
   }
 }
 
-let scriptLoaded = false;
-let stopWatchingConsent: (() => void) | undefined;
-const pendingScripts = new Set<symbol>();
+let scriptInserted = false;
+let cancelScheduled: (() => void) | undefined;
 
-function stopConsentWatcher() {
-  stopWatchingConsent?.();
-  stopWatchingConsent = undefined;
+function insertScript() {
+  cancelScheduled?.();
+  if (scriptInserted) return;
+  scriptInserted = true;
+  const script = document.createElement("script");
+  script.src = SCRIPT_URL;
+  script.async = true;
+  script.crossOrigin = "anonymous";
+  script.onerror = () => {
+    // Blocked by an ad blocker or offline: the calculator must not care.
+    script.remove();
+    scriptInserted = false;
+  };
+  document.head.append(script);
 }
 
-function watchConsentAfterScriptInsertion() {
-  stopWatchingConsent ??= subscribeToCookieConsent(() => {
-    if (hasAdConsent()) return;
+/** Inserts the AdSense tag once: after load on idle (with a timeout), or at the first interaction. */
+export function scheduleAdSenseScript() {
+  if (scriptInserted || cancelScheduled) return;
+  const onInteraction = () => insertScript();
+  const listenerOptions = { passive: true, capture: true } as const;
+  let idleHandle: number | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
-    stopConsentWatcher();
-    scriptLoaded = false;
-    pendingScripts.clear();
-    // Removing the script element cannot stop Google code that has already executed.
-    reloadAfterAdConsentWithdrawal();
-  });
+  const requestIdle = () => {
+    if (typeof window.requestIdleCallback === "function") {
+      idleHandle = window.requestIdleCallback(insertScript, { timeout: IDLE_TIMEOUT_MS });
+    } else {
+      timer = setTimeout(insertScript, IDLE_TIMEOUT_MS);
+    }
+  };
+
+  cancelScheduled = () => {
+    cancelScheduled = undefined;
+    for (const type of INTERACTION_EVENTS) window.removeEventListener(type, onInteraction, listenerOptions);
+    window.removeEventListener("load", requestIdle);
+    if (idleHandle !== undefined) window.cancelIdleCallback?.(idleHandle);
+    if (timer !== undefined) clearTimeout(timer);
+  };
+
+  for (const type of INTERACTION_EVENTS) window.addEventListener(type, onInteraction, listenerOptions);
+  // Idle time before the load event still competes with the page's own
+  // resources. Wait for load, then for the first idle period.
+  if (document.readyState === "complete") requestIdle();
+  else window.addEventListener("load", requestIdle, { once: true });
 }
 
-function nonPersonalizedQueue() {
-  const queue: AdQueue = window.adsbygoogle ?? ([] as Record<string, never>[]);
-  window.adsbygoogle = queue;
-  queue.requestNonPersonalizedAds = 1;
-  return queue;
+/** Test hook: forget the module state between tests. */
+export function resetAdSenseScriptForTests() {
+  cancelScheduled?.();
+  scriptInserted = false;
 }
 
 function AdUnit({ slot }: { slot: string }) {
-  const accepted = useSyncExternalStore(subscribeToCookieConsent, hasAdConsent, () => false);
   const adRef = useRef<HTMLModElement>(null);
-  const requestedAd = useRef<HTMLModElement>(null);
+  const requested = useRef<HTMLModElement>(null);
 
   useEffect(() => {
     const ad = adRef.current;
-    if (!accepted || !ad || requestedAd.current === ad || !hasAdConsent()) return;
-
-    const requestAd = () => {
-      if (!hasAdConsent()) return;
-      const queue = nonPersonalizedQueue();
-      try {
-        queue.push({});
-        requestedAd.current = ad;
-      } catch {
-        // En blokeret eller afvist annonce må ikke påvirke beregneren.
-      }
-    };
-
-    if (scriptLoaded) {
-      requestAd();
-      return;
+    if (!ad || requested.current === ad) return;
+    requested.current = ad;
+    // The queue is a plain array until the tag loads, then AdSense drains it.
+    const queue: AdQueue = window.adsbygoogle ?? ([] as Record<string, never>[]);
+    window.adsbygoogle = queue;
+    try {
+      queue.push({});
+    } catch {
+      // En afvist eller blokeret annonce må ikke påvirke beregneren.
     }
-
-    nonPersonalizedQueue();
-    const script = document.createElement("script");
-    script.src = SCRIPT_URL;
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    const pendingScript = Symbol();
-    pendingScripts.add(pendingScript);
-    script.onload = () => {
-      if (!pendingScripts.delete(pendingScript)) return;
-      scriptLoaded = true;
-      if (script.isConnected) requestAd();
-    };
-    script.onerror = () => {
-      pendingScripts.delete(pendingScript);
-      script.remove();
-      if (!scriptLoaded && pendingScripts.size === 0) stopConsentWatcher();
-    };
-    watchConsentAfterScriptInsertion();
-    document.head.append(script);
-
-    return () => {
-      // Removal may leave a pending script running. Keep its load and error handlers.
-      script.remove();
-    };
-  }, [accepted]);
-
-  if (!accepted) return null;
+    scheduleAdSenseScript();
+  }, []);
 
   return (
-    <div className="mx-auto my-8 min-h-[280px] w-fit text-center md:min-h-[270px]">
-      <p className="mb-1 text-xs text-gray-600 dark:text-gray-300">Annonce</p>
-      <ins
-        ref={adRef}
-        className="adsbygoogle"
-        style={{ display: "block", marginInline: "auto", width: 250, height: 250 }}
-        data-ad-client={AD_CLIENT}
-        data-ad-slot={slot}
-      />
+    <ins
+      ref={adRef}
+      className="adsbygoogle"
+      style={{ display: "block", marginInline: "auto", width: 250, height: 250 }}
+      data-ad-client={AD_CLIENT}
+      data-ad-slot={slot}
+    />
+  );
+}
+
+/**
+ * A reserved ad slot. The height is fixed per breakpoint and rendered on the
+ * server, so an ad that loads late, or never, cannot shift the layout.
+ * Renders nothing off the Danish domain, on ad-free paths, or with
+ * NEXT_PUBLIC_ADSENSE_ENABLED=0.
+ */
+export function AdSlot({ position = "result" }: { position?: AdPosition }) {
+  const locale = useLocaleOptional()?.locale;
+  const pathname = usePathname();
+  if (!showsAds(locale, pathname)) return null;
+  const slot = getAdSenseSlot(position);
+  if (!slot) return null;
+  return (
+    <div
+      data-ad-slot-reserved={position}
+      className="mt-8 flex h-[18rem] flex-col items-center overflow-hidden md:h-[19rem] md:justify-center print:hidden"
+    >
+      <p className="mb-1 text-xs text-ink-3">Annonce</p>
+      <AdUnit key={slot} slot={slot} />
     </div>
   );
 }
 
-export function ResultAd({ page }: { page: string }) {
-  const locale = useLocaleOptional()?.locale;
-  if (locale !== "da" || !ADSENSE_PAGES.has(page)) return null;
-  const slot = getAdSenseResultSlot();
-  if (!slot) return null;
-  return <AdUnit key={slot} slot={slot} />;
+function showRevocationMessage() {
+  window.googlefc?.showRevocationMessage?.();
+}
+
+/** Footer link that reopens Google's consent message, so consent can be withdrawn. */
+export function AdSettingsButton({ label }: { label: string }) {
+  const pathname = usePathname();
+  if (pathname && hasAdFreePrefix(pathname)) return null;
+  return (
+    <button
+      type="button"
+      className="min-h-8 text-left underline underline-offset-2 transition-colors hover:text-ink"
+      onClick={() => {
+        // Google's documented pattern: queue the call until the CMP API exists.
+        const fc: GoogleFc = window.googlefc ?? {};
+        window.googlefc = fc;
+        fc.callbackQueue ??= [];
+        fc.callbackQueue.push({ CONSENT_API_READY: showRevocationMessage });
+        // Pages without a slot have not loaded the tag yet. This click asks for it.
+        insertScript();
+      }}
+    >
+      {label}
+    </button>
+  );
 }

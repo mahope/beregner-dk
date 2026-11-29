@@ -5,7 +5,7 @@ import { TIDSZONER, klokkeslaetVed } from "./tidszone-reference";
 import { tidsskillnadRaekker } from "./tidszone-eksempler";
 import { blogVerdensAntal, blogVerdensRaekker } from "./tidszone-blog-lander";
 
-const BLOG = "src/app/blog/hvad-er-klokken-i-usa-naar-den-er-12-i-danmark/page.tsx";
+const BLOG = "src/app/[domain]/blog/hvad-er-klokken-i-usa-naar-den-er-12-i-danmark/page.tsx";
 const KOBLING = "src/lib/blog-kobling.ts";
 
 /** 12:00 dansk vintertid / 12:00 dansk sommertid — de to øjeblikke, tabellen regnes på. */

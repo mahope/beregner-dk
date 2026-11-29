@@ -152,7 +152,7 @@ describe("tidszone-usa-timer", () => {
     const kilde = readFileSync(
       resolve(
         process.cwd(),
-        "src/app/blog/hvad-er-klokken-i-usa-naar-den-er-12-i-danmark/page.tsx",
+        "src/app/[domain]/blog/hvad-er-klokken-i-usa-naar-den-er-12-i-danmark/page.tsx",
       ),
       "utf-8",
     );
@@ -268,9 +268,9 @@ describe("påstanden om USA's sommertid", () => {
 
   test("ingen af de fire filer siger 'hele året' eller 'samme datoer' om USA", () => {
     const filer = [
-      "src/app/tidszone/page.tsx",
+      "src/app/[domain]/tidszone/page.tsx",
       "src/lib/page-data.ts",
-      "src/app/blog/hvad-er-klokken-i-usa-naar-den-er-12-i-danmark/page.tsx",
+      "src/app/[domain]/blog/hvad-er-klokken-i-usa-naar-den-er-12-i-danmark/page.tsx",
       "src/components/TidszoneBeregner.tsx",
     ];
     // Kun de linjer der **om USA** — "Danmark bruger sommertid hele året" er
@@ -305,8 +305,8 @@ describe("påstanden om USA's sommertid", () => {
     // "28" ville være lige så forkert som det gamle "hele året", fordi det
     // ikke kan følge kalenderen.
     for (const fil of [
-      "src/app/tidszone/page.tsx",
-      "src/app/blog/hvad-er-klokken-i-usa-naar-den-er-12-i-danmark/page.tsx",
+      "src/app/[domain]/tidszone/page.tsx",
+      "src/app/[domain]/blog/hvad-er-klokken-i-usa-naar-den-er-12-i-danmark/page.tsx",
     ]) {
       const kilde = readFileSync(resolve(process.cwd(), fil), "utf-8");
       expect(kilde).toContain("afvigendeDage(");

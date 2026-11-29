@@ -46,8 +46,8 @@ vi.mock("@/components/StructuredData", () => ({
   FAQSchema: () => null,
 }));
 
-const BOLIGSTOETTE = (await import("@/app/boligstoette/page")).default;
-const PENSION = (await import("@/app/pension/page")).default;
+const BOLIGSTOETTE = (await import("@/app/[domain]/boligstoette/page")).default;
+const PENSION = (await import("@/app/[domain]/pension/page")).default;
 
 const SIDER = [
   { sti: "/boligstoette", Side: BOLIGSTOETTE },

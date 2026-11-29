@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getCurrentDomainConfig } from "@/lib/get-locale";
+import { getRequestDomainConfig } from "@/lib/request-domain";
 import type { DomainConfig } from "@/lib/domain-config";
 import { BLOG_ARTIKLER } from "@/lib/blog-artikler";
 import { isCalculatorAvailable } from "@/lib/calculator-list";
@@ -294,7 +294,7 @@ export function buildSitemap(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  return buildSitemap(await getCurrentDomainConfig());
+  return buildSitemap(await getRequestDomainConfig());
 }
 
 function getBlogSlugs(locale: Locale): string[] {

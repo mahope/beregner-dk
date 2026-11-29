@@ -1,10 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { ResultAd } from "@/components/ads/AdBanner";
+import { AdSlot } from "@/components/ads/AdBanner";
 import { CalcIcon } from "@/components/ui/icons";
 import { renderInlineMarkdown } from "@/components/inline-markdown";
-import { ADSENSE_PAGES, getAdSenseResultSlot } from "@/lib/ads";
 import { CalculatorArea } from "./CalculatorArea";
 
 /*
@@ -14,8 +13,9 @@ import { CalculatorArea } from "./CalculatorArea";
  *   H1 + at most two lines of intro        <- first screen on 390x844
  *   calculator (inputs, then ResultCard)   <- sticky result bar on phones
  *   "Næste beregning": 3 links
- *   reserved ad slot (only when AdSense is on)
- *   long content in <details> (still in the HTML)
+ *   ad slot 1 (only when AdSense is on, see AdSlot)
+ *   long content in <details> (still in the HTML), FAQ last
+ *   ad slot 2 (only when there is long content)
  *   "Kilder og senest kontrolleret"
  *
  * See docs/design-system.md for the migration guide.
@@ -40,8 +40,6 @@ export interface CalculatorShellProps {
   intro?: ReactNode;
   children: ReactNode;
   next?: NextCalculation[];
-  /** Page path for the ad slot; the slot only renders when AdSense is on. */
-  adPage?: string;
   /** Long content: ContentSection elements, FAQ, related links. */
   content?: ReactNode;
   sources?: { verifiedAt?: string; items: SourceLink[]; note?: ReactNode };
@@ -56,7 +54,6 @@ export function CalculatorShell({
   intro,
   children,
   next,
-  adPage,
   content,
   sources,
   rail,
@@ -73,9 +70,10 @@ export function CalculatorShell({
       <CalculatorArea stickyLabel={stickyLabel}>{children}</CalculatorArea>
 
       {next && next.length > 0 && <NextCalculations items={next} />}
-      {adPage && <AdSlot page={adPage} />}
+      <AdSlot position="result" />
 
       {content && <div className="mt-10 border-t border-line">{content}</div>}
+      {content && <AdSlot position="bottom" />}
 
       {sources && sources.items.length > 0 && <SourcesNote {...sources} />}
     </article>
@@ -115,22 +113,6 @@ export function NextCalculations({ items }: { items: NextCalculation[] }) {
         ))}
       </ul>
     </nav>
-  );
-}
-
-/**
- * Reserved space under the result and actions. Renders only when
- * NEXT_PUBLIC_ADSENSE_ENABLED=1 for a page in ADSENSE_PAGES, and always at a
- * fixed height, so loading (or not loading) an ad can never shift the layout.
- */
-export function AdSlot({ page }: { page: string }) {
-  // Same check as the ad itself, so the space is never reserved for an ad
-  // that ResultAd would refuse to render.
-  if (!getAdSenseResultSlot() || !ADSENSE_PAGES.has(page)) return null;
-  return (
-    <div data-ad-slot-reserved="" className="mt-8 h-[22rem] overflow-hidden print:hidden">
-      <ResultAd page={page} />
-    </div>
   );
 }
 

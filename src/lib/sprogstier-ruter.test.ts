@@ -63,7 +63,7 @@ const PARREDE_STIER: { navn: string; sti: string; locale: "da" | "se" }[] = [
 ];
 
 function ruteFindes(sti: string): boolean {
-  return existsSync(join(process.cwd(), "src", "app", sti, "page.tsx"));
+  return existsSync(join(process.cwd(), "src", "app", "[domain]", sti, "page.tsx"));
 }
 
 describe("sprogslagte stier er rigtige ruter", () => {

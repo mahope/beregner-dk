@@ -121,13 +121,19 @@ The page frame. Order on every calculator page:
 2. H1 and at most two lines of intro
 3. the calculator (`children`) with its `ResultCard`
 4. **Næste beregning**: three contextual links (`next`)
-5. the reserved ad slot (`adPage`; only with `NEXT_PUBLIC_ADSENSE_ENABLED=1`,
-   fixed height 22 rem so CLS stays 0; never between input and result)
+5. ad slot 1 (`AdSlot position="result"`, automatic; only on the Danish
+   domain with `NEXT_PUBLIC_ADSENSE_ENABLED=1`, fixed height 18 rem on phones
+   and 19 rem from `md`, so CLS stays 0; never between input and result)
 6. long content (`content`): `ContentSection`s, `FaqSection`, related links
-7. **Kilder og senest kontrolleret** (`sources`: `verifiedAt` + URLs from the
+7. ad slot 2 (`AdSlot position="bottom"`, only when there is `content`)
+8. **Kilder og senest kontrolleret** (`sources`: `verifiedAt` + URLs from the
    rate objects in `src/lib/satser-2026.ts`)
 
 `rail` adds the desktop-only right column (popular calculators).
+
+Ads need no prop: every Danish page in the shell gets both slots. To keep a
+page free of ads, add its path to `AD_FREE_PATHS` in `src/lib/ads.ts`
+(`/embed/*` is always free). See `docs/annoncer.md`.
 
 `CalculatorArea` (client) wraps the calculator. It tracks the latest
 `ResultCard` that changed and shows a compact **sticky result bar** on phones
@@ -218,6 +224,21 @@ beraknare.se.
 
 Measured at 390×844 (before → after), see `docs/audit-2026-11/redesign-shots/`.
 
+### `/om` (trust page)
+
+Not a calculator, so no shell: H1 and intro as in the shell header, a quiet
+ledger of facts (`<dl>` on hairlines), then plain sections with real `<h2>`s
+and term/description rows instead of cards. Every number on the page comes
+from code: the calculator count from `getHomeCalculatorCount`, the source
+count, domains and verification range from `src/lib/om-fakta.ts` (which walks
+the Danish rate modules for https URLs and `*verifi*` dates), the rate year
+from `AKTIVT_AAR`. Publisher details live in `src/lib/udgiver.ts` and feed both
+the copy and the `AboutPageSchema` (AboutPage + Organization, sharing the
+`/#organisation` @id with the layout's `OrganizationSchema`). The Swedish
+branch and the hidden Norwegian domain (old markup in
+`src/app/[domain]/om/legacy-no-content.tsx`) are frozen and pinned by snapshots written
+before the redesign (`src/app/[domain]/om/__snapshots__/`). Screenshots: `docs/screenshots/om-redesign/`.
+
 ## How to migrate a calculator
 
 Work page by page; each migration is one PR.
@@ -231,7 +252,6 @@ Work page by page; each migration is one PR.
        title={pageData.title}
        intro="Én eller to linjer: hvad skriver jeg, hvad får jeg."
        next={[ /* exactly 3, the natural next step from this result */ ]}
-       adPage="/slug"            // only if the page is in ADSENSE_PAGES
        content={<>
          <ContentSection title="…">…existing prose…</ContentSection>
          <FaqSection items={pageData.faqItems} />

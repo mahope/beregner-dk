@@ -2,6 +2,9 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Info } from "lucide-react";
+import { BARSEL_2026 } from "@/lib/satser-2026";
+
+const MAX_UGE_2026 = BARSEL_2026.maxWeeklyRate.toLocaleString("da-DK");
 
 /** Short explanations of the terms people rarely know. Wording follows docs/barsel/regler-2026.md. */
 export const BEGREBER = {
@@ -36,7 +39,7 @@ export const BEGREBER = {
   dagpenge: {
     titel: "Barselsdagpenge og løn under barsel",
     tekst:
-      "Barselsdagpenge er statens ydelse, højst 5.085 kr. om ugen før skat i 2026. Mange overenskomster giver løn under barsel i en periode. Så får arbejdsgiveren dagpengene i stedet for dig.",
+      `Barselsdagpenge er statens ydelse, højst ${MAX_UGE_2026} kr. om ugen før skat i 2026. Mange overenskomster giver løn under barsel i en periode. Så får arbejdsgiveren dagpengene i stedet for dig.`,
   },
   varsling: {
     titel: "Varsling",

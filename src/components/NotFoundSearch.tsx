@@ -7,6 +7,7 @@ import { useLocale } from "@/components/LocaleProvider";
 import type { Calculator } from "@/lib/calculator-list";
 import type { Locale } from "@/lib/i18n";
 import { trackEvent } from "@/lib/analytics";
+import { trackSearch } from "@/lib/analytics-da";
 import { CalcIcon } from "@/components/ui/icons";
 
 function fuzzyMatch(query: string, text: string): boolean {
@@ -67,6 +68,19 @@ export default function NotFoundSearch({ calculators }: { calculators: Calculato
         )
         .slice(0, 6)
     : [];
+
+  // Analytics (Danish site only): which calculator was meant, never the typed
+  // text, and only once the visitor has typed; the prefill from the URL is
+  // already in the 404 event.
+  const typed = query.length > 1 && query !== urlHint;
+  const normalized = query.trim().toLowerCase();
+  const known = results.find((b) => b.title.toLowerCase() === normalized || b.href.slice(1) === normalized.replace(/\s+/g, "-"));
+  const knownSlug = known ? known.href.replace(/^\//, "") : null;
+  useEffect(() => {
+    if (!typed) return;
+    const timer = setTimeout(() => trackSearch(knownSlug, normalized.length, results.length), 1200);
+    return () => clearTimeout(timer);
+  }, [typed, knownSlug, normalized.length, results.length]);
 
   return (
     <div className="space-y-4">

@@ -3,6 +3,8 @@ import {
   efterloenAlder,
   EFTERLOEN_ALDER_2026,
   EFTERLOEN_MAX_SATS,
+  efterloenMaxSatserFor,
+  skattefriPraemieFor,
   EFTERLOEN_MAX_SATS_DELTID,
   EFTERLOEN_SATS_PROCENT,
   MAX_TIMER_TIL_PRAEMIE,
@@ -179,5 +181,23 @@ describe("SKATTEFRI_PRAEMIE_2026", () => {
     expect(praemieManglerForudsætning(1_000, false)).toBe(true);
     expect(praemieManglerForudsætning(1_000, true)).toBe(false);
     expect(praemieManglerForudsætning(100, false)).toBe(false);
+  });
+});
+
+describe("efterløn efter satsår", () => {
+  test("max efterløn følger årets dagpengesats", () => {
+    expect(efterloenMaxSatserFor(2026).fuldtid).toEqual({ udenUdskydelse: 20057, medUdskydelse: 22041 });
+    // 22.515 * 0,91 = 20.488,65 og 15.010 * 0,91 = 13.659,1
+    expect(efterloenMaxSatserFor(2027).fuldtid).toEqual({ udenUdskydelse: 20489, medUdskydelse: 22515 });
+    expect(efterloenMaxSatserFor(2027).deltid).toEqual({ udenUdskydelse: 13659, medUdskydelse: 15010 });
+    expect(efterloenMaxSatserFor(2026).deltid).toEqual({ udenUdskydelse: 13372, medUdskydelse: 14694 });
+  });
+
+  test("skattefri præmieportion er 15.870 kr. i 2026 og 16.211 kr. i 2027", () => {
+    expect(skattefriPraemieFor(2026).portion).toEqual({ full: 15870, part: 10580 });
+    expect(skattefriPraemieFor(2027).portion).toEqual({ full: 16211, part: 10807 });
+    // 3 portioner fuldtid
+    expect(3 * skattefriPraemieFor(2026).portion.full).toBe(47_610);
+    expect(3 * skattefriPraemieFor(2027).portion.full).toBe(48_633);
   });
 });
