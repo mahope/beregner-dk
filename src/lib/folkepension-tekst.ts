@@ -11,9 +11,17 @@ import { foreloebigMarkering, satserFor } from "./satser";
 const kr = (n: number) => Math.round(n).toLocaleString("da-DK");
 const pct = (n: number) => `${(Math.round(n * 1000) / 10).toLocaleString("da-DK")} %`;
 
+/** Rate groups behind the folkepension and ældrecheck amounts (not helbredstillæg). */
+const PENSION_STIER = ["folkepension", "pensionstillaeg.tillaegsprocent", "pensionstillaeg.aeldrecheck"] as const;
+
 /** Provisional marker for any folkepension or ældrecheck rate in `aar`. */
 export function folkepensionForeloebig(aar: number): string {
-  return foreloebigMarkering(aar, "folkepension", "pensionstillaeg");
+  return foreloebigMarkering(aar, ...PENSION_STIER);
+}
+
+/** Provisional marker for the helbredstillæg wealth limit in `aar`. */
+export function helbredstillaegForeloebig(aar: number): string {
+  return foreloebigMarkering(aar, "pensionstillaeg.helbredstillaeg");
 }
 
 /** Example income for the worked example: ATP plus a labour-market pension. */
@@ -115,7 +123,7 @@ export function folkepensionSideTekst(aar: number): FolkepensionSideTekst {
       },
       {
         question: "Hvad sætter pensionstillægget ned?",
-        answer: `Indkomster ud over løn: ATP, udbetalinger fra arbejdsmarkeds- og privat pension, renter og aktieindkomst, og en eventuel ægtefælles eller samlevers indkomst. Som enlig sættes tillægget ned med ${pct(g.enlig.pct)} af indkomsten over ${kr(g.enlig.nedsaetningOver)} kr. om året, og det forsvinder helt over ${kr(g.enlig.bortfaldOver)} kr. Grundbeløbet bliver aldrig sat ned af indkomst.`,
+        answer: `Indkomster ud over løn: ATP, udbetalinger fra arbejdsmarkeds- og privat pension, renter og aktieindkomst, og en eventuel ægtefælles eller samlevers indkomst. Som enlig sættes tillægget ned med ${pct(g.enlig.pct)} af indkomsten over ${kr(g.enlig.nedsaetningOver)} kr. om året, og det forsvinder helt over ${kr(g.enlig.bortfaldOver)} kr. Grundbeløbet bliver aldrig sat ned af indkomst. Et eksempel: med ${kr(ek.indkomst)} kr. i pension ud over folkepensionen får en enlig ${kr(ek.iAlt)} kr. om måneden før skat.`,
       },
       {
         question: "Bliver min folkepension sat ned, hvis jeg arbejder?",
@@ -133,7 +141,7 @@ export function folkepensionSideTekst(aar: number): FolkepensionSideTekst {
       },
       {
         question: "Hvornår bliver folkepensionen udbetalt?",
-        answer: `Folkepension udbetales den sidste hverdag i måneden. Ældrechecken kommer én gang om året sammen med folkepensionen den sidste hverdag i januar. Et eksempel: med ${kr(ek.indkomst)} kr. i pension ud over folkepensionen får en enlig ${kr(ek.iAlt)} kr. om måneden før skat.`,
+        answer: `Folkepension udbetales den sidste hverdag i måneden. Ældrechecken kommer én gang om året sammen med folkepensionen den sidste hverdag i januar.`,
       },
       {
         question: "Hvor kan jeg se min pension?",
@@ -151,7 +159,7 @@ export function aeldrecheckSideTekst(aar: number): FolkepensionSideTekst {
   const s = satserFor(aar).pensionstillaeg;
   const ae = s.aeldrecheck;
   const tp = s.tillaegsprocent;
-  const fl = foreloebigMarkering(aar, "pensionstillaeg");
+  const fl = foreloebigMarkering(aar, "pensionstillaeg.tillaegsprocent", "pensionstillaeg.aeldrecheck");
   const ek = aeldrecheckEksempel(aar);
   const stigning = folkepensionStigning(aar);
   return {
@@ -196,7 +204,7 @@ export function aeldrecheckSideTekst(aar: number): FolkepensionSideTekst {
       },
       {
         question: "Hvad er helbredstillæg?",
-        answer: `Et tillæg, der dækker op til ${pct(s.helbredstillaeg.maksDaekning)} af din egenbetaling til fx medicin, tandlæge og fysioterapi, ganget med din personlige tillægsprocent. Det kræver en tillægsprocent over 0 og en likvid formue på højst ${kr(s.helbredstillaeg.formuegraense)} kr. Du søger det hos din kommune via borger.dk, og det er skattefrit.`,
+        answer: `Et tillæg, der dækker op til ${pct(s.helbredstillaeg.maksDaekning)} af din egenbetaling til fx medicin, tandlæge og fysioterapi, ganget med din personlige tillægsprocent. Det kræver en tillægsprocent over 0 og en likvid formue på højst ${kr(s.helbredstillaeg.formuegraense)} kr.${helbredstillaegForeloebig(aar)} Du søger det hos din kommune via borger.dk, og det er skattefrit.`,
       },
       {
         question: "Skal jeg betale skat af ældrechecken?",

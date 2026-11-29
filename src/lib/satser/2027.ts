@@ -184,8 +184,9 @@ export const SATSER_2027_DATA: DanskeSatser = {
     },
     // borger.dk, ældrecheck: op til 27.700 kr. før skat og formue under 111.100 kr. (2027).
     aeldrecheck: { maksBeloeb: 27700, formuegraense: 111100, mindsteUdbetaling: 200 },
-    // borger.dk, helbredstillæg: formue højst 111.100 kr. (2027).
-    helbredstillaeg: { maksDaekning: 0.85, formuegraense: 111100 },
+    // borger.dk, helbredstillæg viser kun 2026-grænsen (29/11-2026). Den står
+    // med 2026-værdien og er markeret i `foreloebige`.
+    helbredstillaeg: { maksDaekning: 0.85, formuegraense: 108000 },
   },
   boerneydelse: {
     ...F.boerneydelse,
@@ -296,6 +297,11 @@ export const SATSER_2027_DATA: DanskeSatser = {
       sti: "boernebidrag.indkomstniveauer",
       art: "ikke-offentliggjort",
       grund: "Familieretshusets vejledende indkomstbeløb for 2027 udkommer ved årsskiftet.",
+    },
+    {
+      sti: "pensionstillaeg.helbredstillaeg.formuegraense",
+      art: "ikke-offentliggjort",
+      grund: "Formuegrænsen for helbredstillæg i 2027 står ikke på borger.dk endnu. Beløbet er 2026-grænsen.",
     },
     {
       sti: "boligstoette.maximumMonthly.nonPensioner.noChildren",

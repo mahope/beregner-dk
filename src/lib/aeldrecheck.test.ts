@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { beregnAeldrecheck, personligTillaegsprocent } from "./aeldrecheck";
-import { satserFor } from "./satser";
+import { erForeloebig, satserFor } from "./satser";
 import type { PensionstillaegSatser } from "./satser/types";
 
 const S2026 = satserFor(2026).pensionstillaeg;
@@ -10,7 +10,10 @@ describe("satserne fra borger.dk", () => {
   it("2027: 27.700 kr., 35.500 / 70.000 kr. og 653 / 1.319 kr. pr. procentpoint", () => {
     expect(S2027.aeldrecheck.maksBeloeb).toBe(27700);
     expect(S2027.aeldrecheck.formuegraense).toBe(111100);
-    expect(S2027.helbredstillaeg.formuegraense).toBe(111100);
+    // borger.dk viser kun 2026-grænsen for helbredstillæg: 2027 er foreløbig.
+    expect(S2027.helbredstillaeg.formuegraense).toBe(108000);
+    expect(erForeloebig(2027, "pensionstillaeg.helbredstillaeg.formuegraense")).toBe(true);
+    expect(erForeloebig(2027, "pensionstillaeg.aeldrecheck")).toBe(false);
     expect(S2027.tillaegsprocent.enlig).toEqual({ fradrag: 35500, kronerPrProcentpoint: 653 });
     expect(S2027.tillaegsprocent.samlevende).toEqual({ fradrag: 70000, kronerPrProcentpoint: 1319 });
   });
@@ -97,7 +100,10 @@ describe("beregnAeldrecheck", () => {
   it("følger årets formuegrænse: 110.000 kr. er for meget i 2026, men ikke i 2027", () => {
     expect(beregnAeldrecheck({ samliv: "enlig", egenAndenIndkomst: 0, formue: 110000 }, S2026).udenBeloeb).toBe("formue");
     expect(beregnAeldrecheck({ samliv: "enlig", egenAndenIndkomst: 0, formue: 110000 }, S2027).beloeb).toBe(27700);
-    expect(beregnAeldrecheck({ samliv: "enlig", egenAndenIndkomst: 0, formue: 111101 }, S2027).helbredstillaegDaekning).toBe(0);
+    // Helbredstillægget følger sin egen (foreløbige) grænse, ikke ældrecheckens.
+    const mellem = beregnAeldrecheck({ samliv: "enlig", egenAndenIndkomst: 0, formue: 108001 }, S2027);
+    expect(mellem.beloeb).toBe(27700);
+    expect(mellem.helbredstillaegDaekning).toBe(0);
   });
 
   it("giver intet, når tillægsprocenten er 0", () => {

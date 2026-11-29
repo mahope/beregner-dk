@@ -5,6 +5,7 @@ import RelatedCalculators from "@/components/RelatedCalculators";
 import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
 import { PopularRail } from "@/components/shell/PopularRail";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
+import { ForeloebigSats } from "@/components/ui";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { aeldrecheckEksempel, folkepensionStigning } from "@/lib/folkepension-tekst";
@@ -96,7 +97,9 @@ export default async function AeldrecheckPage() {
               <p>
                 Tillægsprocenten regnes af jeres indkomst ud over folke- og førtidspension: ATP, pensionsudbetalinger,
                 renter, aktieindkomst og din egen løn over {kr(tp.arbejdsindkomstBundfradrag)} kr. Din partners løn tæller
-                ikke. Procenten er 100 op til grænsen og falder ét procentpoint for hvert trin over.
+                ikke. Procenten er 100 op til grænsen og falder ét procentpoint for hvert trin over. Udbetaling Danmark
+                runder til nærmeste hele procentpoint, så et halvt trin over eller under et beløb i tabellerne giver
+                samme procent.
               </p>
               <ResponsiveTable
                 caption={`Personlig tillægsprocent ${aar}, kr. om året`}
@@ -162,6 +165,7 @@ export default async function AeldrecheckPage() {
                 med din tillægsprocent, hvis formuen er højst {kr(pt.helbredstillaeg.formuegraense)} kr. Du søger det
                 hos kommunen, og det er skattefrit.
               </p>
+              <ForeloebigSats aar={aar} felter={["pensionstillaeg.helbredstillaeg"]} />
             </ContentSection>
 
             <ContentSection title="Ældrecheck pr. år">

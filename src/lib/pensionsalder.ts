@@ -20,6 +20,7 @@
 export const PENSIONSALDER_KILDE = {
   skema:
     "https://www.borger.dk/pension-og-efterloen/Folkepension-oversigt/foer-du-gaar-paa-folkepension — «Se din folkepensionsalder» (Udbetaling Danmark): folkepensionsalder pr. fødselsdato, 65 år ved fødsel inden 1954 til 70 år ved fødsel i 1971 eller senere",
+  udbetalingUrl: "https://www.borger.dk/pension-og-efterloen/Folkepension-oversigt/naar-du-er-paa-folkepension",
   udbetaling:
     "https://www.borger.dk/pension-og-efterloen/Folkepension-oversigt/naar-du-er-paa-folkepension — folkepension udbetales fra den første dag i den måned, du fylder din folkepensionsalder",
   vejledende:

@@ -142,6 +142,7 @@ describe("foreløbige satser", () => {
     /** Token that shows a file reads the field. Defaults to the last path segment. */
     const SPOR: Record<string, string> = {
       "boligstoette.maximumMonthly.nonPensioner.noChildren": "maximumMonthly",
+      "pensionstillaeg.helbredstillaeg.formuegraense": "helbredstillaeg",
     };
     const spor = (sti: string) => SPOR[sti] ?? sti.split(".").at(-1)!;
     const laeser = (kilde: string, sti: string) => new RegExp(`\\.${spor(sti)}\\b`).test(kilde);

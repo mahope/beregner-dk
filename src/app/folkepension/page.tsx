@@ -205,13 +205,13 @@ export default async function FolkepensionPage() {
           </>
         }
         sources={{
-          verifiedAt: [pt.verifiedAt, fp.verifiedAt].sort().at(-1),
+          verifiedAt: [pt.verifiedAt, fp.verifiedAt].sort().at(0),
           items: [
             { label: `Satser for folkepension ${aar}`, url: fp.source },
             { label: "borger.dk: Før du går på folkepension (grundbeløb, pensionstillæg og indkomstgrænser)", url: satserFor(2026).folkepension.source },
             { label: "borger.dk: Ældrecheck", url: pt.source },
             { label: "borger.dk: Din personlige tillægsprocent", url: pt.sourceTillaegsprocent },
-            { label: "borger.dk: Når du er på folkepension (udbetaling)", url: PENSIONSALDER_KILDE.udbetaling.split(" ")[0] },
+            { label: "borger.dk: Når du er på folkepension (udbetaling)", url: PENSIONSALDER_KILDE.udbetalingUrl },
           ],
         }}
       >

@@ -41,7 +41,7 @@ across 1 December and 1 January. Written 28/11-2026 while adding 2027.
 | Kommuneskat og kirkeskat, landsgennemsnit | svmn.dk, "Kommuneskatteændringer i <år>" and "gennemsnitsprocenten i <år>" | late October |
 | Dagpenge, beskæftigelsestillæg, indkomstkrav, G-dage, efterlønspræmie | BM, "Vejledning om satser … arbejdsløshedsforsikringens område <år>" (VEJ 10295 af 16/11-2026) | mid November |
 | Folkepension, boligsikring/boligydelse, børnetilskud, normalbidrag | BM, "Vejledning om regulering pr. 1. januar <år> af satser" (VEJ 10334 af 25/11-2026) | late November |
-| Ældrecheck (beløb, formuegrænse), personlig tillægsprocent, helbredstillæg (`pensionstillaeg`; used by /folkepension and /aeldrecheck) | borger.dk, "Ældrecheck", "Din personlige tillægsprocent" and "Helbredstillæg" (Udbetaling Danmark shows both years side by side) | late November |
+| Ældrecheck (beløb, formuegrænse), personlig tillægsprocent, helbredstillæg (`pensionstillaeg`; used by /folkepension and /aeldrecheck) | borger.dk, "Ældrecheck", "Din personlige tillægsprocent" and "Helbredstillæg" (Udbetaling Danmark shows both years side by side; the helbredstillæg page still showed only 2026 on 29/11-2026, so `helbredstillaeg.formuegraense` 2027 is provisional) | late November |
 | Børne- og ungeydelse | svmn.dk, Børne- og ungeydelsesloven rate sheet | August-November |
 | SU, fribeløb, SU-lån | su.dk/satser | early November |
 | Barsels- og sygedagpenge, max uge- og timesats | borger.dk and BM's "Satser for <år>" | December |
