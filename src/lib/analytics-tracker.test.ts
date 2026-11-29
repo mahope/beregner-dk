@@ -186,6 +186,15 @@ describe("helpers", () => {
     expect(fieldId(c)).toBe("alder");
   });
 
+  it("zoneOf names a section by its own id, or by the heading a generated id points to", () => {
+    document.body.innerHTML = `
+      <nav aria-labelledby="populaere-beregnere"><h2 id="populaere-beregnere">Populære beregnere</h2><a href="/bmi">BMI</a></nav>
+      <section aria-labelledby="_r_5_"><h2 id="_r_5_">Guides om emnet</h2><a href="/guide">Guide</a></section>`;
+    const [a, b] = [...document.querySelectorAll("a")];
+    expect(zoneOf(a)).toBe("populaere-beregnere");
+    expect(zoneOf(b)).toBe("guides-om-emnet");
+  });
+
   it("zoneOf uses the landmark when nothing is labelled", () => {
     document.body.innerHTML = `<footer><div><a href="/om">Om</a></div></footer>`;
     expect(zoneOf(document.querySelector("a") as Element)).toBe("footer");

@@ -22,16 +22,20 @@ Principles:
 - **Never in the way of input.** Events are cleaned and sent from
   `requestIdleCallback`. The Umami script loads `afterInteractive`. The
   tracker, the taxonomy and the page state live in one lazy chunk
-  (`analytics-tracker.ts` with `analytics-deep.ts`), fetched when the browser
-  is idle. `analytics.ts` (the existing API) and `analytics-da.ts` (the
-  Danish-only calls: `trackDa`, `noteResult`, `setCalculationContext`,
-  `trackSearch`) only forward to it,
-  and the before-send hook waits for it. Measured on 29/11-2026 (sum of the
+  (`analytics-tracker.ts` with `analytics-deep.ts`), fetched from an idle
+  callback after hydration. `analytics.ts` (the existing API) and
+  `analytics-da.ts` (the Danish-only calls: `trackDa`, `noteResult`,
+  `setCalculationContext`, `trackSearch`) only forward to it: calculators
+  call them on their first render, so the calls wait in a queue until the
+  idle callback has loaded the chunk. The before-send hook waits for it too
+  (Umami's first page view, sent once its `afterInteractive` script runs). Measured on 29/11-2026 (sum of the
   page's script files, each gzipped): `/` 215.588 → 216.295 bytes (+707),
   `/loen-efter-skat` 236.478 → 237.389 (+911), `/barselsdagpenge` 239.551 →
   240.275 (+724). Turbopack regroups chunks between builds, so this sum moves
   a few hundred bytes from build to build.
-  The lazy chunk itself is about 3,7 KB gzip.
+  The lazy chunk itself is about 3,7 KB gzip. It is not part of the initial
+  load, but it is new JS over the task's 2 KB budget; whether the budget also
+  covers the idle chunk is an open decision.
 - **Bursts, not keystrokes.** Only `input` events count (not `change`, which
   also fires on blur). A burst ends after 1 s without input.
 - **Central, not per page.** One set of delegated capture listeners
@@ -64,23 +68,23 @@ only, *bucket* = interval string, *count* = 0..20 or `"20+"`.
 
 | Event | Properties | Fires when | Why |
 |---|---|---|---|
-| `beregning_udført` | `calculator` (id), `felter` (count), `felt_liste` (field names), `tid_s` (bucket: seconds from page start), `loen_spand`, `alder_spand` (bucket, only where set) | After the visitor's first burst of input (1 s quiet) on a page whose calculator called `trackCalculation` or shows a `ResultCard` value. Never without a real interaction. | Which calculators are used, how fast people get to a result, which fields they touch. |
-| `beregning_opsummering` | `genberegninger` (count) | Leaving the page (route change, tab hidden, page hide) after a calculation. | How much people play with the numbers. |
+| `beregning_udført` | `calculator` (id), `felter` (count), `felt_liste` (field names), `tid_s` (bucket: seconds from page start to the last input of that burst), `loen_spand`, `alder_spand` (bucket, only where set) | After the visitor's first burst of input (1 s quiet) on a page whose calculator called `trackCalculation` or shows a `ResultCard` value. Never without a real interaction. | Which calculators are used, how fast people get to a result, which fields they touch. |
+| `beregning_opsummering` | `genberegninger` (count) | Leaving the page (route change, tab hidden, page hide) after a calculation. A hidden tab that comes back and recalculates sends another summary with only the new recalculations, so sum `genberegninger` per page. | How much people play with the numbers. |
 | `foerste_interaktion` | `felt` (id), `tid_s` (bucket) | First input in a calculator field on the page. | Time to engage; which field people start with. |
 | `felt_fejl` | `felt` (id) | A field gets `aria-invalid="true"` or fails native validation; once per field per page. | Validation friction per field. |
 | `nulstil` | | `ResetButton`. | |
-| `resultat_kopieret` | `calculator` (id, optional) | `CopyResultButton`, share dialog copy. | |
+| `resultat_kopieret` | `calculator` (id, optional) | `CopyResultButton`, once the clipboard write succeeded. Until 29/11-2026 it also counted the share dialog's link copy; on the Danish site that is now only `del_klikket` with `platform: link` (the frozen locale still sends both). | Whether people take the number with them. |
 | `del_klikket` | `calculator` (id), `platform`: `open`, `link`, `qr`, `twitter`, `facebook`, `email` | `ShareCalculation`. | Share channel. |
 | `naeste_beregning` | `fra`, `til` (path) | Click on a "Næste beregning" link (`data-next-calculation`). | The calculator-to-calculator funnel. |
 | `intern_link` | `fra`, `til` (path), `zone` (id) | Any other internal link to another page. `zone` is the labelled nav/section/aside (`populaere-beregnere`, `relaterede-beregnere`, `guides-om-emnet` …) or the landmark (`header`, `footer`, `main`). | Which related and popular links work. |
-| `ad_clicked` | `calculator` (box title), `destination` (host), `partner` (id), `placering` (id) | `AffiliateBox` link click. Never the link itself (it carries the sub-id). | Partner, placement and page. |
+| `ad_clicked` | `calculator` (box title), `destination` (host), `partner` (id), `placering` (id) | `AffiliateBox` link click. Never the link itself (it carries the sub-id). The frozen locale still sends `{ calculator, destination }` with the full link, as before. | Partner, placement and page. |
 | `udgaaende_link` | `domaene` (host), `zone` (id) | Click on a link to another site (not sponsored links, not share links). | Where people leave to. |
 | `fold_ud` | `afsnit` (details `id` or summary text slug, digits removed) | Opening a `<details>` (content sections, FAQ). Closing is not counted. | Which sections people need. |
 | `scroll_depth` | `depth`: 25, 50, 75, 100 | Once per threshold per page, every page. (Pages still calling `initScrollDepthTracking` get a no-op on the Danish site.) | Reading depth. |
 | `sticky_resultat` | | Click on the sticky result bar on phones. | Is the bar useful. |
 | `tema_skiftet` | `tema`: `light`, `dark`, `system` | `ThemeToggle`. | |
 | `mobilmenu_aabnet` | | Opening the mobile menu. | Navigation on phones. |
-| `soegning` | `soeg` (calculator slug, or `ingen_match`), `match` (`ja`/`nej`), `resultater` (count), `laengde` (count, only with `ingen_match`) | 1.2 s after typing stops in `SearchBar`. The text itself is only sent as the slug of a calculator it names exactly. | What people search for and fail to find. |
+| `soegning` | `soeg` (calculator slug, or `ingen_match`), `match` (`ja`/`nej`), `resultater` (count), `laengde` (count, only with `ingen_match`) | 1.2 s after typing stops in `SearchBar` or in the 404 page search (`NotFoundSearch`, only what the visitor typed, not the prefill from the URL). The text itself is only sent as the slug of a calculator it names exactly. | What people search for and fail to find. |
 | `soegeresultat_valgt` | `til` (path), `position` (count) | Click on a search result. | |
 | `404` | `path` | `NotFoundSearch`. | Broken links. |
 | `embed_visning` | `vaert` (host of the embedding page, or `ukendt`) | An `/embed/*` page loaded inside an iframe. | Who embeds us. |

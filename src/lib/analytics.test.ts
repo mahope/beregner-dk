@@ -48,6 +48,16 @@ describe('analytics helper on a frozen locale (Plausible and Umami)', () => {
     expect(track).toHaveBeenCalledWith('beregning_udført', { calculator: 'bmi' });
   });
 
+  it('sends the affiliate click with the full destination, as before', () => {
+    window.plausible = vi.fn();
+    const track = vi.fn();
+    window.umami = { track };
+    const link = 'https://track.adtraction.com/t/t?a=1&epi=bmi';
+    trackAffiliateClick('Billån', link, { partner: 'Lendo', placering: 'billaan' });
+    expect(window.plausible).toHaveBeenCalledWith('ad_clicked', { props: { calculator: 'Billån', destination: link } });
+    expect(track).toHaveBeenCalledWith('ad_clicked', { calculator: 'Billån', destination: link });
+  });
+
   it('sends no Danish-only events', async () => {
     const track = vi.fn();
     window.umami = { track };
@@ -99,8 +109,9 @@ describe('analytics helper on a frozen locale (Plausible and Umami)', () => {
   });
 });
 
-/** Let the lazy import of analytics-deep resolve and its callbacks run. */
+/** Run the idle callback that loads the tracker chunk, then let the import resolve. */
 async function settle() {
+  vi.advanceTimersByTime(5);
   await vi.dynamicImportSettled();
   for (let i = 0; i < 5; i++) await Promise.resolve();
 }
@@ -136,8 +147,12 @@ describe('analytics helper on the Danish site (Umami only)', () => {
   });
 
   it('sends from an idle callback, never inside the input handler', async () => {
+    trackDa('resultat_kopieret');
+    await settle(); // the chunk is loaded now
+    vi.runAllTimers();
+    track.mockClear();
     trackDa('nulstil');
-    await settle();
+    await Promise.resolve();
     expect(track).not.toHaveBeenCalled();
     vi.runAllTimers();
     expect(track).toHaveBeenCalledTimes(1);
@@ -225,6 +240,35 @@ describe('analytics helper on the Danish site (Umami only)', () => {
     expect(sent(track).filter((e) => e.event === 'beregning_udført')).toHaveLength(1);
   });
 
+  it('sends a later summary with only the recalculations after a hidden tab came back', () => {
+    deep.trackCalculation('loen-efter-skat');
+    deep.noteFieldInput('bruttoloen');
+    vi.advanceTimersByTime(1000);
+    deep.leavePage(true); // tab hidden
+    deep.noteFieldInput('bruttoloen');
+    vi.advanceTimersByTime(1000);
+    deep.noteFieldInput('pension');
+    vi.advanceTimersByTime(1000);
+    deep.leavePage(true); // closed
+    deep.leavePage(true); // pagehide after visibilitychange: nothing new
+    vi.runAllTimers();
+
+    const summaries = sent(track).filter((e) => e.event === 'beregning_opsummering');
+    expect(summaries.map((e) => e.data.genberegninger)).toEqual([0, 2]);
+    expect(sent(track).filter((e) => e.event === 'beregning_udført')).toHaveLength(1);
+  });
+
+  it('times the first result at the last input, without the quiet second after it', () => {
+    deep.startPage('/bmi');
+    window.history.replaceState(null, '', '/bmi');
+    deep.trackCalculation('bmi');
+    vi.advanceTimersByTime(4200);
+    deep.noteFieldInput('vaegt');
+    vi.advanceTimersByTime(1000);
+    vi.runAllTimers();
+    expect(sent(track).find((e) => e.event === 'beregning_udført')?.data.tid_s).toBe('0-4');
+  });
+
   it('sends the search match as a calculator slug, else only its length', async () => {
     trackSearch('loen-efter-skat', 4, 3);
     trackSearch(null, 11, 0);
@@ -267,5 +311,35 @@ describe('analytics helper on the Danish site (Umami only)', () => {
         }
       }
     }
+  });
+});
+
+describe('loading the tracker chunk on the Danish site', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    setLang('');
+  });
+
+  it('queues calls from the first render and imports the chunk only when idle', async () => {
+    setLang('da');
+    vi.resetModules();
+    const idle: (() => void)[] = [];
+    vi.stubGlobal('requestIdleCallback', vi.fn((cb: () => void) => idle.push(cb)));
+    const da = await import('./analytics-da');
+    const calls: string[] = [];
+
+    da.withDeep(() => calls.push('context'));
+    da.withDeep(() => calls.push('result'));
+    await vi.dynamicImportSettled();
+    expect(calls).toEqual([]);
+    expect(idle).toHaveLength(1); // one idle load for the whole queue
+
+    idle[0]();
+    await vi.dynamicImportSettled();
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    expect(calls).toEqual(['context', 'result']);
+
+    da.withDeep(() => calls.push('later'));
+    expect(calls).toEqual(['context', 'result', 'later']); // loaded: at once
   });
 });

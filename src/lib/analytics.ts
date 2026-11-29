@@ -117,8 +117,9 @@ export function trackShare(calculator: string, platform: string): void {
 }
 
 /**
- * Track affiliate link clicks. Only the partner's host name is sent, never
- * the full link with its sub-id.
+ * Track affiliate link clicks. On the Danish site only the partner's host
+ * name is sent, never the full link with its sub-id, plus partner and
+ * placement. Other locales are frozen and send the payload as before.
  * @param calculator - Name of the calculator (or the box title)
  * @param destination - Affiliate destination URL
  */
@@ -127,6 +128,10 @@ export function trackAffiliateClick(
   destination: string,
   context?: { partner: string; placering: string }
 ): void {
+  if (!isDeepTracking()) {
+    trackEvent(ANALYTICS_EVENTS.AD_CLICKED, { calculator, destination });
+    return;
+  }
   let host = destination;
   try {
     host = new URL(destination).hostname;

@@ -34,7 +34,13 @@ export function zoneOf(el: Element): string {
   for (let n = el.parentElement; n; n = n.parentElement) {
     const tag = n.tagName;
     if (tag === "NAV" || tag === "ASIDE" || tag === "SECTION") {
-      const label = n.getAttribute("aria-labelledby") || n.getAttribute("aria-label") || n.querySelector("h2, h3")?.textContent;
+      // A hand-written id ("populaere-beregnere") is a stable zone name; a
+      // generated one (useId) says nothing, so use the heading it points to.
+      const by = n.getAttribute("aria-labelledby")?.split(" ")[0];
+      const label =
+        (by && (GENERATED_ID.test(by) ? document.getElementById(by)?.textContent : by)) ||
+        n.getAttribute("aria-label") ||
+        n.querySelector("h2, h3")?.textContent;
       return slugify(label) || tag.toLowerCase();
     }
     if (tag === "HEADER" || tag === "FOOTER" || tag === "MAIN") return tag.toLowerCase();

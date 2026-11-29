@@ -8,7 +8,11 @@ import {
 import { bucketAge, bucketAmount, bucketSeconds } from "./analytics-buckets";
 
 /** Something a visitor could type: a salary, a CPR-like run, a weight. */
-const RAW_NUMBERS = [523417, 47.5, 0.8, "523417", "523.417", "12,5", "4 000", "0101901234"];
+const RAW_NUMBERS = [
+  523417, 47.5, 0.8, "523417", "523.417", "12,5", "4 000", "0101901234",
+  // A raw number inside an id, and a raw number dressed up as an interval.
+  "loen 523417", "loen-523417", "523417-523417",
+];
 
 describe("bucket helpers", () => {
   it("puts amounts in fixed intervals", () => {
@@ -59,6 +63,16 @@ describe("cleanEventData", () => {
     expect(cleanEventData("foerste_interaktion", { felt: "bruttoloen" })).toEqual({ felt: "bruttoloen" });
     for (const raw of RAW_NUMBERS) expect(cleanEventData("foerste_interaktion", { felt: raw })).toEqual({});
     expect(cleanEventData("foerste_interaktion", { felt: "a@b.dk" })).toEqual({});
+  });
+
+  it("only accepts intervals whose low end is below the high end", () => {
+    expect(cleanEventData("beregning_udført", { tid_s: "0-4" })).toEqual({ tid_s: "0-4" });
+    expect(cleanEventData("beregning_udført", { tid_s: "41-41" })).toEqual({});
+    expect(cleanEventData("beregning_udført", { tid_s: "9-5" })).toEqual({});
+  });
+
+  it("keeps ids with a short number, such as a year", () => {
+    expect(cleanEventData("ad_clicked", { placering: "skat-2026" })).toEqual({ placering: "skat-2026" });
   });
 
   it("caps counts and rejects fractions", () => {

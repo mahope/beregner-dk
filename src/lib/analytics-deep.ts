@@ -6,7 +6,9 @@
  * "beregning_udført" fires once per page, after the visitor's first burst of
  * input on a calculator, with the fields used and the time from page start.
  * Each later burst counts as a recalculation; the count is sent as
- * "beregning_opsummering" when the visitor leaves the page.
+ * "beregning_opsummering" when the visitor leaves or hides the page. If a
+ * hidden page comes back and the visitor recalculates, a later summary
+ * carries only the new recalculations, so the sum per page stays right.
  */
 import { umamiTrack } from "./analytics";
 import { bucketSeconds } from "./analytics-buckets";
@@ -42,13 +44,15 @@ interface PageState {
   fields: Set<string>;
   extra: EventData;
   recalcs: number;
+  summarized: boolean;
+  lastInput: number;
   timer?: ReturnType<typeof setTimeout>;
 }
 
 let page: PageState | null = null;
 
 function newPage(path: string, start: number): PageState {
-  return { path, start, calculator: "", result: false, interacted: false, sent: false, fields: new Set(), extra: {}, recalcs: 0 };
+  return { path, start, calculator: "", result: false, interacted: false, sent: false, fields: new Set(), extra: {}, recalcs: 0, summarized: false, lastInput: start };
 }
 
 function currentPage(): PageState {
@@ -76,7 +80,7 @@ function endBurst(p: PageState, now = false): void {
       calculator: p.calculator || p.path,
       felter: p.fields.size,
       felt_liste: [...p.fields].slice(0, 10).join(","),
-      tid_s: bucketSeconds(performance.now() - p.start),
+      tid_s: bucketSeconds(p.lastInput - p.start),
       ...p.extra,
     },
     now,
@@ -91,9 +95,11 @@ export function leavePage(now = false): void {
     clearTimeout(p.timer);
     endBurst(p, now);
   }
-  if (p.sent && p.recalcs >= 0) {
+  // Once per page, again only for recalculations made after a hidden tab came back.
+  if (p.sent && (!p.summarized || p.recalcs > 0)) {
     send("beregning_opsummering", { side: p.path, genberegninger: p.recalcs }, now);
-    p.recalcs = -1; // sent; never twice for the same page
+    p.summarized = true;
+    p.recalcs = 0;
   }
 }
 
@@ -115,6 +121,7 @@ export function noteFieldInput(field: string): void {
     send("foerste_interaktion", { felt: field, tid_s: bucketSeconds(performance.now() - p.start) });
   }
   p.fields.add(field);
+  p.lastInput = performance.now();
   if (p.timer) clearTimeout(p.timer);
   p.timer = setTimeout(() => endBurst(p), BURST_MS);
 }

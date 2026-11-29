@@ -239,11 +239,16 @@ function DaContent({ showConsent }: { showConsent: boolean }) {
           10-års-spand.
         </p>
         <p>
-          For at kunne tælle besøg uden cookies danner Umami et anonymt besøgs-id ud fra
-          din IP-adresse og din browsers user agent sammen med en hemmelig nøgle, som
-          skiftes ud med jævne mellemrum. IP-adressen bruges også til at finde den
-          omtrentlige placering, men selve IP-adressen gemmes ikke. Vi bruger ingen
-          bruger-id&apos;er og ingen fingerprinting, og vi kan ikke se, hvem du er.
+          For at kunne tælle besøg uden cookies danner Umami et pseudonymt besøgs-id ud
+          fra din IP-adresse og din browsers user agent sammen med en hemmelig nøgle, som
+          skiftes ud med jævne mellemrum. Id&apos;et indeholder ikke dit navn eller din
+          IP-adresse, men det er stadig en personoplysning, fordi det samme id kan
+          dannes igen fra samme IP-adresse og browser, indtil nøglen skiftes.
+          IP-adressen bruges også til at finde den omtrentlige placering, men selve
+          IP-adressen gemmes ikke. Vi bruger ingen bruger-id&apos;er og ingen
+          fingerprinting, og vi kan ikke se, hvem du er. Vi behandler oplysningerne på
+          grundlag af vores legitime interesse i at måle og forbedre sitet
+          (databeskyttelsesforordningens artikel 6, stk. 1, litra f).
         </p>
         {isMomsCvrEnabled() && <p>Det samtykkebaserede CVR-felt ovenfor er adskilt fra statistikken.</p>}
 

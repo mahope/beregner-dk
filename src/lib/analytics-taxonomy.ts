@@ -9,10 +9,11 @@
  *
  * Kinds are one letter to keep the browser bundle small:
  * - `i` id: short identifier from our own code (calculator, partner, field).
- *   Never number-like, never an e-mail.
+ *   Never number-like, never 5+ digits in a row, never an e-mail.
  * - `p` path: without query or hash; digit runs of 5+ masked as "_".
- * - `h` host: a host name with at least one letter, nothing else.
- * - `b` bucket: an interval string from a bucket helper ("300000-399999", "2000000+").
+ * - `h` host: a host name with at least one letter and no 5+ digit run.
+ * - `b` bucket: an interval string from a bucket helper ("300000-399999", "2000000+"),
+ *   low end below the high end.
  * - `c` count: an integer we produce ourselves, 0..20; larger becomes "20+".
  * - `l` list: comma separated ids, each with at least one letter.
  * - an array: one of the listed values.
@@ -55,17 +56,22 @@ export type EventData = Record<string, string | number | boolean | undefined>;
 const NUMERIC = /^[\d\s.,:+-]*\d[\d\s.,:+-]*$/;
 const ID = /^[\wæøå-]{1,40}$/i;
 const LETTER = /[a-zæøå]/i;
+/** Five or more digits in a row: a typed amount (or CPR, phone) inside an id. */
+const RAW_DIGITS = /\d{5,}/;
 
 function cleanValue(kind: Kind, v: unknown): string | number | undefined {
   if (typeof kind !== "string") return kind.includes(v as never) ? (v as string | number) : undefined;
   if (kind === "c") return v === "20+" || (Number.isInteger(v) && (v as number) >= 0) ? ((v as number) > 20 ? "20+" : (v as number)) : undefined;
   if (typeof v !== "string") return undefined;
-  if (kind === "b") return /^\d+(-\d+|\+)$/.test(v) ? v : undefined;
+  if (kind === "b") {
+    const m = /^(\d+)(?:-(\d+)|\+)$/.exec(v);
+    return m && (m[2] === undefined || Number(m[1]) < Number(m[2])) ? v : undefined;
+  }
   if (kind === "p") return cleanPath(v);
-  if (kind === "h") return /^[a-z0-9.-]{1,100}$/i.test(v) && LETTER.test(v) ? v.toLowerCase() : undefined;
-  if (kind === "l") return v.length <= 200 && v.split(",").every((i) => ID.test(i) && LETTER.test(i)) ? v : undefined;
+  if (kind === "h") return /^[a-z0-9.-]{1,100}$/i.test(v) && LETTER.test(v) && !RAW_DIGITS.test(v) ? v.toLowerCase() : undefined;
+  if (kind === "l") return v.length <= 200 && v.split(",").every((i) => ID.test(i) && LETTER.test(i) && !RAW_DIGITS.test(i)) ? v : undefined;
   const id = v.trim().slice(0, 80);
-  return id && !NUMERIC.test(id) && !id.includes("@") ? id : undefined;
+  return id && !NUMERIC.test(id) && !RAW_DIGITS.test(id) && !id.includes("@") ? id : undefined;
 }
 
 /** Path only: no query, no hash, digit runs of 5+ masked as "_" (could be CPR or phone). */

@@ -182,7 +182,8 @@ export function ShareCalculation({
     setIsCopied(success);
     setHasCopyError(!success);
     if (success) {
-      trackResultCopied(calculatorName);
+      // Danish site: a link copy is a share, not a copied result (docs/analytics.md).
+      if (locale !== 'da') trackResultCopied(calculatorName);
       trackDa('del_klikket', { calculator: calculatorName, platform: 'link' });
       setTimeout(() => setIsCopied(false), 2000);
     }
