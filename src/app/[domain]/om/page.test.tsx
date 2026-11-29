@@ -56,9 +56,12 @@ describe("/om on the frozen Swedish site", () => {
 describe("/om on the hidden Norwegian domain", () => {
   // Written from the pre-redesign page (master 95f5f87): beregner.no keeps the old
   // markup with its localized slugs. The calculator count is masked because it
-  // follows the Danish catalogue, not this page.
+  // follows the Danish catalogue, not this page, and the rate year follows the
+  // build date (AKTIVT_AAR), as it does on master's shared Danish body.
   test("renders exactly the pre-redesign markup", async () => {
-    const html = (await renderOm("no")).replace(/Vores \d+\+ beregnere/, "Vores N+ beregnere");
+    const html = (await renderOm("no"))
+      .replace(/Vores \d+\+ beregnere/, "Vores N+ beregnere")
+      .replace(/nettoløn med (?:<!-- -->)?\d{4}(?:<!-- -->)?-satser/, "nettoløn med ÅÅÅÅ-satser");
     expect(html).toMatchSnapshot();
   });
 
