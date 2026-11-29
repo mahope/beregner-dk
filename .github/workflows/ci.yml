@@ -29,6 +29,30 @@ jobs:
         env:
           CHECK: ${{ matrix.check }}
 
+  # The rate year follows the date (SATS_DATO, see src/lib/satser/index.ts):
+  # the shown year switches on 1 December, barsel and sygedagpenge on the first
+  # Monday in January. Run the suite on those days too, so CI cannot turn red by
+  # itself when the date passes. The whole suite runs, because the year-dependent
+  # tests span page data, pages and components and cannot be listed reliably.
+  test_dates:
+    name: test (SATS_DATO=${{ matrix.sats_dato }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sats_dato: ["2026-12-01", "2027-01-04"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test
+        env:
+          SATS_DATO: ${{ matrix.sats_dato }}
+
   compile:
     runs-on: ubuntu-latest
     steps:
@@ -66,14 +90,15 @@ jobs:
   build:
     # Preserve the existing required check name and make typecheck part of it.
     if: always()
-    needs: [checks, compile]
+    needs: [checks, test_dates, compile]
     runs-on: ubuntu-latest
     steps:
       - name: Require checks and build
         env:
           CHECKS_RESULT: ${{ needs.checks.result }}
+          TEST_DATES_RESULT: ${{ needs.test_dates.result }}
           COMPILE_RESULT: ${{ needs.compile.result }}
-        run: test "$CHECKS_RESULT" = success && test "$COMPILE_RESULT" = success
+        run: test "$CHECKS_RESULT" = success && test "$TEST_DATES_RESULT" = success && test "$COMPILE_RESULT" = success
 
   lhci:
     if: github.event_name == 'pull_request' && (github.base_ref == 'master' || github.base_ref == 'main')

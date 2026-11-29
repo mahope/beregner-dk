@@ -160,7 +160,12 @@ har `satserFor(aar)` og vælger året ud fra datoen:
 - Datoen er `SATS_DATO` (ISO-dato). `next.config.ts` sætter den til byggedatoen,
   så server og browser er enige. Statiske sider skifter derfor år, når sitet
   bygges på eller efter skiftedatoen. Byg med `SATS_DATO=2026-12-01` for at se
-  sitet, som det ser ud 1. december. Testene kører med `2026-11-28`.
+  sitet, som det ser ud 1. december.
+- Testene kører med dagens dato og skal være grønne på enhver dato. En test,
+  der dømmer et beløb, låser sit år (`satserFor(2026)` eller en mock af
+  `@/lib/aktivt-aar`) eller regner forventningen ud fra `satserFor(AKTIVT_AAR)`.
+  CI kører desuden hele suiten med `SATS_DATO=2026-12-01` og `2027-01-04`
+  (jobbet `test_dates`). Lokalt: `SATS_DATO=2027-01-04 pnpm test`.
 - `/api/health` viser `satser.foraeldet: true`, når bygget er ældre end et
   årsskifte (1/12, 1/1 og første mandag i januar), så overvågningen kan bede
   om et nyt deploy. Se `docs/satser-aarsskifte.md`.
