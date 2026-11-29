@@ -118,11 +118,14 @@ jobs:
         id: chrome
         with:
           install-dependencies: true
+      # Bind like the Dockerfile (0.0.0.0). Bound to 127.0.0.1 only, Next treats
+      # the proxy's rewrite into the domain segment (built on a `localhost` URL)
+      # as an external host and proxies it to ::1, so every page answers 500.
       - name: Start standalone server
         run: |
           mkdir standalone
           tar -xzf standalone.tar.gz -C standalone
-          HOSTNAME=127.0.0.1 PORT=3000 node standalone/server.js > standalone.log 2>&1 &
+          HOSTNAME=0.0.0.0 PORT=3000 node standalone/server.js > standalone.log 2>&1 &
           echo "$!" > .lhci.pid
       - name: Wait for server
         run: |
