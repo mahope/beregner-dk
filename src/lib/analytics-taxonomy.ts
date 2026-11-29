@@ -54,10 +54,10 @@ export const EVENT_SCHEMA = {
   udgaaende_link: { ...SIDE, domaene: "host", zone: "id" },
   fold_ud: { ...SIDE, afsnit: "id" },
   sticky_resultat: SIDE,
-  tema_skiftet: { tema: ["light", "dark", "system"] },
+  tema_skiftet: { ...SIDE, tema: ["light", "dark", "system"] },
   mobilmenu_aabnet: SIDE,
-  soegning: { soeg: "id", match: ["ja", "nej"], resultater: "count", laengde: "count" },
-  soegeresultat_valgt: { til: "path", position: "count" },
+  soegning: { ...SIDE, soeg: "id", match: ["ja", "nej"], resultater: "count", laengde: "count" },
+  soegeresultat_valgt: { ...SIDE, til: "path", position: "count" },
   embed_visning: { ...SIDE, vaert: "host" },
   print: SIDE,
 } as const satisfies Record<string, Record<string, Kind>>;
@@ -80,16 +80,21 @@ function cleanValue(kind: Kind, value: unknown): string | number | undefined {
   if (typeof value !== "string") return undefined;
   if (kind === "bucket") return BUCKET.test(value) ? value : undefined;
   if (kind === "path") return cleanPath(value);
-  if (kind === "host") return /^[a-z0-9.-]{1,100}$/i.test(value) ? value.toLowerCase() : undefined;
-  if (kind === "list") return /^[\wæøå,-]{1,200}$/i.test(value) ? value : undefined;
+  // A host needs a letter: IP addresses and bare numbers are not sent.
+  if (kind === "host") return /^[a-z0-9.-]{1,100}$/i.test(value) && /[a-z]/i.test(value) ? value.toLowerCase() : undefined;
+  if (kind === "list") {
+    // Every item an identifier with at least one letter, never a bare number.
+    const items = value.split(",");
+    return value.length <= 200 && items.every((i) => /^[\wæøå-]{1,40}$/i.test(i) && /[a-zæøå]/i.test(i)) ? value : undefined;
+  }
   // id: short, no digits-only value, no e-mail.
   const v = value.trim().slice(0, 80);
   return v && !NUMERIC.test(v) && !v.includes("@") ? v : undefined;
 }
 
-/** Path only: no query, no hash, digit runs of 5+ masked (could be CPR or phone). */
+/** Path only: no query, no hash, digit runs of 5+ masked as "_" (could be CPR or phone). */
 export function cleanPath(value: string): string | undefined {
-  const path = value.split(/[?#]/)[0].replace(/\d{5,}/g, "#").slice(0, 100);
+  const path = value.split(/[?#]/)[0].replace(/\d{5,}/g, "_").slice(0, 100);
   return path.startsWith("/") ? path : undefined;
 }
 

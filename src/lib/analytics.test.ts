@@ -1,15 +1,39 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { trackEvent, umamiTrack } from './analytics';
+import {
+  initScrollDepthTracking,
+  leavePage,
+  noteFieldInput,
+  setCalculationContext,
+  startPage,
+  trackAffiliateClick,
+  trackCalculation,
+  trackDa,
+  trackEvent,
+  trackSearch,
+  umamiTrack,
+} from './analytics';
+import { bucketAmount, isCleanEvent } from './analytics-taxonomy';
 
-describe('analytics helper', () => {
+function setLang(lang: string) {
+  document.documentElement.lang = lang;
+}
+
+/** Every payload Umami received, checked against the taxonomy. */
+function sent(track: ReturnType<typeof vi.fn>) {
+  return track.mock.calls.map(([event, data]) => ({ event: event as string, data: (data ?? {}) as Record<string, unknown> }));
+}
+
+describe('analytics helper on a frozen locale (Plausible and Umami)', () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    setLang('sv');
   });
   afterEach(() => {
     vi.useRealTimers();
     window.plausible = undefined;
     window.umami = undefined;
+    setLang('');
   });
 
   it('calls both Plausible and Umami', () => {
@@ -18,6 +42,22 @@ describe('analytics helper', () => {
     trackEvent('test', { calculator: 'bmi' });
     expect(window.plausible).toHaveBeenCalledWith('test', { props: { calculator: 'bmi' } });
     expect(window.umami.track).toHaveBeenCalledWith('test', { calculator: 'bmi' });
+  });
+
+  it('sends the calculation event at once, as before', () => {
+    const track = vi.fn();
+    window.umami = { track };
+    trackCalculation('bmi');
+    expect(track).toHaveBeenCalledWith('beregning_udført', { calculator: 'bmi' });
+  });
+
+  it('sends no Danish-only events', () => {
+    const track = vi.fn();
+    window.umami = { track };
+    trackDa('nulstil');
+    trackSearch(null, 5, 0);
+    vi.runAllTimers();
+    expect(track).not.toHaveBeenCalled();
   });
 
   it('retries Umami until its script has loaded', () => {
@@ -58,5 +98,142 @@ describe('analytics helper', () => {
     };
     expect(() => trackEvent('y')).not.toThrow();
     expect(window.plausible).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('analytics helper on the Danish site (Umami only)', () => {
+  let track: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    setLang('da');
+    track = vi.fn();
+    window.umami = { track };
+    window.history.replaceState(null, '', '/loen-efter-skat');
+    startPage('/forrige-side');
+    startPage('/loen-efter-skat');
+  });
+  afterEach(() => {
+    leavePage();
+    vi.runAllTimers();
+    vi.useRealTimers();
+    window.plausible = undefined;
+    window.umami = undefined;
+    setLang('');
+  });
+
+  it('never calls Plausible, even when its global exists', () => {
+    window.plausible = vi.fn();
+    trackEvent('resultat_kopieret', { calculator: 'bmi' });
+    vi.runAllTimers();
+    expect(window.plausible).not.toHaveBeenCalled();
+    expect(track).toHaveBeenCalledWith('resultat_kopieret', { calculator: 'bmi', side: '/loen-efter-skat' });
+  });
+
+  it('sends from an idle callback, never inside the input handler', () => {
+    trackDa('nulstil');
+    expect(track).not.toHaveBeenCalled();
+    vi.runAllTimers();
+    expect(track).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops events outside the taxonomy', () => {
+    trackEvent('noget_nyt', { a: 'b' });
+    vi.runAllTimers();
+    expect(track).not.toHaveBeenCalled();
+  });
+
+  it('sends only the partner host, never the link with its sub-id', () => {
+    trackAffiliateClick('Billån', 'https://track.adtraction.com/t/t?a=1&epi=loen-efter-skat', { partner: 'Lendo', placering: 'billaan' });
+    vi.runAllTimers();
+    expect(track).toHaveBeenCalledWith('ad_clicked', {
+      calculator: 'Billån',
+      destination: 'track.adtraction.com',
+      partner: 'Lendo',
+      placering: 'billaan',
+      side: '/loen-efter-skat',
+    });
+  });
+
+  it('counts a calculation only after the visitor typed, with fields, time and buckets', () => {
+    trackCalculation('loen-efter-skat'); // calculators call this on mount
+    vi.runAllTimers();
+    expect(sent(track).map((e) => e.event)).toEqual([]);
+
+    setCalculationContext({ loen_spand: bucketAmount(41250 * 12, 100000) });
+    noteFieldInput('bruttoloen');
+    noteFieldInput('kommune');
+    vi.advanceTimersByTime(1000);
+    vi.runAllTimers();
+
+    const events = sent(track);
+    expect(events.map((e) => e.event)).toEqual(['foerste_interaktion', 'beregning_udført']);
+    expect(events[1].data).toMatchObject({
+      calculator: 'loen-efter-skat',
+      side: '/loen-efter-skat',
+      felter: 2,
+      felt_liste: 'bruttoloen,kommune',
+      loen_spand: '400000-499999',
+    });
+    expect(events[1].data.tid_s).toMatch(/^\d+-\d+$|^\d+\+$/);
+  });
+
+  it('counts later bursts as recalculations and reports them on leaving', () => {
+    trackCalculation('loen-efter-skat');
+    noteFieldInput('bruttoloen');
+    vi.advanceTimersByTime(1000);
+    noteFieldInput('bruttoloen');
+    vi.advanceTimersByTime(300);
+    noteFieldInput('bruttoloen'); // same burst
+    vi.advanceTimersByTime(1000);
+    noteFieldInput('pension');
+    vi.advanceTimersByTime(1000);
+    leavePage();
+    vi.runAllTimers();
+
+    const summary = sent(track).find((e) => e.event === 'beregning_opsummering');
+    expect(summary?.data).toEqual({ side: '/loen-efter-skat', genberegninger: 2 });
+    expect(sent(track).filter((e) => e.event === 'beregning_udført')).toHaveLength(1);
+  });
+
+  it('sends the search match as a calculator slug, else only its length', () => {
+    trackSearch('loen-efter-skat', 4, 3);
+    trackSearch(null, 11, 0);
+    vi.runAllTimers();
+    expect(sent(track).map((e) => e.data)).toEqual([
+      { side: '/loen-efter-skat', soeg: 'loen-efter-skat', match: 'ja', resultater: 3 },
+      { side: '/loen-efter-skat', soeg: 'ingen_match', match: 'nej', resultater: 0, laengde: 11 },
+    ]);
+  });
+
+  it('leaves scroll depth to the central tracker', () => {
+    const add = vi.spyOn(window, 'addEventListener');
+    initScrollDepthTracking('bmi')();
+    expect(add).not.toHaveBeenCalledWith('scroll', expect.anything(), expect.anything());
+    add.mockRestore();
+  });
+
+  it('sends no raw typed number in any event of a full visit', () => {
+    const typed = [523417, 41250, 82, 1.8];
+    trackCalculation('loen-efter-skat');
+    setCalculationContext({ loen_spand: bucketAmount(typed[0], 100000), loen: typed[0] } as never);
+    noteFieldInput('bruttoloen');
+    vi.advanceTimersByTime(1000);
+    trackEvent('beregning_udført', { calculator: 'x', felter: typed[1] });
+    trackEvent('scroll_depth', { page: 'bmi', depth: typed[2] });
+    trackEvent('404', { path: `/kontakt/${typed[0]}?vaegt=${typed[2]}` });
+    leavePage();
+    vi.runAllTimers();
+
+    expect(track).toHaveBeenCalled();
+    for (const { event, data } of sent(track)) {
+      expect(isCleanEvent(event, data), `${event} ${JSON.stringify(data)}`).toBe(true);
+      for (const value of Object.values(data)) {
+        for (const raw of typed) {
+          expect(value).not.toBe(raw);
+          expect(String(value)).not.toContain(String(raw));
+        }
+      }
+    }
   });
 });
