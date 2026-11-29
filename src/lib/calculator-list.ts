@@ -333,7 +333,7 @@ const relatedMap: Record<string, string[]> = {
   "/laantype": ["/renteberegner", "/laaneberegner", "/boliglaan", "/forbrugslaan", "/rentefradrag"],
   "/elberegner": ["/braendstof", "/bil", "/procent", "/husleje", "/boligstoette"],
   "/kvadratmeter": ["/rumfang", "/sand-og-grus", "/boliglaan", "/procent", "/maling", "/flyttebudget"],
-  "/valuta": ["/rejsebudget", "/moms", "/procent", "/tidszone", "/loen-efter-skat", "/bil"],
+  "/valuta": ["/moms", "/procent", "/tidszone", "/loen-efter-skat", "/bil"],
   "/solceller": ["/elberegner", "/braendstof", "/bil", "/boliglaan", "/opsparing", "/byggepris"],
   "/leasing": ["/billaan", "/bil", "/forbrugslaan", "/laaneberegner", "/braendstof"],
   "/gaeldsfri": ["/laaneberegner", "/forbrugslaan", "/opsparing", "/renteberegner", "/billaan"],
