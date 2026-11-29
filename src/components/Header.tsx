@@ -14,6 +14,7 @@ import { useLocale } from "./LocaleProvider";
 import { getNavigation, type NavItem } from "@/lib/navigation";
 import { CalcIcon } from "@/components/ui/icons";
 import { getTranslations } from "@/lib/i18n";
+import { trackDa } from "@/lib/analytics";
 
 /*
  * Site header: logo, search on every page, category menu and theme toggle.
@@ -361,6 +362,7 @@ export default function Header() {
             aria-label={menuOpen ? l.closeMenu : l.menu}
             onClick={() => {
               setSearchOpen(false);
+              if (!menuOpen) trackDa("mobilmenu_aabnet");
               setMenuOpen((o) => !o);
             }}
           >

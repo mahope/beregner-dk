@@ -8,6 +8,7 @@ import { useLocale } from "@/components/LocaleProvider";
 import { getTranslations, type Locale } from "@/lib/i18n";
 import type { SearchItem } from "@/lib/search-index";
 import { getCalculatorSearchKeywords } from "@/lib/search-content";
+import { trackDa, trackSearch } from "@/lib/analytics";
 
 interface SearchBarProps {
   /** Pre-built index (homepage). Without it the index loads on first focus. */
@@ -64,6 +65,18 @@ export default function SearchBar({ beregnere, variant = "hero", autoFocus, onNa
     }
   }
   const results = [...exactMatches, ...partialMatches].slice(0, 8);
+  // Analytics only learns which calculator was meant, never the typed text.
+  const slugQuery = normalizedQuery.replace(/\s+/g, "-");
+  const known = exactMatches[0] ?? results.find((r) => r.title.toLowerCase() === normalizedQuery || r.href.slice(1) === slugQuery);
+  const knownSlug = known ? known.href.replace(/^\//, "") : null;
+  const resultCount = results.length;
+  const searchReady = items !== null && normalizedQuery.length > 1;
+
+  useEffect(() => {
+    if (!searchReady) return;
+    const timer = setTimeout(() => trackSearch(knownSlug, normalizedQuery.length, resultCount), 1200);
+    return () => clearTimeout(timer);
+  }, [searchReady, knownSlug, normalizedQuery.length, resultCount]);
 
   const showDropdown = open && results.length > 0;
   // Danish only: the frozen Swedish site keeps its current behaviour.
@@ -166,6 +179,7 @@ export default function SearchBar({ beregnere, variant = "hero", autoFocus, onNa
               <Link
                 href={b.href}
                 onClick={() => {
+                  trackDa("soegeresultat_valgt", { til: b.href, position: i + 1 });
                   setOpen(false);
                   onNavigate?.();
                 }}

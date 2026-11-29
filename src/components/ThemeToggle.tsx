@@ -4,6 +4,7 @@ import { Moon, Sun, Monitor } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { useLocale } from "@/components/LocaleProvider";
 import type { Locale } from "@/lib/i18n";
+import { trackDa } from "@/lib/analytics";
 
 const themeLabels = {
   da: { system: "Tema: Automatisk (følger system)", dark: "Tema: Mørk", light: "Tema: Lys", toggle: "Skift tema" },
@@ -21,6 +22,7 @@ export default function ThemeToggle() {
     const currentIndex = themes.indexOf(theme);
     const nextTheme = themes[(currentIndex + 1) % themes.length];
     setTheme(nextTheme);
+    trackDa("tema_skiftet", { tema: nextTheme });
   };
 
   return (

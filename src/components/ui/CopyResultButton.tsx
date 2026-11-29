@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { Copy, Check } from "lucide-react";
 import { useLocale } from "@/components/LocaleProvider";
+import { trackDa } from "@/lib/analytics";
 
 interface CopyResultButtonProps {
   text: string;
@@ -24,6 +25,7 @@ export function CopyResultButton({ text, className = "" }: CopyResultButtonProps
   const [copied, setCopied] = useState(false);
 
   const handleCopy = useCallback(async () => {
+    trackDa("resultat_kopieret");
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);

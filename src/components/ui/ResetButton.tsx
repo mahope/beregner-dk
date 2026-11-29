@@ -2,6 +2,7 @@
 
 import { RotateCcw } from "lucide-react";
 import { useLocale } from "@/components/LocaleProvider";
+import { trackDa } from "@/lib/analytics";
 
 interface ResetButtonProps {
   onReset: () => void;
@@ -21,7 +22,10 @@ export function ResetButton({ onReset, label, className }: ResetButtonProps) {
   return (
     <button
       type="button"
-      onClick={onReset}
+      onClick={() => {
+        onReset();
+        trackDa("nulstil");
+      }}
       className={`inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-[0.9375rem] text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink ${className || ""}`}
     >
       <RotateCcw aria-hidden="true" size={16} />

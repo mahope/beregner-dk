@@ -5,7 +5,8 @@ import { ShareCalculation } from "@/components/ShareCalculation";
 import { PrintResult } from "@/components/PrintResult";
 import { InputField } from "@/components/InputField";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
-import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
+import { trackCalculation, initScrollDepthTracking, setCalculationContext } from "@/lib/analytics";
+import { bucketAmount } from "@/lib/analytics-taxonomy";
 import { SATSER_2026 } from "@/lib/satser-2026";
 import { KOMMUNER } from "@/lib/kommuner";
 import { beregnSkat } from "@/lib/skattefordeling";
@@ -70,6 +71,11 @@ export default function LoenBeregner() {
     }, 2000);
     return () => { clearTimeout(timer); cleanupScroll(); };
   }, []);
+
+  // Analytics: yearly salary in 100.000 kr. intervals, never the amount.
+  useEffect(() => {
+    setCalculationContext({ loen_spand: bucketAmount(periode === "aar" ? bruttoLoen : bruttoLoen * 12, 100000) });
+  }, [bruttoLoen, periode]);
 
   const handleReset = useCallback(() => {
     setBruttoLoen(40000);

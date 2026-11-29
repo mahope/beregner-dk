@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
+import { AnalyticsScripts } from "@/components/AnalyticsScripts";
 import "./globals.css";
 import { OrganizationSchema, WebSiteSchema } from "@/components/StructuredData";
 import Header from "@/components/Header";
@@ -97,23 +97,7 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: calculationStatePrivacyScript }} />
 
-        {/* Plausible Analytics - Self-hosted */}
-        <script
-          defer
-          data-domain={domainConfig.analyticsDataDomain}
-          src="https://analytics.holstjensen.eu/js/script.js"
-        />
-
-        {/* Umami Analytics - Self-hosted, runs alongside Plausible */}
-        {domainConfig.umamiWebsiteId && (
-          <Script
-            src="https://stats.mahoje.dk/s.js"
-            data-website-id={domainConfig.umamiWebsiteId}
-            data-exclude-search="true"
-            data-exclude-hash="true"
-            strategy="afterInteractive"
-          />
-        )}
+        <AnalyticsScripts domainConfig={domainConfig} />
 
         <OrganizationSchema
           name={domainConfig.siteName}
