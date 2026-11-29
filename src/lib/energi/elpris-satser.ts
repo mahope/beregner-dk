@@ -38,8 +38,12 @@ export const ELPRIS_SATSER = {
     DK1: { netselskab: "N1", gyldigFra: "2026-10-01", lav: 0.087854, hoej: 0.263563, spids: 0.79069 },
     DK2: { netselskab: "Radius", gyldigFra: "2026-10-01", lav: 0.106175, hoej: 0.318524, spids: 0.955573 },
   },
+  /** Hours of the C tariff levels (Danish time): lav [0, lavTil), spids [spidsFra, spidsTil), høj the rest. */
+  tarifTimer: { lavTil: 6, spidsFra: 17, spidsTil: 21 },
   /** Day-ahead prices for the next day are published around this Danish hour. */
   offentliggoerelseTime: 13,
+  /** First delivery day with 15-minute day-ahead prices (before: hourly Elspotprices). */
+  kvarterpriserFra: "2025-10-01",
   kilder: {
     dayAhead: "https://www.energidataservice.dk/tso-electricity/DayAheadPrices",
     elspotUdfaset: "https://www.energidataservice.dk/tso-electricity/Elspotprices",
@@ -68,8 +72,24 @@ export function energinetFor(dato: string): { transmission: number; system: numb
   return { transmission: p.transmission, system: p.system };
 }
 
+// ─── Text helpers for prose that quotes these rates ────────────────────────
+
+/** 0.25 → "25 %". */
+export const procentTekst = (n: number) => `${(Math.round(n * 10000) / 100).toLocaleString("da-DK")} %`;
+
+/** kr/kWh as øre: 0.008 → "0,8", 0.72 → "72". */
+export const oereTekst = (krPrKwh: number) => (Math.round(krPrKwh * 1000) / 10).toLocaleString("da-DK");
+
+/** "2025-10-01" → "1. oktober 2025". */
+export function datoTekst(iso: string): string {
+  return new Intl.DateTimeFormat("da-DK", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${iso}T12:00:00Z`),
+  );
+}
+
 /** 24 hourly C-customer net tariffs (index = Danish hour) from the lav/høj/spids levels. */
 export function nettarifCTimer(area: "DK1" | "DK2"): number[] {
   const t = ELPRIS_SATSER.nettarifC[area];
-  return Array.from({ length: 24 }, (_, h) => (h < 6 ? t.lav : h >= 17 && h < 21 ? t.spids : t.hoej));
+  const { lavTil, spidsFra, spidsTil } = ELPRIS_SATSER.tarifTimer;
+  return Array.from({ length: 24 }, (_, h) => (h < lavTil ? t.lav : h >= spidsFra && h < spidsTil ? t.spids : t.hoej));
 }

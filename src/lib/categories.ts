@@ -57,6 +57,7 @@ export const beregnere: BeregnerItem[] = [
   { title: "Ejendomsværdiskat", description: "Beregn ejendomsværdiskat og grundskyld 2026", href: "/ejendomsvaerdiskat", category: "Bolig" },
   { title: "Andelsbolig Beregner", description: "Beregn omkostninger ved køb af andelsbolig", href: "/andelsbolig", category: "Bolig" },
   { title: "Solcelle Beregner", description: "Beregn besparelse og tilbagebetalingstid for solceller", href: "/solceller", category: "Bolig" },
+  { title: "Elpris i dag", description: "Se elprisen time for time i dag og i morgen og find de billigste timer", href: "/elpris-i-dag", category: "Bolig" },
   { title: "Låneberegner", description: "Beregn ydelse, sammenlign lån og se afdragsplan", href: "/laaneberegner", category: "Lån" },
   { title: "Billån", description: "Beregn månedlig ydelse og rente på billån", href: "/billaan", category: "Lån" },
   { title: "Forbrugslån", description: "Beregn ydelse og ÅOP på forbrugslån", href: "/forbrugslaan", category: "Lån" },

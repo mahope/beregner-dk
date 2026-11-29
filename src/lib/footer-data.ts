@@ -53,6 +53,7 @@ const footerData: Record<Locale, FooterCategory[]> = {
         { name: "Areal", href: "/areal" },
         { name: "Hundeår", href: "/hundealder" },
         { name: "Kvadratmeter", href: "/kvadratmeter" },
+        { name: "Elpris i dag", href: "/elpris-i-dag" },
         { name: "Elberegner", href: "/elberegner" },
         { name: "Solceller", href: "/solceller" },
       ],

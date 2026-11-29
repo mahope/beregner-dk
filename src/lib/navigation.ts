@@ -46,6 +46,7 @@ const navigationData: Record<Locale, NavItem[]> = {
         { name: "Husleje", href: "/husleje" },
         { name: "Andelsbolig", href: "/andelsbolig" },
         { name: "Rentefradrag", href: "/rentefradrag" },
+        { name: "Elpris i dag", href: "/elpris-i-dag" },
         { name: "Elberegner", href: "/elberegner" },
         { name: "Solceller", href: "/solceller" },
         { name: "Rumfang", href: "/rumfang" },

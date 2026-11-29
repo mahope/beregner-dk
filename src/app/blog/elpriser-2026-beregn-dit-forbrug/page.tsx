@@ -202,7 +202,7 @@ export default function ElpriserGuidePage() {
           <li><strong>Sænk temperaturen:</strong> 1 grad lavere rumtemperatur = 5% besparelse på opvarmning</li>
           <li><strong>Kort bruser:</strong> Reducer badetiden med 2 minutter</li>
           <li><strong>A+++-hvidevarer:</strong> Ved udskiftning, vælg mest energieffektive</li>
-          <li><strong>Tjek spotpriser:</strong> Flyt forbruget til timer med lav pris</li>
+          <li><strong>Tjek spotpriser:</strong> Flyt forbruget til timer med lav pris. Se dagens og morgendagens priser og de billigste timer på <Link href="/elpris-i-dag">elpris i dag</Link></li>
           <li><strong>Isoler boligen:</strong> Bedre isolering reducerer varmebehov markant</li>
           <li><strong>Overvej solceller:</strong> Producér selv billig strøm</li>
         </ol>

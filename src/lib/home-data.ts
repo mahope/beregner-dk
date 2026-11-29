@@ -236,6 +236,7 @@ const daCalculators: HomeCalculator[] = [
   { title: "Afstand mellem adresser", description: "Beregn kørselsafstanden mellem to adresser", href: "/afstand-mellem-adresser", popular: false, category: "Hverdag" },
   { title: "Studielån", description: "Beregn tilbagebetaling af SU-lån", href: "/studielaan", popular: false, category: "Uddannelse" },
   { title: "Solcelle Beregner", description: "Beregn besparelse og tilbagebetalingstid for solceller", href: "/solceller", popular: false, category: "Bolig" },
+  { title: "Elpris i dag", description: "Se elprisen time for time i dag og i morgen og find de billigste timer", href: "/elpris-i-dag", popular: false, category: "Bolig" },
   { title: "Bryllupsbudget", description: "Beregn komplet bryllupsbudget", href: "/bryllup", popular: false, category: "Familie" },
   { title: "Skattefradrag", description: "Beregn alle skattefradrag samlet", href: "/skattefradrag", popular: false, category: "Økonomi" },
   { title: "Forbrugslån", description: "Beregn ydelse og ÅOP på forbrugslån", href: "/forbrugslaan", popular: false, category: "Lån" },

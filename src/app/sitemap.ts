@@ -39,8 +39,9 @@ export function buildSitemap(
     "renteberegner", "kalorier", "elberegner", "braendstof", "dato",
     "tidsberegner", "opsparing", "loen-efter-skat", "lon-efter-skatt",
     "bolan", "dagpenge", "pension", "boligstoette", "skattefradrag",
+    "elpris-i-dag",
   ]);
-  const dailyUpdates = new Set(["valuta"]);
+  const dailyUpdates = new Set(["valuta", "elpris-i-dag"]);
   const calculatorEntries: MetadataRoute.Sitemap = availableSlugs.map((slug) => {
     const daily = dailyUpdates.has(slug);
     return {

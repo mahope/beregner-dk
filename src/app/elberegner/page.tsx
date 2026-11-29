@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import Elberegner from "@/components/Elberegner";
 import FAQ from "@/components/FAQ";
@@ -171,6 +172,10 @@ export default async function ElberegnerPage() {
             <strong>Elselskabets tillæg</strong> - varierer mellem selskaber
           </li>
         </ul>
+        <p>
+          Se dagens og morgendagens priser time for time og de billigste timer til opvask, vask og
+          elbil på <Link href="/elpris-i-dag">elpris i dag</Link>.
+        </p>
 
         <div className="bg-green-50 dark:bg-green-900/20 border-l-4 border-green-400 dark:border-green-500 p-4 my-6 not-prose">
           <p className="font-medium text-green-800">Tip til lavere elregning</p>

@@ -22,7 +22,7 @@ import {
   tilTimer,
   vindueTekst,
 } from "./elpris-i-dag";
-import { ELPRIS_SATSER, elafgiftFor, energinetFor, nettarifCTimer, satsFor } from "./elpris-satser";
+import { datoTekst, ELPRIS_SATSER, elafgiftFor, energinetFor, nettarifCTimer, oereTekst, procentTekst, satsFor } from "./elpris-satser";
 
 const grundlag: AfgiftsGrundlag = {
   dato: "2026-11-29",
@@ -179,6 +179,13 @@ describe("beregnPris", () => {
 });
 
 describe("rate file", () => {
+  it("formats rates for prose", () => {
+    expect(procentTekst(0.25)).toBe("25 %");
+    expect(oereTekst(0.008)).toBe("0,8");
+    expect(oereTekst(0.72)).toBe("72");
+    expect(datoTekst("2025-10-01")).toBe("1. oktober 2025");
+  });
+
   it("has elafgift 0,8 øre for 2026 and 2027", () => {
     expect(elafgiftFor("2026-06-01")).toBe(0.008);
     expect(elafgiftFor("2027-12-31")).toBe(0.008);

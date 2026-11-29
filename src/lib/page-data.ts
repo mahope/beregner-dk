@@ -3,6 +3,7 @@ import type { Locale } from "./i18n";
 import { BARSEL_2026, BOLIGSTOETTE_2026, DAGPENGE_2026, SATSER_2026, SKATTEFRADRAG_2026, SU_2026 } from "./satser-2026";
 import { BOLIGSIKRING_2026 } from "./boligsikring";
 import { SOLCELLE_LEVETID_AAR_MAX, SOLCELLE_LEVETID_AAR_MIN } from "./energi/solceller";
+import { ELPRIS_SATSER, datoTekst, elafgiftFor, oereTekst, procentTekst } from "./energi/elpris-satser";
 import { BRAENDSTOF_EGENT_FORBRUG, BRAENDSTOF_EKSEMPEL_KM, BRAENDSTOF_FORUDSETNINGER, BRAENDSTOF_FORUDSETNINGER_SE, besparelseProcent, braendstofEksempelRækker, breakEvenKwhPris, elbilSammenligning, heleKroner, literPr100km, prisPrKm, prisPrMil, procent1Decimals } from "./braendstof";
 import { beregnElbilLading, elbilLadingStandard } from "./elbil-lading";
 import { HUSLEJE_EKSEMPEL, HUSLEJE_STANDARD } from "./husleje";
@@ -3418,6 +3419,31 @@ faqItems: kalorierFaqItems("da"),
       { question: "Hvor stor er elafgiften i 2026?", answer: "Elafgiften er midlertidigt sat ned til EU's minimum på 0,8 øre pr. kWh ekskl. moms i 2026 og 2027 (Den juridiske vejledning E.A.4.3.6.1). Tidligere lå den på omkring 72 øre." },
       { question: "Største strømslugere?", answer: "Tørretumblere (3000W), ovne (2500W), elkedler (2000W)." },
       { question: "Spare strøm?", answer: "Sluk standby, vælg A+++-mærkede apparater, LED-pærer." },
+      ],
+    },
+    "elpris-i-dag": {
+      slug: "elpris-i-dag",
+      title: "Elpris i dag",
+      description: "Dagens og morgendagens elpris time for time i Vest- og Østdanmark, med og uden afgifter.",
+      metaTitle: "Elpris i dag time for time: DK1 og DK2 inkl. afgifter",
+      metaDescription: "Se elprisen lige nu og time for time i dag og i morgen for DK1 og DK2, med og uden afgifter. Find de billigste timer til opvask, vask og elbil.",
+      keywords: ["elpris i dag", "elpris", "strømpris", "kwh pris", "elpris time for time", "elpris i morgen", "spotpris"],
+      ogTitle: "Elpris i dag time for time: DK1 og DK2 inkl. afgifter",
+      ogDescription: "Elprisen lige nu, time for time i dag og i morgen, og de billigste timer til opvask, vask og elbil.",
+      category: "Bolig",
+      breadcrumbCategory: "Bolig",
+      breadcrumbCategoryHref: "/kategori/bolig",
+      schemaName: "Elpris i dag",
+      schemaDescription: "Dagens og morgendagens elpris time for time og kvarter for kvarter for DK1 og DK2, med og uden afgifter, og de billigste sammenhængende timer.",
+      schemaCategory: "UtilitiesApplication",
+      faqItems: [
+      { question: "Hvad koster strøm i dag?", answer: `Prisen skifter hvert kvarter. Øverst på siden står prisen lige nu for dit prisområde med spotpris, nettarif, Energinets tariffer, elafgift og ${procentTekst(ELPRIS_SATSER.moms)} moms. Elselskabets eget tillæg og abonnement kommer oveni, og dem kender kun din elaftale.` },
+      { question: "Hvornår kommer morgendagens elpriser?", answer: `Spotpriserne for næste døgn fastsættes på elbørsen og offentliggøres normalt ca. kl. ${ELPRIS_SATSER.offentliggoerelseTime}. Før det viser siden kun dagens priser. Siden henter nye priser oftere omkring det tidspunkt.` },
+      { question: "Hvornår er strømmen billigst?", answer: `Som regel om natten og midt på dagen, når der er meget vind- og solstrøm. Nettariffen er højest kl. ${ELPRIS_SATSER.tarifTimer.spidsFra}-${ELPRIS_SATSER.tarifTimer.spidsTil} og lavest kl. 0-${ELPRIS_SATSER.tarifTimer.lavTil}, så aftenen er næsten altid dyrest med afgifter. Siden viser de billigste sammenhængende 1, 2 og 3 timer fra nu.` },
+      { question: "Hvor stor er elafgiften?", answer: `Elafgiften er midlertidigt sat ned til EU's minimum på ${oereTekst(elafgiftFor(`${AKTIVT_AAR}-01-01`))} øre pr. kWh ekskl. moms for ${ELPRIS_SATSER.elafgift[0].fra.slice(0, 4)} og ${Number(ELPRIS_SATSER.elafgift[0].til.slice(0, 4)) - 1}. I ${ELPRIS_SATSER.elafgiftFoerNedsaettelse.aar} var den ca. ${oereTekst(ELPRIS_SATSER.elafgiftFoerNedsaettelse.krPrKwh)} øre.` },
+      { question: "Hvad er forskellen på DK1 og DK2?", answer: "Danmark er delt i to prisområder ved Storebælt. DK1 (Vestdanmark) er Jylland og Fyn, DK2 (Østdanmark) er Sjælland, øerne og Bornholm. Priserne er ofte ens, men kan skille, når forbindelserne til nabolandene er fyldt op." },
+      { question: "Hvorfor er der priser pr. kvarter?", answer: `Elbørsen har handlet strøm til næste dag i kvarterer siden ${datoTekst(ELPRIS_SATSER.kvarterpriserFra)}. Timeprisen på siden er gennemsnittet af de fire kvarterer. Har du en elaftale med kvartersafregning, betaler du kvarterets pris.` },
+      { question: "Er spotprisen det samme som det, jeg betaler?", answer: "Nej. Spotprisen er kun råvaren. Oveni kommer nettarif til dit netselskab, Energinets tariffer, elafgift, moms og elselskabets tillæg. Vælg Med afgifter og moms for at se prisen pr. kWh uden elselskabets tillæg." },
       ],
     },
     "solceller": {
