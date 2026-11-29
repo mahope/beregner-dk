@@ -1,0 +1,137 @@
+{
+  "opsigelsesvarsel 390-lys": {
+    "vandret": false,
+    "foersteInputTop": 327,
+    "resultat": "30. april 2027",
+    "h1": "Opsigelsesvarsel",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "fratraedelsesgodtgoerelse 390-lys": {
+    "vandret": false,
+    "foersteInputTop": 332,
+    "resultat": "40.000 kr.",
+    "h1": "Fratrædelsesgodtgørelse 2027",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "fleksjob 390-lys": {
+    "vandret": false,
+    "foersteInputTop": 332,
+    "resultat": "30.197 kr.",
+    "h1": "Fleksjob beregner 2027",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "foertidspension 390-lys": {
+    "vandret": false,
+    "foersteInputTop": 320,
+    "resultat": "22.527 kr.",
+    "h1": "Førtidspension 2027",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "tidlig-pension 390-lys": {
+    "vandret": false,
+    "foersteInputTop": 358,
+    "resultat": "15.986 kr.",
+    "h1": "Tidlig pension (Arne-pension) 2027",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "opsigelsesvarsel 390-moerk": {
+    "vandret": false,
+    "foersteInputTop": 327,
+    "resultat": "30. april 2027",
+    "h1": "Opsigelsesvarsel",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "fratraedelsesgodtgoerelse 390-moerk": {
+    "vandret": false,
+    "foersteInputTop": 332,
+    "resultat": "40.000 kr.",
+    "h1": "Fratrædelsesgodtgørelse 2027",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "fleksjob 390-moerk": {
+    "vandret": false,
+    "foersteInputTop": 332,
+    "resultat": "30.197 kr.",
+    "h1": "Fleksjob beregner 2027",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "foertidspension 390-moerk": {
+    "vandret": false,
+    "foersteInputTop": 320,
+    "resultat": "22.527 kr.",
+    "h1": "Førtidspension 2027",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "tidlig-pension 390-moerk": {
+    "vandret": false,
+    "foersteInputTop": 358,
+    "resultat": "15.986 kr.",
+    "h1": "Tidlig pension (Arne-pension) 2027",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "opsigelsesvarsel 1440-lys": {
+    "vandret": false,
+    "foersteInputTop": 333,
+    "resultat": "30. april 2027",
+    "h1": "Opsigelsesvarsel",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "fratraedelsesgodtgoerelse 1440-lys": {
+    "vandret": false,
+    "foersteInputTop": 301,
+    "resultat": "40.000 kr.",
+    "h1": "Fratrædelsesgodtgørelse 2027",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "fleksjob 1440-lys": {
+    "vandret": false,
+    "foersteInputTop": 301,
+    "resultat": "30.197 kr.",
+    "h1": "Fleksjob beregner 2027",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "foertidspension 1440-lys": {
+    "vandret": false,
+    "foersteInputTop": 301,
+    "resultat": "22.527 kr.",
+    "h1": "Førtidspension 2027",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "tidlig-pension 1440-lys": {
+    "vandret": false,
+    "foersteInputTop": 301,
+    "resultat": "15.986 kr.",
+    "h1": "Tidlig pension (Arne-pension) 2027",
+    "fejl": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  }
+}
