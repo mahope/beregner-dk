@@ -7,7 +7,6 @@ import {
   BESKAEFTIGELSESTILLAEG_2026,
   DAGPENGE_SATSER,
   INDKOMSTKRAV_2026,
-  KOMMUNESKAT_SNIT_PCT_DAGPENGE,
   dagpengeEfterSkat,
   dagpengeEfterSkatFaqSvar,
   dagpengeKroner,
