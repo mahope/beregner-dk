@@ -22,7 +22,11 @@
 import { AKTIVT_AAR } from "./aktivt-aar";
 import { formatBelob, formatNumber } from "./format";
 import { FOLKEPENSION_2026, folkepensionsalder, formatFolkepensionsalder } from "./folkepension";
-import { SATSER_2026 } from "./satser-2026";
+import { satserFor } from "./satser";
+
+/** Beløb for det viste år (`AKTIVT_AAR`). Alderskalaen er den samme alle år. */
+const FOLKEPENSION_VIST = satserFor(AKTIVT_AAR).folkepension;
+const SKAT_VIST = satserFor(AKTIVT_AAR).skat;
 
 /** The Danish reader, so the module has one separator and the page has one too. */
 const DA = "da" as const;
@@ -71,8 +75,8 @@ export interface PensionOverskrifter {
  * folkepension the calculator opens with.
  */
 export function pensionOverskrifter(): PensionOverskrifter {
-  const enlig = kr(FOLKEPENSION_2026.iAlt.enlig);
-  const samlevende = kr(FOLKEPENSION_2026.iAlt.samlevende);
+  const enlig = kr(FOLKEPENSION_VIST.iAlt.enlig);
+  const samlevende = kr(FOLKEPENSION_VIST.iAlt.samlevende);
   const metaTitle = `Pensionsberegner ${AKTIVT_AAR}: folkepension og opsparing`;
   return {
     metaTitle,
@@ -165,14 +169,14 @@ export function folkepensionsalderFaqSprog(): string {
  * `folkepension.ts` or `satser-2026.ts`.
  */
 export function pensionFaqItems(): PensionFaqItem[] {
-  const grund = kr(FOLKEPENSION_2026.grundbeloeb);
-  const enligTillaeg = kr(FOLKEPENSION_2026.tillaeg.enlig);
-  const samlTillaeg = kr(FOLKEPENSION_2026.tillaeg.samlevende);
-  const enligIAlt = kr(FOLKEPENSION_2026.iAlt.enlig);
-  const samlIAlt = kr(FOLKEPENSION_2026.iAlt.samlevende);
-  const tillaegForskel = kr(FOLKEPENSION_2026.tillaeg.enlig - FOLKEPENSION_2026.tillaeg.samlevende);
-  const gEnlig = FOLKEPENSION_2026.indkomstgraenser.enlig;
-  const gUden = FOLKEPENSION_2026.indkomstgraenser.samlevendeUdenPensionist;
+  const grund = kr(FOLKEPENSION_VIST.grundbeloeb);
+  const enligTillaeg = kr(FOLKEPENSION_VIST.tillaeg.enlig);
+  const samlTillaeg = kr(FOLKEPENSION_VIST.tillaeg.samlevende);
+  const enligIAlt = kr(FOLKEPENSION_VIST.iAlt.enlig);
+  const samlIAlt = kr(FOLKEPENSION_VIST.iAlt.samlevende);
+  const tillaegForskel = kr(FOLKEPENSION_VIST.tillaeg.enlig - FOLKEPENSION_VIST.tillaeg.samlevende);
+  const gEnlig = FOLKEPENSION_VIST.indkomstgraenser.enlig;
+  const gUden = FOLKEPENSION_VIST.indkomstgraenser.samlevendeUdenPensionist;
   const spar = PENSION_SPAREPROCENT;
   const leve = PENSION_LEVENIVEAU_PROCENT;
   const atp = PENSION_ATP_MD;
@@ -185,8 +189,8 @@ export function pensionFaqItems(): PensionFaqItem[] {
 
   return [
     {
-      question: "Hvad er folkepensionen i 2026?",
-      answer: `I 2026 er grundbeløbet ${grund} kr/md for alle. Dertil kommer pensionstillæg på ${enligTillaeg} kr/md for enlige eller ${samlTillaeg} kr/md for gifte/samlevende, altså ${enligIAlt} kr/md hhv. ${samlIAlt} kr/md i alt før skat. Grundbeløbet påvirkes ikke af andre indkomster, men pensionstillægget sættes ned af indkomster ud over arbejdsindkomst.`,
+      question: `Hvad er folkepensionen i ${AKTIVT_AAR}?`,
+      answer: `I ${AKTIVT_AAR} er grundbeløbet ${grund} kr/md for alle. Dertil kommer pensionstillæg på ${enligTillaeg} kr/md for enlige eller ${samlTillaeg} kr/md for gifte/samlevende, altså ${enligIAlt} kr/md hhv. ${samlIAlt} kr/md i alt før skat. Grundbeløbet påvirkes ikke af andre indkomster, men pensionstillægget sættes ned af indkomster ud over arbejdsindkomst.`,
     },
     {
       question: "Hvornår kan jeg gå på folkepension?",
@@ -198,7 +202,7 @@ export function pensionFaqItems(): PensionFaqItem[] {
     },
     {
       question: "Hvad er forskellen på ratepension og aldersopsparing?",
-      answer: `Ratepension giver fradrag ved indbetaling (op til ${kr(SATSER_2026.ratepensionMax)} kr/år i 2026) men beskattes ved udbetaling. Aldersopsparing giver ikke fradrag, men udbetales skattefrit. Max indbetaling til aldersopsparing er ${kr(SATSER_2026.aldersopsparingMax)} kr/år i 2026.`,
+      answer: `Ratepension giver fradrag ved indbetaling (op til ${kr(SKAT_VIST.ratepensionMax)} kr/år i ${AKTIVT_AAR}) men beskattes ved udbetaling. Aldersopsparing giver ikke fradrag, men udbetales skattefrit. Max indbetaling til aldersopsparing er ${kr(SKAT_VIST.aldersopsparingMax)} kr/år i ${AKTIVT_AAR}.`,
     },
     {
       question: "Hvad er ATP pension?",
@@ -225,7 +229,7 @@ export function pensionFaqItems(): PensionFaqItem[] {
     },
     {
       question: "Hvor meget er pensionstillægget for enlige?",
-      answer: `Pensionstillægget for enlige er ${enligTillaeg} kr/md i 2026, mod ${samlTillaeg} kr for gifte og samlevende, så en enlig får ${tillaegForskel} kr mere i tillæg. Grundbeløbet på ${grund} kr er det samme for alle. Hvis du har anden indkomst ud over arbejdsindkomst, bliver det årlige tillæg nedsat med ${pct(gEnlig.pct)} % af den årlige indkomst, der overstiger ${kr(gEnlig.nedsaetningOver)} kr. Over ${kr(gEnlig.bortfaldOver)} kr er tillægget væk, så du får kun grundbeløbet.`,
+      answer: `Pensionstillægget for enlige er ${enligTillaeg} kr/md i ${AKTIVT_AAR}, mod ${samlTillaeg} kr for gifte og samlevende, så en enlig får ${tillaegForskel} kr mere i tillæg. Grundbeløbet på ${grund} kr er det samme for alle. Hvis du har anden indkomst ud over arbejdsindkomst, bliver det årlige tillæg nedsat med ${pct(gEnlig.pct)} % af den årlige indkomst, der overstiger ${kr(gEnlig.nedsaetningOver)} kr. Over ${kr(gEnlig.bortfaldOver)} kr er tillægget væk, så du får kun grundbeløbet.`,
     },
     {
       question: "Hvornår forsvinder pensionstillægget helt?",

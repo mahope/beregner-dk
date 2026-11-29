@@ -35,12 +35,19 @@
 
 import {
   EFTERLOEN_ALDER_2026,
-  EFTERLOEN_MAX_SATS,
   EFTERLOEN_SATS_PROCENT,
   MAX_TIMER_TIL_PRAEMIE,
   SKATTEFRI_PRAEMIE_2026,
 } from "./efterloen";
+import { AKTIVT_AAR } from "./aktivt-aar";
 import { formatBelob } from "./format";
+import { satserFor } from "./satser";
+
+/** Dagpenge og præmie for det viste år (`AKTIVT_AAR`). */
+const DAGPENGE_VIST = satserFor(AKTIVT_AAR).dagpenge;
+const EFTERLOEN_MAX_VIST = {
+  udenUdskydelse: Math.round(DAGPENGE_VIST.fuldtid * EFTERLOEN_SATS_PROCENT.udenUdskydelse),
+};
 
 /** Den danske læser, så modulet har én separator, og siden har én til. */
 const DA = "da" as const;
@@ -54,11 +61,11 @@ const krDot = (vaerdi: number) => `${kr(vaerdi)} kr.`;
 const heltal = (vaerdi: number) => formatBelob(vaerdi, DA);
 
 export function efterloenDescription(): string {
-  return `Beregn efterløn 2026. Max sats: ca. ${kr(EFTERLOEN_MAX_SATS.udenUdskydelse)} kr/md (${pct(EFTERLOEN_SATS_PROCENT.udenUdskydelse)} af dagpenge). Se hvornår du kan gå på efterløn, betingelser og præcis sats ud fra din indkomst. Gratis beregner.`;
+  return `Beregn efterløn ${AKTIVT_AAR}. Max sats: ca. ${kr(EFTERLOEN_MAX_VIST.udenUdskydelse)} kr/md (${pct(EFTERLOEN_SATS_PROCENT.udenUdskydelse)} af dagpenge). Se hvornår du kan gå på efterløn, betingelser og præcis sats ud fra din indkomst. Gratis beregner.`;
 }
 
 export function efterloenMetaDescription(): string {
-  return `Beregn efterløn 2026. Max sats: ca. ${kr(EFTERLOEN_MAX_SATS.udenUdskydelse)} kr/md (${pct(EFTERLOEN_SATS_PROCENT.udenUdskydelse)} af dagpenge). Se hvornår du kan gå på efterløn, betingelser og præcis sats for din indkomst.`;
+  return `Beregn efterløn ${AKTIVT_AAR}. Max sats: ca. ${kr(EFTERLOEN_MAX_VIST.udenUdskydelse)} kr/md (${pct(EFTERLOEN_SATS_PROCENT.udenUdskydelse)} af dagpenge). Se hvornår du kan gå på efterløn, betingelser og præcis sats for din indkomst.`;
 }
 
 /**
@@ -67,9 +74,9 @@ export function efterloenMetaDescription(): string {
  * siden, så en ny sats slår alle steder på én gang.
  */
 export const efterloenFaqSvar: Record<string, string> = {
-  "Hvad er efterlønssatsen i 2026?": `I 2026 er den maksimale efterlønssats ca. ${kr(EFTERLOEN_MAX_SATS.udenUdskydelse)} kr. om måneden (${pct(EFTERLOEN_SATS_PROCENT.udenUdskydelse)} af dagpengesatsen) ved fuldtidsforsikring. Satsen afhænger af din tidligere indkomst og forsikringsstatus.`,
+  [`Hvad er efterlønssatsen i ${AKTIVT_AAR}?`]: `I ${AKTIVT_AAR} er den maksimale efterlønssats ca. ${kr(EFTERLOEN_MAX_VIST.udenUdskydelse)} kr. om måneden (${pct(EFTERLOEN_SATS_PROCENT.udenUdskydelse)} af dagpengesatsen) ved fuldtidsforsikring. Satsen afhænger af din tidligere indkomst og forsikringsstatus.`,
   "Kan jeg arbejde mens jeg er på efterløn?": `Ja, du kan arbejde ved siden af efterlønnen, men din efterløn reduceres time for time. Som udgangspunkt udløser ${heltal(SKATTEFRI_PRAEMIE_2026.timerPerPortion)} arbejdstimer én skattefri præmieportion, og du kan optjene op til ${heltal(SKATTEFRI_PRAEMIE_2026.maxPortioner)} portioner (${kr(MAX_TIMER_TIL_PRAEMIE)} timer).`,
-  "Hvad er efterlønspræmien?": `Én skattefri præmieportion er ${krDot(SKATTEFRI_PRAEMIE_2026.portion.full)} (2026) for fuldtidsforsikrede og ${krDot(SKATTEFRI_PRAEMIE_2026.portion.part)} for deltidsforsikrede. For at optjene præmie fra efterløn skal du have ventet ${heltal(SKATTEFRI_PRAEMIE_2026.udskydelseAar)} år med at gå på efterløn. Du kan også optjene præmie via et efterlønsbevis, inden du går på efterløn.`,
+  "Hvad er efterlønspræmien?": `Én skattefri præmieportion er ${krDot(DAGPENGE_VIST.efterloenPraemiePortion.full)} (${AKTIVT_AAR}) for fuldtidsforsikrede og ${krDot(DAGPENGE_VIST.efterloenPraemiePortion.part)} for deltidsforsikrede. For at optjene præmie fra efterløn skal du have ventet ${heltal(SKATTEFRI_PRAEMIE_2026.udskydelseAar)} år med at gå på efterløn. Du kan også optjene præmie via et efterlønsbevis, inden du går på efterløn.`,
 };
 
 /**

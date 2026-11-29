@@ -1,8 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import Home from "@/app/page";
-import BMIPage from "@/app/bmi/page";
-import TidsberegnerPage from "@/app/tidsberegner/page";
+import Home from "@/app/[domain]/page";
+import BMIPage from "@/app/[domain]/bmi/page";
+import TidsberegnerPage from "@/app/[domain]/tidsberegner/page";
 import CookieConsent from "@/components/CookieConsent";
 import Footer from "@/components/Footer";
 import { LocaleProvider } from "@/components/LocaleProvider";

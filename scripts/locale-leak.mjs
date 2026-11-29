@@ -696,7 +696,7 @@ function readCalculatorDefs() {
 }
 
 function pageFileForHref(href) {
-  const cand = join(SRC, "app", href.slice(1), "page.tsx");
+  const cand = join(SRC, "app", "[domain]", href.slice(1), "page.tsx");
   try {
     if (statSync(cand).isFile()) return cand;
   } catch {
@@ -734,7 +734,7 @@ function buildMountGraph() {
   }
 
   // The homepage is not in calculator-list.ts.
-  const home = join(SRC, "app", "page.tsx");
+  const home = join(SRC, "app", "[domain]", "page.tsx");
   try {
     statSync(home);
     const set = new Set();
@@ -1005,7 +1005,7 @@ function dageTilHrefs() {
   const src = read(join(SRC, "lib", "dage-til.ts")) || "";
   const hrefs = [];
   for (const [, prefix] of src.matchAll(/_PREFIX\s*=\s*"([^"]*)"/g)) {
-    const dir = join(SRC, "app", prefix);
+    const dir = join(SRC, "app", "[domain]", prefix);
     let segments = [];
     try {
       segments = readdirSync(dir, { withFileTypes: true })

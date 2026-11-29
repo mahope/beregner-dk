@@ -7,6 +7,7 @@ import {
   flerlingBelob,
   pensionistNedaettelse,
 } from "./barnetilskud";
+import { danskDato, satsDato } from "./satser";
 
 describe("BARNETILSKUD_2026", () => {
   it("har beløbene fra borger.dk (2026)", () => {
@@ -57,7 +58,8 @@ describe("BARNETILSKUD_2026", () => {
       fra: "1. januar",
     });
     expect(BARNETILSKUD_2026_KILDE.enligErklaering.senest).toBe("5. november");
-    expect(BARNETILSKUD_2026_KILDE.enligErklaering.stoppesFraAar).toBe(2027);
+    // The year after the declaration is next calendar year from the rate date.
+    expect(BARNETILSKUD_2026_KILDE.enligErklaering.stoppesFraAar).toBe(danskDato(satsDato()).aar + 1);
     expect(BARNETILSKUD_2026_KILDE.optjening.aar).toBe(6);
   });
 });

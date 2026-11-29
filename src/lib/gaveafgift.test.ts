@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { GAVE_EKSEMPLER, GAVE_RELATIONER, beregnGaveafgift } from "./gaveafgift";
+import {
+  GAVE_EKSEMPLER,
+  GAVE_RELATIONER,
+  beregnGaveafgift,
+  gaveEksemplerFor,
+  gaveRelationFindes,
+  gaveRelationerFor,
+} from "./gaveafgift";
 
 /**
  * Tallene er Skattestyrelsens egne regneeksempler fra
@@ -59,6 +66,46 @@ describe("gaveafgift 2026 — bedsteforældre og stedforældre (36,25 %)", () =>
     expect(GAVE_RELATIONER.bedsteforaeldre.sats).toBe(0.3625);
     const r = beregnGaveafgift(100_000, "bedsteforaeldre")!;
     expect(r.afgift).toBe(19_400 * 0.3625);
+  });
+});
+
+describe("gaveafgift 2026 mod 2027", () => {
+  test("nær familie: 100.000 kr giver 2.910 kr i 2026 og 2.550 kr i 2027", () => {
+    expect(beregnGaveafgift(100_000, "naer", 2026)!.afgift).toBeCloseTo((100_000 - 80_600) * 0.15, 6);
+    expect(beregnGaveafgift(100_000, "naer", 2026)!.afgift).toBeCloseTo(2_910, 6);
+    expect(beregnGaveafgift(100_000, "naer", 2027)!.afgift).toBeCloseTo((100_000 - 83_000) * 0.15, 6);
+    expect(beregnGaveafgift(100_000, "naer", 2027)!.afgift).toBeCloseTo(2_550, 6);
+  });
+
+  test("svigerbørn: bundfradraget følger året", () => {
+    expect(beregnGaveafgift(100_000, "svigerboern", 2026)!.bundfradrag).toBe(28_200);
+    expect(beregnGaveafgift(100_000, "svigerboern", 2027)!.bundfradrag).toBe(29_000);
+    expect(beregnGaveafgift(100_000, "svigerboern", 2027)!.afgift).toBeCloseTo(71_000 * 0.15, 6);
+  });
+
+  test("søskende har gaveafgift fra 2027, men ikke i 2026", () => {
+    expect(beregnGaveafgift(100_000, "soeskende", 2026)).toBeNull();
+    const r = beregnGaveafgift(100_000, "soeskende", 2027)!;
+    expect(r.bundfradrag).toBe(83_000);
+    expect(r.sats).toBe(0.15);
+    expect(r.afgift).toBeCloseTo(2_550, 6);
+    expect(r.modtager).toBeCloseTo(97_450, 6);
+  });
+
+  test("gaveRelationerFor viser søskende kun i de år, hvor de er nær familie", () => {
+    expect(gaveRelationerFor(2026).soeskende).toBeUndefined();
+    expect(gaveRelationerFor(2027).soeskende).toEqual(gaveRelationerFor(2027).naer);
+    expect(gaveRelationFindes("soeskende", 2026)).toBe(false);
+    expect(gaveRelationFindes("soeskende", 2027)).toBe(true);
+    expect(gaveRelationFindes("naer", 2026)).toBe(true);
+  });
+
+  test("eksempeltabellen følger året og starter ved årets bundfradrag", () => {
+    expect(gaveEksemplerFor(2026)).toEqual(GAVE_EKSEMPLER);
+    const e2027 = gaveEksemplerFor(2027);
+    expect(e2027[0].beloeb).toBe(83_000);
+    expect(e2027[0].resultat.afgift).toBe(0);
+    expect(e2027[1].resultat.afgift).toBeCloseTo(2_550, 6);
   });
 });
 

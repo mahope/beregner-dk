@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { getDomainConfig } from "@/lib/domain-config";
-import ErrorPage from "./error";
+import ErrorPage from "./[domain]/error";
 
 export default function GlobalError(props: { error: Error & { digest?: string }; reset: () => void }) {
   const [domain, setDomain] = useState(() => getDomainConfig(""));

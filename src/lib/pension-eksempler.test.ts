@@ -1,5 +1,5 @@
 import { AKTIVT_AAR } from "./aktivt-aar";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { FOLKEPENSION_2026 } from "@/lib/folkepension";
 import { formatBelob } from "@/lib/format";
@@ -14,6 +14,11 @@ import {
   pensionOverskrifter,
 } from "@/lib/pension-eksempler";
 import { SATSER_2026 } from "@/lib/satser-2026";
+
+// These gates lock the published 2026 wording and amounts, so they pin the
+// shown year instead of following today's date. `visning-2027.test.ts` and the
+// CI date matrix cover the same pages in 2027.
+vi.mock("@/lib/aktivt-aar", () => ({ AKTIVT_AAR: 2026 }));
 
 const data = getPageData("pension", "da")!;
 const kr = (vaerdi: number) => formatBelob(vaerdi, "da");

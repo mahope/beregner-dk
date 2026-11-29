@@ -230,8 +230,8 @@ from `AKTIVT_AAR`. Publisher details live in `src/lib/udgiver.ts` and feed both
 the copy and the `AboutPageSchema` (AboutPage + Organization, sharing the
 `/#organisation` @id with the layout's `OrganizationSchema`). The Swedish
 branch and the hidden Norwegian domain (old markup in
-`src/app/om/legacy-no-content.tsx`) are frozen and pinned by snapshots written
-before the redesign (`src/app/om/__snapshots__/`). Screenshots: `docs/screenshots/om-redesign/`.
+`src/app/[domain]/om/legacy-no-content.tsx`) are frozen and pinned by snapshots written
+before the redesign (`src/app/[domain]/om/__snapshots__/`). Screenshots: `docs/screenshots/om-redesign/`.
 
 ## How to migrate a calculator
 

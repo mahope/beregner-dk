@@ -89,6 +89,43 @@ export function getDomainConfig(hostname: string): DomainConfig {
 }
 
 /**
+ * The internal `[domain]` route segment the proxy rewrites every page request
+ * into (`minberegner.dk/bmi` is rendered as `/minberegner.dk/bmi`). Pages read
+ * it as a root param instead of request headers, which is what lets Next
+ * prerender them. A host without its own config maps to `localhost`, the same
+ * fallback `getDomainConfig` uses, so the segment can only take these values.
+ */
+export type DomainSegment = keyof typeof domainConfigs & string;
+
+export function getDomainSegmentForHost(hostname: string): DomainSegment {
+  const normalizedHostname = normalizeHostname(hostname);
+  return Object.hasOwn(domainConfigs, normalizedHostname)
+    ? normalizedHostname
+    : "localhost";
+}
+
+/**
+ * Every segment value, prerendered at build time. The layout sets
+ * `dynamicParams = false`, so any other first path part (`/x.php`,
+ * `/favicon.ico`, which bypass the proxy) is a 404 without a render and
+ * without a cache entry per URL. That is why the hidden domains (`localhost`
+ * for unknown hosts, `beregner.no`) are built too.
+ */
+export function getPrerenderedDomainSegments(): DomainSegment[] {
+  return Object.keys(domainConfigs);
+}
+
+/**
+ * True for the values the proxy writes into the segment. A request that
+ * reaches the router without the proxy's prefix (`/favicon.ico` is outside
+ * the proxy matcher, a missing `public/` file is passed through) would
+ * otherwise render the front page with its first path part as the domain.
+ */
+export function isDomainSegment(value: string): value is DomainSegment {
+  return Object.hasOwn(domainConfigs, value);
+}
+
+/**
  * Get all LIVE domain configs (for hreflang and footer cross-links).
  * Excludes localhost and domains not yet launched.
  */

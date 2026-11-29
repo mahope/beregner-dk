@@ -224,7 +224,7 @@ describe("renteberegner — svensk FAQ-tekst", () => {
  * (C158's lesson about mocking away the thing you are measuring).
  */
 describe("renteberegner — Excel-afsnittet er monteret i den svenska gren", () => {
-  const kilde = readFileSync("src/app/renteberegner/page.tsx", "utf8");
+  const kilde = readFileSync("src/app/[domain]/renteberegner/page.tsx", "utf8");
 
   it("rendrer excelRaekkerSe i den svenska gren", () => {
     expect(kilde).toContain("excelRaekkerSe()");
