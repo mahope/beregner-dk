@@ -175,6 +175,21 @@ describe("fejlinput giver fejl, ikke crash", () => {
     if (!result.ok) expect(result.error.length).toBeGreaterThan(3);
   });
 
+  test("√-4 giver samme fejl som √(-4), og fortegn efter en funktion virker", () => {
+    const withParens = evaluateExpression("√(-4)");
+    expect(evaluateExpression("√-4")).toEqual(withParens);
+    expect(evaluateExpression("sqrt-4")).toEqual(withParens);
+    expect(value("sin-30")).toBeCloseTo(-0.5, 12);
+    expect(value("√+9")).toBe(3);
+  });
+
+  test("2E uden cifre i eksponenten er en fejl, ikke 2·e", () => {
+    expect(evaluateExpression("2E")).toEqual({ ok: false, error: "Et tal mangler cifre" });
+    expect(evaluateExpression("2E+")).toEqual({ ok: false, error: "Et tal mangler cifre" });
+    expect(value("2E3")).toBe(2000);
+    expect(value("2e")).toBeCloseTo(2 * Math.E, 12);
+  });
+
   test("for dyb indlejring og for lang tekst", () => {
     const deep = "(".repeat(LOMMEREGNER_FAKTA.maksDybde + 5) + "1";
     expect(evaluateExpression(deep).ok).toBe(false);
@@ -206,6 +221,19 @@ describe("visning", () => {
     expect(shown("1234567,5")).toBe("1.234.567,5");
     expect(shown("-1500")).toBe("−1.500");
     expect(shown("0-0")).toBe("0");
+  });
+
+  test("store heltal vises med alle cifre, ikke med opdigtede nuller", () => {
+    expect(shown("1234567*1234567")).toBe("1.524.155.677.489");
+    expect(shown("123456789012345")).toBe("123.456.789.012.345");
+    expect(roundSignificant(1524155677489)).toBe(1524155677489);
+    // Videre regning arver ikke en afskåret værdi.
+    expect(value(`${resultToExpression(value("1234567*1234567"))}+1`)).toBe(1524155677490);
+  });
+
+  test("store tal med decimaler får E-notation i stedet for falske nuller", () => {
+    expect(shown("1234567890123,5")).toBe("1,23456789012E12");
+    expect(shown("123456789012,5")).toBe("123.456.789.013");
   });
 
   test("E-notation for meget store og små tal", () => {

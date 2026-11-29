@@ -97,6 +97,7 @@ export default function LommeregnerBeregner() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [announcement, setAnnouncement] = useState("");
   const tracked = useRef(false);
+  const root = useRef<HTMLDivElement>(null);
 
   const insert = useCallback(
     (text: string) => {
@@ -165,16 +166,18 @@ export default function LommeregnerBeregner() {
     [back, clear, equals, insert]
   );
 
-  // Full keyboard control on desktop. Typing into a real field elsewhere on
-  // the page (the search) is left alone, and so are shortcuts like Ctrl+C.
+  // Full keyboard control on desktop. Keys only count as sums when nothing
+  // else on the page has focus, or the focus is inside the calculator. A
+  // focused link, <summary>, search field or menu elsewhere keeps its own
+  // keys (Enter must still follow a link). Shortcuts like Ctrl+C are left alone.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
-      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
-      // Keys meant for the header, its menus or a dialog are not sums.
-      if (target?.closest?.("header, [role='dialog']")) return;
-      const onButton = target?.tagName === "BUTTON";
+      const element = event.target instanceof HTMLElement ? event.target : null;
+      const unfocused = !element || element === document.body || element === document.documentElement;
+      if (!unfocused && !root.current?.contains(element)) return;
+      if (element && (element.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(element.tagName))) return;
+      const onButton = element?.tagName === "BUTTON";
       const key = event.key;
       if (key === "Enter" || key === "=") {
         // Enter on a focused button presses that button; do not also evaluate.
@@ -186,7 +189,7 @@ export default function LommeregnerBeregner() {
         back();
       } else if (key === "Escape" || key === "Delete") {
         clear();
-      } else if (KEYBOARD[key] !== undefined && !(key === " " && onButton)) {
+      } else if (KEYBOARD[key] !== undefined) {
         event.preventDefault();
         insert(KEYBOARD[key]);
       }
@@ -201,7 +204,7 @@ export default function LommeregnerBeregner() {
   const keys = mode === "videnskabelig" ? [...SCIENTIFIC_KEYS, ...STANDARD_KEYS] : STANDARD_KEYS;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+    <div ref={root} className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
       <div className="min-w-0">
         <div className="mb-3 flex flex-wrap gap-3">
           <Segmented<Mode>

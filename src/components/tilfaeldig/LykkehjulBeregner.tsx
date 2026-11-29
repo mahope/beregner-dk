@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { trackCalculation } from "@/lib/analytics";
+import { takeLykkehjulFragment } from "@/lib/lykkehjul-fragment-privacy";
 import {
   decodeNamesFragment,
   encodeNamesFragment,
@@ -99,6 +100,26 @@ export function Wheel({ names, rotation, animate }: { names: string[]; rotation:
   );
 }
 
+/** Fallback when the clipboard is blocked: the link to copy by hand. */
+function ShareLinkField({ url }: { url: string }) {
+  const id = useId();
+  return (
+    <div className="mt-3">
+      <label htmlFor={id} className="block text-sm text-ink-2">
+        Link til hjulet
+      </label>
+      <input
+        id={id}
+        type="text"
+        readOnly
+        value={url}
+        onFocus={(event) => event.currentTarget.select()}
+        className="mt-1 block w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+      />
+    </div>
+  );
+}
+
 export default function LykkehjulBeregner() {
   const getSource = useRandomSource();
   const [text, setText] = useState(DEFAULT_WHEEL.join("\n"));
@@ -107,13 +128,16 @@ export default function LykkehjulBeregner() {
   const [animate, setAnimate] = useState(false);
   const [winner, setWinner] = useState<{ name: string; index: number } | null>(null);
   const [shared, setShared] = useState<string | null>(null);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const names = parseNames(text);
 
   // A shared wheel arrives in the fragment. Read it after hydration, so the
   // server HTML (the default list) and the first client render match.
   useEffect(() => {
-    const fromLink = decodeNamesFragment(window.location.hash);
+    // The head script has already moved the fragment out of the address, so
+    // analytics never saw it (see lykkehjul-fragment-privacy.ts).
+    const fromLink = decodeNamesFragment(takeLykkehjulFragment());
     if (fromLink) setText(fromLink.join("\n"));
   }, []);
 
@@ -129,6 +153,7 @@ export default function LykkehjulBeregner() {
     const reduced = prefersReducedMotion();
     setWinner(null);
     setShared(null);
+    setShareUrl(null);
     setAnimate(!reduced);
     setRotation((current) => rotationForWinner(current, index, names.length, reduced ? 1 : TURNS, offset));
     const done = () => {
@@ -156,14 +181,15 @@ export default function LykkehjulBeregner() {
 
   async function share() {
     const url = `${window.location.origin}${window.location.pathname}${encodeNamesFragment(names)}`;
-    // Replace, not push: the address bar now holds the wheel, without a new
-    // history entry and without sending anything to the server.
-    window.history.replaceState(window.history.state, "", url);
+    // The link goes to the clipboard only. It is not put in the address bar,
+    // where the analytics scripts would read it with the next event.
+    setShareUrl(null);
     try {
       await navigator.clipboard.writeText(url);
       setShared("Linket er kopieret. Navnene ligger kun i linket, efter #, og bliver ikke sendt til os.");
     } catch {
-      setShared("Linket står nu i adresselinjen. Kopiér det derfra.");
+      setShareUrl(url);
+      setShared("Linket kunne ikke kopieres automatisk. Kopiér det fra feltet.");
     }
   }
 
@@ -196,6 +222,7 @@ export default function LykkehjulBeregner() {
               {shared}
             </p>
           )}
+          {shareUrl && winner && <ShareLinkField url={shareUrl} />}
         </ResultCard>
       </div>
       <div className="min-w-0 space-y-3">
@@ -203,6 +230,7 @@ export default function LykkehjulBeregner() {
           label="Felter på hjulet (ét pr. linje)"
           value={text}
           rows={8}
+          readOnly={spinning}
           onChange={(value) => {
             setText(value);
             setWinner(null);
@@ -210,8 +238,9 @@ export default function LykkehjulBeregner() {
           helpText={`${names.length.toLocaleString("da-DK")} felter, højst ${TILFAELDIG_FAKTA.maksNavne}. Indsæt gerne en liste.`}
         />
         <div className="flex flex-wrap gap-2">
-          <SecondaryButton onClick={() => { setText(""); setWinner(null); }}>Tøm listen</SecondaryButton>
-          <SecondaryButton onClick={() => { setText(DEFAULT_WHEEL.join("\n")); setWinner(null); }}>Eksempel</SecondaryButton>
+          {/* The list is frozen while the wheel spins, so the pointer stops on the announced field. */}
+          <SecondaryButton disabled={spinning} onClick={() => { setText(""); setWinner(null); }}>Tøm listen</SecondaryButton>
+          <SecondaryButton disabled={spinning} onClick={() => { setText(DEFAULT_WHEEL.join("\n")); setWinner(null); }}>Eksempel</SecondaryButton>
           {!winner && names.length >= 2 && <SecondaryButton onClick={share}>Del hjulet</SecondaryButton>}
         </div>
         {shared && !winner && (
@@ -219,6 +248,7 @@ export default function LykkehjulBeregner() {
             {shared}
           </p>
         )}
+        {shareUrl && <ShareLinkField url={shareUrl} />}
       </div>
     </div>
   );

@@ -75,8 +75,9 @@ export default async function LykkehjulPage() {
             <ContentSection title="Del hjulet uden at dele data med os">
               <p>
                 Når du trykker på Del hjulet, bliver felterne lagt i linket efter tegnet #. Den del af et link bliver ikke
-                sendt til serveren, når linket åbnes, og den kommer ikke med i vores besøgsstatistik. Navnene findes altså
-                kun i linket og i browseren hos dem, du sender det til.
+                sendt til serveren, når linket åbnes. Siden fjerner den også fra adresselinjen, før vores besøgsstatistik
+                indlæses, så den ikke kommer med dér. Navnene findes altså kun i linket og i browseren hos dem, du sender
+                det til.
               </p>
             </ContentSection>
 

@@ -35,11 +35,14 @@ const TO_MEST = TO_TERNINGER.reduce((best, row) => (row.ways > best.ways ? row :
 const TRE_TERNINGER = diceSumTable(3);
 const TRE_MAX = Math.max(...TRE_TERNINGER.map((r) => r.ways));
 const TRE_MEST = TRE_TERNINGER.filter((r) => r.ways === TRE_MAX);
+// All outcomes (6 × 6 and 6 × 6 × 6), counted from the same tables.
+const TO_UDFALD = TO_TERNINGER.reduce((total, row) => total + row.ways, 0);
+const TRE_UDFALD = TRE_TERNINGER.reduce((total, row) => total + row.ways, 0);
 const FIRE_SLAG_SEKSER = atLeastOneFaceProbability(4);
 const MOENT = TILFAELDIG_FAKTA.moentStudie;
 const CIFRE = LOMMEREGNER_FAKTA.signifikanteCifre;
 
-export const DICE_FACTS = { TO_MEST, TRE_MEST, FIRE_SLAG_SEKSER } as const;
+export const DICE_FACTS = { TO_MEST, TRE_MEST, FIRE_SLAG_SEKSER, TO_UDFALD, TRE_UDFALD } as const;
 
 const matematik = { category: "Matematik", breadcrumbCategory: "Matematik", breadcrumbCategoryHref: "/kategori/matematik" };
 const hverdag = { category: "Hverdag", breadcrumbCategory: "Tilfældige værktøjer", breadcrumbCategoryHref: "/tilfaeldig" };
@@ -151,8 +154,8 @@ export const TILFAELDIG_PAGES: Record<string, PageData> = {
     schemaDescription: "Terningekast med 1 til 6 terninger, sum og seneste slag, med kryptografisk tilfældighed.",
     schemaCategory: "UtilitiesApplication",
     faqItems: [
-      { question: "Hvilken sum er mest sandsynlig med to terninger?", answer: `${TO_MEST.sum}. Den kan slås på ${TO_MEST.ways} af de 36 mulige måder, så chancen er ${pct(TO_MEST.probability)}. 2 og 12 kan kun slås på én måde hver (${pct(1 / 36)}).` },
-      { question: "Og med tre terninger?", answer: `${TRE_MEST.map((r) => r.sum).join(" og ")}. Hver kan slås på ${TRE_MAX} af de 216 mulige måder, så chancen er ${pct(TRE_MAX / 216)} for hver.` },
+      { question: "Hvilken sum er mest sandsynlig med to terninger?", answer: `${TO_MEST.sum}. Den kan slås på ${TO_MEST.ways} af de ${n(TO_UDFALD)} mulige måder, så chancen er ${pct(TO_MEST.probability)}. 2 og 12 kan kun slås på én måde hver (${pct(1 / TO_UDFALD)}).` },
+      { question: "Og med tre terninger?", answer: `${TRE_MEST.map((r) => r.sum).join(" og ")}. Hver kan slås på ${TRE_MAX} af de ${n(TRE_UDFALD)} mulige måder, så chancen er ${pct(TRE_MAX / TRE_UDFALD)} for hver.` },
       { question: "Hvad er chancen for mindst én sekser i fire slag?", answer: `${pct(FIRE_SLAG_SEKSER)}. Det er en af de ældste opgaver i sandsynlighedsregning: chancen for ingen seksere er (5/6)⁴, og resten er mindst én sekser.` },
       { question: "Er den online terning fair?", answer: "Ja. Hvert slag bruger browserens kryptografiske generator og rejection sampling, så alle seks sider har nøjagtig samme chance. En rigtig terning kan være en smule skæv, fordi øjnene er boret ud." },
       { question: "Kan jeg slå med flere end seks terninger?", answer: `Værktøjet slår med op til ${TILFAELDIG_FAKTA.maksTerninger} terninger ad gangen, hvilket dækker Yatzy og de fleste brætspil. Skal du bruge flere, kan du slå flere gange og lægge summerne sammen.` },

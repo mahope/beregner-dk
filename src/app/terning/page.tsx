@@ -18,7 +18,7 @@ export async function generateMetadata() {
 
 const TO = diceSumTable(2).map((row) => ({
   sum: String(row.sum),
-  maader: `${row.ways} af 36`,
+  maader: `${row.ways} af ${DICE_FACTS.TO_UDFALD}`,
   chance: pct(row.probability),
 }));
 
@@ -59,7 +59,7 @@ export default async function TerningPage() {
           <>
             <ContentSection title="Hvilken sum er mest sandsynlig?" defaultOpen>
               <p>
-                Med to terninger er {TO_MEST.sum} den hyppigste sum: den kan slås på {TO_MEST.ways} af 36 måder, så chancen
+                Med to terninger er {TO_MEST.sum} den hyppigste sum: den kan slås på {TO_MEST.ways} af {DICE_FACTS.TO_UDFALD} måder, så chancen
                 er {pct(TO_MEST.probability)}. Med tre terninger er det {TRE_MEST.map((r) => r.sum).join(" og ")}, med{" "}
                 {pct(TRE_MEST[0].probability)} hver.
               </p>

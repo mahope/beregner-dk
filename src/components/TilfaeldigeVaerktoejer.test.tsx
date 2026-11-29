@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { getDomainConfig } from "@/lib/domain-config";
+import { lykkehjulFragmentPrivacyScript } from "@/lib/lykkehjul-fragment-privacy";
 import { encodeNamesFragment } from "@/lib/tilfaeldig";
 import { LocaleProvider } from "./LocaleProvider";
 import LodtraekningBeregner from "./tilfaeldig/LodtraekningBeregner";
@@ -171,7 +172,17 @@ describe("lykkehjul", () => {
     expect((screen.getByLabelText("Felter på hjulet (ét pr. linje)") as HTMLTextAreaElement).value).toBe("Ærø\nBornholm");
   });
 
-  test("deling lægger felterne i fragmentet, ikke i query eller analytics", async () => {
+  test("et delt hjul læses også, når head-scriptet har fjernet fragmentet fra adressen", () => {
+    window.history.replaceState(null, "", `/lykkehjul${encodeNamesFragment(["Ærø", "Bornholm"])}`);
+    new Function(lykkehjulFragmentPrivacyScript)();
+    expect(window.location.href).not.toContain("Bornholm");
+    expect(window.location.hash).toBe("");
+    render(wrap(<LykkehjulBeregner />));
+    expect((screen.getByLabelText("Felter på hjulet (ét pr. linje)") as HTMLTextAreaElement).value).toBe("Ærø\nBornholm");
+  });
+
+  test("deling kopierer linket med felterne i fragmentet, men lægger dem ikke i adressen", async () => {
+    window.history.replaceState(null, "", "/lykkehjul");
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
     render(wrap(<LykkehjulBeregner />));
@@ -179,10 +190,33 @@ describe("lykkehjul", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Del hjulet" }));
     });
-    expect(window.location.search).toBe("");
-    expect(window.location.hash).toBe(encodeNamesFragment(["Anna", "Bo"]));
-    expect(writeText.mock.calls[0][0]).toContain("#n=");
+    // Analytics reads location.href, so the names must not be in it.
+    expect(window.location.href).not.toMatch(/Anna|#n=/);
+    expect(writeText.mock.calls[0][0]).toContain(encodeNamesFragment(["Anna", "Bo"]));
     for (const call of trackCalculation.mock.calls) expect(JSON.stringify(call)).not.toMatch(/Anna|Bo/);
+  });
+
+  test("uden adgang til udklipsholderen vises linket i et felt", async () => {
+    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockRejectedValue(new Error("nej")) } });
+    render(wrap(<LykkehjulBeregner />));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Del hjulet" }));
+    });
+    expect((screen.getByLabelText("Link til hjulet") as HTMLInputElement).value).toContain("#n=");
+    expect(window.location.hash).toBe("");
+  });
+
+  test("listen kan ikke ændres, mens hjulet drejer", () => {
+    vi.useFakeTimers();
+    reducedMotion(false);
+    render(wrap(<LykkehjulBeregner />));
+    fireEvent.click(screen.getByRole("button", { name: "Drej hjulet" }));
+    expect(screen.getByLabelText("Felter på hjulet (ét pr. linje)")).toHaveAttribute("readonly");
+    expect(screen.getByRole("button", { name: "Tøm listen" })).toBeDisabled();
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.getByLabelText("Felter på hjulet (ét pr. linje)")).not.toHaveAttribute("readonly");
   });
 
   test("kræver mindst to felter", () => {

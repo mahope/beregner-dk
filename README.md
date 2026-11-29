@@ -163,7 +163,11 @@ Seks danske sider (daOnly) i `CalculatorShell`: `/lommeregner`, hubben
   gentagelser. Der trækkes kun ved klik, så server-HTML'en er deterministisk.
   Testene injicerer en seedet kilde (`seededSource`) og kører chi-i-anden.
 - Lykkehjulet deler felterne i URL-fragmentet (`#n=…`), som hverken sendes til
-  serveren, med i Referer eller i Umami/Plausible/fejlspor (de læser kun stien).
+  serveren eller med i Referer. Plausibles script læser `location.href` med
+  fragment, så et inline-script i `<head>`
+  ([`src/lib/lykkehjul-fragment-privacy.ts`](src/lib/lykkehjul-fragment-privacy.ts))
+  flytter fragmentet ud af adressen, før analytics indlæses. "Del hjulet"
+  kopierer linket uden at lægge det i adresselinjen.
   Animationen springes over ved `prefers-reduced-motion`, og vinderen står i
   `ResultCard`s `aria-live`-region.
 - Metadata og FAQ står i `src/lib/page-data-tilfaeldig.ts`, og alle tal i

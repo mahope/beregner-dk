@@ -129,6 +129,8 @@ export function tokenize(input: string): Token[] {
       i += raw.length;
       // "1,2,3" or "1.2.3": a second decimal point right after a number.
       if (/[.,]/.test(input[i] ?? "")) throw new CalcError("Et tal har to decimaltegn");
+      // "2E" without digits is a broken E notation, not 2 × e.
+      if (input[i] === "E") throw new CalcError("Et tal mangler cifre");
       continue;
     }
     if (ch === "π") {
@@ -329,6 +331,15 @@ class Parser {
   private argument(): number {
     if (this.peek()?.type === "lparen") return this.primary().value;
     if (!this.peek()) throw new CalcError("En funktion mangler et tal");
+    // A sign right after a function ("√-4", "sin-30") belongs to its number.
+    if (this.isOp("-") || this.isOp("+")) {
+      const negative = this.isOp("-");
+      this.pos++;
+      this.enter();
+      const x = this.argument();
+      this.leave();
+      return negative ? -x : x;
+    }
     return this.postfix().value;
   }
 
@@ -396,6 +407,9 @@ export function evaluateExpression(input: string, mode: AngleMode = "deg"): Eval
  */
 export function roundSignificant(value: number, digits: number = LOMMEREGNER_FAKTA.signifikanteCifre): number {
   if (value === 0 || !Number.isFinite(value)) return value;
+  // Whole numbers a double holds exactly have no binary noise to hide, so
+  // 1234567 × 1234567 keeps its last digits and later sums do not inherit a cut.
+  if (Number.isSafeInteger(value)) return value;
   const rounded = Number(value.toPrecision(digits));
   return Object.is(rounded, -0) ? 0 : rounded;
 }
@@ -405,15 +419,25 @@ const plainFormatter = new Intl.NumberFormat("da-DK", {
   useGrouping: true,
 });
 
+const integerFormatter = new Intl.NumberFormat("da-DK", {
+  maximumFractionDigits: 0,
+  useGrouping: true,
+});
+
 /**
  * The display text: Danish decimal comma and thousands points, and E
- * notation (with a comma) for very large or very small numbers.
+ * notation (with a comma) for very large or very small numbers. Plain
+ * notation never shows a digit that is not real: exact whole numbers are
+ * shown in full, and a rounded number from 10^12 up would end in made-up
+ * zeros, so it gets E notation instead.
  */
 export function formatResult(value: number): string {
   const rounded = roundSignificant(value);
   if (rounded === 0) return "0";
   const abs = Math.abs(rounded);
-  if (abs >= 1e15 || abs < 1e-9) {
+  const exact = Number.isSafeInteger(value);
+  if (exact && abs < 1e15) return integerFormatter.format(rounded).replace("-", "−");
+  if (abs >= 1e12 || abs < 1e-9) {
     const [mantissa, exponent] = rounded.toExponential(LOMMEREGNER_FAKTA.signifikanteCifre - 1).split("e");
     const trimmed = mantissa.replace(/\.?0+$/, "").replace(".", ",").replace("-", "−");
     return `${trimmed}E${Number(exponent)}`;

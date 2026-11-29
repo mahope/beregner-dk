@@ -99,6 +99,11 @@ describe("tal i teksten kommer fra koden", () => {
     expect(pct(DICE_FACTS.TO_MEST.probability)).toBe("16,7 %");
     expect(pct(DICE_FACTS.FIRE_SLAG_SEKSER)).toBe("51,8 %");
     expect(TILFAELDIG_PAGES.terning.metaDescription).toContain("7 mest sandsynlig: 16,7 %");
+    expect(DICE_FACTS.TO_UDFALD).toBe(6 ** 2);
+    expect(DICE_FACTS.TRE_UDFALD).toBe(6 ** 3);
+    const faq = TILFAELDIG_PAGES.terning.faqItems.map((f) => f.answer).join(" ");
+    expect(faq).toContain("af de 36 mulige måder");
+    expect(faq).toContain("af de 216 mulige måder, så chancen er 12,5 %");
   });
 
   test("møntforsøget citeres fra faktaobjektet", () => {

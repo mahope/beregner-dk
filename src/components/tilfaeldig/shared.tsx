@@ -52,12 +52,14 @@ export function NamesField({
   onChange,
   helpText,
   rows = 6,
+  readOnly = false,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   helpText?: ReactNode;
   rows?: number;
+  readOnly?: boolean;
 }) {
   const id = useId();
   return (
@@ -70,6 +72,7 @@ export function NamesField({
         rows={rows}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        readOnly={readOnly}
         aria-describedby={helpText ? `${id}-help` : undefined}
         autoComplete="off"
         spellCheck={false}

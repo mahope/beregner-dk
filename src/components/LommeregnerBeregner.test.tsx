@@ -60,6 +60,35 @@ describe("LommeregnerBeregner", () => {
     input.remove();
   });
 
+  test("Enter på et link eller en summary uden for lommeregneren følger linket", () => {
+    renderCalc();
+    for (const key of ["2", "+", "3"]) type(key);
+    const link = document.createElement("a");
+    link.href = "/moms";
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    details.appendChild(summary);
+    document.body.append(link, details);
+    for (const element of [link, summary]) {
+      const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+      element.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+      fireEvent.keyDown(element, { key: "7" });
+    }
+    expect(display()).toBe("2+3");
+    link.remove();
+    details.remove();
+    type("Enter");
+    expect(display()).toBe("5");
+  });
+
+  test("tastaturet virker, når fokus står på en tast i lommeregneren", () => {
+    renderCalc();
+    const one = screen.getByRole("button", { name: "1" });
+    fireEvent.keyDown(one, { key: "4" });
+    expect(display()).toBe("4");
+  });
+
   test("Ctrl+C bliver ikke til cos", () => {
     renderCalc();
     fireEvent.keyDown(window, { key: "c", ctrlKey: true });

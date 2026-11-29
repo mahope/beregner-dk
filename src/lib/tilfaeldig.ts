@@ -245,9 +245,11 @@ export function parseNames(text: string): string[] {
 
 /**
  * The share link keeps the wheel's entries in the fragment (`#n=…`). A
- * fragment never leaves the browser: it is not sent to the server, not in the
- * Referer header, and the analytics scripts on the site record the path only
- * (Umami runs with `data-exclude-hash`). So names never reach a log.
+ * fragment is not sent to the server or in the Referer header. Plausible's
+ * script does read `location.href`, so an inline head script
+ * (lykkehjul-fragment-privacy.ts) moves the fragment out of the address
+ * before analytics loads, and sharing copies the link without putting it in
+ * the address bar. So names never reach a request.
  */
 export function encodeNamesFragment(names: readonly string[]): string {
   const params = new URLSearchParams();

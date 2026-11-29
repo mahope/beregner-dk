@@ -11,6 +11,7 @@ import { SkipLink } from "@/components/SkipLink";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { calculationStatePrivacyScript } from "@/lib/calculation-state-privacy";
+import { lykkehjulFragmentPrivacyScript } from "@/lib/lykkehjul-fragment-privacy";
 import { themeInitScript } from "@/lib/theme-script";
 import { getSiteTranslations } from "@/lib/site-translations";
 import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/page-helpers";
@@ -96,6 +97,8 @@ export default async function RootLayout({
         {/* Must run before first paint: sets the dark class so there is no theme flash. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: calculationStatePrivacyScript }} />
+        {/* Before analytics: moves a shared wheel's names out of the address. */}
+        <script dangerouslySetInnerHTML={{ __html: lykkehjulFragmentPrivacyScript }} />
 
         {/* Plausible Analytics - Self-hosted */}
         <script
