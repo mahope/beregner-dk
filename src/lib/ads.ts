@@ -21,10 +21,8 @@ export const AD_FREE_PATHS: ReadonlySet<string> = new Set([
 /** Path prefixes that never show ads. Embeds run inside other people's sites. */
 export const AD_FREE_PREFIXES: readonly string[] = ["/embed"];
 
-/** Calculator pages: one slot after the result, one at the bottom. */
+/** Calculator pages: one slot after the result, one at the bottom (CalculatorShell.test.tsx). */
 export const MAX_ADS_PER_CALCULATOR_PAGE = 2;
-/** Content pages and blog posts. */
-export const MAX_ADS_PER_CONTENT_PAGE = 3;
 
 export type AdPosition = "result" | "bottom";
 
@@ -57,13 +55,14 @@ function hasPrefix(path: string, prefix: string) {
   return path === prefix || path.startsWith(`${prefix}/`);
 }
 
-export function isEmbedPath(pathname: string) {
-  return hasPrefix(normalise(pathname), "/embed");
+/** Embeds and other ad-free prefixes: no slots and no ad settings link. */
+export function hasAdFreePrefix(pathname: string) {
+  const path = normalise(pathname);
+  return AD_FREE_PREFIXES.some((prefix) => hasPrefix(path, prefix));
 }
 
 export function isAdFreePath(pathname: string) {
-  const path = normalise(pathname);
-  return AD_FREE_PATHS.has(path) || AD_FREE_PREFIXES.some((prefix) => hasPrefix(path, prefix));
+  return AD_FREE_PATHS.has(normalise(pathname)) || hasAdFreePrefix(pathname);
 }
 
 /** Ads only on the Danish domain, only when built with the flag and a slot. */

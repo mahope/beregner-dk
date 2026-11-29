@@ -30,10 +30,15 @@ v2.3). Vi har ikke længere vores eget annoncesamtykke. Baggrunden står i
   højst to pladser: én efter resultatet og "Næste beregning" og én efter det
   lange indhold med FAQ, før kilderne. Uden `content` er der kun den første.
   Sider, der flyttes ind i skallen, får dermed annoncer automatisk.
+- I dag (29/11-2026) bruger kun seks danske beregnere skallen: `/bmi`, `/su`,
+  `/barselsdagpenge`, `/dato`, `/tidsberegner` og `/afstand-mellem-adresser`.
+  De øvrige cirka 150 beregnere (fx `/boliglaan`) har endnu ingen plads og
+  får annoncer, når de flyttes ind i skallen.
 - `/kvadratmeter` er endnu ikke i skallen og har én plads efter sidste værktøj.
 - Aldrig mellem indtastningsfelter og resultat, ingen sticky-, anker- eller
-  vignetannoncer. Indholdssider og blog må højst have tre pladser
-  (`MAX_ADS_PER_CONTENT_PAGE` i `src/lib/ads.ts`). I dag har de ingen.
+  vignetannoncer. Indholdssider og blog må højst have tre pladser. I dag har
+  de ingen. Grænsen på to pr. beregnerside er `MAX_ADS_PER_CALCULATOR_PAGE`
+  i `src/lib/ads.ts`, og testen af skallen fejler, hvis den får flere.
 - `AD_FREE_PATHS` i `src/lib/ads.ts` slår sider fra (`/privatlivspolitik`,
   `/cookiepolitik`, `/om`, `/design-system`). `/embed` og alt under den viser
   aldrig annoncer, heller ikke linket til annonceindstillinger.

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useLocaleOptional } from "@/components/LocaleProvider";
-import { type AdPosition, getAdSenseSlot, isEmbedPath, showsAds } from "@/lib/ads";
+import { type AdPosition, getAdSenseSlot, hasAdFreePrefix, showsAds } from "@/lib/ads";
 
 /*
  * The only place with AdSense code (src/lib/ads-source.test.ts).
@@ -152,7 +152,7 @@ function showRevocationMessage() {
 /** Footer link that reopens Google's consent message, so consent can be withdrawn. */
 export function AdSettingsButton({ label }: { label: string }) {
   const pathname = usePathname();
-  if (pathname && isEmbedPath(pathname)) return null;
+  if (pathname && hasAdFreePrefix(pathname)) return null;
   return (
     <button
       type="button"

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { NumberInput } from "@/components/ui/NumberInput";
+import { MAX_ADS_PER_CALCULATOR_PAGE } from "@/lib/ads";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { CalculatorArea, shouldShowStickyResult } from "./CalculatorArea";
 import { CalculatorShell, ContentSection, NextCalculations, SourcesNote, formatVerifiedAt } from "./CalculatorShell";
@@ -219,7 +220,7 @@ describe("ad slots in the shell", () => {
     vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
     vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", "1234567890");
     const html = shell(<p>Fagtekst</p>);
-    expect(html.match(/data-ad-slot-reserved=/g)).toHaveLength(2);
+    expect(html.match(/data-ad-slot-reserved=/g)).toHaveLength(MAX_ADS_PER_CALCULATOR_PAGE);
     const result = html.indexOf('data-ad-slot-reserved="result"');
     const bottom = html.indexOf('data-ad-slot-reserved="bottom"');
     expect(html.indexOf("Beregner og resultat")).toBeLessThan(result);
