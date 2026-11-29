@@ -168,7 +168,11 @@ export interface TimerTilstand {
   varighed: number;
   /** `Date.now()` when the time runs out; null while paused or not started. */
   slutVed: number | null;
-  /** Remaining time while paused (equals `varighed` before the first start). */
+  /**
+   * Remaining time while paused (equals `varighed` before the first start).
+   * While running it is the remaining time at the last start or "+1 min", so
+   * `slutVed - rest` is that moment.
+   */
   rest: number;
 }
 
@@ -211,7 +215,7 @@ export function timerNulstil(s: TimerTilstand): TimerTilstand {
 export function timerTilfoej(s: TimerTilstand, ms: number, nu: number): TimerTilstand {
   if (s.slutVed !== null) {
     const rest = timerRest(s, nu);
-    return { ...s, varighed: s.varighed + ms, slutVed: nu + rest + ms };
+    return { ...s, varighed: s.varighed + ms, slutVed: nu + rest + ms, rest: rest + ms };
   }
   return { ...s, varighed: s.varighed + ms, rest: s.rest + ms };
 }

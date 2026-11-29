@@ -164,6 +164,10 @@ describe("timer", () => {
   test("+1 minut forlænger både en kørende og en sat timer", () => {
     const koerer = timerTilfoej(timerStart(nyTimer(60_000), T0), MS_PR_MINUT, T0 + 30_000);
     expect(timerRest(koerer, T0 + 30_000)).toBe(90_000);
+    // The view estimates "now" as at least `slutVed - rest`, so `rest` must
+    // follow the extension, or the display stands still for the added minute.
+    expect(koerer.rest).toBe(90_000);
+    expect((koerer.slutVed ?? 0) - koerer.rest).toBe(T0 + 30_000);
     const sat = timerTilfoej(nyTimer(60_000), MS_PR_MINUT, T0);
     expect(sat.rest).toBe(120_000);
   });

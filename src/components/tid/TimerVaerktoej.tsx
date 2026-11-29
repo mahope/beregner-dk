@@ -25,10 +25,6 @@ import {
 import { useAlarmLyd, useGenveje, useNotifikation, useNu, useVedSlut, useWakeLock } from "./hooks";
 import { Genvejstekst, KnapRaekke, Statuslinje, StorVisning, TidsKnap, TidsPanel } from "./ui";
 
-
-
-
-
 function felterFra(ms: number) {
   const s = Math.round(ms / MS_PR_SEKUND);
   return { t: Math.floor(s / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
@@ -45,6 +41,10 @@ export default function TimerVaerktoej() {
   useWakeLock(koerer);
   const alarm = useAlarmLyd();
   const notifikation = useNotifikation();
+
+  const kanStarte = timer.rest > 0 || koerer;
+  const startetFoer = !koerer && timer.rest > 0 && timer.rest < timer.varighed;
+  const felterLaast = koerer || startetFoer;
 
   const rest = koerer ? timerRest(timer, Math.max(nu, (timer.slutVed ?? 0) - timer.rest)) : timer.rest;
   const andel = koerer ? timerAndel(timer, Math.max(nu, (timer.slutVed ?? 0) - timer.rest)) : timer.varighed > 0 ? 1 - timer.rest / timer.varighed : 0;
@@ -79,7 +79,15 @@ export default function TimerVaerktoej() {
     setFaerdig(false);
   };
 
+  const visFelter = (ms: number) => {
+    setFelter(felterFra(ms));
+    setSynk((n) => n + 1);
+  };
+
   const opdaterFelt = (felt: "t" | "m" | "s", v: number | null) => {
+    // The fields are disabled while the timer runs or is paused; this guards
+    // against a late change event resetting a timer that is in use.
+    if (felterLaast) return;
     const ny = { ...felter, [felt]: v ?? 0 };
     setFelter(ny);
     setTimer(nyTimer(varighedFraFelter(ny.t, ny.m, ny.s)));
@@ -92,20 +100,20 @@ export default function TimerVaerktoej() {
     setTimer((x) => (x.rest <= 0 && !timerKoerer(x) ? x : timerSkift(x, Date.now())));
   };
   const nulstil = () => {
+    // "+1 min" may have extended the duration; show what Nulstil returns to.
+    visFelter(timer.varighed);
     setTimer((x) => timerNulstil(x));
     setFaerdig(false);
   };
   const plusMinut = () => {
     alarm.forbered();
     setFaerdig(false);
-    setTimer((x) => timerTilfoej(x.rest <= 0 && !timerKoerer(x) ? nyTimer(0) : x, MS_PR_MINUT, Date.now()));
+    const ny = timerTilfoej(timer.rest <= 0 && !koerer ? nyTimer(0) : timer, MS_PR_MINUT, Date.now());
+    setTimer(ny);
+    if (!timerKoerer(ny) && ny.rest === ny.varighed) visFelter(ny.varighed);
   };
 
   useGenveje({ skift, nulstil });
-
-  const kanStarte = timer.rest > 0 || koerer;
-  const startetFoer = !koerer && timer.rest > 0 && timer.rest < timer.varighed;
-  const felterLaast = koerer || startetFoer;
 
   return (
     <div data-calculator="">
@@ -163,11 +171,12 @@ export default function TimerVaerktoej() {
             );
           })}
         </div>
-        <div className="mt-5 grid grid-cols-3 gap-3">
+        <fieldset disabled={felterLaast} className="mt-5 grid grid-cols-3 gap-3 disabled:opacity-60">
+          <legend className="sr-only">Varighed</legend>
           <NumberInput label="Timer" value={felter.t} onValueChange={(v) => opdaterFelt("t", v)} decimal={false} min={0} max={99} valueSyncKey={synk} />
           <NumberInput label="Minutter" value={felter.m} onValueChange={(v) => opdaterFelt("m", v)} decimal={false} min={0} max={59} valueSyncKey={synk} />
           <NumberInput label="Sekunder" value={felter.s} onValueChange={(v) => opdaterFelt("s", v)} decimal={false} min={0} max={59} valueSyncKey={synk} />
-        </div>
+        </fieldset>
         {felterLaast && <p className="mt-2 text-sm text-ink-3">Tryk Nulstil for at indstille en ny tid.</p>}
 
         <div className="mt-5 space-y-2 border-t border-line pt-4">

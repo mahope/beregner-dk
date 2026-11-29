@@ -128,6 +128,53 @@ describe("timer", () => {
     expect(screen.getByTestId("timer-visning").textContent).toBe("00:00");
     expect(screen.getAllByText(/Tiden er gået/).length).toBeGreaterThan(0);
   });
+
+  test("+1 min. på en kørende timer tæller videre ned fra den nye rest", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-28T12:00:00Z"));
+    render(<TimerVaerktoej />);
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /Start/ }));
+    });
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+    expect(screen.getByTestId("timer-visning").textContent).toBe("04:50");
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: "Læg et minut til" }));
+    });
+    expect(screen.getByTestId("timer-visning").textContent).toBe("05:50");
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(screen.getByTestId("timer-visning").textContent).toBe("05:20");
+  });
+
+  test("felterne er låst, mens timeren kører, så et tastetryk ikke nulstiller den", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-28T12:00:00Z"));
+    render(<TimerVaerktoej />);
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /Start/ }));
+    });
+    const minutter = screen.getByLabelText("Minutter") as HTMLInputElement;
+    expect(minutter.closest("fieldset")?.disabled).toBe(true);
+    act(() => {
+      fireEvent.change(minutter, { target: { value: "30" } });
+      vi.advanceTimersByTime(10_000);
+    });
+    expect(screen.getByTestId("timer-visning").textContent).toBe("04:50");
+    expect(screen.getByRole("button", { name: /Pause/ })).toBeTruthy();
+  });
+
+  test("+1 min. på en timer, der ikke er startet, opdaterer felterne", () => {
+    render(<TimerVaerktoej />);
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: "Læg et minut til" }));
+    });
+    expect((screen.getByLabelText("Minutter") as HTMLInputElement).value).toBe("6");
+    expect(screen.getByTestId("timer-visning").textContent).toBe("06:00");
+  });
 });
 
 const medSprog = (el: React.ReactNode) => (
