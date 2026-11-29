@@ -18,6 +18,7 @@ import { getTimerIAaretPath } from "@/lib/timer-i-aret";
 import { getArbejdsdagePath } from "@/lib/arbejdsdage";
 import { getHelligdagPath } from "@/lib/helligdage";
 import { getUgerIAaretPath } from "@/lib/uger-i-aret";
+import { VALUTA_PAR } from "@/lib/valuta";
 import { KALENDER_AAR } from "@/lib/kalender";
 import { OMREGN_PAR, omregnSti } from "@/lib/omregn";
 
@@ -258,6 +259,17 @@ export function buildSitemap(
       ]
     : [];
 
+  // The currency pair pages show today's rate, so they change every banking
+  // day, like /valuta itself. Danish only.
+  const valutaParEntries: MetadataRoute.Sitemap = locale === "da"
+    ? VALUTA_PAR.map((par) => ({
+        url: `${baseUrl}/valuta/${par.slug}`,
+        lastModified: now,
+        changeFrequency: "daily" as const,
+        priority: 0.8,
+      }))
+    : [];
+
   // «Kalender 2027» og de andre år. `/kalender` selv er udeladt: den viser et
   // af årene og har årssiden som kanonisk URL. Årssiderne ændrer sig ikke med
   // dagens dato, så de står uden `lastmod`.
@@ -286,6 +298,7 @@ export function buildSitemap(
       priority: 1,
     },
     ...calculatorEntries,
+    ...valutaParEntries,
     ...categoryEntries,
     ...blogEntries,
     ...dageTilEntries,

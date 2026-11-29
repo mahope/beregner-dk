@@ -88,6 +88,18 @@ const REVIEWED = [
       "Redesign 2026-11: CalculatorShell (og dens danske overskrifter «Næste beregning», «Ofte stillede spørgsmål», «Kilder og senest kontrolleret») monteres kun under {locale === \"da\" && …} i /bmi, /dato og /tidsberegner; de svenske sider renderer det gamle layout uændret. /afstand-mellem-adresser, /barselsdagpenge og /su er daOnly.",
   },
   {
+    file: "src/components/ValutaOmregner.tsx",
+    verdict: "DØD",
+    reason:
+      "Ny dansk valutaomregner (11/2026). Monteres kun under {locale === \"da\" && kursData && …} i src/app/[domain]/valuta/page.tsx og i /valuta/[par], der kalder notFound() uden for da. Den svenske /valuta renderer stadig ValutaBeregner.",
+  },
+  {
+    file: "src/components/valuta/ValutaTabeller.tsx",
+    verdict: "DØD",
+    reason:
+      "Server-tabeller til valutasiderne. Bruges kun i den danske gren af /valuta og på /valuta/[par], som giver 404 uden for da.",
+  },
+  {
     file: "src/components/ForbrugslaanBeregner.tsx",
     verdict: "DØD",
     reason:

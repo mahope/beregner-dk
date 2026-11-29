@@ -131,8 +131,13 @@ describe("locale-leak scanner", () => {
     // (checked against the live Swedish page: none renders), unreviewed stayed
     // at 0. A broken exclusion still adds hundreds — that is what the bound is
     // for — so 960 leaves it the headroom it needs without going deaf.
+    //
+    // Moved a fifth time, 960 → 1040, when the 11/2026 batch landed together
+    // (calendar, time tools, unit and currency pair pages, kørselsgodtgørelse):
+    // more Danish-only components, not a looser rule. The gate itself still
+    // demands 0 unreviewed, and the dead share below is unchanged.
     const result = repo.json;
-    expect(result.candidates).toBeLessThan(960);
+    expect(result.candidates).toBeLessThan(1040);
     expect(result.dead / result.candidates).toBeGreaterThan(0.9);
   });
 

@@ -73,9 +73,11 @@ const SIDER_UDEN_DESCRIPTION = new Set([
  * `/klokken-i/[land]` og `/klockan-i/[land]`; uden den fik de to ruter et
  * `undefined` som slug, så porten meldte dem som sider uden description.
  */
-function paramsFor(dato: string, slug: string) {
+function paramsFor(dato: string, slug: string, rute = "") {
+  // `/omregn/[par]` and `/valuta/[par]` share the segment name with different values.
+  const par = rute.startsWith("/valuta/") ? "sek-til-dkk" : "tommer-til-cm";
   return {
-    params: Promise.resolve({ dato, slug, land: "usa", par: "tommer-til-cm", aar: "2027" }),
+    params: Promise.resolve({ dato, slug, land: "usa", par, aar: "2027" }),
     searchParams: Promise.resolve({}),
   };
 }
@@ -162,7 +164,7 @@ async function altFor(locale: Locale): Promise<{ mangler: string[]; lange: strin
     const mod = await hent();
     const raw =
       mod.metadata?.description ??
-      (await mod.generateMetadata?.(paramsFor("1-december", "oekonomi")))?.description;
+      (await mod.generateMetadata?.(paramsFor("1-december", "oekonomi", rute)))?.description;
     if (typeof raw !== "string") {
       if (!forventetUden.has(rute)) mangler.push(`${locale} ${rute}`);
       continue;

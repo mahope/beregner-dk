@@ -246,6 +246,7 @@ const calculatorIcons: Record<string, LucideIcon> = {
   "/fiber-i-madvarer": Leaf,
   "/fedt-i-madvarer": Droplet,
   "/befordringsfradrag": Car,
+  "/koerselsgodtgoerelse": Car,
   "/rygestop": CigaretteOff,
   "/alkoholenheder": Beer,
   "/ugenummer": CalendarDays,

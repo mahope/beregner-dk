@@ -21,6 +21,7 @@ import type { Locale } from "@/lib/i18n";
 import { getKlokkenPrefix, getKlokkenSlugs } from "@/lib/klokken-i";
 import { localizedPath } from "@/lib/locale-slugs";
 import { getRouteDecision } from "@/lib/routing";
+import { VALUTA_PAR } from "@/lib/valuta";
 
 const host = vi.hoisted(() => ({ locale: "da" as Locale }));
 
@@ -37,7 +38,7 @@ type Metadata = {
   description?: unknown;
   robots?: { index?: boolean } | string;
 };
-type Params = { dato: string; slug: string; land: string };
+type Params = { dato: string; slug: string; land: string; par: string };
 type SideModul = {
   metadata?: Metadata;
   generateMetadata?: (props: {
@@ -92,6 +93,7 @@ async function samlSider(locale: Locale): Promise<Side[]> {
     );
   }
   if (locale === "da") dynamiske.set("/kategori/[slug]", getAllCategorySlugs());
+  if (locale === "da") dynamiske.set("/valuta/[par]", VALUTA_PAR.map((p) => p.slug));
 
   for (const [nøgle, hent] of Object.entries(PAGE_MODULER)) {
     const mappe = `/${nøgle.replace(/^\.\//, "").replace(/page\.tsx$/, "").replace(/\/$/, "")}`;
@@ -110,6 +112,7 @@ async function samlSider(locale: Locale): Promise<Side[]> {
         dato: værdi ?? "1-december",
         slug: værdi ?? "oekonomi",
         land: værdi ?? "usa",
+        par: værdi ?? "sek-til-dkk",
       });
       const meta =
         mod.metadata ??

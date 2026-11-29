@@ -3,6 +3,8 @@ import { befordringsfradragFaq, koerselsTal } from "./befordringsfradrag-tekst";
 import type { Locale } from "./i18n";
 import { foreloebigMarkering, satserFor } from "./satser";
 import { boligsikringSatserFor } from "./boligsikring";
+import { formatKurs, KURS_FAKTA, VALUTAER } from "./valuta";
+import { KOERSEL_AAR, KOERSELSGODTGOERELSE } from "./satser-koerselsgodtgoerelse";
 import { SOLCELLE_LEVETID_AAR_MAX, SOLCELLE_LEVETID_AAR_MIN } from "./energi/solceller";
 import { BRAENDSTOF_EGENT_FORBRUG, BRAENDSTOF_EKSEMPEL_KM, BRAENDSTOF_FORUDSETNINGER, BRAENDSTOF_FORUDSETNINGER_SE, besparelseProcent, braendstofEksempelRækker, breakEvenKwhPris, elbilSammenligning, heleKroner, literPr100km, prisPrKm, prisPrMil, procent1Decimals } from "./braendstof";
 import { beregnElbilLading, elbilLadingStandard } from "./elbil-lading";
@@ -1363,6 +1365,13 @@ const BOERNEBIDRAG_BESPARELSE_TEKST = boernebidragKr(
 );
 
 // ─── DANISH (da) PAGE DATA ─────────────────────────────────────────────────
+
+// Kørselsgodtgørelse: years and rates come from the rate file, never typed into the copy.
+const KG_AAR = KOERSEL_AAR;
+const KG_S1 = KOERSELSGODTGOERELSE.satser[KG_AAR[0]];
+const KG_S2 = KOERSELSGODTGOERELSE.satser[KG_AAR[1]];
+const KG_KM = KOERSELSGODTGOERELSE.kmGraense.toLocaleString("da-DK");
+const kgKr = (v: number) => v.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const daPages: Record<string, PageData> = {
     "elbil": {
@@ -3297,22 +3306,23 @@ faqItems: kalorierFaqItems("da"),
       title: "Valutaomregner",
       description: "Omregn mellem DKK, EUR, USD, GBP, SEK, NOK og mange flere.",
       metaTitle: "Valutaomregner: omregn DKK, EUR, USD, SEK og NOK",
-      metaDescription: "Omregn danske kroner til euro, dollar, svenske eller norske kroner. Se vejledende valutakurser, og regn begge veje mellem valutaerne.",
-      keywords: ["valutaberegner", "valuta omregner", "omregn valuta", "dkk til euro", "dollar til kroner", "valutakurs", "veksle penge"],
+      metaDescription: "Omregn kroner til euro, dollar, svenske og norske kroner med Nationalbankens officielle kurser. Byt valutaerne om med ét klik, og se dagens kurs.",
+      keywords: ["valutaomregner", "valutaberegner", "valutakurser", "omregn valuta", "dkk til euro", "dollar kurs", "sek til dkk", "veksle penge"],
       ogTitle: "Valutaomregner: omregn DKK, EUR, USD, SEK og NOK",
-      ogDescription: "Omregn danske kroner til euro, dollar, svenske eller norske kroner. Se vejledende valutakurser, og regn begge veje mellem valutaerne.",
+      ogDescription: "Omregn kroner til euro, dollar, svenske og norske kroner med Nationalbankens officielle kurser. Byt valutaerne om med ét klik, og se dagens kurs.",
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
-      schemaName: "Valutaberegner",
-      schemaDescription: "Gratis valutaberegner. Omregn valuta.",
+      schemaName: "Valutaomregner",
+      schemaDescription: `Omregn mellem danske kroner og ${VALUTAER.length - 1} andre valutaer med Danmarks Nationalbanks officielle kurser.`,
       schemaCategory: "FinanceApplication",
       faqItems: [
-      { question: "DKK til EUR?", answer: "DKK er bundet til EUR via ERM2. Ca. 7,44-7,47 DKK pr. EUR." },
-      { question: "Hvorfor svinger kurser?", answer: "Renteniveauer, inflation, handelsbalancer og politisk stabilitet." },
-      { question: "Hvor veksle?", answer: "Banker, vekselkontorer, lufthavne. Wise tilbyder ofte bedre kurser." },
-      { question: "Købs- vs salgskurs?", answer: "Banken køber billigere og sælger dyrere. Forskellen = spread." },
-      { question: "Hvor kommer kurserne fra?", answer: "Vi bruger Danmarks Nationalbanks officielle valutakurser, som offentliggøres hver bankdag omkring kl. 16. Datoen for kurserne står over beregneren. Svarer Nationalbanken ikke, bruger vi Den Europæiske Centralbanks kurser (ECB) i stedet." },
+      { question: "Hvor kommer kurserne fra?", answer: `Vi bruger Danmarks Nationalbanks officielle valutakurser. De fastsættes hver bankdag kl. ${KURS_FAKTA.fastsaettesKl} og offentliggøres omkring kl. ${KURS_FAKTA.offentliggoeresKl}. Datoen for kurserne står ved resultatet. Svarer Nationalbanken ikke, bruger vi Den Europæiske Centralbanks kurser (ECB) i stedet.` },
+      { question: "Hvorfor svinger euroen næsten ikke over for kronen?", answer: `Danmark fører fastkurspolitik. Nationalbanken holder kronen tæt på centralkursen på ${formatKurs(KURS_FAKTA.centralkursEur)} kr. pr. euro. Andre valutaer som dollar, pund, svenske og norske kroner flyder frit.` },
+      { question: "Hvorfor får jeg en anden kurs i banken?", answer: "Kurserne her er midtkurser mellem køb og salg. Banker, vekselkontorer og kortudstedere lægger en kursmargin og ofte et gebyr oveni, så du får lidt færre penge, end omregneren viser." },
+      { question: "Skal jeg betale i kroner eller lokal valuta i udlandet?", answer: "Vælg altid den lokale valuta, når kortterminalen spørger. Vælger du kroner, omregner butikkens bank med sin egen kurs, og den er næsten altid dårligere end din egen banks." },
+      { question: "Hvordan regner jeg valuta om i hånden?", answer: "Fra valuta til kroner ganger du beløbet med kursen (kroner pr. enhed). Fra kroner til valuta dividerer du med kursen. Mellem to fremmede valutaer regner du først om til kroner." },
+      { question: "Hvornår opdateres kurserne?", answer: "Én gang hver bankdag. I weekender og på helligdage gælder den seneste bankdags kurs, og vi viser altid datoen, kursen er fra." },
       ],
     },
     "renteberegner": {
@@ -4403,6 +4413,31 @@ faqItems: kalorierFaqItems("da"),
       schemaDescription: `Beregn befordringsfradrag for kørsel mellem hjem og arbejde med ${AKTIVT_AAR}-satser. Se fradrag pr. dag, årlig skattebesparelse og ekstra fradrag.`,
       schemaCategory: "FinanceApplication",
       faqItems: befordringsfradragFaq(AKTIVT_AAR),
+    },
+    "koerselsgodtgoerelse": {
+      slug: "koerselsgodtgoerelse",
+      title: "Kørselsgodtgørelse",
+      description: "Beregn skattefri kørselsgodtgørelse pr. tur, pr. måned og pr. år med statens takster.",
+      metaTitle: `Kørselsgodtgørelse ${KG_AAR[0]} og ${KG_AAR[1]}: beregn kilometerpenge`,
+      metaDescription: `Beregn skattefri kørselsgodtgørelse pr. tur, måned og år med statens takster for ${KG_AAR[0]} og ${KG_AAR[1]}. Se høj og lav sats og grænsen ved ${KG_KM} km.`,
+      keywords: ["kørselsgodtgørelse", "kilometerpenge", "kørselsgodtgørelse 2026", "kørselsgodtgørelse 2027", "statens takst kørsel", "skattefri kørselsgodtgørelse", "km penge", "befordringsgodtgørelse"],
+      ogTitle: `Kørselsgodtgørelse ${KG_AAR[0]} og ${KG_AAR[1]}: beregn kilometerpenge`,
+      ogDescription: `Beregn skattefri kørselsgodtgørelse pr. tur, måned og år med statens takster for ${KG_AAR[0]} og ${KG_AAR[1]}. Se høj og lav sats og grænsen ved ${KG_KM} km.`,
+      category: "Økonomi",
+      breadcrumbCategory: "Økonomi",
+      breadcrumbCategoryHref: "/kategori/oekonomi",
+      schemaName: "Kørselsgodtgørelse beregner",
+      schemaDescription: "Beregn skattefri kørselsgodtgørelse (kilometerpenge) for erhvervsmæssig kørsel i egen bil, på motorcykel eller cykel med Skatterådets satser.",
+      schemaCategory: "FinanceApplication",
+      faqItems: [
+        { question: `Hvad er satsen for kørselsgodtgørelse i ${KG_AAR[1]}?`, answer: `I ${KG_AAR[1]} er den skattefri kørselsgodtgørelse ${kgKr(KG_S2.bilHoej)} kr. pr. km for de første ${KG_KM} km og ${kgKr(KG_S2.bilLav)} kr. pr. km derover, når du kører i egen bil eller på motorcykel. På cykel, knallert eller EU-knallert er satsen ${kgKr(KG_S2.cykel)} kr. pr. km. Satserne er fastsat af Skatterådet.` },
+        { question: `Hvad er satsen i ${KG_AAR[0]}?`, answer: `I ${KG_AAR[0]} er satsen ${kgKr(KG_S1.bilHoej)} kr. pr. km op til ${KG_KM} km og ${kgKr(KG_S1.bilLav)} kr. pr. km derover. For cykel og knallert er den ${kgKr(KG_S1.cykel)} kr. pr. km.` },
+        { question: `Hvordan virker grænsen ved ${KG_KM} km?`, answer: `Grænsen gælder pr. arbejdsgiver pr. kalenderår. De første ${KG_KM} km, din arbejdsgiver godtgør i året, får den høje sats, og hver km derefter får den lave sats. Grænsen nulstilles 1. januar.` },
+        { question: "Hvad er forskellen på kørselsgodtgørelse og kørselsfradrag?", answer: `Kørselsgodtgørelse er skattefri penge fra din arbejdsgiver for erhvervsmæssig kørsel i din egen bil. Kørselsfradrag (befordringsfradrag) er et fradrag i skatten for turen mellem hjem og arbejde over ${SATSER_VIST.koerselBundgraense} km om dagen. Du kan ikke få begge dele for den samme kørsel.` },
+        { question: "Hvad tæller som erhvervsmæssig kørsel?", answer: `Kørsel mellem arbejdspladser for samme arbejdsgiver, kørsel inden for samme arbejdsplads og kørsel mellem hjem og en midlertidig arbejdsplads i højst ${KOERSELSGODTGOERELSE.hjemArbejdeDage} dage inden for ${KOERSELSGODTGOERELSE.hjemArbejdeMaaneder} måneder (${KOERSELSGODTGOERELSE.hjemArbejdeDage}-dages-reglen). Den daglige tur til din faste arbejdsplads er ikke erhvervsmæssig.` },
+        { question: "Hvad hvis arbejdsgiveren betaler mere end statens takst?", answer: "Så er hele godtgørelsen skattepligtig, medmindre det beløb, der ligger over satsen, beskattes som almindelig løn. Betaler arbejdsgiveren mindre end satsen, er godtgørelsen stadig skattefri." },
+        { question: "Kan jeg få kørselsgodtgørelse som et fast beløb hver måned?", answer: "Ikke skattefrit. Godtgørelsen skal regnes ud fra de kilometer, du faktisk har kørt, og arbejdsgiveren skal have et kørselsregnskab med dato, formål, rute og antal km. Et fast beløb uanset kørsel er skattepligtig løn." },
+      ],
     },
     "ugedag": {
       slug: "ugedag",

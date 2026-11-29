@@ -233,6 +233,11 @@ region. A component mounted deep inside a long Danish branch should repeat
 the guard at its mount (`{locale === "da" && <X />}`): the leak scanner only
 looks 2,000 characters back for it.
 
+Built on the shell later: `/valuta` with the pair pages `/valuta/<fra>-til-<til>`
+and the new `/koerselsgodtgoerelse` (screenshots in `docs/screenshots/valuta-koersel/`).
+The currency pickers use a native `<select>` with an `<optgroup>` for the most
+used currencies, styled like `Select`.
+
 ### `/om` (trust page)
 
 Not a calculator, so no shell: H1 and intro as in the shell header, a quiet
