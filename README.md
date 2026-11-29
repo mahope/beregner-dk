@@ -132,6 +132,35 @@ live på `/design-system`. Alle farver er tokens i `@theme` i
 beregner over i skallen. Talfelter parser dansk komma og tusindtalspunktum med
 `src/lib/parse-number.ts`.
 
+## Tidsværktøjer og enhedsomregnere (28/11-2026)
+
+`/stopur`, `/timer`, `/pomodoro` og den danske `/nedtaelling` er bygget i
+`CalculatorShell`. Logikken ligger i `src/lib/tidsvaerktoej.ts`: alle ure
+regnes ud fra tidsstempler (`Date.now()` ind som argument), aldrig ved at
+tælle tik, så de går rigtigt i en baggrundsfane. Browserdelen ligger i
+`src/components/tid/hooks.ts`: Wake Lock, mellemrum/O/N som genveje (ikke i
+felter, og mellemrum ikke på knapper), alarmlyd med Web Audio og
+notifikation, når brugeren har givet lov. Første render læser aldrig uret, så
+server- og klient-HTML er ens (testet i `tidsvaerktoejer.test.tsx`).
+Pomodoro-tiderne står i `POMODORO_STANDARD` med kilde og `verifiedAt`.
+`/nedtaelling` regner i Europe/Copenhagen-tid (`kbhTidspunkt`, også ved skift
+til og fra sommertid). Dato og klokkeslæt står i adressen; navnet på
+nedtællingen ligger kun i `#`, så det aldrig når serveren eller Umami. Den
+svenske `/nedrakning` er uændret.
+
+Enhedsomregnerne er par-sider på `/omregn/<fra>-til-<til>` (18 sider, ni par
+og deres omvendte). Én tabel i `src/lib/omregn.ts` holder enhederne med deres
+eksakte definitioner (NIST SP 811, BIPM) og pr. par: tabelværdier, typisk
+brug, faldgruber og FAQ. Alle tal i teksterne regnes fra definitionerne. Én
+skabelon, `src/app/[domain]/omregn/[par]/page.tsx`, bygger siderne; hver side er sin
+egen canonical. `/omregn` er dansk-only (`danishOnlySections` i
+`routing.ts`), siderne står i sitemap og søgning fra samme tabel, og
+`/enheder` er hub. `/gram-til-dl` er sin egen side og linkes fra rumfangs-
+parrene. Linkene går begge veje: `RelatedCalculators` viser under
+"Omregn direkte" de par, hvis `relaterede` peger på den aktuelle side
+(`parSomLinkerTil`), kun på dansk. Nyt par: tilføj det og dets omvendte i `PAR`, og testene i
+`omregn.test.ts` tjekker titellængde, unikt indhold og links.
+
 ## Låneplan (annuitetslån og forbrugslån)
 
 `src/components/LaaneplanBeregner.tsx` er den fælles låneberegner på

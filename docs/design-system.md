@@ -224,6 +224,15 @@ beraknare.se.
 
 Measured at 390×844 (before → after), see `docs/audit-2026-11/redesign-shots/`.
 
+Built on the shell later: `/stopur`, `/timer`, `/pomodoro`, the Danish
+`/nedtaelling` and `/enheder`, and the `/omregn/<pair>` pages (see README).
+The time tools use their own big reading (`src/components/tid/ui.tsx`,
+`StorVisning` with the ledger double rule) instead of `ResultCard`, because
+the reading changes many times a second and must not be an `aria-live`
+region. A component mounted deep inside a long Danish branch should repeat
+the guard at its mount (`{locale === "da" && <X />}`): the leak scanner only
+looks 2,000 characters back for it.
+
 ### `/om` (trust page)
 
 Not a calculator, so no shell: H1 and intro as in the shell header, a quiet
