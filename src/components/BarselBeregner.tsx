@@ -470,7 +470,7 @@ export default function BarselBeregner({ standardAar = 2026, valgbareAar = [] }:
               value={weeksPlanned}
               onChange={(e) => setWeeksPlanned(e.target.value)}
               className="mb-range"
-              style={rangeFill(weeksPlanned, 1, BARSEL_2026.maxWeeks)}
+              style={rangeFill(weeksPlanned, 1, BARSEL.maxWeeks)}
             />
             <div className="flex justify-between text-sm text-ink-3">
               <span>1 {l.weekUnit}</span>
