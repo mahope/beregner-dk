@@ -74,21 +74,22 @@ export function normalUgeindkomst(f: Foraelder): { loen: number; ydelse: number 
  */
 export function ugesats(
   f: Pick<Foraelder, "beskaeftigelse" | "maanedsloen" | "ugentligeTimer" | "ydelseMaaned">,
+  loft: { maksUgesats: number; fuldtidTimer: number } = REGLER,
 ): number {
   switch (f.beskaeftigelse) {
     case "loenmodtager": {
       const timer = Math.max(1, f.ugentligeTimer);
       const timeloenEfterAm = ((f.maanedsloen * 12) / UGER_PR_AAR / timer) * (1 - AM);
       // The hourly cap is the weekly maximum divided by 37 hours (137,43 kr. rounded).
-      const timesats = Math.min(timeloenEfterAm, REGLER.maksUgesats / REGLER.fuldtidTimer);
-      return Math.min(timer * timesats, REGLER.maksUgesats);
+      const timesats = Math.min(timeloenEfterAm, loft.maksUgesats / loft.fuldtidTimer);
+      return Math.min(timer * timesats, loft.maksUgesats);
     }
     case "selvstaendig":
       // Based on the profit; full rate needs ~264.420 kr. a year (borger.dk 2026).
-      return Math.min((f.maanedsloen * 12) / UGER_PR_AAR, REGLER.maksUgesats);
+      return Math.min((f.maanedsloen * 12) / UGER_PR_AAR, loft.maksUgesats);
     case "ledig":
       // Same rate as unemployment benefits (§ 36), capped at the maximum.
-      return Math.min((f.ydelseMaaned * 12) / UGER_PR_AAR, REGLER.maksUgesats);
+      return Math.min((f.ydelseMaaned * 12) / UGER_PR_AAR, loft.maksUgesats);
     case "studerende":
       // SU continues as fødsels-støtte; no barselsdagpenge.
       return 0;

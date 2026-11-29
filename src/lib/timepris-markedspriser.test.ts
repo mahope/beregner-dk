@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { getPageData } from "@/lib/page-data";
-import FreelancerTimeprisPage from "@/app/blog/saadan-finder-du-din-timepris-som-freelancer/page";
+import FreelancerTimeprisPage from "@/app/[domain]/blog/saadan-finder-du-din-timepris-som-freelancer/page";
 import {
   DANSKE_MARKEDSPRISER,
   GRUPPE_ETIKETTER,

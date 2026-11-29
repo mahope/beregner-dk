@@ -5,6 +5,7 @@ import {
   boligsikringFormueTillaeg,
   boligsikringIndkomstGraense,
   boligsikringMaksHusleje,
+  boligsikringSatserFor,
   boligsikringTilladtAreal,
 } from "./boligsikring";
 
@@ -257,5 +258,36 @@ describe("mindstebeløbet", () => {
     }
     // Mindst én indkomst rammer intervallet, ellers prøver testen ingenting.
     expect(underMinimum).toBeGreaterThan(0);
+  });
+});
+
+describe("beregnBoligsikring efter satsår", () => {
+  const input = {
+    huslejeMaanedlig: 6000,
+    antalVoksne: 1,
+    antalBoernUnder18: 1,
+    husstandsindkomst: 250_000,
+    formue: 0,
+    arealKvm: 70,
+    undtagetFraLoftUdenBoern: false,
+  };
+
+  it("regner med 2026-satserne som standard og for 2026", () => {
+    // 60 % af 72.000 = 43.200 minus 18 % af (250.000 - 170.300) = 14.346
+    expect(beregnBoligsikring(input).aarlig).toBeCloseTo(28_854, 6);
+    expect(beregnBoligsikring({ ...input, aar: 2026 }).aarlig).toBeCloseTo(28_854, 6);
+  });
+
+  it("regner med 2027-satserne for 2027", () => {
+    // 43.200 minus 18 % af (250.000 - 173.500) = 13.770
+    const r = beregnBoligsikring({ ...input, aar: 2027 });
+    expect(r.indkomstGraense).toBe(173_500);
+    expect(r.aarlig).toBeCloseTo(29_430, 6);
+  });
+
+  it("giver forskellig indkomstgrænse og maksimum pr. år", () => {
+    expect(boligsikringIndkomstGraense(3, 2026)).toBe(170_300 + 2 * 44_900);
+    expect(boligsikringIndkomstGraense(3, 2027)).toBe(173_500 + 2 * 45_700);
+    expect(boligsikringSatserFor(2027).maksBoligsikring).toBe(51_360);
   });
 });

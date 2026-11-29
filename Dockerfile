@@ -33,6 +33,8 @@ ENV NEXT_PUBLIC_MOMS_CVR=${NEXT_PUBLIC_MOMS_CVR}
 ARG NEXT_PUBLIC_FEJLSPOR_DSN
 ARG NEXT_PUBLIC_FEJLSPOR_RELEASE
 ARG NEXT_PUBLIC_FEJLSPOR_COOKIE_FREE_INGEST
+# Optional: build the rate pages as of another date (YYYY-MM-DD). Defaults to the build date.
+ARG SATS_DATO
 RUN pnpm run typecheck:app && pnpm run build
 
 # Production image, copy all the files and run next
