@@ -94,7 +94,7 @@ export default function BarselBeregner({ standardAar = 2026, valgbareAar = [] }:
       incomeDrop: "Indkomstnedgang:",
       benefitsCover: "Dagpenge dækker ca.",
       ofYourSalary: "af din løn",
-      disclaimer: "* Vejledende beregning efter 2026-satser og et skøn over skatten (gennemsnitlig kommuneskat, uden kirkeskat). Den faktiske udbetaling kan variere. Kilde:",
+      disclaimer: `* Vejledende beregning efter ${aar}-satser og et skøn over skatten (gennemsnitlig kommuneskat, uden kirkeskat). Den faktiske udbetaling kan variere. Kilde:`,
       enterSalary: "Indtast din månedsløn for at se beregningen",
       motherLeave: "Mors orlov",
       fatherLeave: "Fars/medmors orlov",
@@ -197,7 +197,7 @@ export default function BarselBeregner({ standardAar = 2026, valgbareAar = [] }:
   const [parent, setParent] = useState<BarselParent>('mor');
   const [transfer, setTransfer] = useState<string>('0');
   const [weeksPlanned, setWeeksPlanned] = useState<string>(
-    `${fordelBarselsUger('mor').total}`
+    `${fordelBarselsUger('mor', 0, standardAar).total}`
   );
   const [employerPays, setEmployerPays] = useState<boolean>(false);
   const [employerWeeks, setEmployerWeeks] = useState<string>(DEFAULT_EMPLOYER_WEEKS);
@@ -238,19 +238,24 @@ export default function BarselBeregner({ standardAar = 2026, valgbareAar = [] }:
   const isEmployee = employment === 'fulltime' || employment === 'parttime';
   const split = useMemo(
     () => fordelBarselsUger(parent, Number.parseInt(transfer, 10), aar),
-    [parent, transfer]
+    [parent, transfer, aar]
   );
 
   // Weeks follow the split until the reader moves the slider themselves.
   const changeParent = useCallback((next: BarselParent) => {
     setParent(next);
-    setWeeksPlanned(String(fordelBarselsUger(next, Number.parseInt(transfer, 10)).total));
-  }, [transfer]);
+    setWeeksPlanned(String(fordelBarselsUger(next, Number.parseInt(transfer, 10), aar).total));
+  }, [transfer, aar]);
 
   const changeTransfer = useCallback((value: string) => {
     setTransfer(value);
-    setWeeksPlanned(String(fordelBarselsUger(parent, Number.parseInt(value, 10)).total));
-  }, [parent]);
+    setWeeksPlanned(String(fordelBarselsUger(parent, Number.parseInt(value, 10), aar).total));
+  }, [parent, aar]);
+
+  const changeAar = useCallback((next: number) => {
+    setAar(next);
+    setWeeksPlanned(String(fordelBarselsUger(parent, Number.parseInt(transfer, 10), next).total));
+  }, [parent, transfer]);
 
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
@@ -270,7 +275,7 @@ export default function BarselBeregner({ standardAar = 2026, valgbareAar = [] }:
     setWeeklyHours(`${BARSEL.fullTimeHours}`);
     setParent('mor');
     setTransfer('0');
-    setWeeksPlanned(`${fordelBarselsUger('mor').total}`);
+    setWeeksPlanned(`${fordelBarselsUger('mor', 0, standardAar).total}`);
     setEmployerPays(false);
     setEmployerWeeks(DEFAULT_EMPLOYER_WEEKS);
     setEmployerPercent('100');
@@ -346,7 +351,7 @@ export default function BarselBeregner({ standardAar = 2026, valgbareAar = [] }:
     <div className="space-y-6">
       {locale === "da" && (
         <div>
-          <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} />
+          <AarVaelger aar={aar} valg={valgbareAar} onChange={changeAar} />
           <SatsGaelderFra ydelse="barsel" aar={aar} />
           <ForeloebigSats aar={aar} felter={["barsel.maxWeeklyRate", "barsel.maxHourlyRate", "barsel.selfEmployedProfitForMaxRate"]} />
         </div>

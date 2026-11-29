@@ -105,6 +105,11 @@ describe("SU-siden", () => {
     expect(svar).toContain(da(SU.loan.abroadTotal));
   });
 
+  test("SU-klip-afsnittet nævner det viste år, ikke et fast 2026", async () => {
+    const html = (await renderSide()).replaceAll("<!-- -->", "");
+    expect(html).toContain(`Videregående uddannelser har i ${AKTIVT_AAR} normalt`);
+  });
+
   test("hjemmeboende-afsnittet står før fribeløbsafsnittet", async () => {
     const html = await renderSide();
     const foraeldre = html.indexOf(`Forældrenes indkomstgrundlag i ${SU.parentalIncomeYear}`);

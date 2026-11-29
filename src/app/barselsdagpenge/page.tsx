@@ -31,8 +31,8 @@ export default async function BarselPage() {
 
   const maksPerMaaned = (BARSEL_VIST.maxWeeklyRate * 52) / 12;
   const timebaseretPerMaaned = (BARSEL_VIST.maxHourlyRate * BARSEL_VIST.fullTimeHours * 52) / 12;
-  const maksNetto = estimerNettoMaaned({ loen: 0, ydelse: maksPerMaaned });
-  const maksNettoKirke = estimerNettoMaaned({ loen: 0, ydelse: maksPerMaaned, kirkeskat: true });
+  const maksNetto = estimerNettoMaaned({ loen: 0, ydelse: maksPerMaaned, aar: AKTIVT_AAR });
+  const maksNettoKirke = estimerNettoMaaned({ loen: 0, ydelse: maksPerMaaned, kirkeskat: true, aar: AKTIVT_AAR });
   const kr = (value: number) => `${Math.round(value).toLocaleString("da-DK")} kr.`;
   // Lowest gross monthly pay (full time) where the after-AM hourly pay reaches the cap, rounded to 50 kr.
   const loenForMaksSats =
@@ -45,7 +45,7 @@ export default async function BarselPage() {
   });
   const satsRækker =[4000, 4500, BARSEL_VIST.maxWeeklyRate].map((uge) => {
     const prMaaned = (uge * 52) / 12;
-    const n = estimerNettoMaaned({ loen: 0, ydelse: prMaaned });
+    const n = estimerNettoMaaned({ loen: 0, ydelse: prMaaned, aar: AKTIVT_AAR });
     return {
       uge,
       prMaaned,
@@ -160,7 +160,7 @@ export default async function BarselPage() {
                 <strong>Barselsdagpenge er ikke AM-bidragspligtig.</strong> Du skal derfor ikke trække 8 % fra af ydelsen, sådan som du gør ved løn — kun af løn. Ydelsen er skattepligtig personlig indkomst, og beskæftigelsesfradraget gælder din løn, ikke dagpengen.
               </p>
               <p>
-                Tallene er <strong>vejledende</strong>: de regner på den 2026-gennemsnitlige kommuneskat, uden kirkeskat, og de forudsætter at dagpengen er din eneste indkomst hele året. Er du under 58 år, har en højere løn ved siden af, eller bor i en kommune med højere eller lavere skat, ændrer det beløbet. Vil du se dit eget tal, kan du regne det videre på <Link href="/loen-efter-skat" className="font-medium underline">løn efter skat</Link>.
+                Tallene er <strong>vejledende</strong>: de regner på den gennemsnitlige kommuneskat for {AKTIVT_AAR}, uden kirkeskat, og de forudsætter at dagpengen er din eneste indkomst hele året. Er du under 58 år, har en højere løn ved siden af, eller bor i en kommune med højere eller lavere skat, ændrer det beløbet. Vil du se dit eget tal, kan du regne det videre på <Link href="/loen-efter-skat" className="font-medium underline">løn efter skat</Link>.
               </p>
               <p className="text-sm">
                 Satser: <a href={BARSEL_VIST.source} className="underline">Borger.dk, lønmodtager på barsel</a>, verificeret {BARSEL_VIST.verifiedAt}. Skatteberegningen er den samme model som <Link href="/barselsplanlaegger" className="font-medium underline">barselsplanlæggeren</Link> bruger.

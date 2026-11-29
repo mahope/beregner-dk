@@ -85,7 +85,8 @@ export function beregnBarselsdagpenge(
   const employerWeeks = input.employerWeeks ?? 0;
   const employerPercent = input.employerPercent ?? 100;
   const isEmployee = employment === "fulltime" || employment === "parttime";
-  const satser = satserFor(input.aar ?? 2026);
+  const satsAar = input.aar ?? 2026;
+  const satser = satserFor(satsAar);
   const BARSEL = satser.barsel;
 
   if (
@@ -122,18 +123,18 @@ export function beregnBarselsdagpenge(
   const benefitWeeks = weeks - employerWeeks;
   const monthsPerWeek = MAANEDER_PR_AAR / UGER_PR_AAR;
 
-  const benefitNet = estimerNettoMaaned({ loen: 0, ydelse: monthlyAmount }).netto;
+  const benefitNet = estimerNettoMaaned({ loen: 0, ydelse: monthlyAmount, aar: satsAar }).netto;
   // Unemployed people already get a benefit, so their usual pay is that benefit.
   const usualNet =
     employment === "unemployed"
-      ? estimerNettoMaaned({ loen: 0, ydelse: monthlyIncome }).netto
-      : estimerNettoMaaned({ loen: monthlyIncome, ydelse: 0 }).netto;
+      ? estimerNettoMaaned({ loen: 0, ydelse: monthlyIncome, aar: satsAar }).netto
+      : estimerNettoMaaned({ loen: monthlyIncome, ydelse: 0, aar: satsAar }).netto;
   // The employer's refund is capped at the salary paid (barselsloven § 39), so the
   // employee gets the benefit when it exceeds the partial salary: max of the two.
   const employerNet =
     employerWeeks > 0
       ? Math.max(
-          estimerNettoMaaned({ loen: (monthlyIncome * employerPercent) / 100, ydelse: 0 }).netto,
+          estimerNettoMaaned({ loen: (monthlyIncome * employerPercent) / 100, ydelse: 0, aar: satsAar }).netto,
           benefitNet
         )
       : 0;

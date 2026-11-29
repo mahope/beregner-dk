@@ -4,7 +4,8 @@ import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getPageData } from "@/lib/page-data";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { estimerNettoMaaned } from "@/lib/barsel/netto";
-import { BARSEL_2026 } from "@/lib/satser-2026";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { satserFor } from "@/lib/satser";
 import BarselPage from "./page";
 
 vi.mock("@/components/BarselBeregner", () => ({
@@ -23,7 +24,9 @@ vi.mock("@/lib/get-locale", () => ({
   getCurrentDomainConfig: vi.fn(),
 }));
 
-const MAKS_PR_MAANED = (BARSEL_2026.maxWeeklyRate * 52) / 12;
+// The page shows the shown year's rates and taxes them with that year's rules.
+const BARSEL_VIST = satserFor(AKTIVT_AAR).barsel;
+const MAKS_PR_MAANED = (BARSEL_VIST.maxWeeklyRate * 52) / 12;
 
 function kr(value: number) {
   return `${Math.round(value).toLocaleString("da-DK")} kr.`;
@@ -45,7 +48,7 @@ describe("barselsdagpenge: svar på 'barselsdagpenge sats 2026 efter skat'", () 
     const html = await render("da");
     expect(html).toContain("Barselsdagpenge efter skat");
     expect(html).toContain(
-      `${BARSEL_2026.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr.`,
+      `${BARSEL_VIST.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr.`,
     );
     expect(html).toContain("52 uger ÷ 12 måneder");
     expect(html).toContain(kr(MAKS_PR_MAANED));
@@ -53,17 +56,23 @@ describe("barselsdagpenge: svar på 'barselsdagpenge sats 2026 efter skat'", () 
 
   test("efter-skat-tallet er udledt af estimerNettoMaaned, ikke skrevet i hånden", async () => {
     const html = await render("da");
-    const netto = estimerNettoMaaned({ loen: 0, ydelse: MAKS_PR_MAANED });
+    const netto = estimerNettoMaaned({ loen: 0, ydelse: MAKS_PR_MAANED, aar: AKTIVT_AAR });
     expect(html).toContain(kr(netto.netto));
     expect(html).toContain(kr(netto.skat));
     // Beløbet på konto skal være mindre end beløbet før skat.
     expect(netto.netto).toBeLessThan(MAKS_PR_MAANED);
   });
 
+  test("tabellen nævner det viste år for kommuneskatten, ikke et fast 2026", async () => {
+    const html = (await render("da")).replaceAll("<!-- -->", "");
+    expect(html).toContain(`den gennemsnitlige kommuneskat for ${AKTIVT_AAR}`);
+    expect(html).not.toContain("2026-gennemsnitlige");
+  });
+
   test("tabellen har alle tre satser med skat- og efter-skat-kolonne", async () => {
     const html = await render("da");
-    for (const uge of [4000, 4500, BARSEL_2026.maxWeeklyRate]) {
-      const r = estimerNettoMaaned({ loen: 0, ydelse: (uge * 52) / 12 });
+    for (const uge of [4000, 4500, BARSEL_VIST.maxWeeklyRate]) {
+      const r = estimerNettoMaaned({ loen: 0, ydelse: (uge * 52) / 12, aar: AKTIVT_AAR });
       expect(html).toContain(`${uge.toLocaleString("da-DK")} kr.`);
       expect(html).toContain(kr((uge * 52) / 12));
       expect(html).toContain(kr(r.netto));
@@ -72,7 +81,7 @@ describe("barselsdagpenge: svar på 'barselsdagpenge sats 2026 efter skat'", () 
   });
 
   test("timeprisen og ugesatsen peger samme vej", () => {
-    const viaTime = (BARSEL_2026.maxHourlyRate * BARSEL_2026.fullTimeHours * 52) / 12;
+    const viaTime = (BARSEL_VIST.maxHourlyRate * BARSEL_VIST.fullTimeHours * 52) / 12;
     expect(Math.abs(viaTime - MAKS_PR_MAANED)).toBeLessThan(1);
   });
 
@@ -88,7 +97,7 @@ describe("barselsdagpenge: svar på 'barselsdagpenge sats 2026 efter skat'", () 
     expect(spoergsmaal).toContain("Hvor mange kroner får jeg i barselsdagpenge efter skat?");
     expect(spoergsmaal).toContain("Er barselsdagpenge AM-bidragspligtig?");
     const svar = faq.find((f) => f.question === "Hvor mange kroner får jeg i barselsdagpenge efter skat?")!.answer;
-    const netto = estimerNettoMaaned({ loen: 0, ydelse: MAKS_PR_MAANED });
+    const netto = estimerNettoMaaned({ loen: 0, ydelse: MAKS_PR_MAANED, aar: AKTIVT_AAR });
     expect(svar).toContain(kr(netto.netto));
   });
 

@@ -266,7 +266,7 @@ export default async function SUPage() {
             </ContentSection>
             <ContentSection title={<>SU-klip</>}>
           <p>
-            Videregående uddannelser har i 2026 normalt en samlet ramme på {SU_VIST.suKlip} SU-klip.
+            Videregående uddannelser har i {AKTIVT_AAR} normalt en samlet ramme på {SU_VIST.suKlip} SU-klip.
             {SU_VIST.suKlipExtraSupportMonths} ekstra klip kan gives som forlænget støttetid, men
             rammen på {SU_VIST.suKlip} klip gælder fortsat. På ungdomsuddannelser fastsættes
             antallet efter den enkelte uddannelses længde. Se{" "}

@@ -53,10 +53,10 @@ const PAR_GRÆNSE = RENTEFRADRAG_VIST.highRateLimitCouple;
 export const RENTEFRADRAG_LOFT_EKSEMPEL = 80_000;
 
 /** The single person at the high limit — the example the metadata leads with. */
-const vedGrænsen = beregnRentefradrag(ENLIG_GRÆNSE, "single");
+const vedGrænsen = beregnRentefradrag(ENLIG_GRÆNSE, "single", AKTIVT_AAR);
 /** The same amount for a couple, whose limit is double. */
-const enligLoft = beregnRentefradrag(RENTEFRADRAG_LOFT_EKSEMPEL, "single");
-const parLoft = beregnRentefradrag(RENTEFRADRAG_LOFT_EKSEMPEL, "couple");
+const enligLoft = beregnRentefradrag(RENTEFRADRAG_LOFT_EKSEMPEL, "single", AKTIVT_AAR);
+const parLoft = beregnRentefradrag(RENTEFRADRAG_LOFT_EKSEMPEL, "couple", AKTIVT_AAR);
 
 export function rentefradragDescription(): string {
   return `Hvad sparer du i skat? Fradragsværdi ${AKTIVT_AAR}: ${pct(HOEJ)} på de første ${krDot(ENLIG_GRÆNSE)} renter. Eksempel: ${krBare(ENLIG_GRÆNSE)} renter = ${krBare(vedGrænsen.besparelse)} i skattebesparelse. Beregn dit rentefradrag på boliglån og andre lån.`;
