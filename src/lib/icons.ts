@@ -37,7 +37,11 @@ import {
   CookingPot,
   CreditCard,
   Divide,
+  Dices,
+  Disc3,
   Dog,
+  Shuffle,
+  Ticket,
   DollarSign,
   Droplet,
   Droplets,
@@ -249,6 +253,12 @@ const calculatorIcons: Record<string, LucideIcon> = {
   "/flyttebudget": Truck,
   "/boligsalg": DollarSign,
   "/nutidskroner": TrendingUp,
+  "/lommeregner": Calculator,
+  "/tilfaeldig": Shuffle,
+  "/lykkehjul": Disc3,
+  "/plat-eller-krone": Coins,
+  "/terning": Dices,
+  "/lodtraekning": Ticket,
 };
 
 export function getCalculatorIcon(href: string): LucideIcon {

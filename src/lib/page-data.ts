@@ -1,5 +1,6 @@
 import { AKTIVT_AAR } from "./aktivt-aar";
 import type { Locale } from "./i18n";
+import { TILFAELDIG_PAGES } from "./page-data-tilfaeldig";
 import { BARSEL_2026, BOLIGSTOETTE_2026, DAGPENGE_2026, SATSER_2026, SKATTEFRADRAG_2026, SU_2026 } from "./satser-2026";
 import { BOLIGSIKRING_2026 } from "./boligsikring";
 import { SOLCELLE_LEVETID_AAR_MAX, SOLCELLE_LEVETID_AAR_MIN } from "./energi/solceller";
@@ -6981,7 +6982,8 @@ const sePages: Record<string, PageData> = {
 
 // ─── LOOKUP FUNCTIONS ────────────────────────────────────────────────────────
 
-const allPages: Record<Locale, Record<string, PageData>> = { da: daPages, no: noPages, se: sePages };
+// /lommeregner and the random tools live in their own module (Danish only).
+const allPages: Record<Locale, Record<string, PageData>> = { da: { ...daPages, ...TILFAELDIG_PAGES }, no: noPages, se: sePages };
 
 /**
  * Sider, hvis tekst afhænger af dagens dato, og derfor må regnes **ved

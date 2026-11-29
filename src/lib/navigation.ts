@@ -89,6 +89,7 @@ const navigationData: Record<Locale, NavItem[]> = {
     {
       name: "Værktøjer",
       children: [
+        { name: "Lommeregner", href: "/lommeregner" },
         { name: "Procent", href: "/procent" },
         { name: "Bil (værdtab)", href: "/bil" },
         { name: "Brændstof", href: "/braendstof" },
@@ -97,6 +98,7 @@ const navigationData: Record<Locale, NavItem[]> = {
         { name: "Tidsberegner", href: "/tidsberegner" },
         { name: "Dato", href: "/dato" },
         { name: "Tidszone", href: "/tidszone" },
+        { name: "Lykkehjul og terning", href: "/tilfaeldig" },
       ],
     },
     { name: "Blog", href: "/blog" },
