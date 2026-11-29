@@ -59,7 +59,7 @@ export const TILFAELDIG_PAGES: Record<string, PageData> = {
     schemaDescription: "Lommeregner med standard og videnskabelig tilstand: procent, parenteser, potens, kvadratrod, sin, cos og tan i grader eller radianer, log og ln.",
     schemaCategory: "UtilitiesApplication",
     faqItems: [
-      { question: "Hvordan regner jeg procent på lommeregneren?", answer: `Skriv 200 + 10 % for at lægge 10 % til 200. Det giver ${regn("200+10%")}. 200 − 10 % giver ${regn("200-10%")}, og 200 × 10 % giver ${regn("200*10%")}. Står procenten alene, er 50 % det samme som ${regn("50%")}.` },
+      { question: "Hvordan regner jeg procent på lommeregneren?", answer: `Skriv 200 + 10 % for at lægge 10 % til 200. Det giver ${regn("200 + 10 %")}. 200 − 10 % giver ${regn("200 - 10 %")}, og 200 × 10 % giver ${regn("200 * 10 %")}. Står procenten alene, er 50 % det samme som ${regn("50 %")}.` },
       { question: "Regner lommeregneren gange før plus?", answer: `Ja. Potens kommer først, så gange og division, og til sidst plus og minus. 2 + 3 × 4 giver ${regn("2+3*4")}, mens (2 + 3) × 4 giver ${regn("(2+3)*4")}. Lige stærke regnearter regnes fra venstre: 8 ÷ 2 × 4 giver ${regn("8/2*4")}.` },
       { question: "Hvorfor står der ikke 0,30000000000000004, når jeg lægger 0,1 og 0,2 sammen?", answer: `Computere gemmer tal i totalssystemet, hvor 0,1 ikke kan skrives præcist. Mange lommeregnere på nettet viser derfor støjen i de sidste decimaler. Her rundes resultatet til ${CIFRE} betydende cifre, så 0,1 + 0,2 giver ${regn("0,1+0,2")}.` },
       { question: "Hvad giver −2²?", answer: `${regn("-2^2")}. Potensen regnes før fortegnet, som i matematikbøgerne. Vil du have (−2)², skal du sætte parentes: det giver ${regn("(-2)^2")}.` },

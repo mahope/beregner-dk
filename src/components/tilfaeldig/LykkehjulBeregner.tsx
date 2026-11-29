@@ -17,6 +17,8 @@ import { NamesField, PrimaryButton, prefersReducedMotion, SecondaryButton, useRa
 export const DEFAULT_WHEEL = ["Pizza", "Burger", "Sushi", "Tacos", "Pasta", "Salat"];
 const SPIN_MS = 4500;
 const TURNS = 6;
+/** Wheel radius 100 plus room for the pointer, centred on 0,0 so it rotates in place. */
+const VIEW_BOX = [-110, -110, 220, 220].join(" ");
 
 /** Segment colours from the theme, so both themes work without new tokens. */
 const FILLS = [
@@ -57,7 +59,7 @@ export function Wheel({ names, rotation, animate }: { names: string[]; rotation:
   const fontSize = count > 24 ? 6 : count > 12 ? 8 : 10;
   return (
     <div className="relative mx-auto aspect-square w-full max-w-[22rem]">
-      <svg viewBox="-110 -110 220 220" aria-hidden="true" className="size-full">
+      <svg viewBox={VIEW_BOX} aria-hidden="true" className="size-full">
         <g
           data-wheel=""
           style={{

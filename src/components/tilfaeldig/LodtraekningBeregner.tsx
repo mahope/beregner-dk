@@ -73,7 +73,7 @@ function NameDraw() {
       )}
       <ResultCard
         label={winners && winners.length > 1 ? "Vinderne" : "Vinderen"}
-        value={winners === null ? null : winners.length === 1 ? winners[0] : `${winners.length} vindere`}
+        value={winners === null ? null : winners.length === 1 || winners.join(", ").length <= 24 ? winners.join(", ") : `${winners.length} vindere`}
         emptyText="Skriv navnene og tryk på Træk."
         explanation={winners && `Trukket blandt ${fmt(names.length)} deltagere. Alle havde samme chance.`}
         actions={winners && <CopyResultButton text={winners.map((w, i) => `${i + 1}. ${w}`).join("\n")} />}

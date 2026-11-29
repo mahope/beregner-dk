@@ -101,14 +101,14 @@ export default async function LommeregnerPage() {
                 procenten af tallet før.
               </p>
               <ul>
-                <li>200 + 10 % = {regn("200+10%")} (læg 10 % til)</li>
-                <li>200 − 25 % = {regn("200-25%")} (træk 25 % fra, fx en rabat)</li>
-                <li>200 × 10 % = {regn("200*10%")} (10 % af 200)</li>
-                <li>50 % alene = {regn("50%")}</li>
+                <li>200 + 10 % = {regn("200 + 10 %")} (læg 10 % til)</li>
+                <li>200 − 25 % = {regn("200 - 25 %")} (træk 25 % fra, fx en rabat)</li>
+                <li>200 × 10 % = {regn("200 * 10 %")} (10 % af 200)</li>
+                <li>50 % alene = {regn("50 %")}</li>
               </ul>
               <p>
                 Pas på, hvis du flytter regnestykket over i et regneark. I Excel og Google Sheets betyder 10 % altid
-                0,1, så =200+10% giver {regn("200+0,1")} og ikke {regn("200+10%")}. Skal du regne meget med procent, er
+                0,1, så 200 + 10 % giver dér {regn("200+0,1")} og ikke {regn("200 + 10 %")}. Skal du regne meget med procent, er
                 der flere muligheder i <Link href="/procent">procentberegneren</Link>.
               </p>
             </ContentSection>

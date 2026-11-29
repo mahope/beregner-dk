@@ -6,6 +6,8 @@ import { getPageData } from "./page-data";
 import { DICE_FACTS, pct, regn, TILFAELDIG_PAGES } from "./page-data-tilfaeldig";
 import { buildLightSearchIndex } from "./search-index-light";
 import { getCalculatorSearchKeywords } from "./search-content";
+import { buildSitemap } from "@/app/sitemap";
+import { getDomainConfigByLocale } from "./domain-config";
 import { TILFAELDIG_FAKTA } from "./tilfaeldig";
 
 const SLUGS = ["lommeregner", "tilfaeldig", "lykkehjul", "plat-eller-krone", "terning", "lodtraekning"];
@@ -28,6 +30,15 @@ describe("sidedata for lommeregner og tilfældige værktøjer", () => {
     expect(isCalculatorAvailable(`/${slug}`, "se")).toBe(false);
     expect(isCalculatorAvailable(`/${slug}`, "no")).toBe(false);
     expect(getPageData(slug, "se")).toBeUndefined();
+  });
+
+  test("alle sider står i det danske sitemap og ikke i det svenske", () => {
+    const da = getDomainConfigByLocale("da");
+    const daUrls = buildSitemap(da).map((entry) => entry.url);
+    for (const slug of SLUGS) expect(daUrls).toContain(`${da.baseUrl}/${slug}`);
+    const se = getDomainConfigByLocale("se");
+    const seUrls = buildSitemap(se).map((entry) => entry.url);
+    for (const slug of SLUGS) expect(seUrls).not.toContain(`${se.baseUrl}/${slug}`);
   });
 
   test("alle sider er i søgningen med egne søgeord", () => {
@@ -70,7 +81,7 @@ describe("sidedata for lommeregner og tilfældige værktøjer", () => {
 describe("tal i teksten kommer fra koden", () => {
   test("lommeregnerens eksempler er dem, lommeregneren selv giver", () => {
     const faq = TILFAELDIG_PAGES.lommeregner.faqItems.map((f) => f.answer).join(" ");
-    expect(regn("200+10%")).toBe("220");
+    expect(regn("200 + 10 %")).toBe("220");
     expect(regn("0,1+0,2")).toBe("0,3");
     expect(regn("-2^2")).toBe("−4");
     expect(faq).toContain("Det giver 220.");

@@ -145,6 +145,35 @@ brutto/netto, skatteprocent, topskat, barsel/dagpenge-estimaterne og
 - Tests: `src/lib/skattefordeling.test.ts` (håndregnede eksempler),
   `src/lib/kommuner.test.ts` og `src/app/api/v1/loen/route.test.ts`.
 
+## Lommeregner og tilfældige værktøjer (29/11-2026)
+
+Seks danske sider (daOnly) i `CalculatorShell`: `/lommeregner`, hubben
+`/tilfaeldig`, `/lykkehjul`, `/plat-eller-krone`, `/terning` og
+`/lodtraekning` (inkl. tilfældigt tal i et interval, ankeret `#tal`).
+
+- Udtryk regnes af `evaluateExpression` i
+  [`src/lib/lommeregner.ts`](src/lib/lommeregner.ts): rekursiv nedstigning,
+  aldrig `eval`/`Function`, og fejlinput giver `{ ok: false }` i stedet for en
+  exception. Procent følger lommeregner-reglen (`200+10%` = 220), og visningen
+  rundes til 12 betydende cifre (`0,1+0,2` = 0,3). Historikken ligger kun i
+  komponentens state.
+- Tilfældighed kommer fra `crypto.getRandomValues` via
+  [`src/lib/tilfaeldig.ts`](src/lib/tilfaeldig.ts) med rejection sampling
+  (`randomInt`), Fisher-Yates til vindere og Floyds algoritme til tal uden
+  gentagelser. Der trækkes kun ved klik, så server-HTML'en er deterministisk.
+  Testene injicerer en seedet kilde (`seededSource`) og kører chi-i-anden.
+- Lykkehjulet deler felterne i URL-fragmentet (`#n=…`), som hverken sendes til
+  serveren, med i Referer eller i Umami/Plausible/fejlspor (de læser kun stien).
+  Animationen springes over ved `prefers-reduced-motion`, og vinderen står i
+  `ResultCard`s `aria-live`-region.
+- Metadata og FAQ står i `src/lib/page-data-tilfaeldig.ts`, og alle tal i
+  teksten regnes af de samme funktioner (`regn()`, `diceSumTable`,
+  `TILFAELDIG_FAKTA` med kilde og `verifiedAt`).
+- Tests: `src/lib/lommeregner.test.ts`, `src/lib/tilfaeldig.test.ts`,
+  `src/lib/page-data-tilfaeldig.test.ts`, `src/components/LommeregnerBeregner.test.tsx`,
+  `src/components/TilfaeldigeVaerktoejer.test.tsx` og `src/app/tilfaeldige-sider.test.tsx`.
+- Skærmbilleder: [docs/screenshots/tilfaeldige-vaerktoejer/](docs/screenshots/tilfaeldige-vaerktoejer/).
+
 ## Titler og direkte svar (GSC-løft, 21/11-2026)
 
 Sider med høj placering og lav CTR har fået en titel, der matcher søgningen, og et
