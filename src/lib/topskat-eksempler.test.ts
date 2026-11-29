@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { getPageData } from "@/lib/page-data";
 import { formatBelob } from "@/lib/format";
 import { SATSER_2026 } from "@/lib/satser-2026";
@@ -23,6 +23,11 @@ import {
   topskatBeskrivelse,
   topskatFaqItems,
 } from "@/lib/topskat-eksempler";
+
+// These gates lock the published 2026 wording and amounts, so they pin the
+// shown year instead of following today's date. `visning-2027.test.ts` and the
+// CI date matrix cover the same pages in 2027.
+vi.mock("@/lib/aktivt-aar", () => ({ AKTIVT_AAR: 2026 }));
 
 /**
  * Påstande i tekst er kode (punkt 11). `/topskat` skrev de tre grænser, de tre

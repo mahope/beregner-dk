@@ -159,3 +159,13 @@ export function kommunerFor(aar: number): Kommune[] {
   }
   return raekker;
 }
+
+/**
+ * Unweighted mean of the municipal tax in `kommunerFor(aar)`, so a page that
+ * shows that year's table states the mean of the same rows. `KOMMUNER_SNIT`
+ * is the 2026 table's mean.
+ */
+export function kommunerSnitFor(aar: number): number {
+  const raekker = kommunerFor(aar);
+  return raekker.reduce((sum, k) => sum + k.kommuneskat, 0) / raekker.length;
+}

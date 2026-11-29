@@ -77,11 +77,14 @@ const ASK_FORELOEBIG = foreloebigMarkering(AKTIVT_AAR, "skat.askLoft");
 
 /** Metadata-beskrivelsen, der både `description` og `metaDescription` læser. */
 export function aktieskatBeskrivelse(): string {
-  return (
+  const start =
     `Beregn aktieskat ${AKTIVT_AAR}: ${AKTIE_SATS_LAV} under ${kr(AKTIE_GRAENSE)}${AKTIE_FORELOEBIG}, ` +
     `${AKTIE_SATS_HOEJ} over. Sammenlign frit depot vs. aktiesparekonto ` +
-    `(ASK, ${ASK_SATS}). Se din skat og besparelse gratis.`
-  );
+    `(ASK, ${ASK_SATS}). Se din skat og besparelse`;
+  // The provisional marker in 2027 pushes the snippet past the 160 characters
+  // a search result shows, so that year drops «gratis».
+  const fuld = `${start} gratis.`;
+  return fuld.length <= 160 ? fuld : `${start}.`;
 }
 
 /** Kort beskrivelse til Open Graph. */

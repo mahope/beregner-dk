@@ -86,7 +86,7 @@ import { beregnGaveafgift, gaveRelationerFor } from "./gaveafgift";
 import { KIRKESKAT_EKSEMPLER, KIRKESKAT_SNIT, KIRKESKAT_EKSEMPEL_INDKOMST, beregnKirkeskat, kirkeskatSats } from "./kirkeskat";
 import { beregnSkat } from "./skattefordeling";
 import { SYGEDAGPENGE_2026 } from "./sygedagpenge";
-import { KOMMUNER_SNIT, kommunerFor } from "./kommuner";
+import { kommunerFor, kommunerSnitFor } from "./kommuner";
 import { MALING_DAEKNING_M2_PR_LITER, MALING_STANDARD_SPILD_PCT } from "./maling";
 import { FLISER_EKSEMPEL, FLISER_STANDARD_SPILD_PCT, fliserEksempel, fliserPrKvadratmeter } from "./fliser";
 import {
@@ -895,7 +895,7 @@ const kr = (value: number) => value.toLocaleString("da-DK");
  * hører til de samme satser (punkt 11).
  */
 const kommuneskatFraNavn = (navn: string) =>
-  KOMMUNER.find((k) => k.navn === navn)?.kommuneskat ?? KOMMUNER_SNIT;
+  KOMMUNER.find((k) => k.navn === navn)?.kommuneskat ?? kommunerSnitFor(AKTIVT_AAR);
 const SKATTEPROCENT_EKSEMPEL_INDKOMST = 500_000;
 const SKATTEPROCENT_KBH = beregnSkat({
   bruttoloen: SKATTEPROCENT_EKSEMPEL_INDKOMST,
@@ -905,7 +905,7 @@ const SKATTEPROCENT_KBH = beregnSkat({
 const SKATTEPROCENT_KBH_KR = kr(Math.round(SKATTEPROCENT_KBH.samletSkat));
 const SKATTEPROCENT_KBH_EFFEKTIV = formatNumber(SKATTEPROCENT_KBH.effektivSkat, "da", { minimumFractionDigits: 1 });
 const SKATTEPROCENT_KBH_NETTO = kr(Math.round(SKATTEPROCENT_KBH.nettoAar));
-const KOMMUNER_SNIT_TEKST = formatNumber(KOMMUNER_SNIT, "da", { minimumFractionDigits: 2 });
+const KOMMUNER_SNIT_TEKST = formatNumber(kommunerSnitFor(AKTIVT_AAR), "da", { minimumFractionDigits: 2 });
 const KOMMUNER_LAVESTE = [...KOMMUNER].sort((a, b) => a.kommuneskat - b.kommuneskat)[0];
 const KOMMUNER_HOEJESTE = [...KOMMUNER].sort((a, b) => b.kommuneskat - a.kommuneskat)[0];
 /** Svensk løbende tekst: "643 000" og "32,38" — tallene fra `svensk-skatt`. */

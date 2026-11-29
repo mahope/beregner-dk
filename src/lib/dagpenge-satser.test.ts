@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { DAGPENGE_2026, SATSER_2026 } from "./satser-2026";
 import { estimerNettoMaaned } from "./barsel/netto";
 import { getIntlLocale } from "./format";
+import { satserFor } from "./satser";
 import {
   BESKAEFTIGELSESTILLAEG_2026,
   DAGPENGE_SATSER,
@@ -14,6 +15,7 @@ import {
   dagpengeNyuddannetPeriodeFaqSvar,
   dagpengePeriodeTekst,
   dagpengeTimer,
+  kommuneskatSnitPctDagpenge,
 } from "./dagpenge-satser";
 
 /**
@@ -122,40 +124,47 @@ describe("dagpengeEfterSkat", () => {
   });
 });
 
-describe("dagpenge-FAQ", () => {
+// The FAQ answers take the rate year, so each year is checked on its own
+// instead of whichever year today's date shows.
+describe.each([2026, 2027] as const)("dagpenge-FAQ %i", (aar) => {
+  const D = satserFor(aar).dagpenge;
+
   test("«efter skat»-svaret indeholder begge beløb og siger at det er vejledende", () => {
-    const svar = dagpengeEfterSkatFaqSvar();
-    const r = dagpengeEfterSkat(DAGPENGE_2026.fuldtid);
+    const svar = dagpengeEfterSkatFaqSvar(aar);
+    const r = dagpengeEfterSkat(D.fuldtid, { aar });
     expect(svar).toContain(dagpengeKroner(r.foerSkat));
     expect(svar).toContain(dagpengeKroner(Math.round(r.efterSkat)));
-    expect(svar).toContain(KOMMUNESKAT_SNIT_PCT_DAGPENGE);
+    expect(svar).toContain(kommuneskatSnitPctDagpenge(aar));
     expect(svar.toLowerCase()).toContain("vejledende");
   });
 
   test("«nyuddannet»-svaret regner procentforholdet frem i stedet for at skrive det", () => {
-    const svar = dagpengeNyuddannetFaqSvar();
-    expect(svar).toContain(dagpengeKroner(DAGPENGE_2026.dimittendFuldtidUdenForsorgerpligt));
-    expect(svar).toContain(dagpengeKroner(DAGPENGE_2026.dimittendFuldtidMedForsorgerpligt));
+    const svar = dagpengeNyuddannetFaqSvar(aar);
+    expect(svar).toContain(dagpengeKroner(D.dimittendFuldtidUdenForsorgerpligt));
+    expect(svar).toContain(dagpengeKroner(D.dimittendFuldtidMedForsorgerpligt));
     // Procentforholdet regnes med dansk decimaltegn, ikke med et tal i testen.
     const pct = new Intl.NumberFormat("da-DK", { maximumFractionDigits: 1 }).format(
-      (DAGPENGE_2026.dimittendFuldtidUdenForsorgerpligt / DAGPENGE_2026.fuldtid) * 100,
+      (D.dimittendFuldtidUdenForsorgerpligt / D.fuldtid) * 100,
     );
     expect(svar).toContain(`${pct} %`);
-    expect(svar).toContain(String(DAGPENGE_2026.dimittendUddannelseMdr));
-    expect(svar).toContain(String(DAGPENGE_2026.dimittendTilmeldingDage));
+    expect(svar).toContain(String(D.dimittendUddannelseMdr));
+    expect(svar).toContain(String(D.dimittendTilmeldingDage));
   });
 
   test("periode-svaret regner årene ud fra timerne i satsmodulet", () => {
-    const svar = dagpengeNyuddannetPeriodeFaqSvar();
-    const aar = DAGPENGE_2026.dagpengeperiodeTimer / DAGPENGE_2026.fuldtidTimerPerAar;
-    expect(svar).toContain(String(aar));
-    expect(svar).toContain(dagpengeTimer(DAGPENGE_2026.dagpengeperiodeTimer));
-    expect(svar).toContain(String(DAGPENGE_2026.indkomstkravAar));
+    const svar = dagpengeNyuddannetPeriodeFaqSvar(aar);
+    const periodeAar = D.dagpengeperiodeTimer / D.fuldtidTimerPerAar;
+    expect(svar).toContain(String(periodeAar));
+    expect(svar).toContain(dagpengeTimer(D.dagpengeperiodeTimer));
+    expect(svar).toContain(String(D.indkomstkravAar));
     // `dagpengeperiodeTimer` er et timetal. Formateret med `dagpengeKroner` skrev
     // perioden «3.848 kr timer» — «kr» på en timetal (punkt 11).
     expect(svar).not.toContain("kr timer");
-    expect(dagpengeTimer(DAGPENGE_2026.dagpengeperiodeTimer)).toBe("3.848");
+    expect(dagpengeTimer(D.dagpengeperiodeTimer)).toBe("3.848");
   });
+});
+
+describe("dagpenge-FAQ på tværs af sprog", () => {
 
   test("periodelinjen er hvert sprog sin sætning, med hvert sprog sin separator", () => {
     // `DagpengeBeregner.tsx` skrev «normalt 2 år (3.848 timer)» tre gange, med

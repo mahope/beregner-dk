@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { KOMMUNER, KOMMUNER_ANTAL, KOMMUNER_KILDE } from "./kommuner";
+import { KOMMUNER, KOMMUNER_ANTAL, KOMMUNER_KILDE, KOMMUNER_SNIT, kommunerFor, kommunerSnitFor } from "./kommuner";
 import { GRUNDSKYLD_KOMMUNER } from "./ejendomsvaerdiskat";
 
 const find = (navn: string) => KOMMUNER.find((k) => k.navn === navn);
@@ -40,5 +40,19 @@ describe("KOMMUNER (svmn.dk's 2026-regneark)", () => {
 describe("GRUNDSKYLD_KOMMUNER", () => {
   it("staver Ballerup rigtigt", () => {
     expect(GRUNDSKYLD_KOMMUNER.ballerup.navn).toBe("Ballerup");
+  });
+});
+
+describe("kommunerSnitFor", () => {
+  it("er 2026-tabellens middeltal i 2026", () => {
+    expect(kommunerSnitFor(2026)).toBe(KOMMUNER_SNIT);
+  });
+
+  it("følger 2027-ændringerne, så snittet passer til tabellen det år", () => {
+    // Frederikssund, Gentofte and others lower their tax in 2027.
+    const raekker = kommunerFor(2027);
+    const snit = raekker.reduce((sum, k) => sum + k.kommuneskat, 0) / raekker.length;
+    expect(kommunerSnitFor(2027)).toBeCloseTo(snit, 10);
+    expect(kommunerSnitFor(2027)).not.toBeCloseTo(KOMMUNER_SNIT, 4);
   });
 });

@@ -4,14 +4,22 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
-import { DAGPENGE_2026 } from "@/lib/satser-2026";
+import { satserFor } from "@/lib/satser";
 import {
-  DAGPENGE_SATSER,
-  KOMMUNESKAT_SNIT_PCT_DAGPENGE,
   dagpengeEfterSkat,
   dagpengeKroner,
+  dagpengeSatserFor,
+  kommuneskatSnitPctDagpenge,
 } from "@/lib/dagpenge-satser";
 import DagpengePage from "./page";
+
+// The page reads `AKTIVT_AAR` at render time, so the tests render it for both years.
+const aktivt = vi.hoisted(() => ({ aar: 2026 }));
+vi.mock("@/lib/aktivt-aar", () => ({
+  get AKTIVT_AAR() {
+    return aktivt.aar;
+  },
+}));
 
 vi.mock("@/components/StructuredData", () => ({
   CalculatorSchema: () => null,
@@ -35,8 +43,11 @@ const kilde = readFileSync(join(__dirname, "page.tsx"), "utf8");
  * værktøjet var mærket "2026 estimat" og ikke findes i ministeriets tabel.
  * Siden skal nu læse alle dagpenge-satser fra `DAGPENGE_2026`.
  */
-describe("side /dagpenge", () => {
+describe.each([2026, 2027] as const)("side /dagpenge %i", (aar) => {
+  const D = satserFor(aar).dagpenge;
+
   beforeEach(() => {
+    aktivt.aar = aar;
     vi.mocked(getLocale).mockResolvedValue("da");
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
   });
@@ -54,10 +65,10 @@ describe("side /dagpenge", () => {
     const html = renderToStaticMarkup(await DagpengePage());
     const kr = (n: number) => `${new Intl.NumberFormat("da-DK").format(n)} kr`;
 
-    expect(html).toContain(kr(DAGPENGE_2026.fuldtid));
-    expect(html).toContain(kr(DAGPENGE_2026.deltid));
-    expect(html).toContain(kr(DAGPENGE_2026.dimittendFuldtidMedForsorgerpligt));
-    expect(html).toContain(kr(DAGPENGE_2026.dimittendFuldtidUdenForsorgerpligt));
+    expect(html).toContain(kr(D.fuldtid));
+    expect(html).toContain(kr(D.deltid));
+    expect(html).toContain(kr(D.dimittendFuldtidMedForsorgerpligt));
+    expect(html).toContain(kr(D.dimittendFuldtidUdenForsorgerpligt));
   });
 
   /**
@@ -74,10 +85,10 @@ describe("side /dagpenge", () => {
     expect(start).toBeGreaterThan(-1);
     const afsnit = html.slice(start);
 
-    expect(afsnit).toContain(String(DAGPENGE_2026.dimittendUddannelseMdr));
-    expect(afsnit).toContain(String(DAGPENGE_2026.dimittendTilmeldingDage));
-    expect(afsnit).toContain(kr(DAGPENGE_2026.dimittendFuldtidUdenForsorgerpligt));
-    expect(afsnit).toContain(kr(DAGPENGE_2026.dimittendFuldtidMedForsorgerpligt));
+    expect(afsnit).toContain(String(D.dimittendUddannelseMdr));
+    expect(afsnit).toContain(String(D.dimittendTilmeldingDage));
+    expect(afsnit).toContain(kr(D.dimittendFuldtidUdenForsorgerpligt));
+    expect(afsnit).toContain(kr(D.dimittendFuldtidMedForsorgerpligt));
   });
 
   /**
@@ -91,12 +102,12 @@ describe("side /dagpenge", () => {
     const html = renderToStaticMarkup(await DagpengePage());
     const kr = (n: number) => `${new Intl.NumberFormat("da-DK").format(Math.round(n))} kr`;
 
-    for (const sats of DAGPENGE_SATSER) {
+    for (const sats of dagpengeSatserFor(aar)) {
       expect(html).toContain(kr(sats.belob));
-      expect(html).toContain(dagpengeKroner(dagpengeEfterSkat(sats.belob).efterSkat));
+      expect(html).toContain(dagpengeKroner(dagpengeEfterSkat(sats.belob, { aar }).efterSkat));
     }
     expect(html).toContain("efter skat");
-    expect(html).toContain(KOMMUNESKAT_SNIT_PCT_DAGPENGE);
+    expect(html).toContain(kommuneskatSnitPctDagpenge(aar));
   });
 
   test("skriver intet dagpenge-beløb som tekstliteral", async () => {
@@ -109,12 +120,12 @@ describe("side /dagpenge", () => {
     expect(kilde).not.toContain("90%");
     expect(kilde).not.toContain("8% AM-bidrag");
 
-    // `kr(DAGPENGE_2026.indkomstkravTimer)` skrev «1.924 kr timer» på den live
+    // `kr(D.indkomstkravTimer)` skrev «1.924 kr timer» på den live
     // side 2/10 — «kr» på et timetal. Porten dømmer den renderede tekst.
     const html = renderToStaticMarkup(await DagpengePage());
     expect(html).not.toContain("kr timer");
     expect(html).toContain(
-      `${new Intl.NumberFormat("da-DK").format(DAGPENGE_2026.indkomstkravTimer)} timer`,
+      `${new Intl.NumberFormat("da-DK").format(D.indkomstkravTimer)} timer`,
     );
   });
 

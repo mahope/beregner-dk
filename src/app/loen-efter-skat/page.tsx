@@ -14,7 +14,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import Sidebar from "@/components/Sidebar";
 import { formatNumber } from "@/lib/format";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
-import { KOMMUNER_ANTAL, KOMMUNER_SNIT, kommunerFor } from "@/lib/kommuner";
+import { KOMMUNER_ANTAL, kommunerFor, kommunerSnitFor } from "@/lib/kommuner";
 import { satserFor, valgbareAar } from "@/lib/satser";
 
 /** Satser og kommuner for det viste år, så tal og årstal i teksten følges ad. */
@@ -47,7 +47,7 @@ const VERIFICERET = parseIsoDato(satserFor(AKTIVT_AAR).skatKilder.verifiedAt)!.t
  * ligger på 22,5 %, 27,8 % er den dyreste» fra `KOMMUNER` i samme afsnit. De 98
  * rækkers eget middeltal er **25,626 %**, så de to tal kan ikke begge være
  * sande om de 98 kommuner. Afsnittet skriver nu tabellens middeltal
- * (`KOMMUNER_SNIT`) og nævner satsfilens tal i en egen linje med sin kilde.
+ * (`kommunerSnitFor`) og nævner satsfilens tal i en egen linje med sin kilde.
  */
 const da = (beloeb: number) => formatNumber(beloeb, "da");
 const pct = (sats: number) =>
@@ -139,7 +139,7 @@ export default async function LoenPage() {
         <p>
           <strong>Kommuneskatten</strong> varierer fra kommune til kommune. I
           tabellen med de {KOMMUNER_ANTAL} kommuner er gennemsnittet{" "}
-          {pctSnit(KOMMUNER_SNIT)} %, den billigste ligger på{" "}
+          {pctSnit(kommunerSnitFor(AKTIVT_AAR))} %, den billigste ligger på{" "}
           {pctTal(LAVESTE_KOMMUNER[0].kommuneskat)} %, og{" "}
           {pctTal(HOEJESTE_KOMMUNER[0].kommuneskat)} % er den dyreste.
         </p>

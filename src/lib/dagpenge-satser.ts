@@ -177,12 +177,12 @@ export const dagpengeKroner = (belob: number): string =>
 export const dagpengeTimer = (timer: number, locale: Locale = "da"): string =>
   formatNumber(Math.round(timer), locale);
 
+/** svmn.dk's gennemsnit for kommuneskat i `aar`, som procent med tre decimaler. */
+export const kommuneskatSnitPctDagpenge = (aar: number = AKTIVT_AAR): string =>
+  formatNumber(satserFor(aar).skat.kommuneskatSnit * 100, "da", { maximumFractionDigits: 3 });
+
 /** svmn.dk's gennemsnit for kommuneskat i det viste år, som procent med tre decimaler. */
-export const KOMMUNESKAT_SNIT_PCT_DAGPENGE = formatNumber(
-  satserFor(AKTIVT_AAR).skat.kommuneskatSnit * 100,
-  "da",
-  { maximumFractionDigits: 3 },
-);
+export const KOMMUNESKAT_SNIT_PCT_DAGPENGE = kommuneskatSnitPctDagpenge();
 
 /**
  * Svaret til «Hvad er dagpenge efter skat?».
@@ -197,7 +197,7 @@ export function dagpengeEfterSkatFaqSvar(aar: number = AKTIVT_AAR): string {
   const dimittend = dagpengeEfterSkat(D.dimittendFuldtidUdenForsorgerpligt, { aar });
   return (
     `Ja, dagpenge er skattepligtig indkomst. Regner man med ` +
-    `${KOMMUNESKAT_SNIT_PCT_DAGPENGE} % i kommunaleskat og ${aar}'s øvrige satser, er ` +
+    `${kommuneskatSnitPctDagpenge(aar)} % i kommunaleskat og ${aar}'s øvrige satser, er ` +
     `maxsatsen på ${dagpengeKroner(max.foerSkat)} før skat ca. ` +
     `${dagpengeKroner(max.efterSkat)} om måneden tilbage på kontoen. ` +
     `Dimittendsatsen på ${dagpengeKroner(dimittend.foerSkat)} før skat er ca. ` +

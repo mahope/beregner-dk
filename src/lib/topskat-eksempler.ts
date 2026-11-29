@@ -199,11 +199,15 @@ export const bruttoGraense = (graense: number, divider = 1, amBidrag = SKAT_VIST
 
 /** Beskrivelsen til søgeresultatet og metadaten, der læser de samme tal. */
 export function topskatBeskrivelse(): string {
-  return (
-    `Beregn om du betaler topskat i ${AKTIVT_AAR}. Ny skattemodel: mellemskat fra ` +
-    `${krI(MELLEMSKAT_GRAENSE)}${MELLEMSKAT_FORELOEBIG}, topskat fra ${kr(TOPSKAT_GRAENSE)} Se din ` +
-    `effektive og marginale skatteprocent gratis.`
-  );
+  const graenser =
+    `fra ${krI(MELLEMSKAT_GRAENSE)}${MELLEMSKAT_FORELOEBIG}, topskat fra ${kr(TOPSKAT_GRAENSE)} Se din ` +
+    `effektive og marginale skatteprocent gratis.`;
+  const fuld = `Beregn om du betaler topskat i ${AKTIVT_AAR}. Ny skattemodel: mellemskat ${graenser}`;
+  // The provisional marker in 2027 pushes the snippet past the 160 characters
+  // a search result shows, so that year drops «Ny skattemodel».
+  return fuld.length <= 160
+    ? fuld
+    : `Beregn om du betaler topskat i ${AKTIVT_AAR}. Mellemskat ${graenser}`;
 }
 
 /**

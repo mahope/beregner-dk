@@ -11,7 +11,7 @@ import Sidebar from "@/components/Sidebar";
 import { formatNumber } from "@/lib/format";
 import { satserFor, valgbareAar } from "@/lib/satser";
 import {
-  KOMMUNESKAT_SNIT_PCT_DAGPENGE,
+  kommuneskatSnitPctDagpenge,
   dagpengeEfterSkat,
   dagpengeKroner,
   dagpengeSatserFor,
@@ -69,7 +69,7 @@ export default async function DagpengePage() {
         <p>
           Alle satser er pr. måned. <strong>Før skat</strong> er det beløb, din
           A-kasse udbetaler. <strong>Efter skat</strong> er et vejledende estimat — det
-          regner med {KOMMUNESKAT_SNIT_PCT_DAGPENGE} % i kommunaleskat og {AKTIVT_AAR}&apos;s
+          regner med {kommuneskatSnitPctDagpenge(AKTIVT_AAR)} % i kommunaleskat og {AKTIVT_AAR}&apos;s
           øvrige satser, men hverken med din egen kirkeskat eller din øvrige indkomst,
           så det endelige tal kommer fra dit skattekort. Dagpenge er skattepligtig
           indkomst uden AM-bidrag.

@@ -56,3 +56,10 @@ test.each(SATS_SIDER)("%s nævner 2027 og ikke 2026 som satsår", (slug) => {
   const sammenligning = (l: string) => l.includes("2027") || /(januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december) 2026/.test(l);
   expect(linjer.filter((l) => !tilladt.test(l) && !sammenligning(l)), slug).toEqual([]);
 });
+
+// The provisional marker lengthens 2027 snippets, so the SERP limit is checked
+// for the 2027 text too, whatever date the suite runs on.
+test.each(SATS_SIDER)("%s har en metaDescription på højst 160 tegn i 2027", (slug) => {
+  const p = getPageData(slug, "da")!;
+  expect(p.metaDescription?.length ?? 0, slug).toBeLessThanOrEqual(160);
+});
