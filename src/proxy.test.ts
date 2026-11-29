@@ -24,7 +24,7 @@ describe("proxy locale routing", () => {
     expect(response.headers.get("location")).toBeNull();
     // The public slug is served by the Danish-named folder, URL unchanged.
     expect(response.headers.get("x-middleware-rewrite")).toBe(
-      "https://beraknare.se/dato?from=test",
+      "https://beraknare.se/beraknare.se/dato?from=test",
     );
   });
 
@@ -48,7 +48,10 @@ describe("proxy locale routing", () => {
     for (const path of ["/dato", "/tidsberegner", "/nedtaelling", "/tidszone"]) {
       const response = proxy(makeRequest("minberegner.dk", path));
       expect(response.status, path).toBe(200);
-      expect(response.headers.get("x-middleware-rewrite"), path).toBeNull();
+      // Served from its own folder in the Danish domain segment.
+      expect(response.headers.get("x-middleware-rewrite"), path).toBe(
+        `https://minberegner.dk/minberegner.dk${path}`,
+      );
     }
     // The Swedish slug is not a Danish page.
     const response = proxy(makeRequest("minberegner.dk", "/datum"));
@@ -69,7 +72,7 @@ describe("proxy locale routing", () => {
       const response = proxy(makeRequest("beraknare.se", path));
       expect(response.status, path).toBe(404);
       expect(response.headers.get("x-middleware-rewrite"), path).toBe(
-        "https://beraknare.se/locale-unavailable"
+        "https://beraknare.se/beraknare.se/locale-unavailable"
       );
       expect(response.headers.get("x-middleware-request-x-hostname"), path).toBe(
         "beraknare.se"
@@ -83,7 +86,7 @@ describe("proxy locale routing", () => {
       const response = proxy(makeRequest("beregner.no", path));
       expect(response.status, path).toBe(404);
       expect(response.headers.get("x-middleware-rewrite"), path).toBe(
-        "https://beregner.no/locale-unavailable"
+        "https://beregner.no/beregner.no/locale-unavailable"
       );
       expect(response.headers.get("x-middleware-request-x-locale"), path).toBe("no");
     }
@@ -94,7 +97,7 @@ describe("proxy locale routing", () => {
       const response = proxy(makeRequest("minberegner.dk", path));
       expect(response.status, path).toBe(404);
       expect(response.headers.get("x-middleware-rewrite"), path).toBe(
-        "https://minberegner.dk/locale-unavailable"
+        "https://minberegner.dk/minberegner.dk/locale-unavailable"
       );
     }
   });
@@ -175,7 +178,8 @@ describe("proxy locale routing", () => {
 
     expect(response.status).toBe(404);
     expect(response.headers.get("x-middleware-rewrite")).toBe(
-      "https://beraknare.se/locale-unavailable"
+      // The host keeps its dot; the segment is the normalized domain.
+      "https://beraknare.se./beraknare.se/locale-unavailable"
     );
   });
 
@@ -186,6 +190,69 @@ describe("proxy locale routing", () => {
   test("keeps local development routes unrestricted", () => {
     const response = proxy(makeRequest("localhost:3000", "/su"));
     expect(response.status).toBe(200);
+  });
+});
+
+describe("proxy domain segment", () => {
+  test.each([
+    ["minberegner.dk", "/", "https://minberegner.dk/minberegner.dk"],
+    ["www.minberegner.dk", "/bmi", "https://www.minberegner.dk/minberegner.dk/bmi"],
+    ["beraknare.se", "/", "https://beraknare.se/beraknare.se"],
+    // The public Swedish slug is served from the internal (Danish) folder.
+    ["beraknare.se", "/datum", "https://beraknare.se/beraknare.se/dato"],
+    // Unknown and local hosts get the same fallback as getDomainConfig.
+    ["localhost:3000", "/bmi", "https://localhost:3000/localhost/bmi"],
+    ["preview.example.com", "/bmi", "https://preview.example.com/localhost/bmi"],
+  ])("renders %s%s from %s", (host, path, target) => {
+    const response = proxy(makeRequest(host, path));
+    expect(response.headers.get("x-middleware-rewrite")).toBe(target);
+  });
+
+  test("keeps the query string on the segment rewrite", () => {
+    const response = proxy(makeRequest("minberegner.dk", "/bmi?vaegt=80"));
+    expect(response.headers.get("x-middleware-rewrite")).toBe(
+      "https://minberegner.dk/minberegner.dk/bmi?vaegt=80",
+    );
+  });
+
+  test.each([
+    "/api/v1/moms",
+    "/sitemap.xml",
+    "/robots.txt",
+    "/manifest.webmanifest",
+    "/icon.svg",
+    "/apple-icon",
+    "/opengraph-image",
+    "/ads.txt",
+    "/sw.js",
+  ])("serves %s from the app root, without a segment", (path) => {
+    for (const host of ["minberegner.dk", "beraknare.se"]) {
+      const response = proxy(makeRequest(host, path));
+      expect(response.headers.get("x-middleware-rewrite"), host).toBeNull();
+      expect(response.headers.get("x-middleware-request-x-hostname"), host).toBe(host);
+    }
+  });
+
+  // A domain value as the first path part must not reach the router
+  // unprefixed, or `minberegner.dk/beregner.no` renders the hidden Norwegian
+  // front page. Prefixed, it hits the catch-all and answers 404.
+  test.each([
+    ["minberegner.dk", "/beregner.no", "https://minberegner.dk/minberegner.dk/beregner.no"],
+    ["minberegner.dk", "/beraknare.se", "https://minberegner.dk/minberegner.dk/beraknare.se"],
+    ["beraknare.se", "/minberegner.dk", "https://beraknare.se/beraknare.se/minberegner.dk"],
+    ["minberegner.dk", "/minberegner.dk", "https://minberegner.dk/minberegner.dk/minberegner.dk"],
+    // The router decodes `%62` to `b`, so the encoded form must be caught too.
+    ["minberegner.dk", "/%62eregner.no", "https://minberegner.dk/minberegner.dk/%62eregner.no"],
+    ["minberegner.dk", "/%62eraknare.se", "https://minberegner.dk/minberegner.dk/%62eraknare.se"],
+  ])("keeps %s%s in its own segment (%s)", (host, path, target) => {
+    const response = proxy(makeRequest(host, path));
+    expect(response.headers.get("x-middleware-rewrite")).toBe(target);
+  });
+
+  test("still redirects before it rewrites", () => {
+    const response = proxy(makeRequest("minberegner.dk", "/bmi/"));
+    expect(response.status).toBe(308);
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
   });
 });
 
@@ -220,14 +287,13 @@ describe("proxy IndexNow key file", () => {
   });
 
   test("leaves a page-shaped path to the normal routing", () => {
-    for (const path of [
-      "/dato",
-      "/procent",
-      "/abc12345",
-      "/abc_12345.txt",
-      "/robots.txt",
-      "/ads.txt",
-    ]) {
+    for (const path of ["/dato", "/procent", "/abc12345"]) {
+      const response = proxy(makeRequest("minberegner.dk", path));
+      expect(response.headers.get("x-middleware-rewrite"), path).toBe(
+        `https://minberegner.dk/minberegner.dk${path}`,
+      );
+    }
+    for (const path of ["/abc_12345.txt", "/robots.txt", "/ads.txt"]) {
       const response = proxy(makeRequest("minberegner.dk", path));
       expect(response.headers.get("x-middleware-rewrite"), path).toBeNull();
     }

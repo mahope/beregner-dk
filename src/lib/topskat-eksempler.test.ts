@@ -313,7 +313,7 @@ describe("/topskat — beløbsform", () => {
     expect(komponent).toContain("bruttoGraense(MELLEMSKAT_GRAENSE, 1, SATSER.amBidrag)");
     expect(komponent).not.toMatch(/GRAENSE \/ \(1 - AM_BIDRAG\)/);
 
-    const side = las("src/app/topskat/page.tsx");
+    const side = las("src/app/[domain]/topskat/page.tsx");
     expect(side).toContain("bruttoGraense(SATSER_VIST.topskatGraense, 12)");
     expect(side).not.toContain("caBelob");
     // Svensk og norsk læser dansk `page-data`, så listen skal skrive den
@@ -409,7 +409,7 @@ describe("højeste marginalskat i skat-2026-artiklen", () => {
       SATSER_2026.kirkeskatSnitMedlemmer,
     );
     expect(pct).toBe(61.3);
-    const artikel = readFileSync(join(__dirname, "..", "app", "blog", "skat-2026-alt-du-skal-vide", "page.tsx"), "utf8");
+    const artikel = readFileSync(join(__dirname, "..", "app", "[domain]", "blog", "skat-2026-alt-du-skal-vide", "page.tsx"), "utf8");
     expect(artikel).toContain("marginalSkatPct(");
   });
 });

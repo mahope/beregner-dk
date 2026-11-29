@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
-import { getCurrentDomainConfig } from "@/lib/get-locale";
+import { getRequestDomainConfig } from "@/lib/request-domain";
 import { getTranslations } from "@/lib/i18n";
 
 export const alt = "MinBeregner.dk / Beräknare.se";
@@ -25,7 +25,7 @@ function Icon({ size: s, color, children }: { size: number; color: string; child
 }
 
 export default async function OGImage() {
-  const domainConfig = await getCurrentDomainConfig();
+  const domainConfig = await getRequestDomainConfig();
   const translations = getTranslations(domainConfig.locale);
   const gray = "#4b5563";
   return new ImageResponse(

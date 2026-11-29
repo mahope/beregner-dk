@@ -6,6 +6,7 @@ import { CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from "@/components/LocaleProvider";
+import { useRenderTid } from "@/components/RenderTidProvider";
 import { getIntlLocale } from "@/lib/format";
 import { isoUge, antalUgerIIsoAar, datoerIUge, IsoUgeResultat } from "@/lib/ugenummer";
 import { tilIsoDato } from "@/lib/lokal-dato";
@@ -32,7 +33,15 @@ export default function UgenummerBeregner() {
 
   // `toISOString()` skriver dagen i UTC, så en dansk læser kl. 01.00 ville få
   // i går som standard — og dermed ugenummeret for i går. Se `lokal-dato.ts`.
-  const [datoStr, setDatoStr] = useState<string>(() => tilIsoDato(new Date()));
+  //
+  // The first render uses the day the server rendered the (cached) HTML, so
+  // hydration matches it; after mount the reader's own today takes over.
+  const renderTid = useRenderTid();
+  const [datoStr, setDatoStr] = useState<string>(renderTid.iDag);
+  useEffect(() => {
+    const iDag = tilIsoDato(new Date());
+    setDatoStr((nu) => (nu === renderTid.iDag ? iDag : nu));
+  }, [renderTid.iDag]);
 
   const hasTracked = useRef(false);
 

@@ -34,7 +34,7 @@ import {
  * som `regnestykker`-porten ikke ser.
  */
 const ROT = join(__dirname, "..", "..");
-const sidekilde = readFileSync(join(ROT, "src/app/bil/page.tsx"), "utf8");
+const sidekilde = readFileSync(join(ROT, "src/app/[domain]/bil/page.tsx"), "utf8");
 
 describe("bil-omkostninger", () => {
   test("beregnerens sum er brændstof, forsikring, vægt, værditab, service og dæk", () => {

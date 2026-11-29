@@ -43,6 +43,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   skipTrailingSlashRedirect: true,
   compress: true,
+  // Pages are prerendered per domain and revalidated (ISR). Next sends them
+  // with `s-maxage=<revalidate>, stale-while-revalidate=<expireTime -
+  // revalidate>`. Two hours caps how stale a cached copy of a daily page can be
+  // served while it refreshes (the default is a year). See README, "Rendering
+  // and caching".
+  expireTime: 7200,
   allowedDevOrigins: ['beregner.no', 'beraknare.se', 'minberegner.dk'],
   images: {
     formats: ['image/avif', 'image/webp'],

@@ -19,6 +19,71 @@ Locale-scannerens fixtures bruger sidernes fulde importgraf og scanner kun
 den ændrede fil. CLI-testene kører den fulde scanning på arbejdsområdet og på
 en midlertidig kopi med en indsat lækage.
 
+## Rendering og caching
+
+Siderne er statiske. `src/proxy.ts` omskriver værten og stien til et internt
+segment, så `minberegner.dk/bmi` renderes fra `src/app/[domain]/bmi` med
+`domain = "minberegner.dk"`. Root-layoutet ligger i `src/app/[domain]/`, og
+siderne læser domænet med `getLocale()` og `getCurrentDomainConfig()` fra
+`src/lib/get-locale.ts`. De læser root-parametret (`next/root-params`) og
+ikke request-headers, og derfor kan Next prerendere hver side én gang pr.
+domæne. Segmentet har kun fire værdier: `minberegner.dk`, `beraknare.se`,
+`beregner.no` og `localhost` (alle andre værter, som før). Layoutet sætter
+`dynamicParams = false`, så andre værdier giver 404 uden render.
+
+Det betyder for nye sider:
+
+- En ny side lægges under `src/app/[domain]/`. Ligger den direkte i `src/app/`,
+  har den intet root-layout, og buildet fejler.
+- Stier i tests og scripts skal have `[domain]` med. I globs i
+  `vitest.config.ts` skal klammerne escapes (`\\[domain\\]`).
+- Route handlers på app-roden (`sitemap.ts`, `robots.ts`, `manifest.ts`,
+  `opengraph-image.tsx`) og `/api` læser stadig værten fra headers via
+  `src/lib/request-domain.ts`. De ligger uden for segmentet, og proxyen
+  præfikser dem ikke (`src/lib/domain-segment.ts`). Det samme gælder filer i
+  `public/`, som kendes på et punktum i sidste del af stien. Undtagelsen er
+  stier, hvis første del er en domæneværdi (`/beregner.no`): de præfikses
+  altid og giver 404, så ét domæne aldrig viser et andet domænes sider.
+  Tjekket sker på den afkodede stidel, fordi routeren afkoder stien
+  (`/%62eregner.no` er også `/beregner.no`).
+- Offentlige URL'er, canonicals, hreflang, sitemap, robots, redirects og
+  `/api/v1` er uændrede. `src/app/sitemap-urls.test.ts` sammenligner sitemap
+  med listen fra før omlægningen og tjekker, at en side svarer på hver URL.
+
+Revalidering (ISR) og cache-headers:
+
+| Sider | `revalidate` | `Cache-Control` |
+|---|---|---|
+| Alle sider (layoutets standard) | 3600 s | `s-maxage=3600, stale-while-revalidate=3600` |
+| Dansk forside og dagssider (`/dato`, `/alder`, `/dage-til/*`, `/ugenummer`, `/helligdage` osv.) | 300 s | `s-maxage=300, stale-while-revalidate=6900` |
+| `/elberegner`, `/elbil` (spotpriser) | 900 s | `s-maxage=900, stale-while-revalidate=6300` |
+| `/klokken-i/*` (klokken lige nu) og de frosne svenske dagssider | dynamisk | `private, no-cache, no-store` |
+
+`expireTime: 7200` i `next.config.ts` begrænser `stale-while-revalidate`, så
+en cachet dagsside højst serveres et par timer for gammel, mens den
+genopbygges. Next skriver ikke `public` i headeren og overskriver en header,
+der er sat i `next.config.ts` eller proxyen, for disse sider. `s-maxage` er
+direktivet for delte caches, og Cloudflare respekterer det, når HTML er
+"eligible for cache" (en Cache Rule). Cloudflare cacher ikke HTML uden en
+sådan regel, uanset headeren.
+
+Ved deploy skal Cloudflares cache tømmes. Ellers kan en cachet side pege på
+JavaScript-chunks fra det forrige build, som ikke findes længere.
+
+Klientkomponenter, der viser "i dag" (`DatoBeregner`, `UgenummerBeregner`,
+`TidszoneBeregner`), starter fra servertidspunktet i `RenderTidProvider`
+(sat i layoutet). Første render matcher dermed den cachede HTML, og efter
+mount skifter de til læserens ur. `src/components/RenderTidProvider.test.tsx`
+hydrerer HTML fra en anden dag uden fejl.
+
+Kendt begrænsning: Next 16.4 renderer ikke `[domain]/not-found.tsx` på
+serveren, når root-layoutet ligger i et dynamisk segment. 404-svar har
+korrekt status, `noindex` og titel, men HTML'en er Next's fejlskal, og
+browseren tegner 404-siden med header og footer, når JavaScript kører.
+
+Lokalt: start `next start` med `-H localhost`, ikke `-H 127.0.0.1`. Ellers ser
+Next proxyens rewrite som ekstern og sender den rundt i ring.
+
 ## Fejlrapportering
 
 Produktionsbuilds sender JavaScript-fejl til fejlspor. De bruger projekt 22 som
@@ -122,7 +187,7 @@ beløbet efter skat.
   (genbruger `ugesats()` og skatteestimatet fra barselsplanlæggeren).
 - Satser og kilder med dato: `barsel` i `src/lib/satser/<år>.ts` (aliaset
   `BARSEL_2026` findes stadig). 2027-maksimum er foreløbigt indtil december 2026. Regelgrundlag: [docs/barsel/regler-2026.md](docs/barsel/regler-2026.md).
-- Tests: `src/lib/barselsdagpenge.test.ts` (kendte eksempler) og `src/app/barselsdagpenge/page.test.tsx`.
+- Tests: `src/lib/barselsdagpenge.test.ts` (kendte eksempler) og `src/app/[domain]/barselsdagpenge/page.test.tsx`.
 - Annoncer: kun godkendte programmer, mærket "Annonce". A-kasse-boksen bruger ASE
   (Adtraction, `src/lib/adtraction.ts`). Det Faglige Hus er ikke godkendt til denne side.
 - Skærmbilleder (desktop, mobil, mørk): [docs/screenshots/barselsdagpenge/](docs/screenshots/barselsdagpenge/).
@@ -194,7 +259,7 @@ direkte svar øverst (kun minberegner.dk; beraknare.se er urørt):
 - `/boligstoette` ("uden login") og `/promille` ("promille beregner"): kun titel/beskrivelse.
 - `/dage-til/1-advent`: fik oprindeligt en titel med år, ugedag og dato. Se CTR-opdateringen nedenfor.
 
-Tests: `src/lib/gsc-titler.test.ts`, `src/app/ugenummer/page.test.tsx`, `src/app/tidszone/page.test.tsx`.
+Tests: `src/lib/gsc-titler.test.ts`, `src/app/[domain]/ugenummer/page.test.tsx`, `src/app/[domain]/tidszone/page.test.tsx`.
 
 ## Danske CTR-titler (28/11-2026)
 

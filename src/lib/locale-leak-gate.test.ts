@@ -338,7 +338,7 @@ describe("locale-leak scanner", () => {
 
   /**
    * Plants inside a `{locale === "se" && (…)}` block, the arm a Swedish reader
-   * actually sees. `src/app/procent/page.tsx` is the host because C157 found a
+   * actually sees. `src/app/[domain]/procent/page.tsx` is the host because C157 found a
    * real Danish block in its Swedish half, so the shape is the one the bug had,
    * not an invented one.
    */
@@ -370,7 +370,7 @@ describe("locale-leak scanner", () => {
   });
 
   it("flags Danish in the visible Swedish branch of a page", { timeout: SCAN_TIMEOUT }, () => {
-    const target = resolve(ROOT, "src", "app", "procent", "page.tsx");
+    const target = resolve(ROOT, "src", "app", "[domain]", "procent", "page.tsx");
     const original = readFileSync(target, "utf8");
     const run = scanFixture(target, plantInSeBranch(original, "hvor A1 er det gamle tallet")
     );
@@ -383,7 +383,7 @@ describe("locale-leak scanner", () => {
     // walk cannot see a `{locale === "da" && (…)}` wrapper, every page's Danish
     // answer-first block becomes a finding and the gate is noise. Both halves
     // run against the same host file, so the difference is the port alone.
-    const target = resolve(ROOT, "src", "app", "procent", "page.tsx");
+    const target = resolve(ROOT, "src", "app", "[domain]", "procent", "page.tsx");
     const original = readFileSync(target, "utf8");
     const run = scanFixture(target, plantInDaBranch(original, "hvor A1 er det gamle tallet")
     );
@@ -400,7 +400,7 @@ describe("locale-leak scanner", () => {
     // character immediately before the `?`, matched zero of the 24 ternaries it
     // was written for, and reported every one of them as a leak. Locked by
     // planting a Danish string in that exact alternate arm.
-    const target = resolve(ROOT, "src", "app", "alder", "page.tsx");
+    const target = resolve(ROOT, "src", "app", "[domain]", "alder", "page.tsx");
     const original = readFileSync(target, "utf8");
     const src = original;
     const anchor = /(:\s*)"Svar på de oftest stillede aldersspørgsmål"/;
@@ -417,7 +417,7 @@ describe("locale-leak scanner", () => {
     // table out of the Danish block, and the Danish rows in it must be
     // reported. Without this, P2 could be satisfied by a table that is simply
     // never read at all.
-    const target = resolve(ROOT, "src", "app", "promille", "page.tsx");
+    const target = resolve(ROOT, "src", "app", "[domain]", "promille", "page.tsx");
     const original = readFileSync(target, "utf8");
     const src = original;
     // Un-gate the read: the `{locale === "da" && (` above it becomes a plain
@@ -451,7 +451,7 @@ describe("locale-leak scanner", () => {
   }
 
   it("flags Danish copy that ends in a {…} interpolation, on its own line", { timeout: SCAN_TIMEOUT }, () => {
-    const target = resolve(ROOT, "src", "app", "procent", "page.tsx");
+    const target = resolve(ROOT, "src", "app", "[domain]", "procent", "page.tsx");
     const original = readFileSync(target, "utf8");
     const run = scanFixture(target, plantInSeBranchAsJsxWritesIt(original, "En lønsprocent kan du se")
     );
@@ -496,7 +496,7 @@ describe("locale-leak scanner", () => {
     // it, without anyone re-deriving a plant. The string is Norwegian
     // (`lønsprocent`) *and* ends in Danish `her`, so it trips both halves of
     // the same argument.
-    const target = resolve(ROOT, "src", "app", "procent", "page.tsx");
+    const target = resolve(ROOT, "src", "app", "[domain]", "procent", "page.tsx");
     const src = readFileSync(target).toString("utf8");
     const seBranch = src.slice(src.indexOf('{locale === "se" && ('));
     expect(seBranch).not.toContain("lønsprocent");
