@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { getDomainConfigByLocale } from "./domain-config";
 import { getRouteDecision } from "./routing";
@@ -16,6 +18,7 @@ import {
   omvendtPar,
   parDimension,
   parPrDimension,
+  parSomLinkerTil,
   parTabel,
   relateredeLinks,
   tekstHjaelp,
@@ -174,6 +177,20 @@ describe("parsiderne", () => {
         expect(l.href).not.toBe(`/omregn/${par.slug}`);
         if (!l.href.startsWith("/omregn/")) expect(SIDE_TITLER[l.href], l.href).toBeDefined();
       }
+    }
+  });
+
+  test("siderne, parrene linker til, linker tilbage via RelatedCalculators", () => {
+    expect(parSomLinkerTil("/temperatur").map((p) => p.slug).sort()).toEqual(["celsius-til-fahrenheit", "fahrenheit-til-celsius"]);
+    expect(parSomLinkerTil("/procent")).toEqual([]);
+    const sider = new Set(OMREGN_PAR.flatMap((p) => p.relaterede.filter((r) => r.startsWith("/"))));
+    for (const side of sider) {
+      expect(parSomLinkerTil(side).length, side).toBeGreaterThan(0);
+      // RelatedCalculators renders the back links for `current`; a page
+      // without it would give the pairs a one-way link again.
+      const kilde = readFileSync(join(__dirname, "..", "app", side.slice(1), "page.tsx"), "utf8");
+      expect(kilde, side).toContain("<RelatedCalculators current=");
+      expect(kilde.includes(`"${side}"`) || kilde.includes(`"${side.slice(1)}"`), side).toBe(true);
     }
   });
 

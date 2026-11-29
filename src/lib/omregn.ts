@@ -707,6 +707,14 @@ export function relateredeLinks(par: OmregnPar): Array<{ href: string; titel: st
   });
 }
 
+/**
+ * The pairs that link to a site page, so that page can link back. Derived
+ * from `relaterede`, so the links always go both ways.
+ */
+export function parSomLinkerTil(href: string): OmregnPar[] {
+  return PAR.filter((p) => p.relaterede.includes(href));
+}
+
 /** Titles for the non-pair pages the pairs link to. Checked in the tests. */
 export const SIDE_TITLER: Record<string, string> = {
   "/gram-til-dl": "Gram til dl",
