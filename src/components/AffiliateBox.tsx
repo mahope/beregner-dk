@@ -3,6 +3,7 @@
 import { trackAffiliateClick } from "@/lib/analytics";
 import { adtractionLink } from "@/lib/adtraction";
 import { withSubid } from "@/lib/affiliate";
+import { fromDomainSegmentPath } from "@/lib/domain-segment";
 import { partnerAdsLink } from "@/lib/partner-ads";
 import { usePathname } from "next/navigation";
 import { useLocale } from "@/components/LocaleProvider";
@@ -59,7 +60,8 @@ export const KREDIT_ADVARSEL = `Det koster penge at låne penge. Eksempel: Et l�
  */
 export function AffiliateBox({ title, subtitle, icon: Icon, links, placement, credit = false, className = "" }: AffiliateBoxProps) {
   const { locale } = useLocale();
-  const pathname = usePathname() ?? "/";
+  // Without the domain segment, so the prerendered HTML carries the same sub-id as the client.
+  const pathname = fromDomainSegmentPath(usePathname() ?? "/");
   // Every affiliate partner is Danish (.dk links, "Annonce" disclosure per
   // dansk markedsføringslov), so only show these on the Danish site.
   if (locale !== "da") return null;

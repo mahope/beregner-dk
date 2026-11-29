@@ -57,6 +57,26 @@ function startsWithDomainSegment(pathname: string): boolean {
   return isDomainSegment(decoded.split("/", 1)[0] ?? "");
 }
 
+/**
+ * The path of a page without the domain segment it is rendered from.
+ *
+ * Prerendered pages see the internal path in `usePathname()` on the server
+ * (`/minberegner.dk/valuta/sek-til-dkk`) and the public one in the browser
+ * (`/valuta/sek-til-dkk`). Anything rendered from the pathname must compare
+ * this value, or the server HTML and the client render disagree and React
+ * throws a hydration error.
+ *
+ * On beraknare.se the server still sees the internal Danish folder name
+ * (`/beraknare.se/dato` gives `/dato`, the browser has `/datum`). Anything
+ * path-dependent rendered there must also map it through `locale-slugs`.
+ */
+export function fromDomainSegmentPath(pathname: string): string {
+  const first = pathname.split("/", 2)[1] ?? "";
+  if (!isDomainSegment(first)) return pathname;
+  const rest = pathname.slice(first.length + 1);
+  return rest === "" ? "/" : rest;
+}
+
 /** `/bmi` on minberegner.dk is rendered from `/minberegner.dk/bmi`. */
 export function toDomainSegmentPath(
   segment: DomainSegment,

@@ -5,7 +5,7 @@ import {
   getPrerenderedDomainSegments,
   isDomainSegment,
 } from "./domain-config";
-import { isOutsideDomainSegment, toDomainSegmentPath } from "./domain-segment";
+import { fromDomainSegmentPath, isOutsideDomainSegment, toDomainSegmentPath } from "./domain-segment";
 
 describe("domain segment values", () => {
   test.each([
@@ -101,5 +101,20 @@ describe("isOutsideDomainSegment", () => {
   test("prefixes the path with the segment", () => {
     expect(toDomainSegmentPath("minberegner.dk", "/")).toBe("/minberegner.dk");
     expect(toDomainSegmentPath("beraknare.se", "/dato")).toBe("/beraknare.se/dato");
+  });
+});
+
+describe("fromDomainSegmentPath", () => {
+  test("strips the domain segment the page is prerendered under", () => {
+    expect(fromDomainSegmentPath("/minberegner.dk/valuta/sek-til-dkk")).toBe("/valuta/sek-til-dkk");
+    // beraknare.se pages render from the internal Danish folder name.
+    expect(fromDomainSegmentPath("/beraknare.se/dato")).toBe("/dato");
+    expect(fromDomainSegmentPath("/minberegner.dk")).toBe("/");
+  });
+
+  test("leaves public paths unchanged", () => {
+    expect(fromDomainSegmentPath("/valuta/sek-til-dkk")).toBe("/valuta/sek-til-dkk");
+    expect(fromDomainSegmentPath("/")).toBe("/");
+    expect(fromDomainSegmentPath("/embed/bmi")).toBe("/embed/bmi");
   });
 });

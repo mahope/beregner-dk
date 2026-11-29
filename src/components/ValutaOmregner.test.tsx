@@ -14,6 +14,12 @@ vi.mock("@/lib/analytics", () => ({
   trackAffiliateClick: vi.fn(),
 }));
 
+const navigation = vi.hoisted(() => ({ pathname: null as string | null }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  usePathname: () => navigation.pathname,
+}));
+
 const domainConfig = getDomainConfig("localhost");
 // Rates chosen so the swapped direction gives a clearly different number.
 const kursData: KursData = { dato: "2026-11-27", kilde: "nationalbanken", kurser: { EUR: 7.5, SEK: 0.6, USD: 6.8 } };
@@ -31,6 +37,7 @@ const resultat = (c: HTMLElement) => c.querySelector("[data-result-value]")?.tex
 describe("ValutaOmregner", () => {
   beforeEach(() => {
     window.history.replaceState({}, "", "/valuta");
+    navigation.pathname = null;
   });
   afterEach(() => cleanup());
 
@@ -70,6 +77,17 @@ describe("ValutaOmregner", () => {
     render(ui({ startFra: "SEK", startTil: "DKK" }));
     expect(screen.getByRole("link", { name: /SEK til DKK/ })).toHaveAttribute("href", "/valuta/sek-til-dkk");
   });
+
+  // The prerendered pair page sees its internal path on the server and the
+  // public one in the browser; both must hide the link, or hydration fails.
+  test.each(["/valuta/sek-til-dkk", "/minberegner.dk/valuta/sek-til-dkk"])(
+    "intet link til par-siden, man står på (%s)",
+    (sti) => {
+      navigation.pathname = sti;
+      const html = renderToString(ui({ startFra: "SEK", startTil: "DKK" }));
+      expect(html).not.toContain("Se tabel og kurshistorik");
+    },
+  );
 
   test("vejledende kurser bliver sagt tydeligt", () => {
     render(ui({ kursData: { ...kursData, kilde: "vejledende" } }));

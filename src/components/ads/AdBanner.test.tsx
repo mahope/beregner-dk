@@ -192,11 +192,15 @@ test.each(["/embed/bmi", "/embed", "/privatlivspolitik", "/om/"])("%s viser aldr
   expectNoAds();
 });
 
-test("embed-ruter viser heller ikke linket til annonceindstillinger", () => {
-  navigation.pathname = "/embed/bmi";
-  render(<AdSettingsButton label="Annonceindstillinger" />);
-  expect(screen.queryByRole("button", { name: "Annonceindstillinger" })).toBeNull();
-});
+test.each(["/embed/bmi", "/minberegner.dk/embed/bmi"])(
+  "embed-ruter viser heller ikke linket til annonceindstillinger (%s)",
+  (path) => {
+    // The second form is what a prerendered page sees on the server.
+    navigation.pathname = path;
+    render(<AdSettingsButton label="Annonceindstillinger" />);
+    expect(screen.queryByRole("button", { name: "Annonceindstillinger" })).toBeNull();
+  },
+);
 
 test("det svenske domæne viser aldrig annoncer eller annonceindstillinger", async () => {
   await renderPage(TidsberegnerPage, "se", "/tidsberegner");

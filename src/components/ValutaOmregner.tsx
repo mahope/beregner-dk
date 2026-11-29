@@ -22,6 +22,7 @@ import {
   valutaRaekkefoelge,
   type KursData,
 } from "@/lib/valuta";
+import { fromDomainSegmentPath } from "@/lib/domain-segment";
 import { kildeKort } from "@/lib/valuta-indhold";
 
 /*
@@ -143,7 +144,8 @@ export default function ValutaOmregner({ kursData, startFra = "DKK", startTil = 
   const resultatTekst = resultat === null ? null : formatBeloeb(resultat);
   const beloebTekst = beloeb === null ? "" : formatBeloeb(beloeb);
   const resume = resultatTekst === null ? "" : `${beloebTekst} ${fra} = ${resultatTekst} ${til}`;
-  const sti = usePathname();
+  // Public path: on the server the prerendered page sees `/minberegner.dk/valuta/…`.
+  const sti = fromDomainSegmentPath(usePathname() ?? "");
   // No link to the page the reader is already on.
   const parLink = parSti(fra, til) === sti ? null : parSti(fra, til);
   const fraNavn = findValuta(fra)?.navn ?? fra;
