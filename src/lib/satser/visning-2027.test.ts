@@ -17,6 +17,9 @@ const KUN_2026 = [
   "68.700", "18.300", "1.675", "1.483", "170.300", "50.412", "95.500", "896.400",
   "1.793.000", "3,17", "1,59", "3,51", "30.800", "391.500", "341.500", "7.544", "16.273",
   "12.011", "5.370", "4.248", "3.342", "1.114", "961.100", "15.870", "20.057",
+  // Førtidspension, tidlig pension og fleksjob (VEJ 9336 og VEJ 10246).
+  "264.636", "224.940", "22.053", "18.745", "94.100", "149.400", "298.332", "462.800",
+  "306.000", "976.300", "15.650", "28.300", "118.100", "21.600",
 ];
 
 const SATS_SIDER = [
@@ -24,6 +27,7 @@ const SATS_SIDER = [
   "topskat", "skattefradrag", "aktieskat", "arveafgift", "gaveafgift", "kirkeskat",
   "skatteprocent", "rentefradrag", "boligstoette", "boligsikring", "boernepenge", "su",
   "befordringsfradrag", "boernebidrag", "pension",
+  "foertidspension", "tidlig-pension", "fleksjob", "fratraedelsesgodtgoerelse",
 ];
 
 const tekst = (slug: string) => {

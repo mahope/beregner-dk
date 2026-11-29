@@ -1,3 +1,4 @@
+import { JOB_YDELSER_SIDER } from "./job-ydelser-sider";
 import { AKTIVT_AAR } from "./aktivt-aar";
 import { befordringsfradragFaq, koerselsTal } from "./befordringsfradrag-tekst";
 import type { Locale } from "./i18n";
@@ -4809,6 +4810,7 @@ faqItems: kalorierFaqItems("da"),
         { question: "Er det beløb, beregneren viser, det endelige?", answer: "Nej. Tallene er vejledende: det er Familieretshuset eller en aftale mellem forældrene, der fastsætter det endelige bidrag, og samvær, hjemmetilskud og andre forhold kan ændre det. Brug beregneren til at forstå størrelsen, ikke som en afgørelse." },
       ],
     },
+    ...JOB_YDELSER_SIDER,
 };
 
 // ─── NORWEGIAN (no) PAGE DATA ──────────────────────────────────────────────

@@ -23,6 +23,17 @@
  * så resultatet er det samme på serveren og i browseren, uanset tidszone.
  */
 import { addDays, addMonths, isIsoDate, parseIso, toIso } from "./barsel/dato";
+import { danskDato, satsDato } from "./satser";
+
+/**
+ * "I dag" for standardværdierne: byggedatoen (`SATS_DATO`) som dansk
+ * kalenderdato. Serveren og browseren får samme værdi, så felterne ikke giver
+ * hydreringsfejl, og `new Date()` kaldes aldrig under render.
+ */
+export function standardDatoIso(): string {
+  const { aar, maaned, dag } = danskDato(satsDato());
+  return `${aar}-${String(maaned).padStart(2, "0")}-${String(dag).padStart(2, "0")}`;
+}
 
 export type OpsigendePart = "arbejdsgiver" | "medarbejder";
 

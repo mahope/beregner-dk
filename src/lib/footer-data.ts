@@ -29,6 +29,7 @@ const footerData: Record<Locale, FooterCategory[]> = {
         { name: "Sygedagpenge", href: "/sygedagpenge" },
         { name: "Pension", href: "/pension" },
         { name: "Efterløn", href: "/efterloen" },
+        { name: "Tidlig pension", href: "/tidlig-pension" },
         { name: "Topskat", href: "/topskat" },
         { name: "Skattefradrag", href: "/skattefradrag" },
         { name: "Aktieskat", href: "/aktieskat" },
