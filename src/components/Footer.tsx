@@ -3,6 +3,7 @@ import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getTranslations } from "@/lib/i18n";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { getFooterCategories, getFooterBlogLinks } from "@/lib/footer-data";
+import { getHomeCalculatorCount } from "@/lib/home-data";
 import { getAllDomainConfigs } from "@/lib/domain-config";
 import { showsCookieConsent } from "@/lib/ads";
 import { CookieSettingsButton } from "./CookieConsent";
@@ -21,7 +22,12 @@ export default async function Footer() {
   // Danske satser følger sats-filerne (2027 fra 1/12-2026), ikke kalenderåret.
   const satsAar = locale === "da" ? AKTIVT_AAR : year;
 
-  const totalCalcs = categories.reduce((sum, cat) => sum + cat.links.length, 0);
+  // On da, count every calculator (as the homepage does), not the footer's
+  // link sample. The frozen non-Danish locale keeps its old count.
+  const totalCalcs =
+    locale === "da"
+      ? getHomeCalculatorCount("da")
+      : categories.reduce((sum, cat) => sum + cat.links.length, 0);
 
   return (
     <footer className="mt-auto border-t border-line bg-surface text-ink-2">
