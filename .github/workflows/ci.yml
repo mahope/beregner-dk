@@ -114,7 +114,7 @@ jobs:
         with:
           name: standalone
       # The Forgejo runner image does not include Chrome.
-      - uses: browser-actions/setup-chrome@v1
+      - uses: browser-actions/setup-chrome@v2
         id: chrome
         with:
           install-dependencies: true
