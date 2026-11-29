@@ -16,6 +16,7 @@ import {
 import { BARNETILSKUD_2026, BARNETILSKUD_2026_KILDE, barnetilskudSats } from "@/lib/barnetilskud";
 import { OG_IMAGE } from "@/lib/page-helpers";
 import { SatsAarNote } from "@/components/SatsAarNote";
+import { NyereUdgave } from "@/components/blog/Artikel2027";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -176,6 +177,7 @@ export default function Boernepenge2026Page() {
         <span>Børnepenge 2026</span>
       </nav>
 
+      <NyereUdgave slug="boernepenge-2026-satser-og-regler" />
       <article className="prose prose-lg dark:prose-invert max-w-none">
         <header className="not-prose mb-8">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Familie & Økonomi</span>

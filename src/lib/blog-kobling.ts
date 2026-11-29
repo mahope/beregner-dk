@@ -24,6 +24,14 @@
  * kobling uden returlink er halv sand — beregneren peger på indlægget, men
  * indlægget giver ikke videre til værktøjet.
  */
+import { blog2027 } from "./blog-2027-meta";
+
+/** A coupling to a 2027 article, with its H1 and card text. */
+function kobling2027(slug: string): ArtikelKobling {
+  const meta = blog2027(slug);
+  return { slug, titel: meta.h1, beskrivelse: meta.kortBeskrivelse };
+}
+
 export interface ArtikelKobling {
   /** Slug under `src/app/blog/`. */
   slug: string;
@@ -171,7 +179,21 @@ export const BEREGNER_ARTIKLER: Record<string, ArtikelKobling[]> = {
       beskrivelse:
         "Folkepension, ATP og det private spareri — hvor meget du selv bør lægge til side, og hvornår.",
     },
+    kobling2027("folkepension-2027-satser-og-regler"),
   ],
+  /**
+   * De otte 2027-indlæg (29/11-2026, SEO-undersøgelsen afsnit 4). Titel og
+   * beskrivelse læses fra `blog-2027-meta.ts`, så linket på beregneren viser
+   * samme satser som indlægget. `/su` får nu en blok: den blå boks under
+   * værktøjet peger på 2026-indlægget, og 2027-indlægget er et andet link.
+   */
+  "/helligdage": [kobling2027("paaske-og-helligdage-2027")],
+  "/boernepenge": [kobling2027("boernepenge-2027-satser-og-udbetalingsdatoer")],
+  "/loen-efter-skat": [kobling2027("skat-2027-personfradrag-og-graenser")],
+  "/befordringsfradrag": [kobling2027("koerselsfradrag-2027-sats-pr-km")],
+  "/aldersopsparing": [kobling2027("aldersopsparing-2027-satser-og-regler")],
+  "/dagpenge": [kobling2027("dagpenge-2027-satser-og-regler")],
+  "/su": [kobling2027("su-2027-satser-og-regler")],
 };
 
 /**

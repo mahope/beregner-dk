@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { stiMedAar } from "@/lib/aar-fra-url";
 
 interface NaesteSkridtProps {
   /** The calculator the reader is being sent to. */
@@ -13,6 +14,13 @@ interface NaesteSkridtProps {
    * buttons of equal weight is how a reader ends up picking neither.
    */
   sekundaer?: { href: string; handling: string };
+  /**
+   * Rate year to preselect in the calculator's year selector (`?aar=2027`).
+   * Kept apart from `href`, so the article source still names the plain
+   * calculator path that `naeste-skridt.test.ts` and `blog-kobling.test.ts`
+   * read.
+   */
+  aar?: number;
 }
 
 /**
@@ -24,26 +32,26 @@ interface NaesteSkridtProps {
  * visitors): people read the answer and left without ever opening the tool the
  * article was written around.
  *
- * One primary action, on the tokens the site already uses. The dark-mode text
- * colour is not white: `--color-primary` is a light blue in dark mode, so
- * white on it would sit near 2:1 contrast.
+ * One primary action, on the design-system tokens (`docs/design-system.md`):
+ * `accent` with `on-accent` text keeps AA contrast in both themes, and the
+ * tokens swap under `.dark` by themselves, so there are no `dark:` pairs.
  */
-export function NaesteSkridt({ href, handling, beskrivelse, sekundaer }: NaesteSkridtProps) {
+export function NaesteSkridt({ href, handling, beskrivelse, sekundaer, aar }: NaesteSkridtProps) {
   return (
-    <section className="mt-10 rounded-lg border border-gray-200 bg-gray-50 p-5 not-prose dark:border-gray-700 dark:bg-gray-800">
-      <h2 className="text-lg font-bold text-gray-900 dark:text-white">Regn det ud</h2>
-      <p className="mt-1 mb-4 text-gray-700 dark:text-gray-300">{beskrivelse}</p>
+    <section className="mt-10 rounded-lg border border-line bg-surface p-5 not-prose">
+      <h2 className="text-lg font-bold text-ink">Regn det ud</h2>
+      <p className="mt-1 mb-4 text-ink-2">{beskrivelse}</p>
       <Link
-        href={href}
-        className="inline-flex min-h-11 items-center rounded-[var(--radius-lg)] bg-[var(--color-primary)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--color-primary-hover)] focus:ring-2 focus:ring-blue-300 focus:outline-none dark:bg-[var(--color-primary-hover)] dark:text-gray-900 dark:focus:ring-blue-800"
+        href={aar ? stiMedAar(href, aar) : href}
+        className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         {handling}
       </Link>
       {sekundaer ? (
-        <p className="mt-4 text-sm text-gray-700 dark:text-gray-300">
+        <p className="mt-4 text-sm text-ink-2">
           <Link
             href={sekundaer.href}
-            className="inline-block py-1 font-medium underline underline-offset-2 hover:text-gray-900 focus:ring-2 focus:ring-blue-300 focus:outline-none dark:hover:text-white dark:focus:ring-blue-800"
+            className="inline-block py-1 font-medium underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {sekundaer.handling}
           </Link>

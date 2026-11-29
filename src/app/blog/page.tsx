@@ -4,6 +4,7 @@ import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getHomeCalculatorCount } from "@/lib/home-data";
 import { OG_IMAGE } from "@/lib/page-helpers";
 import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
+import { BLOG_2027 } from "@/lib/blog-2027-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -39,7 +40,20 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/**
+ * The 2027 rate articles first: their title, card text and category live in
+ * `blog-2027-meta.ts`, built from the rate files, so the card cannot drift
+ * from the article.
+ */
+const artikler2027 = BLOG_2027.map((i) => ({
+  slug: i.slug,
+  title: i.h1,
+  description: i.kortBeskrivelse,
+  category: i.kategori,
+}));
+
 const blogPosts = [
+  ...artikler2027,
   {
     slug: "hvor-mange-kalorier-skal-jeg-have",
     title: "Hvor mange kalorier skal jeg have om dagen?",

@@ -4,6 +4,7 @@ import { getPageData } from "@/lib/page-data";
 import AldersopsparingsBeregner from "@/components/AldersopsparingsBeregner";
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
+import RelateredeArtikler from "@/components/RelateredeArtikler";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { formatBelob } from "@/lib/format";
@@ -175,6 +176,7 @@ export default async function AldersopsparingPage() {
 
           <section className="mb-12">
             <RelatedCalculators current="/aldersopsparing" />
+            <RelateredeArtikler current="/aldersopsparing" locale={locale} />
           </section>
 
           {locale === "da" && (

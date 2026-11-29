@@ -1,4 +1,6 @@
 import { buildHelligdagMetadata, HelligdagRoute } from "@/components/Helligdag";
+import RelateredeArtikler from "@/components/RelateredeArtikler";
+import { getLocale } from "@/lib/get-locale";
 
 const STI = "/helligdage";
 
@@ -13,6 +15,17 @@ export async function generateMetadata() {
   return buildHelligdagMetadata(STI, new Date());
 }
 
+/**
+ * Den danske side får returlinket til næste års helligdagsindlæg
+ * (`blog-kobling.ts`). `/helgdagar` deler `HelligdagRoute`, men renderer ikke
+ * blokken, og `RelateredeArtikler` viser sig kun på dansk.
+ */
 export default async function HelligdagPage() {
-  return HelligdagRoute({ prefix: STI });
+  const locale = await getLocale();
+  return (
+    <>
+      {await HelligdagRoute({ prefix: STI })}
+      <RelateredeArtikler current="/helligdage" locale={locale} />
+    </>
+  );
 }

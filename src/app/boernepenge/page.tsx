@@ -7,6 +7,7 @@ import { satserFor, valgbareAar } from "@/lib/satser";
 import NaesteUdbetalingsdato from "@/components/NaesteUdbetalingsdato";
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
+import RelateredeArtikler from "@/components/RelateredeArtikler";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Link from "next/link";
@@ -214,6 +215,7 @@ export default async function BoernepengePage() {
       <FAQ items={pageData.faqItems} />
 
       <RelatedCalculators current="/boernepenge" />
+      <RelateredeArtikler current="/boernepenge" locale={locale} />
     </div>
   );
 }

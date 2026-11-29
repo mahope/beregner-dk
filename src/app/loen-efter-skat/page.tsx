@@ -6,6 +6,7 @@ import { ForeloebigSats } from "@/components/ui";
 const LoenBeregner = dynamic(() => import("@/components/LoenBeregner"));
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
+import RelateredeArtikler from "@/components/RelateredeArtikler";
 import {
   CalculatorSchema,
   FAQSchema,
@@ -258,6 +259,7 @@ export default async function LoenPage() {
       <FAQ items={pageData.faqItems} />
 
       <RelatedCalculators current="/loen-efter-skat" />
+      <RelateredeArtikler current="/loen-efter-skat" locale={locale} />
       </div>
 
       <Sidebar currentHref="/loen-efter-skat" />

@@ -10,6 +10,7 @@ import SuIndtaegtsgraense from "@/components/SuIndtaegtsgraense";
 import FAQ from "@/components/FAQ";
 import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
 import RelatedCalculators from "@/components/RelatedCalculators";
+import RelateredeArtikler from "@/components/RelateredeArtikler";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
@@ -326,6 +327,7 @@ export default async function SUPage() {
               <SuSatser aar={AKTIVT_AAR} />
             </div>
             <RelatedCalculators current="/su" />
+            <RelateredeArtikler current="/su" locale={locale} />
             </>
           }
           sources={{

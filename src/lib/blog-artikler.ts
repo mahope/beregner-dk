@@ -56,6 +56,15 @@ export const BLOG_ARTIKLER: BlogArtikkel[] = [
   { slug: "skat-2026-alt-du-skal-vide", publiceret: "2026-02-17", opdateret: "2026-09-26", laesetidMinutter: 8 },
   { slug: "spar-penge-paa-braendstof", publiceret: "2026-02-07", opdateret: null, laesetidMinutter: 5 },
   { slug: "su-2026-satser-og-regler", publiceret: "2026-09-24", opdateret: "2026-09-26", laesetidMinutter: 9 },
+  // 2027-satserne (blog-2027-meta.ts). Udgivet samme dag som satsfilen for 2027 blev læst ind.
+  { slug: "folkepension-2027-satser-og-regler", publiceret: "2026-11-29", opdateret: null, laesetidMinutter: 6 },
+  { slug: "paaske-og-helligdage-2027", publiceret: "2026-11-29", opdateret: null, laesetidMinutter: 6 },
+  { slug: "boernepenge-2027-satser-og-udbetalingsdatoer", publiceret: "2026-11-29", opdateret: null, laesetidMinutter: 6 },
+  { slug: "skat-2027-personfradrag-og-graenser", publiceret: "2026-11-29", opdateret: null, laesetidMinutter: 7 },
+  { slug: "koerselsfradrag-2027-sats-pr-km", publiceret: "2026-11-29", opdateret: null, laesetidMinutter: 6 },
+  { slug: "aldersopsparing-2027-satser-og-regler", publiceret: "2026-11-29", opdateret: null, laesetidMinutter: 5 },
+  { slug: "dagpenge-2027-satser-og-regler", publiceret: "2026-11-29", opdateret: null, laesetidMinutter: 5 },
+  { slug: "su-2027-satser-og-regler", publiceret: "2026-11-29", opdateret: null, laesetidMinutter: 6 },
 ];
 
 const BY_SLUG = new Map(BLOG_ARTIKLER.map((a) => [a.slug, a]));

@@ -8,6 +8,7 @@ import { DAGPENGE_2026, SATSER_2026 } from "@/lib/satser-2026";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { OG_IMAGE } from "@/lib/page-helpers";
 import { SatsAarNote } from "@/components/SatsAarNote";
+import { NyereUdgave } from "@/components/blog/Artikel2027";
 
 const kr = (belob: number) => `${formatNumber(belob, "da")} kr`;
 
@@ -119,6 +120,7 @@ export default function DagpengeGuidePage() {
         <span className="text-gray-900 dark:text-white">Dagpenge 2026</span>
       </nav>
 
+      <NyereUdgave slug="dagpenge-saadan-finder-du-din-sats" />
       <article className="prose dark:prose-invert max-w-none">
         <header className="mb-8 not-prose">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Arbejde & Dagpenge</span>

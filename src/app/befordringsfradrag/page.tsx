@@ -6,6 +6,7 @@ import FAQ from "@/components/FAQ";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RelatedCalculators from "@/components/RelatedCalculators";
+import RelateredeArtikler from "@/components/RelateredeArtikler";
 import Sidebar from "@/components/Sidebar";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { koerselsAendring, koerselsTal } from "@/lib/befordringsfradrag-tekst";
@@ -119,6 +120,7 @@ export default async function BefordringsfradragPage() {
         </div>
 
         <RelatedCalculators current="/befordringsfradrag" />
+        <RelateredeArtikler current="/befordringsfradrag" locale={locale} />
       </div>
       <Sidebar currentHref="/befordringsfradrag" />
     </div>

@@ -11,6 +11,7 @@ import { KOMMUNER } from "@/lib/kommuner";
 import { marginalSkatPct, TOPTOPSKAT_GRAENSE } from "@/lib/topskat-eksempler";
 import { OG_IMAGE } from "@/lib/page-helpers";
 import { SatsAarNote } from "@/components/SatsAarNote";
+import { NyereUdgave } from "@/components/blog/Artikel2027";
 
 /**
  * Alle tal i artiklen læses fra SATSER_2026/SKATTEFRADRAG_2026, så de ikke kan
@@ -135,6 +136,7 @@ export default function Skat2026GuidePage() {
         <span className="text-gray-900 dark:text-white">Skat 2026</span>
       </nav>
 
+      <NyereUdgave slug="skat-2026-alt-du-skal-vide" />
       <article className="prose dark:prose-invert max-w-none">
         <header className="mb-8 not-prose">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Økonomi & Skat</span>
