@@ -1,0 +1,29 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`/om on the frozen Swedish site > keeps the pre-redesign metadata 1`] = `
+{
+  "alternates": {
+    "canonical": "https://beraknare.se/om",
+  },
+  "description": "Läs om Beräknare.se - gratis beräkningsverktyg online för ekonomi, hälsa och vardag. 100% gratis, ingen inloggning, inga inmatningar sparas i vår databas.",
+  "openGraph": {
+    "description": "Gratis beräkningsverktyg online från Beräknare.se.",
+    "images": [
+      {
+        "alt": "MinBeregner.dk / Beräknare.se",
+        "height": 630,
+        "url": "/opengraph-image",
+        "width": 1200,
+      },
+    ],
+    "locale": "sv_SE",
+    "siteName": "Beräknare.se",
+    "title": "Om Beräknare.se",
+    "type": "website",
+    "url": "https://beraknare.se/om",
+  },
+  "title": "Om Beräknare.se",
+}
+`;
+
+exports[`/om on the frozen Swedish site > renders exactly the pre-redesign markup 1`] = `"<div class="max-w-3xl mx-auto"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Startsida","item":"https://beraknare.se"},{"@type":"ListItem","position":2,"name":"Om Beräknare.se"}]}</script><nav aria-label="Brödsmulor" class="mb-3 text-sm text-ink-3"><ol class="flex flex-wrap items-center gap-1"><li class="flex items-center gap-1"><a class="inline-flex min-h-6 items-center underline-offset-2 transition-colors hover:text-accent hover:underline" href="/">Startsida</a></li><li class="flex items-center gap-1"><span class="text-line-strong" aria-hidden="true">/</span><span aria-current="page" class="text-ink-2">Om Beräknare.se</span></li></ol></nav><h1 class="text-3xl font-bold mb-6">Om Beräknare.se</h1><div class="prose max-w-none"><p class="text-lg text-gray-600 mb-8">Beräknare.se är Sveriges samling av gratis beräkningsverktyg online för ekonomi, hälsa och vardag. Vi gör det enkelt att få överblick över allt från din lön till dina elkostnader.</p><h2>Vårt uppdrag</h2><p>Vi tror att alla ska ha tillgång till användbara verktyg utan att behöva betala eller lämna ut personuppgifter. Därför är alla våra beräkningsverktyg:</p><ul><li><strong>100% gratis</strong> - inga premiumfunktioner eller dolda avgifter</li><li><strong>Utan inloggning</strong> - du behöver inte skapa ett konto</li><li><strong>Privat</strong> - beräkningarna sker lokalt, och uppgifter sparas inte i vår databas. Query-baserade dellänkar kan skickas när de öppnas; externa delningstjänster mottar länken när du väljer dem</li><li><strong>Uppdaterade</strong> - med de senaste svenska satserna och reglerna</li></ul><h2>Våra beräkningsverktyg</h2><p>Vi erbjuder beräkningsverktyg inom följande kategorier:</p><h3>Ekonomi</h3><ul><li><a href="/moms">Momsberäknare</a> - lägg till och dra av 25% moms</li><li><a href="/procent">Procentberäknare</a> - beräkna procent</li><li><a href="/valuta">Valutaomvandlare</a> - omvandla mellan valutor</li></ul><h3>Bostad och lån</h3><ul><li><a href="/bolanekalkylator">Bolån</a> - beräkna bolånekostnad</li><li><a href="/lanekalkylator">Lånekalkylator</a> - generell lånekalkylator</li><li><a href="/billan">Billån</a> - beräkna billånekostnad</li><li><a href="/konsumtionslan">Konsumtionslån</a> - beräkna lånekostnad</li><li><a href="/rantekalkylator">Ränteberäknare</a> - beräkna ränta och amortering</li><li><a href="/sparkalkylator">Sparande</a> - se ränta-på-ränta-effekten</li></ul><h3>Hälsa</h3><ul><li><a href="/bmi">BMI-beräknare för vuxna</a> - kontrollera ditt Body Mass Index</li><li><a href="/kalorier">Kaloriräknare</a> - beräkna ditt dagliga kaloribehov</li></ul><h3>Vardag och praktiskt</h3><ul><li><a href="/elkalkylator">Elberäknare</a> - se vad dina apparater kostar</li><li><a href="/bransle">Bränsle</a> - beräkna transportkostnader</li><li><a href="/bil">Bil</a> - beräkna bilens totala kostnader</li><li><a href="/timpris">Timprisberäknare</a> - hitta din frilans-timpris</li><li><a href="/kvadratmeter">Kvadratmeter</a> - beräkna ytor</li><li><a href="/datum">Datumberäknare</a> - beräkna dagar mellan datum</li><li><a href="/alder">Åldersberäknare</a> - beräkna din exakta ålder</li><li><a href="/tidskalkylator">Tidsberäknare</a> - beräkna tid mellan tidpunkter</li><li><a href="/tidszon">Tidszonsberäknare</a> - se klockan i andra länder</li></ul><h2>Noggrannhet och ansvarsfriskrivning</h2><p>Våra beräkningsverktyg ger <strong>goda uppskattningar</strong> baserade på officiella satser och formler. Dina faktiska belopp kan variera beroende på din specifika situation.</p><p>Beräkningsverktygen är enbart för <strong>informationsändamål</strong> och ersätter inte professionell rådgivning. Vid tveksamheter bör du alltid konsultera de officiella källorna:</p><ul><li><a href="https://skatteverket.se" target="_blank" rel="noopener noreferrer">skatteverket.se</a> - för skatteinformation</li><li><a href="https://forsakringskassan.se" target="_blank" rel="noopener noreferrer">forsakringskassan.se</a> - för socialförsäkring</li></ul><h2>Kontakt</h2><p>Har du feedback, förslag på nya beräkningsverktyg, eller har du hittat ett fel? Vi vill gärna höra från dig!</p><p>Du kan kontakta oss på:<!-- --> <a href="mailto:kontakt@minberegner.dk">kontakt@minberegner.dk</a></p><h2>Teknisk information</h2><p>Beräknare.se är byggt med <strong>modern teknologi</strong> för att säkerställa snabb laddning och bra användarupplevelse:</p><ul><li>Next.js 15 med React 19</li><li>TypeScript för bättre kodkvalitet</li><li>Tailwind CSS för responsiv design</li><li>Integritetsanpassad analys (Plausible och Umami — inga personuppgifter, inga cookies)</li><li>Beräkningar sker lokalt i din webbläsare; uppgifter sparas inte i vår databas. Query-baserade dellänkar kan skickas när de öppnas och externa delningstjänster mottar länken när du väljer dem</li></ul></div></div>"`;
