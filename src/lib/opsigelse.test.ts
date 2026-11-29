@@ -74,10 +74,19 @@ describe("undtagelser", () => {
     expect(r?.fratraedelsesdato).toBe("2026-10-24");
   });
 
-  test("prøvetid: ligger 14 dage efter prøvetiden, gælder det almindelige varsel", () => {
+  test("prøvetid: opsigelse inden prøvetidens udløb giver 14 dage, selv om fratræden falder efter", () => {
+    // Prøvetiden slutter 30/11-2026; fratræden 9/12-2026 ligger efter, men varslet er stadig 14 dage.
     const r = ag("2026-09-01", "2026-11-25", { proevetid: true });
+    expect(r?.regel).toBe("proevetid-arbejdsgiver");
+    expect(r?.varselDage).toBe(14);
+    expect(r?.fratraedelsesdato).toBe("2026-12-09");
+  });
+
+  test("prøvetid: opsigelse efter prøvetidens udløb giver det almindelige varsel", () => {
+    const r = ag("2026-09-01", "2026-12-01", { proevetid: true });
     expect(r?.varselDage).toBeNull();
-    expect(r?.fratraedelsesdato).toBe("2026-12-31");
+    expect(r?.varselMaaneder).toBe(1);
+    expect(r?.fratraedelsesdato).toBe("2027-01-31");
   });
 
   test("120-dages-reglen: 1 måned til månedens udgang (§ 5, stk. 2)", () => {

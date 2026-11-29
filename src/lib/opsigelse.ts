@@ -12,7 +12,8 @@
  *   stiger varslet allerede, når fratrædelsesdagen ville falde efter 3, 6
  *   eller 9 år (den kendte tabel med 2 år og 9 måneder osv.).
  * - § 2, stk. 5: på prøve (højst 3 måneder) opsiger arbejdsgiveren med 14
- *   dages varsel.
+ *   dages varsel. Det er nok, at opsigelsen gives inden prøvetidens udløb;
+ *   fratrædelsen må falde efter.
  * - § 2, stk. 6: funktionæren opsiger med 1 måneds varsel til en måneds udgang.
  * - § 5, stk. 2: 120-dages-reglen giver 1 måneds varsel, hvis den står i
  *   kontrakten.
@@ -170,10 +171,9 @@ export function beregnOpsigelse(input: OpsigelseInput): OpsigelseResultat | null
     return resultat("medarbejder", maanedsUdgangEfter(opsagt, 1), 1, null);
   }
 
-  if (paaProeve) {
-    const fratraeden = addDays(opsagt, 14);
-    if (fratraeden <= proeveSlut) return resultat("proevetid-arbejdsgiver", fratraeden, null, 14);
-  }
+  // § 2, stk. 5: opsigelsen skal gives inden prøvetidens udløb; fratrædelsen
+  // med 14 dages varsel må gerne falde efter.
+  if (paaProeve && opsagt <= proeveSlut) return resultat("proevetid-arbejdsgiver", addDays(opsagt, 14), null, 14);
 
   if (input.regel120) return resultat("regel-120", maanedsUdgangEfter(opsagt, 1), 1, null);
 
@@ -200,8 +200,8 @@ export function beregnOpsigelse(input: OpsigelseInput): OpsigelseResultat | null
 
 /** Varslet som funktionærlovens tabel viser det for opsigelse ved en måneds udgang. */
 export const OPSIGELSESVARSEL_TABEL: ReadonlyArray<{ ansaettelse: string; varsel: string }> = [
-  { ansaettelse: "Under 6 måneder", varsel: "1 måned" },
-  { ansaettelse: "6 måneder til 2 år og 9 måneder", varsel: "3 måneder" },
+  { ansaettelse: "Under 5 måneder", varsel: "1 måned" },
+  { ansaettelse: "5 måneder til 2 år og 9 måneder", varsel: "3 måneder" },
   { ansaettelse: "2 år og 9 måneder til 5 år og 8 måneder", varsel: "4 måneder" },
   { ansaettelse: "5 år og 8 måneder til 8 år og 7 måneder", varsel: "5 måneder" },
   { ansaettelse: "Over 8 år og 7 måneder", varsel: "6 måneder" },

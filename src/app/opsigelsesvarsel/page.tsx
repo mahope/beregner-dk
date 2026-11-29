@@ -95,7 +95,7 @@ export default async function OpsigelsesvarselPage() {
                 opsigelser med få dages mellemrum give samme fratrædelsesdag.
               </p>
               <p>
-                <strong>Eksempel:</strong> Du er ansat {formatDato(eks.ansat)} og bliver opsagt {formatDato(eks.opsagt)}. Du har været ansat i
+                <strong>Eksempel:</strong> Du er ansat {formatDato(eks.ansat)} og bliver opsagt {formatDato(eks.opsagt)}. Du har været ansat i{" "}
                 {formatAnsaettelsestid(eks.r.tidVedOpsigelse)}, så varslet er {eks.r.varselMaaneder} måneder. Det løber fra 1. december, og din sidste arbejdsdag
                 er {formatDato(eks.r.fratraedelsesdato!)}.
               </p>
@@ -108,7 +108,7 @@ export default async function OpsigelsesvarselPage() {
               <ul>
                 <li>
                   <strong>Prøvetid:</strong> Er det aftalt skriftligt, at du er på prøve i højst 3 måneder, kan arbejdsgiveren opsige dig med
-                  14 dages varsel. Fratrædelsen skal ligge inden for prøvetiden.
+                  14 dages varsel. Det er nok, at opsigelsen gives inden prøvetiden slutter. Fratrædelsen må gerne ligge efter.
                 </li>
                 <li>
                   <strong>120-dages-reglen:</strong> Står den i din kontrakt, og har du haft 120 sygedage med løn inden for 12 måneder, kan

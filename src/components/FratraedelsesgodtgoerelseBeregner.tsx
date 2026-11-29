@@ -26,7 +26,8 @@ export default function FratraedelsesgodtgoerelseBeregner({
   const [loen, setLoen] = useState<number | null>(STANDARD.loen);
   const [ansaettelse, setAnsaettelse] = useState<number | null>(STANDARD.aar);
   const [aarsloen, setAarsloen] = useState<number | null>(STANDARD.aarsloen);
-  const bundgraense = satserFor(aar).fratraedelse.skattefriBundgraense;
+  const satser = satserFor(aar);
+  const bundgraense = satser.fratraedelse.skattefriBundgraense;
 
   const r = useMemo(
     () =>
@@ -108,7 +109,7 @@ export default function FratraedelsesgodtgoerelseBeregner({
             ? [
                 { label: `Skattefri del (op til ${kr(bundgraense)})`, value: kr(r.skattefri) },
                 { label: "Skattepligtig del", value: kr(r.skattepligtig) },
-                { label: "AM-bidrag (8 %)", value: `-${kr(r.amBidrag)}` },
+                { label: `AM-bidrag (${Math.round(satser.skat.amBidrag * 100)} %)`, value: `-${kr(r.amBidrag)}` },
                 { label: "Skønnet skat", value: `-${kr(r.skat)}` },
                 { label: "Udbetalt efter skat (skøn)", value: kr(r.udbetalt), total: true },
               ]

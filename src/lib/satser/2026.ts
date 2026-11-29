@@ -399,6 +399,7 @@ export const SATSER_2026_DATA: DanskeSatser = {
     vejledningSource: "https://www.retsinformation.dk/eli/retsinfo/2024/9258",
     verifiedAt: "2026-11-29",
     maksTilskudMaaned: 21_600,
+    maksTilskudAndelAfDagpenge: 0.98,
     loenindtaegtsGraense: 17_672,
     nedsaettelseLav: 0.3,
     nedsaettelseHoej: 0.55,

@@ -191,8 +191,9 @@ står i `src/lib/job-ydelser-sider.ts` (spredt ind i `page-data.ts`), så alle
 beløb læses fra satsfilen for det viste år.
 
 - Logik med tests: `opsigelse.ts` (funktionærloven § 2, § 2 a og § 5, stk. 2;
-  datoer som ISO-tekst i UTC, så server og browser er enige), `fratraedelse.ts`
-  (LL § 7 U, skat via den fælles motor), `fleksjob.ts` (§ 123 og
+  prøvetidens 14 dage gælder, når opsigelsen gives inden prøvetidens udløb; datoer som ISO-tekst i UTC, så server og browser er enige), `fratraedelse.ts`
+  (LL § 7 U, skat via den fælles motor; den gamle pensionsundtagelse i
+  § 2 a, stk. 3 er ophævet og indgår ikke), `fleksjob.ts` (§ 123 og
   vejledningens eksempler), `foertidspension.ts` (§§ 32 a og 32 c) og
   `tidlig-pension.ts` (§§ 26 h, 32 e og 32 h; genbruger `pensionsalder.ts`).
 - Satser: `foertidspension`, `tidligPension`, `fleksjob` og `fratraedelse` i

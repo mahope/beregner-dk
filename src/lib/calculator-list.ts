@@ -220,7 +220,7 @@ function internalCalculators(locale: Locale): Calculator[] {
 
 // Map related calculators by topic
 const relatedMap: Record<string, string[]> = {
-  "/loen-efter-skat": ["/feriepenge", "/dagpenge", "/pension", "/topskat", "/rentefradrag"],
+  "/loen-efter-skat": ["/feriepenge", "/dagpenge", "/pension", "/topskat", "/rentefradrag", "/fleksjob"],
   "/lon-efter-skatt": ["/moms", "/procent", "/laaneberegner", "/opsparing", "/timepris"],
   "/bolan": ["/laaneberegner", "/renteberegner", "/opsparing", "/lon-efter-skatt", "/valuta"],
   "/dagpenge": ["/loen-efter-skat", "/opsigelsesvarsel", "/sygedagpenge", "/efterloen", "/fleksjob"],

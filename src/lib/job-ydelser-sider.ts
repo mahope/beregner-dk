@@ -82,7 +82,7 @@ export const JOB_YDELSER_SIDER: Record<string, PageData> = {
     faqItems: [
       {
         question: "Hvad er mit opsigelsesvarsel som funktionær?",
-        answer: `Opsiger arbejdsgiveren dig, er varslet 1 måned i de første 6 måneder og derefter 3 måneder. Det stiger med 1 måned for hvert tredje ansættelsesår til højst ${VARSEL_MAX}. Du fratræder altid ved udgangen af en måned.`,
+        answer: `Opsiger arbejdsgiveren dig, er varslet 1 måned, hvis du fratræder inden 6 måneders ansættelse, og derefter 3 måneder. Bliver du opsagt efter 5 måneder, kan 1 måneds varsel ikke nå at løbe ud inden 6 måneder, så varslet er allerede 3 måneder. Det stiger med 1 måned for hvert tredje ansættelsesår til højst ${VARSEL_MAX}. Du fratræder altid ved udgangen af en måned.`,
       },
       {
         question: "Hvorfor stiger varslet allerede efter 2 år og 9 måneder?",
@@ -97,7 +97,7 @@ export const JOB_YDELSER_SIDER: Record<string, PageData> = {
       {
         question: "Hvad er opsigelsesvarslet i prøvetiden?",
         answer:
-          "Er det aftalt skriftligt, at du er på prøve i højst 3 måneder, kan arbejdsgiveren opsige dig med 14 dages varsel. Fratrædelsen skal ligge inden prøvetiden slutter, ellers gælder det almindelige varsel.",
+          "Er det aftalt skriftligt, at du er på prøve i højst 3 måneder, kan arbejdsgiveren opsige dig med 14 dages varsel. Opsigelsen skal gives inden prøvetiden slutter, men fratrædelsen må gerne ligge efter. Opsiger arbejdsgiveren dig senere, gælder det almindelige varsel.",
       },
       {
         question: "Hvad er 120-dages-reglen?",
@@ -148,6 +148,11 @@ export const JOB_YDELSER_SIDER: Record<string, PageData> = {
           "Nej, ikke efter funktionærloven. Godtgørelsen gælder kun, når arbejdsgiveren opsiger dig eller bortviser dig uberettiget. En overenskomst eller en fratrædelsesaftale kan give mere.",
       },
       {
+        question: "Mister jeg godtgørelsen, hvis jeg går på pension?",
+        answer:
+          "Nej. Tidligere bortfaldt godtgørelsen, hvis du ved fratrædelsen gik på alderspension fra arbejdsgiverens pensionsordning. Den undtagelse er ophævet, og funktionærlovens § 2 a gælder nu, uanset om du går på folkepension eller alderspension.",
+      },
+      {
         question: "Hvor meget skat skal jeg betale af fratrædelsesgodtgørelse?",
         answer: `De første ${kr(T.fr.skattefriBundgraense)} kr. om året er skattefri efter ligningslovens § 7 U. Af resten betaler du ${pct(T.amBidrag)} AM-bidrag og almindelig A-skat, så den skattepligtige del beskattes som løn.`,
       },
@@ -195,7 +200,7 @@ export const JOB_YDELSER_SIDER: Record<string, PageData> = {
       },
       {
         question: `Hvad er det højeste fleksløntilskud i ${A}?`,
-        answer: `${kr(T.fj.maksTilskudMaaned)} kr. om måneden før skat. Det svarer til 98 % af den højeste dagpengesats, og det får du kun, hvis du ikke har nogen løn.`,
+        answer: `${kr(T.fj.maksTilskudMaaned)} kr. om måneden før skat. Det svarer til ${pct(T.fj.maksTilskudAndelAfDagpenge)} af den højeste dagpengesats, og det får du kun, hvis du ikke har nogen løn.`,
       },
       {
         question: "Trækkes der ATP af fleksløntilskuddet?",
@@ -240,7 +245,7 @@ export const JOB_YDELSER_SIDER: Record<string, PageData> = {
       },
       {
         question: "Hvor meget må jeg tjene ved siden af førtidspension?",
-        answer: `Som enlig kan du have ${kr(T.fp.fradragEnlig)} kr. om året i indkomst, uden at pensionen bliver sat ned. Derefter nedsættes pensionen med 30 kr. for hver 100 kr., og den er væk ved ${kr(T.fpBortfaldEnlig)} kr.`,
+        answer: `Som enlig kan du have ${kr(T.fp.fradragEnlig)} kr. om året i indkomst, uden at pensionen bliver sat ned. Derefter nedsættes pensionen med ${kr(T.fp.nedsaettelsePct * 100)} kr. for hver 100 kr., og den er væk ved ${kr(T.fpBortfaldEnlig)} kr.`,
       },
       {
         question: "Hvordan påvirker min ægtefælles indkomst min førtidspension?",
@@ -248,7 +253,7 @@ export const JOB_YDELSER_SIDER: Record<string, PageData> = {
       },
       {
         question: "Hvad hvis min partner også er pensionist?",
-        answer: `Så nedsættes pensionen kun med 15 kr. for hver 100 kr. over ${kr(T.fp.fradragSamlevende)} kr., og højst ${kr(T.fp.maksPartnerPensionist)} kr. af partnerens indkomst tæller. Pensionen er væk ved en samlet indkomst på ${kr(T.fpBortfaldPartnerPensionist)} kr.`,
+        answer: `Så nedsættes pensionen kun med ${kr(T.fp.nedsaettelsePctPartnerPension * 100)} kr. for hver 100 kr. over ${kr(T.fp.fradragSamlevende)} kr., og højst ${kr(T.fp.maksPartnerPensionist)} kr. af partnerens indkomst tæller. Pensionen er væk ved en samlet indkomst på ${kr(T.fpBortfaldPartnerPensionist)} kr.`,
       },
       {
         question: "Er førtidspension skattepligtig?",

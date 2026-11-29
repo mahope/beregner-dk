@@ -125,10 +125,10 @@ export default function FleksjobBeregner({
                 { label: "Løn fra arbejdsgiveren", value: kr(r.loenInklPension - r.pension) },
                 { label: "Højeste fleksløntilskud", value: kr(r.maksTilskud) },
                 {
-                  label: `30 % af lønnen inkl. pension op til ${kr(satser.loenindtaegtsGraense)}`,
+                  label: `${Math.round(satser.nedsaettelseLav * 100)} % af lønnen inkl. pension op til ${kr(satser.loenindtaegtsGraense)}`,
                   value: `-${kr(r.fradragLav)}`,
                 },
-                ...(r.fradragHoej > 0 ? [{ label: "55 % af lønnen over grænsen", value: `-${kr(r.fradragHoej)}` }] : []),
+                ...(r.fradragHoej > 0 ? [{ label: `${Math.round(satser.nedsaettelseHoej * 100)} % af lønnen over grænsen`, value: `-${kr(r.fradragHoej)}` }] : []),
                 ...(r.loftNedsaettelse > 0
                   ? [{ label: "Nedsat til fuldtidslønnen", value: `-${kr(r.loftNedsaettelse)}` }]
                   : []),

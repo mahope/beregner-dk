@@ -397,8 +397,10 @@ export interface TidligPensionSatser extends Kilde {
 export interface FleksjobSatser extends Kilde {
   /** Vejledning om fleksløntilskud with the method and worked examples. */
   vejledningSource: string;
-  /** 98 % of the highest dagpenge amount (§ 123, stk. 1). */
+  /** Highest monthly subsidy before reductions (§ 123, stk. 1). */
   maksTilskudMaaned: number;
+  /** `maksTilskudMaaned` as a share of the highest dagpenge amount (§ 123, stk. 1). */
+  maksTilskudAndelAfDagpenge: number;
   /** Wage income (incl. pension) reduced by 30 %; above it 55 % (§ 123, stk. 2). */
   loenindtaegtsGraense: number;
   nedsaettelseLav: number;

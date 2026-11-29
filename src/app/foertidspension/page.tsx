@@ -67,7 +67,7 @@ export default async function FoertidspensionPage() {
             <ContentSection title={`Førtidspension satser ${AKTIVT_AAR}`} defaultOpen>
               <p>
                 <strong>Kort svar:</strong> I {AKTIVT_AAR} er fuld førtidspension {kr(fp.fuldEnlig)} om året for enlige og{" "}
-                {kr(fp.fuldSamlevende)} for gifte og samlevende. Den nedsættes med 30 kr. for hver 100 kr., din indkomst ligger over
+                {kr(fp.fuldSamlevende)} for gifte og samlevende. Den nedsættes med {Math.round(fp.nedsaettelsePct * 100)} kr. for hver 100 kr., din indkomst ligger over
                 fradraget.
               </p>
               {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
@@ -114,7 +114,8 @@ export default async function FoertidspensionPage() {
                   Fradraget trækkes fra: {kr(fp.fradragEnlig)} for enlige og {kr(fp.fradragSamlevende)} for gifte og samlevende.
                 </li>
                 <li>
-                  Pensionen nedsættes med 30 % af resten, eller 15 %, hvis din partner også er pensionist.
+                  Pensionen nedsættes med {Math.round(fp.nedsaettelsePct * 100)} % af resten, eller{" "}
+                  {Math.round(fp.nedsaettelsePctPartnerPension * 100)} %, hvis din partner også er pensionist.
                 </li>
               </ol>
               <p>

@@ -67,6 +67,10 @@ export default async function FratraedelsesgodtgoerelsePage() {
                 <li>12 års ansættelse: 1 måneds løn.</li>
                 <li>17 års ansættelse: 3 måneders løn.</li>
                 <li>Siger du selv op, er der ingen godtgørelse efter loven.</li>
+                <li>
+                  Du beholder retten, selv om du går på pension, når du fratræder. Tidligere bortfaldt godtgørelsen ved alderspension fra
+                  arbejdsgiverens pensionsordning, men den undtagelse er ophævet og står ikke længere i funktionærloven.
+                </li>
               </ul>
               <p>
                 Ancienniteten tæller på fratrædelsesdagen. Har du 11 år og 10 måneder, når du bliver opsagt, kan varslet bringe dig over
