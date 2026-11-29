@@ -1,5 +1,5 @@
 import { AKTIVT_AAR } from "./aktivt-aar";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { getPageData } from "@/lib/page-data";
 import { formatBelob } from "@/lib/format";
 import { KOMMUNER } from "@/lib/kommuner";
@@ -13,6 +13,11 @@ import {
   loenEfterSkatFaqItems,
   loenEfterSkatOgBeskrivelse,
 } from "@/lib/loen-efter-skat-eksempler";
+
+// These gates lock the published 2026 wording and amounts, so they pin the
+// shown year instead of following today's date. `visning-2027.test.ts` and the
+// CI date matrix cover the same pages in 2027.
+vi.mock("@/lib/aktivt-aar", () => ({ AKTIVT_AAR: 2026 }));
 
 /**
  * Påstande i tekst er kode (punkt 11). `/loen-efter-skat` skrev personfradraget,
@@ -173,7 +178,7 @@ describe("/loen-efter-skat — dansk tekst", () => {
         "arbejdsmarkedsordninger. AM-bidrag trækkes før skat beregnes."
     );
     expect(svar.get("Hvad er personfradraget i 2026?")).toBe(
-      "Personfradraget i 2026 er 54.100 kr (op fra 51.600 kr). Det betyder, at " +
+      "Personfradraget i 2026 er 54.100 kr (op fra 51.600 kr i 2025). Det betyder, at " +
         "du ikke betaler skat af de første 54.100 kr af din årlige indkomst (efter " +
         "AM-bidrag). Alle skatteydere får automatisk dette fradrag."
     );

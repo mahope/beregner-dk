@@ -2,6 +2,11 @@ import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import FeriepengeBeregner from "@/components/FeriepengeBeregner";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { ferieaarFor } from "@/lib/satser";
+
+/** Ferieåret går fra 1. september til 31. august (ferieloven § 3). */
+const FERIEAAR = ferieaarFor();
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import {
@@ -39,11 +44,11 @@ export default async function FeriepengePage() {
 
       {locale === "da" && (
       <div className="mt-12 prose max-w-none">
-        <h2>Sådan beregnes feriepenge i 2026</h2>
+        <h2>Sådan beregnes feriepenge i {AKTIVT_AAR}</h2>
         <p>
           I Danmark optjener du{" "}
           <strong>12,5 % af din ferieberettigede løn</strong> i feriepenge. Denne sats er
-          fastsat i <strong>ferieloven</strong> og gælder uændret i 2026. Det svarer til <strong>2,08 feriedage
+          fastsat i <strong>ferieloven</strong> og gælder uændret i {AKTIVT_AAR}. Det svarer til <strong>2,08 feriedage
           per måned</strong> eller <strong>25 dage om året</strong> (5 ugers ferie).
         </p>
         <p>
@@ -52,7 +57,7 @@ export default async function FeriepengePage() {
           (35.000 &times; 12 &times; 12,5 %). Det svarer til ca. <strong>2.100 kr brutto per feriedag</strong>.
         </p>
 
-        <h3>Ferieåret 2026/2027</h3>
+        <h3>{`Ferieåret ${FERIEAAR.fra}/${FERIEAAR.til}`}</h3>
         <p>Med den nye ferielov (fra 2020) optjener og afholder du ferie samtidigt:</p>
         <ul>
           <li>

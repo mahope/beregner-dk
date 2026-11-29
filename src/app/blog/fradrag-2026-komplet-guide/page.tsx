@@ -7,6 +7,10 @@ import { RENTEFRADRAG_2026, SATSER_2026, SKATTEFRADRAG_2026 } from "@/lib/satser
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OG_IMAGE } from "@/lib/page-helpers";
+import { SatsAarNote } from "@/components/SatsAarNote";
+import { satserFor } from "@/lib/satser";
+
+const SATSER_2027 = satserFor(2027);
 
 const kr = (amount: number) => `${formatNumber(amount, "da")} kr`;
 const krPerKm = (amount: number) =>
@@ -95,6 +99,7 @@ export default function FradragGuidePage() {
           <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">
             Fradrag 2026: Komplet guide til skattefradrag i Danmark
           </h1>
+          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
             <time dateTime="2026-02-17">17. februar 2026</time>
             <span>•</span>
@@ -225,10 +230,10 @@ export default function FradragGuidePage() {
           .
         </p>
         <p className="text-sm text-gray-600 dark:text-gray-400">
-          * Satserne er vejledende, indtil de er bekræftet mod en primærkilde: skat.dk's
-          kørselsfradragsside er ikke maskinlæsbar, og en dansk sekundærkilde angiver
-          2,28 kr./km over 120 km i stedet for 1,59 kr./km. Tjek altid den aktuelle sats i din
-          forskudsopgørelse.
+          2026-satserne er midlertidigt forhøjet. I {SATSER_2027.aar} falder de til{" "}
+          {krPerKm(SATSER_2027.skat.koerselSatsLav)} for 25-120 km og{" "}
+          {krPerKm(SATSER_2027.skat.koerselSatsHoej)} over 120 km (Skatterådets satser for{" "}
+          {SATSER_2027.aar}, retsinformation.dk).
         </p>
 
         <h2>3. Servicefradrag og håndværkerfradrag</h2>

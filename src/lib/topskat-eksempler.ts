@@ -5,13 +5,13 @@
  * `TopskatBeregner` har brug for.
  *
  * Svarene var skrevet i hånden, og de håndskrevne tal var ikke bare den normale
- * drift. `TopskatBeregner` læser allerede `SATSER_2026`, så **søgeresultatet
+ * drift. `TopskatBeregner` læser allerede `SKAT_VIST`, så **søgeresultatet
  * og værktøjet var to uafhængige tal**: ændrede man en grænse i `satser-2026.ts`,
  * ville værktøjet vise den nye, mens `description`, `metaDescription` og
  * `FAQPage`-JSON-LD stod med den gamle. Sidens egen port (`regnestykker.test.ts`)
  * kan ikke se det: en streng med et tal er gyldig JSX.
  *
- * Alt læses nu fra {@link SATSER_2026} — samme modul som beregneren — gennem
+ * Alt læses nu fra {@link SKAT_VIST} — samme modul som beregneren — gennem
  * `formatBelob`, så der er én skrivemåde for beløb og én for procenter.
  *
  * **Den fejl porten ikke kunne se.** De to bruttoindkomster i FAQ-svaret blev
@@ -38,7 +38,10 @@
 
 import { AKTIVT_AAR } from "./aktivt-aar";
 import { formatBelob, getCurrencySuffix } from "./format";
-import { SATSER_2026 } from "./satser-2026";
+import { foreloebigMarkering, satserFor, type SkatSatser } from "./satser";
+
+/** Satserne for det viste år (`AKTIVT_AAR`). */
+const SKAT_VIST = satserFor(AKTIVT_AAR).skat;
 
 const DA = "da" as const;
 
@@ -69,25 +72,27 @@ const krI = topskatBelobI;
 const pct = (sats: number) => `${formatBelob(sats * 100, DA, 2)} %`;
 
 /** Mellemskattens sats, som FAQ-svaret om de tre trin skriver. */
-export const MELLEMSKAT = pct(SATSER_2026.mellemskat);
+export const MELLEMSKAT = pct(SKAT_VIST.mellemskat);
 
 /** AM-bidraget, som skatteloftssvaret skriver, fordi det tages med i den reelle marginalskat. */
-export const AM_BIDRAG = pct(SATSER_2026.amBidrag);
+export const AM_BIDRAG = pct(SKAT_VIST.amBidrag);
 
 /** Topskattens sats. */
-export const TOPSKAT = pct(SATSER_2026.topskat);
+export const TOPSKAT = pct(SKAT_VIST.topskat);
 
 /** Top-topskattens sats, som FAQ-svaret om det tredje trin skriver. */
-export const TOPTOPSKAT = pct(SATSER_2026.topTopskat);
+export const TOPTOPSKAT = pct(SKAT_VIST.topTopskat);
 
 /** Grænsen for mellemskat, målt efter AM-bidrag. */
-export const MELLEMSKAT_GRAENSE = SATSER_2026.mellemskatGraense;
+export const MELLEMSKAT_GRAENSE = SKAT_VIST.mellemskatGraense;
+/** " (foreløbig sats)" while `skat.mellemskatGraense` is provisional in the shown year. */
+const MELLEMSKAT_FORELOEBIG = foreloebigMarkering(AKTIVT_AAR, "skat.mellemskatGraense");
 
 /** Grænsen for topskat, målt efter AM-bidrag. */
-export const TOPSKAT_GRAENSE = SATSER_2026.topskatGraense;
+export const TOPSKAT_GRAENSE = SKAT_VIST.topskatGraense;
 
 /** Grænsen for top-topskat, målt efter AM-bidrag. */
-export const TOPTOPSKAT_GRAENSE = SATSER_2026.topTopskatGraense;
+export const TOPTOPSKAT_GRAENSE = SKAT_VIST.topTopskatGraense;
 
 /**
  * Loftet for de fire statslige indkomstskatter — bundskat, kommuneskat,
@@ -97,17 +102,17 @@ export const TOPTOPSKAT_GRAENSE = SATSER_2026.topTopskatGraense;
  * spørgsmålet i FAQ'en og overskriften i brødteksten — men tallet **er summen
  * af satser**, ikke en regel der kapper noget: se {@link marginalSkatPct}.
  *
- * Afledt af `SATSER_2026`, så en satsændring flytter tallet med. Tallet var
+ * Afledt af `SKAT_VIST`, så en satsændring flytter tallet med. Tallet var
  * håndskrevet som 0,5207, altså «bevaret fordi det stod der» — og sin egen
  * docblock begrundede det med en optælling, der sprang top-topskattens 5 % over.
  * Kommuneskatten er gennemsnittet fra `satser-2026.ts`, fordi det er det samme
  * tal `TopskatBeregner` viser i sit resultatkort.
  */
 export const SKATTELOFT =
-  SATSER_2026.bundskat +
-  SATSER_2026.kommuneskatSnit +
-  SATSER_2026.mellemskat +
-  SATSER_2026.topskat;
+  SKAT_VIST.bundskat +
+  SKAT_VIST.kommuneskatSnit +
+  SKAT_VIST.mellemskat +
+  SKAT_VIST.topskat;
 
 /** «ca. 52,06 %» */
 export const SKATTELOFT_PCT = `ca. ${formatBelob(SKATTELOFT * 100, DA, 2)} %`;
@@ -136,23 +141,24 @@ export function marginalSkatPct(
   indkomstEfterAm: number,
   kommuneskat: number,
   kirkeskat: number,
+  satser: SkatSatser = SKAT_VIST,
 ): number {
-  let indkomstSkat = SATSER_2026.bundskat + kommuneskat + kirkeskat;
-  if (indkomstEfterAm > MELLEMSKAT_GRAENSE) {
+  let indkomstSkat = satser.bundskat + kommuneskat + kirkeskat;
+  if (indkomstEfterAm > satser.mellemskatGraense) {
     // Skatteloftet (PSL § 19) giver nedslag i mellemskatten, når bundskat,
     // mellemskat og kommuneskat tilsammen overstiger loftet. Samme regel som
     // skattemotoren i skattefordeling.ts.
     const nedslag = Math.max(
       0,
-      SATSER_2026.bundskat + SATSER_2026.mellemskat + kommuneskat - SATSER_2026.skatteloft
+      satser.bundskat + satser.mellemskat + kommuneskat - satser.skatteloft
     );
-    indkomstSkat += Math.max(0, SATSER_2026.mellemskat - nedslag);
+    indkomstSkat += Math.max(0, satser.mellemskat - nedslag);
   }
-  if (indkomstEfterAm > TOPSKAT_GRAENSE) indkomstSkat += SATSER_2026.topskat;
-  if (indkomstEfterAm > TOPTOPSKAT_GRAENSE) indkomstSkat += SATSER_2026.topTopskat;
+  if (indkomstEfterAm > satser.topskatGraense) indkomstSkat += satser.topskat;
+  if (indkomstEfterAm > satser.topTopskatGraense) indkomstSkat += satser.topTopskat;
 
   const marginalSkat =
-    SATSER_2026.amBidrag + (1 - SATSER_2026.amBidrag) * indkomstSkat;
+    satser.amBidrag + (1 - satser.amBidrag) * indkomstSkat;
   return Math.round(marginalSkat * 1000) / 10;
 }
 
@@ -171,7 +177,7 @@ export function marginalSkatPct(
  */
 export const SKATTELOFT_MED_AM = marginalSkatPct(
   TOPTOPSKAT_GRAENSE,
-  SATSER_2026.kommuneskatSnit,
+  SKAT_VIST.kommuneskatSnit,
   0
 );
 
@@ -188,16 +194,20 @@ export const SKATTELOFT_MED_AM_PCT = `${formatBelob(SKATTELOFT_MED_AM, DA, 1)} %
  * `divider` er 12 til månedsbeløbet. Runden følger årstallet: 58.079,7 → 58.100,
  * 70.461,9 → 70.500. Det er den samme afrunding, der lå bag den gamle fejl.
  */
-export const bruttoGraense = (graense: number, divider = 1) =>
-  Math.round((graense / (1 - SATSER_2026.amBidrag)) / divider / 100) * 100;
+export const bruttoGraense = (graense: number, divider = 1, amBidrag = SKAT_VIST.amBidrag) =>
+  Math.round((graense / (1 - amBidrag)) / divider / 100) * 100;
 
 /** Beskrivelsen til søgeresultatet og metadaten, der læser de samme tal. */
 export function topskatBeskrivelse(): string {
-  return (
-    `Beregn om du betaler topskat i ${AKTIVT_AAR}. Ny skattemodel: mellemskat fra ` +
-    `${krI(MELLEMSKAT_GRAENSE)}, topskat fra ${kr(TOPSKAT_GRAENSE)} Se din ` +
-    `effektive og marginale skatteprocent gratis.`
-  );
+  const graenser =
+    `fra ${krI(MELLEMSKAT_GRAENSE)}${MELLEMSKAT_FORELOEBIG}, topskat fra ${kr(TOPSKAT_GRAENSE)} Se din ` +
+    `effektive og marginale skatteprocent gratis.`;
+  const fuld = `Beregn om du betaler topskat i ${AKTIVT_AAR}. Ny skattemodel: mellemskat ${graenser}`;
+  // The provisional marker in 2027 pushes the snippet past the 160 characters
+  // a search result shows, so that year drops «Ny skattemodel».
+  return fuld.length <= 160
+    ? fuld
+    : `Beregn om du betaler topskat i ${AKTIVT_AAR}. Mellemskat ${graenser}`;
 }
 
 /**
@@ -207,11 +217,11 @@ export function topskatBeskrivelse(): string {
 export function topskatFaqItems(): { question: string; answer: string }[] {
   return [
     {
-      question: "Hvornår betaler man topskat i 2026?",
+      question: `Hvornår betaler man topskat i ${AKTIVT_AAR}?`,
       answer:
-        `I 2026 er den gamle topskat erstattet af tre trin. Du betaler ` +
+        `I ${AKTIVT_AAR} er den gamle topskat erstattet af tre trin. Du betaler ` +
         `mellemskat (${MELLEMSKAT}) når din indkomst efter AM-bidrag overstiger ` +
-        `${krI(MELLEMSKAT_GRAENSE)}, og topskat (yderligere ${TOPSKAT}) over ` +
+        `${krI(MELLEMSKAT_GRAENSE)}${MELLEMSKAT_FORELOEBIG}, og topskat (yderligere ${TOPSKAT}) over ` +
         `${kr(TOPSKAT_GRAENSE)} Det svarer til en bruttoindkomst på ca. ` +
         `${kr(bruttoGraense(MELLEMSKAT_GRAENSE))}/år (ca. ` +
         `${kr(bruttoGraense(MELLEMSKAT_GRAENSE, 12))}/md) for mellemskat og ` +
@@ -238,7 +248,7 @@ export function topskatFaqItems(): { question: string; answer: string }[] {
     {
       question: "Hvad er den nye top-topskat?",
       answer:
-        `I 2026 er der indført en top-topskat på ${TOPTOPSKAT} for indkomster ` +
+        `I ${AKTIVT_AAR} er der indført en top-topskat på ${TOPTOPSKAT} for indkomster ` +
         `over ${krI(TOPTOPSKAT_GRAENSE)} (efter AM-bidrag). Den rammer kun de ` +
         `allerhøjeste indkomster og er et nyt tredje skattetrin.`,
     },

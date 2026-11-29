@@ -15,6 +15,7 @@ import {
 } from "@/lib/borneungeydelse";
 import { BARNETILSKUD_2026, BARNETILSKUD_2026_KILDE, barnetilskudSats } from "@/lib/barnetilskud";
 import { OG_IMAGE } from "@/lib/page-helpers";
+import { SatsAarNote } from "@/components/SatsAarNote";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -179,6 +180,7 @@ export default function Boernepenge2026Page() {
         <header className="not-prose mb-8">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Familie & Økonomi</span>
           <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">Børnepenge 2026: Satser, regler og udbetaling</h1>
+          <SatsAarNote />
           <p className="text-gray-500 dark:text-gray-400 mt-2">24. august 2026 · 8 min læsetid</p>
         </header>
 

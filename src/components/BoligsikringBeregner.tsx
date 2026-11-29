@@ -2,15 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Info, TriangleAlert, Wallet } from 'lucide-react';
-import { CopyResultButton, ResetButton } from '@/components/ui';
+import { AarVaelger, CopyResultButton, ResetButton } from '@/components/ui';
 import { ShareCalculation } from '@/components/ShareCalculation';
 import { generateShareableLink, getStateFromUrl, CalculationState } from '@/lib/calculation-state';
 import { trackCalculation, initScrollDepthTracking } from '@/lib/analytics';
 import { formatBelob } from '@/lib/format';
 import {
-  BOLIGSIKRING_2026,
+  boligsikringSatserFor,
   beregnBoligsikring,
 } from '@/lib/boligsikring';
+import { erSatsAar } from '@/lib/satser';
 
 const DA = "da" as const;
 const kr = (vaerdi: number) => `${formatBelob(vaerdi, DA)} kr.`;
@@ -26,7 +27,19 @@ const STANDARDER = {
   undtagetFraLoftUdenBoern: false,
 };
 
-export default function BoligsikringBeregner() {
+export interface BoligsikringBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function BoligsikringBeregner({
+  standardAar = 2026,
+  valgbareAar = [],
+}: BoligsikringBeregnerProps = {}) {
+  const [aar, setAar] = useState<number>(standardAar);
+  const BOLIGSIKRING = boligsikringSatserFor(aar);
   const [husleje, setHusleje] = useState<string>(String(STANDARDER.huslejeMaanedlig));
   const [voksne, setVoksne] = useState<string>(String(STANDARDER.antalVoksne));
   const [boern, setBoern] = useState<string>(String(STANDARDER.antalBoernUnder18));
@@ -51,6 +64,7 @@ export default function BoligsikringBeregner() {
       if (inputs.formue !== undefined) setFormue(String(inputs.formue));
       if (inputs.areal !== undefined) setAreal(String(inputs.areal));
       if (inputs.undtaget !== undefined) setUndtaget(Boolean(inputs.undtaget));
+      if (erSatsAar(Number(inputs.aar))) setAar(Number(inputs.aar));
     }
   }, []);
 
@@ -68,12 +82,12 @@ export default function BoligsikringBeregner() {
     const state: CalculationState = {
       type: 'boligsikring',
       inputs: {
-        husleje, voksne, boern, indkomst, formue, areal, undtaget,
+        husleje, voksne, boern, indkomst, formue, areal, undtaget, aar,
       },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [husleje, voksne, boern, indkomst, formue, areal, undtaget]);
+  }, [husleje, voksne, boern, indkomst, formue, areal, undtaget, aar]);
 
   const resultat = useMemo(() => {
     const huslejeTal = Number.parseFloat(husleje);
@@ -97,8 +111,9 @@ export default function BoligsikringBeregner() {
       formue: formueTal,
       arealKvm: arealTal,
       undtagetFraLoftUdenBoern: undtaget,
+      aar,
     });
-  }, [husleje, voksne, boern, indkomst, formue, areal, undtaget]);
+  }, [husleje, voksne, boern, indkomst, formue, areal, undtaget, aar]);
 
   const nulstil = useCallback(() => {
     setHusleje(String(STANDARDER.huslejeMaanedlig));
@@ -108,7 +123,8 @@ export default function BoligsikringBeregner() {
     setFormue('0');
     setAreal(String(STANDARDER.arealKvm));
     setUndtaget(STANDARDER.undtagetFraLoftUdenBoern);
-  }, []);
+    setAar(standardAar);
+  }, [standardAar]);
 
   const feltKlasse =
     'w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900';
@@ -116,6 +132,7 @@ export default function BoligsikringBeregner() {
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} />
       <h2 className="text-xl font-bold text-gray-900 mb-1">Beregn din boligsikring</h2>
       <p className="text-sm text-gray-600 mb-6">
         Udfyld husstanden, og beregneren regner 60 pct. af huslejen minus 18 pct. af
@@ -149,7 +166,7 @@ export default function BoligsikringBeregner() {
           <input id="boern" type="number" min={0} max={9} value={boern}
             onChange={(e) => setBoern(e.target.value)} className={feltKlasse} />
           <p className="text-xs text-gray-500 mt-1">
-            Fra det 2. til det 4. barn stiger indkomstgrænsen med {kr(BOLIGSIKRING_2026.indkomstGraensePrBarn)}.
+            Fra det 2. til det 4. barn stiger indkomstgrænsen med {kr(BOLIGSIKRING.indkomstGraensePrBarn)}.
           </p>
         </div>
         <div>
@@ -165,7 +182,7 @@ export default function BoligsikringBeregner() {
           <input id="formue" type="number" min={0} value={formue}
             onChange={(e) => setFormue(e.target.value)} className={feltKlasse} />
           <p className="text-xs text-gray-500 mt-1">
-            Over {kr(BOLIGSIKRING_2026.formueGraenseLav)} tæller en del af formuen som indkomst.
+            Over {kr(BOLIGSIKRING.formueGraenseLav)} tæller en del af formuen som indkomst.
           </p>
         </div>
       </div>
@@ -215,12 +232,12 @@ export default function BoligsikringBeregner() {
                 <td className="border p-3 text-right">{kr(resultat.boligudgift)}</td>
               </tr>
               <tr>
-                <td className="border p-3">{pct(BOLIGSIKRING_2026.huslejeandelPct)} af huslejen</td>
+                <td className="border p-3">{pct(BOLIGSIKRING.huslejeandelPct)} af huslejen</td>
                 <td className="border p-3 text-right">{kr(resultat.huslejeandel)}</td>
               </tr>
               <tr>
                 <td className="border p-3">
-                  minus {pct(BOLIGSIKRING_2026.indkomstandelPct)} af indkomsten over{" "}
+                  minus {pct(BOLIGSIKRING.indkomstandelPct)} af indkomsten over{" "}
                   {kr(resultat.indkomstGraense)}
                 </td>
                 <td className="border p-3 text-right">−{kr(resultat.indkomstandel)}</td>
@@ -275,8 +292,8 @@ export default function BoligsikringBeregner() {
             <p className="text-sm text-gray-700 flex items-start gap-2">
               <Wallet className="h-4 w-4 mt-0.5 shrink-0 text-blue-600" aria-hidden="true" />
               <span>
-                Beløbet er nået op på det maksimale årlige beløb i 2026:{" "}
-                {kr(BOLIGSIKRING_2026.maksBoligsikring)}
+                Beløbet er nået op på det maksimale årlige beløb i {aar}:{" "}
+                {kr(BOLIGSIKRING.maksBoligsikring)}
                 {Number.parseInt(boern, 10) >= 4 ? ", forhøjet med 25 pct. ved fire eller flere børn" : ""}.
               </span>
             </p>

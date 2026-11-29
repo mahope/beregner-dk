@@ -55,14 +55,18 @@ describe("boligstoette page", () => {
     expect(html).toContain("Standardmaksimum pr. måned i 2027");
     expect(html).toContain('aria-label="Formuegrænser for boligstøtte i 2027"');
     expect(html).toContain("Hvordan formue påvirker vurderingen af boligstøtte i 2027");
-    expect(html).toContain("VEJ nr. 9336 om 2026-satser");
+    expect(html).toContain("satsvejledningen for 2027");
+    // VEJ 10334: 51.360 kr. om året = 4.280 kr. om måneden for 1-3 børn i 2027.
+    expect(html).toContain("4.280 kr.");
+    expect(html).not.toContain("4.201 kr.");
+    expect(html).toContain("Foreløbig sats, opdateres når ministeriet offentliggør 2027-satsen.");
     expect(html).toContain("Åbn den officielle beregner");
     expect(html).toContain("basisoplysninger");
     expect(html).toContain("1.194");
-     expect(html).toContain("896.400");
-     expect(html).toContain("Over 896.400 kr. til 1.793.000 kr.");
-     expect(html).toContain("1.793.000 kr. og derover");
-     expect(html).toContain("Over 1.060.300 kr. til 2.120.800 kr.");
+     expect(html).toContain("913.500");
+     expect(html).toContain("Over 913.500 kr. til 1.827.100 kr.");
+     expect(html).toContain("1.827.100 kr. og derover");
+     expect(html).toContain("Over 1.091.100 kr. til 2.182.300 kr.");
     expect(html).toContain("Standardinterval");
      expect(html).toContain("Folkepensionister og førtidspensionister før 2003");
      expect(html).toContain("Pensionsrækkerne er en ordningsafklaring");
@@ -72,8 +76,8 @@ describe("boligstoette page", () => {
      expect(html).toContain("indskud og afdrag på indskud");
      expect(html).toContain("fællesantenne");
      expect(html).toContain("forbedringer som et nyt køkken eller bad");
-     expect(html).toContain("0–896.400");
-     expect(html).toContain("0–1.060.300");
+     expect(html).toContain("0–913.500");
+     expect(html).toContain("0–1.091.100");
      // Sidens største søgning er "beregn boligstøtte" (900 visninger/28d, pos.
      // 10), og før denne titel brugte siden slet ikke ordene. Den hedder
      // stadig ikke "Boligstøtteberegner": værktøjet er en screening, ikke en

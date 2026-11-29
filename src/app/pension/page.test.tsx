@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
-import { FOLKEPENSION_2026, folkepensionMedFormel } from "@/lib/folkepension";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { folkepensionMedFormel } from "@/lib/folkepension";
+import { satserFor } from "@/lib/satser";
 import PensionPage from "./page";
 
 vi.mock("@/components/PensionBeregner", () => ({
@@ -22,6 +24,24 @@ vi.mock("@/lib/get-locale", () => ({
   getCurrentDomainConfig: vi.fn(),
 }));
 
+// The page shows the folkepension of the shown year, so the expected figures
+// follow `AKTIVT_AAR` and the CI date matrix runs them for 2026 and 2027.
+const P = satserFor(AKTIVT_AAR).folkepension;
+const tal = (v: number) => new Intl.NumberFormat("da-DK").format(v);
+const GRUND = tal(P.grundbeloeb);
+const TILLAEG = tal(P.tillaeg.enlig);
+const GRAENSE = tal(P.indkomstgraenser.enlig.nedsaetningOver);
+const SATS = new Intl.NumberFormat("da-DK", { maximumFractionDigits: 3 }).format(P.indkomstgraenser.enlig.pct);
+/**
+ * Hand-computed for 110.000 kr: tillæg minus (110.000 - grænse) × 30,9 % / 12.
+ * 2026: 8.729 - 10.800 × 0,309 / 12 = 8.450,9, plus 7.544 = 15.994,9.
+ * 2027: 8.943 - 9.200 × 0,309 / 12 = 8.706,1, plus 7.729 = 16.435,1.
+ */
+const EKSEMPEL_110K = ({
+  2026: { tillaeg: 8450.9, iAlt: 15994.9 },
+  2027: { tillaeg: 8706.1, iAlt: 16435.1 },
+} as Record<number, { tillaeg: number; iAlt: number }>)[AKTIVT_AAR];
+
 /** React skriver `<!-- -->` mellem to tekstnoder i én JSX-celle, så de fjernes før grep. */
 async function html(locale: "da" | "se" | "no") {
   vi.mocked(getLocale).mockResolvedValue(locale);
@@ -39,14 +59,14 @@ describe("pension page — Excel-afsnittet", () => {
     const side = await html("da");
     expect(side).toContain("<h2 id=\"pension-i-excel\">Beregn din pension i Excel</h2>");
     // Folkepension = grundbeløb + tillæg
-    expect(side).toContain("7.544+8.729");
+    expect(side).toContain(`${GRUND}+${TILLAEG}`);
     // Arbejdsmarkedspension fra løn
     expect(side).toContain("=B2*0,15");
     // Nedsættelsen bruger både MIN og MAKS, som i folkepensionMedFormel
     // Årlig indkomst mod et månedligt tillæg: procenten og /12 skal stå i formlen.
-    expect(side).toContain("-MIN(8.729;MAKS(0;(B1-99.200)*0,309/12))");
+    expect(side).toContain(`-MIN(${TILLAEG};MAKS(0;(B1-${GRAENSE})*${SATS}/12))`);
     // Og grundbeløbet + den nedsatte tillægs-celle
-    expect(side).toContain("=7.544+C3");
+    expect(side).toContain(`=${GRUND}+C3`);
     // De tre fælder, der giver de forkerte tal
     expect(side).toContain("MAKS(0;…)");
     expect(side).toContain("semiklon");
@@ -54,27 +74,27 @@ describe("pension page — Excel-afsnittet", () => {
 
   test("de tal i brødteksten er beregnet af modulet, ikke skrevet i hånden", async () => {
     const side = await html("da");
-    const eksempel = folkepensionMedFormel("enlig", 110000);
+    const eksempel = folkepensionMedFormel("enlig", 110000, false, P);
     const kr = (v: number) => new Intl.NumberFormat("da-DK").format(Math.round(v));
     // 110.000 kr: 10.800 kr over grænsen × 30,9 % / 12 = 278 kr nedsat pr. måned
     expect(side).toContain(kr(eksempel.tillaeg));
     expect(side).toContain(kr(eksempel.iAlt));
-    expect(eksempel.tillaeg).toBeCloseTo(8450.9, 6);
-    expect(eksempel.iAlt).toBeCloseTo(15994.9, 6);
+    expect(eksempel.tillaeg).toBeCloseTo(EKSEMPEL_110K.tillaeg, 6);
+    expect(eksempel.iAlt).toBeCloseTo(EKSEMPEL_110K.iAlt, 6);
     // Regnestykket i brødtekten bruger de samme mellemled
-    const overGraensen = 110000 - FOLKEPENSION_2026.indkomstgraenser.enlig.nedsaetningOver;
-    const nedsatMed = FOLKEPENSION_2026.tillaeg.enlig - eksempel.tillaeg;
+    const overGraensen = 110000 - P.indkomstgraenser.enlig.nedsaetningOver;
+    const nedsatMed = P.tillaeg.enlig - eksempel.tillaeg;
     expect(side).toContain(`${kr(overGraensen)} kr over grænsen`);
     expect(side).toContain(`nedsætter ${kr(nedsatMed)} kr`);
   });
 
-  test("formlens konstanter er FOLKEPENSION_2026's egne tal", async () => {
+  test("formlens konstanter er det viste års egne tal", async () => {
     const side = await html("da");
-    const g = FOLKEPENSION_2026.indkomstgraenser.enlig;
+    const g = P.indkomstgraenser.enlig;
     const sats = new Intl.NumberFormat("da-DK", { maximumFractionDigits: 3 }).format(g.pct);
     expect(side).toContain(`B1-${new Intl.NumberFormat("da-DK").format(g.nedsaetningOver)})*${sats}/12`);
-    expect(side).toContain("7.544");
-    expect(side).toContain("8.729");
+    expect(side).toContain(GRUND);
+    expect(side).toContain(TILLAEG);
   });
 
   test("da linker videre til lønberegneren og folkepensionsalderen", async () => {
@@ -99,10 +119,10 @@ describe("pension page — FAQ", () => {
     const svar = getPageData("pension", "da")!.faqItems.find(
       (f) => f.question === "Hvordan beregner jeg pension i Excel?",
     )!.answer;
-    const g = FOLKEPENSION_2026.indkomstgraenser.enlig;
-    expect(svar).toContain("7.544+8.729");
-    expect(svar).toContain("99.200");
-    expect(svar).toContain("0,309");
+    const g = P.indkomstgraenser.enlig;
+    expect(svar).toContain(`${GRUND}+${TILLAEG}`);
+    expect(svar).toContain(GRAENSE);
+    expect(svar).toContain(SATS);
     expect(svar).toContain("semiklon");
   });
 
@@ -110,10 +130,10 @@ describe("pension page — FAQ", () => {
     const svar = getPageData("pension", "da")!.faqItems.find(
       (f) => f.question === "Hvornår forsvinder pensionstillægget helt?",
     )!.answer;
-    const gEnlig = FOLKEPENSION_2026.indkomstgraenser.enlig;
-    const gUden = FOLKEPENSION_2026.indkomstgraenser.samlevendeUdenPensionist;
+    const gEnlig = P.indkomstgraenser.enlig;
+    const gUden = P.indkomstgraenser.samlevendeUdenPensionist;
     // Det årlige tillæg (× 12) delt med satsen rammer borger.dk's bortfaldsgrænse.
-    const enlig = gEnlig.nedsaetningOver + (FOLKEPENSION_2026.tillaeg.enlig * 12) / gEnlig.pct;
+    const enlig = gEnlig.nedsaetningOver + (P.tillaeg.enlig * 12) / gEnlig.pct;
     expect(Math.abs(enlig - gEnlig.bortfaldOver)).toBeLessThan(100);
     expect(svar).toContain(new Intl.NumberFormat("da-DK").format(gEnlig.bortfaldOver));
     expect(svar).toContain(new Intl.NumberFormat("da-DK").format(gUden.bortfaldOver));

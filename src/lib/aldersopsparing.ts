@@ -19,6 +19,8 @@
  * sidste linje er beløbet, der faktisk kommer ud — udbetalt skattefrit.
  */
 
+import { satserFor } from "./satser";
+
 export const ALDERSOPSPARING_KILDER = {
   beloebsgraenser:
     "https://skat.dk/borger/pension-og-efterloen/aldersopsparing-og-aldersforsikring — «Alle kan indbetale grundbeløbet på 9.900 kr. i 2026 (9.400 kr. i 2025)» og «Når du har maks. 7 år til din folkepensionsalder, kan du indbetale 64.200 kr. i 2026 (61.200 kr. i 2025)»",
@@ -37,10 +39,10 @@ export const ALDERSOPSPARING_KILDER = {
 export const ALDERSOPSPARING_2026 = {
   verifiedAt: "2026-10-11",
 
-  /** Grundbeløbet alle kan indbetale afgiftsfrit. */
-  grundbeloeb: 9900,
+  /** Grundbeløbet alle kan indbetale afgiftsfrit (2026, fra `src/lib/satser/2026.ts`). */
+  grundbeloeb: satserFor(2026).aldersopsparing.grundbeloeb,
   /** Det forhøjede beløb fra det syvende indkomstår før folkepensionsalderen. */
-  hoejtBeloeb: 64200,
+  hoejtBeloeb: satserFor(2026).aldersopsparing.hoejtBeloeb,
   /** Antal år til folkepensionsalderen, hvor det høje beløb slår til. */
   hoejtBeloebAar: 7,
 
@@ -92,6 +94,8 @@ export interface AldersopsparingInput {
   antalAar: number;
   /** Forventet årligt afkast før skat, i procent. */
   afkastPct: number;
+  /** Satsår for beløbsgrænserne, standard 2026. */
+  aar?: number;
 }
 
 export interface AldersopsparingResultat {
@@ -128,14 +132,18 @@ export interface AldersopsparingResultat {
  * folkepensionsalderen: grundbeløbet op til det syvende år før, derefter det
  * forhøjede beløb.
  */
-export function beloebsGraenseFor(aarTilFolkepension: number): {
+export function beloebsGraenseFor(
+  aarTilFolkepension: number,
+  aar = 2026
+): {
   beloeb: number;
   hoejt: boolean;
 } {
+  const { grundbeloeb, hoejtBeloeb } = satserFor(aar).aldersopsparing;
   if (aarTilFolkepension <= ALDERSOPSPARING_2026.hoejtBeloebAar) {
-    return { beloeb: ALDERSOPSPARING_2026.hoejtBeloeb, hoejt: true };
+    return { beloeb: hoejtBeloeb, hoejt: true };
   }
-  return { beloeb: ALDERSOPSPARING_2026.grundbeloeb, hoejt: false };
+  return { beloeb: grundbeloeb, hoejt: false };
 }
 
 /**
@@ -169,7 +177,7 @@ export function beregnAldersopsparing(
   const aarligIndbetaling = Math.max(0, input.aarligIndbetaling);
   const afkastPct = Math.max(0, input.afkastPct);
 
-  const { beloeb, hoejt } = beloebsGraenseFor(aarTilFolkepension);
+  const { beloeb, hoejt } = beloebsGraenseFor(aarTilFolkepension, input.aar ?? 2026);
   const afgiftSats = hoejt
     ? ALDERSOPSPARING_2026.afgiftOverHoejtBeloeb
     : ALDERSOPSPARING_2026.afgiftOverGrundbeloeb;

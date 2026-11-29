@@ -7,6 +7,7 @@ import { formatNumber } from "@/lib/format";
 import { DAGPENGE_2026, SATSER_2026 } from "@/lib/satser-2026";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { OG_IMAGE } from "@/lib/page-helpers";
+import { SatsAarNote } from "@/components/SatsAarNote";
 
 const kr = (belob: number) => `${formatNumber(belob, "da")} kr`;
 
@@ -124,6 +125,7 @@ export default function DagpengeGuidePage() {
           <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">
             Dagpenge 2026: Max sats er 22.041 kr. pr. måned
           </h1>
+          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
             <time dateTime="2026-02-17">17. februar 2026</time>
             <span>•</span>

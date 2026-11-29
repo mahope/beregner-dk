@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getTranslations } from "@/lib/i18n";
 
@@ -139,7 +140,7 @@ export default async function OGImage() {
         >
           <span>{translations.site.ogFree}</span>
           <span>{translations.site.ogPrivate}</span>
-          <span>{translations.site.ogRates}</span>
+          <span>{translations.site.ogRates.replace("{year}", String(AKTIVT_AAR))}</span>
         </div>
       </div>
     ),

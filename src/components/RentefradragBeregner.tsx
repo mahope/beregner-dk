@@ -1,14 +1,11 @@
 'use client';
 
 import { ShareCalculation } from '@/components/ShareCalculation';
-import { CopyResultButton, ResetButton } from '@/components/ui';
+import { AarVaelger, CopyResultButton, ResetButton } from '@/components/ui';
 import { initScrollDepthTracking, trackCalculation } from '@/lib/analytics';
 import { CalculationState, generateShareableLink, getStateFromUrl } from '@/lib/calculation-state';
 import { type CivilStatus, beregnRentefradrag } from '@/lib/rentefradrag';
-import { RENTEFRADRAG_2026 } from '@/lib/satser-2026';
-
-const HOEJ_SATS_PCT = (RENTEFRADRAG_2026.highRate * 100).toLocaleString('da-DK');
-const LAV_SATS_PCT = (RENTEFRADRAG_2026.lowRate * 100).toLocaleString('da-DK');
+import { erSatsAar, satserFor } from '@/lib/satser';
 import { CircleCheck, Landmark, Lightbulb, User, Users, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -18,7 +15,21 @@ interface LoanEntry {
   annualInterest: string;
 }
 
-export default function RentefradragBeregner() {
+export interface RentefradragBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function RentefradragBeregner({
+  standardAar = 2026,
+  valgbareAar = [],
+}: RentefradragBeregnerProps = {}) {
+  const [aar, setAar] = useState<number>(standardAar);
+  const RENTEFRADRAG = satserFor(aar).rentefradrag;
+  const HOEJ_SATS_PCT = (RENTEFRADRAG.highRate * 100).toLocaleString('da-DK');
+  const LAV_SATS_PCT = (RENTEFRADRAG.lowRate * 100).toLocaleString('da-DK');
   const [civilStatus, setCivilStatus] = useState<CivilStatus>('single');
   const [loans, setLoans] = useState<LoanEntry[]>([
     { id: 1, name: 'Boliglån', annualInterest: '' },
@@ -39,6 +50,7 @@ export default function RentefradragBeregner() {
       if (inputs.civilStatus) setCivilStatus(inputs.civilStatus);
       if (inputs.loans) setLoans(inputs.loans);
       if (inputs.interestIncome !== undefined) setInterestIncome(inputs.interestIncome);
+      if (erSatsAar(Number(inputs.aar))) setAar(Number(inputs.aar));
     }
   }, []);
 
@@ -56,11 +68,11 @@ export default function RentefradragBeregner() {
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: 'rentefradrag',
-      inputs: { civilStatus, loans, interestIncome },
+      inputs: { civilStatus, loans, interestIncome, aar },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [civilStatus, loans, interestIncome]);
+  }, [civilStatus, loans, interestIncome, aar]);
 
   const addLoan = () => {
     const newId = Math.max(...loans.map(l => l.id), 0) + 1;
@@ -81,7 +93,8 @@ export default function RentefradragBeregner() {
     setCivilStatus('single');
     setLoans([{ id: 1, name: 'Boliglån', annualInterest: '' }]);
     setInterestIncome('');
-  }, []);
+    setAar(standardAar);
+  }, [standardAar]);
 
   const result = useMemo(() => {
     // Calculate total interest expenses
@@ -110,14 +123,13 @@ export default function RentefradragBeregner() {
 
     // Negative capital income = deductible
     const deductibleAmount = Math.abs(netCapitalIncome);
-    const fradrag = beregnRentefradrag(deductibleAmount, civilStatus);
-    const threshold = fradrag.graense;
+    const fradrag = beregnRentefradrag(deductibleAmount, civilStatus, aar);
 
     const lowRateAmount = fradrag.hoejAndel;
     const highRateAmount = fradrag.lavAndel;
 
-    const lowRateDeduction = lowRateAmount * RENTEFRADRAG_2026.highRate;
-    const highRateDeduction = highRateAmount * RENTEFRADRAG_2026.lowRate;
+    const lowRateDeduction = lowRateAmount * RENTEFRADRAG.highRate;
+    const highRateDeduction = highRateAmount * RENTEFRADRAG.lowRate;
     const totalDeduction = fradrag.besparelse;
     const effectiveRate = fradrag.effektivSats;
     const monthlyBenefit = totalDeduction / 12;
@@ -135,10 +147,11 @@ export default function RentefradragBeregner() {
       effectiveRate: Math.round(effectiveRate * 10) / 10,
       monthlyBenefit: Math.round(monthlyBenefit),
     };
-  }, [loans, interestIncome, civilStatus]);
+  }, [loans, interestIncome, civilStatus, aar, RENTEFRADRAG]);
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
+      <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} />
       <div className="grid md:grid-cols-2 gap-6">
         {/* Input Section */}
         <div className="space-y-5">
@@ -308,7 +321,7 @@ export default function RentefradragBeregner() {
 
               <div className="text-xs text-gray-500 dark:text-gray-400 mt-4">
                 * Beregningen er vejledende. Fradragsværdien er en beløbsgrænsebaseret
-                to-trinssats for 2026 — se kilden nederst på siden.
+                to-trinssats for {aar} — se kilden nederst på siden.
               </div>
             </div>
           ) : (
@@ -335,10 +348,10 @@ export default function RentefradragBeregner() {
       {/* Info boxes */}
       <div className="grid md:grid-cols-2 gap-4 mt-6">
         <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
-          <h2 className="font-semibold text-blue-800 dark:text-blue-300 mb-2 flex items-center gap-2"><Lightbulb className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" focusable="false" />Bundfradrag 2026</h2>
+          <h2 className="font-semibold text-blue-800 dark:text-blue-300 mb-2 flex items-center gap-2"><Lightbulb className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" focusable="false" />Bundfradrag {aar}</h2>
           <p className="text-sm text-blue-700 dark:text-blue-400">
-            De første {RENTEFRADRAG_2026.highRateLimitSingle.toLocaleString('da-DK')} kr. i renteudgifter
-            (enlig) eller {RENTEFRADRAG_2026.highRateLimitCouple.toLocaleString('da-DK')} kr. (par) giver{" "}
+            De første {RENTEFRADRAG.highRateLimitSingle.toLocaleString('da-DK')} kr. i renteudgifter
+            (enlig) eller {RENTEFRADRAG.highRateLimitCouple.toLocaleString('da-DK')} kr. (par) giver{" "}
             {HOEJ_SATS_PCT} % i skatteværdi. Beløbet over grænsen giver{" "}
             {LAV_SATS_PCT} %. Værdien afhænger af beløbsgrænsen — ikke af
             din kommune.

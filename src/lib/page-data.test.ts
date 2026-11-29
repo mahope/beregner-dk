@@ -1,5 +1,6 @@
 import { describe, test, expect } from "vitest";
 import { getPageData, getAvailableSlugs } from "./page-data";
+import { AKTIVT_AAR } from "./aktivt-aar";
 import { getCalculatorHrefs, isCalculatorAvailable } from "./calculator-list";
 import { beregnPromille, PROMILLEGRANSE, PROMILLEGRANSE_UDLAND } from "./promille";
 import { genstandeTilGraense } from "./promille-genstande";
@@ -1080,6 +1081,9 @@ describe("getAvailableSlugs", () => {
 
 describe("2026-skattetall i lønsidernes FAQ", () => {
   const supersede = ["24,94", "25,07", "0,68%", "15% topskat"];
+  // svmn.dk's average municipal tax per year, written by hand so a page that
+  // prints the other year's figure fails (claude-satser.md, `kommuneskatSnit`).
+  const kommuneskatSnit = ({ 2026: "25,049", 2027: "25,067" } as Record<number, string>)[AKTIVT_AAR];
 
   test.each(["loen-efter-skat", "brutto-netto"])(
     "%s nævner kun den verificerede kommuneskat",
@@ -1089,7 +1093,7 @@ describe("2026-skattetall i lønsidernes FAQ", () => {
         " "
       );
 
-      expect(text).toContain("25,049");
+      expect(text).toContain(kommuneskatSnit);
       for (const stale of supersede) {
         expect(text, `${slug} nævner ${stale}`).not.toContain(stale);
       }

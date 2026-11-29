@@ -10,6 +10,7 @@ import { beregnSkat } from "@/lib/skattefordeling";
 import { KOMMUNER } from "@/lib/kommuner";
 import { marginalSkatPct, TOPTOPSKAT_GRAENSE } from "@/lib/topskat-eksempler";
 import { OG_IMAGE } from "@/lib/page-helpers";
+import { SatsAarNote } from "@/components/SatsAarNote";
 
 /**
  * Alle tal i artiklen læses fra SATSER_2026/SKATTEFRADRAG_2026, så de ikke kan
@@ -141,6 +142,7 @@ export default function Skat2026GuidePage() {
             Skat 2026: personfradrag {da(SATSER_2026.personfradrag)} kr, bundskat{" "}
             {pct(SATSER_2026.bundskat)} %
           </h1>
+          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
             <time dateTime="2026-02-17">17. februar 2026</time>
             <span>•</span>

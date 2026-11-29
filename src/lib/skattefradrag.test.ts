@@ -200,3 +200,70 @@ describe("beregnSkattefradrag", () => {
     expect(r.besparelsePrMd).toBe(Math.round(r.totalBesparelse / 12));
   });
 });
+
+describe("skattefradrag efter satsår", () => {
+  test("kørselsfradrag for 50 km × 200 dage bruger 3,17 i 2026 og 2,44 i 2027", () => {
+    // 100 km tur/retur - 24 km bundgrænse = 76 fradragsberettigede km, alle i høj sats
+    expect(beregnKoerselsfradragAar(50, 200)).toBe(Math.round(76 * 3.17 * 200));
+    expect(beregnKoerselsfradragAar(50, 200, 2026)).toBe(48_184);
+    expect(beregnKoerselsfradragAar(50, 200, 2027)).toBe(37_088);
+  });
+
+  test("kørselsfradrag over 120 km bruger den lave sats pr. år", () => {
+    // 150 km tur/retur: 96 km høj sats + 30 km lav sats i 2027 (2,44 og 1,22)
+    expect(beregnKoerselsfradragAar(75, 100, 2027)).toBe(
+      Math.round((96 * 2.44 + 30 * 1.22) * 100),
+    );
+    expect(beregnKoerselsfradragAar(75, 100, 2026)).toBe(
+      Math.round((96 * 3.17 + 30 * 1.59) * 100),
+    );
+  });
+
+  test("håndværker- og servicefradrag capper på årets lofter", () => {
+    const input = {
+      afstandKm: 0,
+      arbejdsdage: 216,
+      aarligRente: 0,
+      fagforening: 0,
+      aKasse: 0,
+      haandvaerker: 50_000,
+      serviceydelser: 50_000,
+      donationer: 0,
+      oevrigeFradrag: 0,
+    };
+    expect(beregnSkattefradrag({ ...input, aar: 2026 })?.boligfradrag).toBe(9_000 + 18_300);
+    expect(beregnSkattefradrag({ ...input, aar: 2027 })?.boligfradrag).toBe(9_200 + 18_800);
+  });
+
+  test("donationer capper på 20.000 kr. i 2026 og 20.500 kr. i 2027", () => {
+    const input = {
+      afstandKm: 0,
+      arbejdsdage: 216,
+      aarligRente: 0,
+      fagforening: 0,
+      aKasse: 0,
+      haandvaerker: 0,
+      serviceydelser: 0,
+      donationer: 100_000,
+      oevrigeFradrag: 0,
+    };
+    expect(beregnSkattefradrag({ ...input, aar: 2026 })?.samletFradrag).toBe(20_000);
+    expect(beregnSkattefradrag({ ...input, aar: 2027 })?.samletFradrag).toBe(20_500);
+  });
+
+  test("skattebesparelsen bruger årets kommuneskattesnit", () => {
+    const input = {
+      afstandKm: 0,
+      arbejdsdage: 216,
+      aarligRente: 0,
+      fagforening: 0,
+      aKasse: 0,
+      haandvaerker: 0,
+      serviceydelser: 0,
+      donationer: 0,
+      oevrigeFradrag: 100_000,
+    };
+    expect(beregnSkattefradrag({ ...input, aar: 2026 })?.totalBesparelse).toBe(25_049);
+    expect(beregnSkattefradrag({ ...input, aar: 2027 })?.totalBesparelse).toBe(25_067);
+  });
+});

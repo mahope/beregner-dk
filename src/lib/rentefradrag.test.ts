@@ -66,3 +66,11 @@ describe("RENTEFRADRAG_2026", () => {
     expect(RENTEFRADRAG_2026.ratesReference).not.toContain("borgerhaandbog");
   });
 });
+
+describe("beregnRentefradrag efter satsår", () => {
+  test("læser satserne for det valgte år (uændrede mellem 2026 og 2027)", () => {
+    expect(hojFradragsgraense("single", 2027)).toBe(50_000);
+    expect(beregnRentefradrag(80_000, "single", 2026).besparelse).toBeCloseTo(24_480, 5);
+    expect(beregnRentefradrag(80_000, "single", 2027).besparelse).toBeCloseTo(24_480, 5);
+  });
+});

@@ -12,7 +12,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { isCalculatorAvailable } from "@/lib/calculator-list";
-import { BOLIGSIKRING_2026 } from "@/lib/boligsikring";
+import { boligsikringSatserFor } from "@/lib/boligsikring";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+
+const BOLIGSIKRING_2026 = boligsikringSatserFor(AKTIVT_AAR);
 import BoligsikringPage from "./page";
 
 vi.mock("@/components/StructuredData", () => ({
@@ -52,7 +55,7 @@ describe("side /boligsikring", () => {
     expect(html).toContain("18 pct. af indkomsten");
   });
 
-  test("tabellen viser de regulerede 2026-satser fra satsmodulet", async () => {
+  test("tabellen viser de regulerede satser for det viste år fra satsmodulet", async () => {
     const html = await renderToStaticMarkup(await BoligsikringPage());
     expect(html).toContain(kr(BOLIGSIKRING_2026.indkomstGraense));
     expect(html).toContain(kr(BOLIGSIKRING_2026.indkomstGraensePrBarn));

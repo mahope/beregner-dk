@@ -15,8 +15,22 @@
  * Kilde og verificeringsdato: se `BOERNEBIDRAG_KILDE`.
  */
 
-/** Det år alle satser og indkomstniveauer i modulet er for. */
+import { satserFor } from "./satser";
+
+/** Standardåret for konstanterne nedenfor. Funktionerne tager `aar` som valg. */
 export const BOERNEBIDRAG_AAR = 2026;
+
+/** Normalbidraget for `aar` med års- og halvårstal, fra sats-filerne. */
+export function boernebidragSatserFor(aar: number) {
+  const b = satserFor(aar).boernebidrag;
+  return {
+    normalbidragMaaned: b.grundbeloebMaaned + b.tillaegMaaned,
+    grundbeloebMaaned: b.grundbeloebMaaned,
+    tillaegMaaned: b.tillaegMaaned,
+    grundbeloebAar: b.grundbeloebMaaned * 12,
+    tillaegAar: b.tillaegMaaned * 12,
+  };
+}
 
 export const BOERNEBIDRAG_KILDE = {
   indkomstoversigt:
@@ -40,18 +54,7 @@ export const BOERNEBIDRAG_KILDE = {
  * med, fordi de står i kilden og fordi de summerer til det samme som måneds-
  * tallene gange 12 — en læser skal kunne tjekke, at de hænger sammen.
  */
-export const BOERNEBIDRAG_2026 = {
-  /** Normalbidraget pr. måned. */
-  normalbidragMaaned: 1675,
-  /** Grundbeløbet pr. måned — procenttillægget regnes kun af dette. */
-  grundbeloebMaaned: 1483,
-  /** Tillægget pr. måned. */
-  tillaegMaaned: 192,
-  /** Grundbeløbet pr. år. */
-  grundbeloebAar: 17796,
-  /** Tillægget pr. år. */
-  tillaegAar: 2304,
-} as const;
+export const BOERNEBIDRAG_2026 = boernebidragSatserFor(2026);
 
 /** Hvilket procenttillæg, en indkomst udløser. */
 export type Bindaagsniveau = 0 | 100 | 200 | 300;
@@ -63,11 +66,8 @@ export type Bindaagsniveau = 0 | 100 | 200 | 300;
  * Indkomstoversigten har kolonner for 1-5 børn, og beregneren holder sig til
  * dem — en sjættende kolonne ville være opdigtet.
  */
-export const INDKOMSTNIVEUER_2026: Readonly<Record<Exclude<Bindaagsniveau, 0>, readonly number[]>> = {
-  100: [600_000, 690_000, 790_000, 910_000, 1_100_000],
-  200: [900_000, 1_000_000, 1_200_000, 1_400_000, 1_500_000],
-  300: [1_600_000, 1_900_000, 2_200_000, 2_400_000, 2_700_000],
-} as const;
+export const INDKOMSTNIVEUER_2026: Readonly<Record<Exclude<Bindaagsniveau, 0>, readonly number[]>> =
+  satserFor(2026).boernebidrag.indkomstniveauer;
 
 /** Det højste antal børn indkomstoversigten har en kolonne for. */
 export const MAX_ANTAL_BOERN = 5;
@@ -76,10 +76,10 @@ export const MAX_ANTAL_BOERN = 5;
 export const MIN_INDKOMST_FOR_FORHOEJET = INDKOMSTNIVEUER_2026[100][0];
 
 /** Skattefradraget pr. måned ved betaling af normalbidraget. */
-export const SKATTEFRADRAG_NORMALBIDRAG_MAANED = 1483;
+export const SKATTEFRADRAG_NORMALBIDRAG_MAANED = BOERNEBIDRAG_2026.grundbeloebMaaned;
 
 /** Skattefradraget pr. måned ved et aftalt bidrag: beløbet minus tillægget. */
-export const SKATTEFRADRAG_TILLAEGSFRADRAG_MAANED = 192;
+export const SKATTEFRADRAG_TILLAEGSFRADRAG_MAANED = BOERNEBIDRAG_2026.tillaegMaaned;
 
 /**
  * Fradragets værdi i procent — altså hvor stor en del af fradraget der bliver
@@ -93,6 +93,8 @@ export interface BoernebidragValg {
   antalBorn: number;
   /** Bidragsbetalerens årlige indkomst i kroner. */
   aarligIndomst: number;
+  /** Satsår, standard 2026. */
+  aar?: number;
 }
 
 export interface BoernebidragResultat {
@@ -149,7 +151,8 @@ function normaliserIndomst(aarligIndomst: number): number {
  * Grænserne er angivet som «ca.», så beregneren bruger dem som de står og
  * fortæller på siden, at det er en vejledende regel og ikke en afgørelse.
  */
-export function niveauForIndomst(aarligIndomst: number, antalBorn: number): Bindaagsniveau {
+export function niveauForIndomst(aarligIndomst: number, antalBorn: number, aar = BOERNEBIDRAG_AAR): Bindaagsniveau {
+  const niveauer = satserFor(aar).boernebidrag.indkomstniveauer;
   const antal = normaliserAntalBorn(antalBorn);
   const indkomst = normaliserIndomst(aarligIndomst);
   const kolonne = Math.min(antal, MAX_ANTAL_BOERN) - 1;
@@ -157,7 +160,7 @@ export function niveauForIndomst(aarligIndomst: number, antalBorn: number): Bind
   // 200 %-grænsen, så det højeste niveau indkomsten når er det, der gælder.
   let niveau: Bindaagsniveau = 0;
   for (const kandidat of NIVEAUER) {
-    if (indkomst >= INDKOMSTNIVEUER_2026[kandidat][kolonne]) niveau = kandidat;
+    if (indkomst >= niveauer[kandidat][kolonne]) niveau = kandidat;
   }
   return niveau;
 }
@@ -170,9 +173,9 @@ export function niveauForIndomst(aarligIndomst: number, antalBorn: number): Bind
  * større fradrag (Den juridiske vejledning, `BOERNEBIDRAG_KILDE.fradrag`).
  * For normalbidraget giver det netop grundbeløbet på 1.483 kr.
  */
-export function skattefradragFor(bidragMaaned: number): number {
+export function skattefradragFor(bidragMaaned: number, aar = BOERNEBIDRAG_AAR): number {
   if (!Number.isFinite(bidragMaaned)) return 0;
-  return Math.max(0, bidragMaaned - SKATTEFRADRAG_TILLAEGSFRADRAG_MAANED);
+  return Math.max(0, bidragMaaned - satserFor(aar).boernebidrag.tillaegMaaned);
 }
 
 /**
@@ -185,10 +188,13 @@ export function skattefradragFor(bidragMaaned: number): number {
 export function beregnBoernebidrag(valg: BoernebidragValg): BoernebidragResultat {
   const antalBorn = normaliserAntalBorn(valg.antalBorn);
   const aarligIndomst = normaliserIndomst(valg.aarligIndomst);
-  const niveauPct = niveauForIndomst(aarligIndomst, antalBorn);
+  const aar = valg.aar ?? BOERNEBIDRAG_AAR;
+  const satser = boernebidragSatserFor(aar);
+  const niveauer = satserFor(aar).boernebidrag.indkomstniveauer;
+  const niveauPct = niveauForIndomst(aarligIndomst, antalBorn, aar);
 
   const kolonne = antalBorn - 1;
-  const indkomstGrae = niveauPct === 0 ? 0 : INDKOMSTNIVEUER_2026[niveauPct][kolonne];
+  const indkomstGrae = niveauPct === 0 ? 0 : niveauer[niveauPct][kolonne];
 
   // Den næste højere niveau og hvor mange kroner der mangler til den.
   let naesteNiveauPct: Exclude<Bindaagsniveau, 0> | 0 = 0;
@@ -196,21 +202,18 @@ export function beregnBoernebidrag(valg: BoernebidragValg): BoernebidragResultat
   for (const niveau of NIVEAUER) {
     if (niveau > niveauPct) {
       naesteNiveauPct = niveau;
-      naesteGrae = INDKOMSTNIVEUER_2026[niveau][kolonne];
+      naesteGrae = niveauer[niveau][kolonne];
       break;
     }
   }
   const manglerTilNaeste = naesteGrae > 0 ? Math.max(0, naesteGrae - aarligIndomst) : 0;
 
-  const procentsTillaegMaaned =
-    (BOERNEBIDRAG_2026.grundbeloebMaaned * niveauPct) / 100;
+  const procentsTillaegMaaned = (satser.grundbeloebMaaned * niveauPct) / 100;
   const bidragPrBarnMaaned =
-    BOERNEBIDRAG_2026.grundbeloebMaaned +
-    BOERNEBIDRAG_2026.tillaegMaaned +
-    procentsTillaegMaaned;
+    satser.grundbeloebMaaned + satser.tillaegMaaned + procentsTillaegMaaned;
   const bidragSamletMaaned = bidragPrBarnMaaned * antalBorn;
 
-  const skattefradragMaaned = skattefradragFor(bidragPrBarnMaaned) * antalBorn;
+  const skattefradragMaaned = skattefradragFor(bidragPrBarnMaaned, aar) * antalBorn;
   const skatteBesparelseMaaned = (skattefradragMaaned * FRADRAGSVAERDI_PCT) / 100;
 
   return {
@@ -249,13 +252,13 @@ export function formaterGrae(belob: number): string {
  * De tre niveauer som en række, så tabellen på siden ikke kan glide fra det,
  * beregneren bruger.
  */
-export function indkomstNiveauRækker(): ReadonlyArray<{
+export function indkomstNiveauRækker(aar = BOERNEBIDRAG_AAR): ReadonlyArray<{
   niveauPct: Exclude<Bindaagsniveau, 0>;
   grae: readonly number[];
 }> {
   return NIVEAUER.map((niveauPct) => ({
     niveauPct,
-    grae: INDKOMSTNIVEUER_2026[niveauPct],
+    grae: satserFor(aar).boernebidrag.indkomstniveauer[niveauPct],
   }));
 }
 
