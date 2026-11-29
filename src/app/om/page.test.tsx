@@ -53,6 +53,34 @@ describe("/om on the frozen Swedish site", () => {
   });
 });
 
+describe("/om on the hidden Norwegian domain", () => {
+  // Written from the pre-redesign page (master 95f5f87): beregner.no keeps the old
+  // markup with its localized slugs. The calculator count is masked because it
+  // follows the Danish catalogue, not this page.
+  test("renders exactly the pre-redesign markup", async () => {
+    const html = (await renderOm("no")).replace(/Vores \d+\+ beregnere/, "Vores N+ beregnere");
+    expect(html).toMatchSnapshot();
+  });
+
+  test("keeps the pre-redesign metadata", async () => {
+    setLocale("no");
+    expect(await generateMetadata()).toMatchSnapshot();
+  });
+});
+
+describe("Organization schema", () => {
+  test("the layout and /om share one @id", async () => {
+    const { OrganizationSchema } = await import("@/components/StructuredData");
+    const { prelude } = await prerender(<OrganizationSchema url="https://minberegner.dk" />);
+    const [layoutOrg] = jsonLd(await new Response(prelude).text());
+    const graph = jsonLd(await renderOm("da")).find((s) => Array.isArray(s["@graph"]))?.["@graph"] as Array<
+      Record<string, unknown>
+    >;
+    expect(layoutOrg["@id"]).toBe("https://minberegner.dk/#organisation");
+    expect(graph[1]["@id"]).toBe(layoutOrg["@id"]);
+  });
+});
+
 describe("/om on the Danish site", () => {
   test("shows the numbers the code backs up", async () => {
     const html = await renderOm("da");
@@ -91,6 +119,9 @@ describe("/om on the Danish site", () => {
     const html = await renderOm("da");
     expect(html).toContain("cookiefri (Umami)");
     expect(html).not.toContain("Plausible");
+    // Not every input stays in the browser: CVR, BBR and route lookups go via /api.
+    expect(html).toContain("De fleste beregninger bliver regnet ud i din browser");
+    for (const opslag of ["CVR-nummer", "BBR-opslaget", "ruter mellem to adresser"]) expect(html).toContain(opslag);
     expect(html).toContain('href="/privatlivspolitik"');
     expect(html).toContain('href="/cookiepolitik"');
   });

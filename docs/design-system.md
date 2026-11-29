@@ -227,9 +227,11 @@ from code: the calculator count from `getHomeCalculatorCount`, the source
 count, domains and verification range from `src/lib/om-fakta.ts` (which walks
 the Danish rate modules for https URLs and `*verifi*` dates), the rate year
 from `AKTIVT_AAR`. Publisher details live in `src/lib/udgiver.ts` and feed both
-the copy and the `AboutPageSchema` (AboutPage + Organization). The Swedish
-branch is frozen and pinned by a snapshot written before the redesign
-(`src/app/om/__snapshots__/`). Screenshots: `docs/screenshots/om-redesign/`.
+the copy and the `AboutPageSchema` (AboutPage + Organization, sharing the
+`/#organisation` @id with the layout's `OrganizationSchema`). The Swedish
+branch and the hidden Norwegian domain (old markup in
+`src/app/om/legacy-no-content.tsx`) are frozen and pinned by snapshots written
+before the redesign (`src/app/om/__snapshots__/`). Screenshots: `docs/screenshots/om-redesign/`.
 
 ## How to migrate a calculator
 

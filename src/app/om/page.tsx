@@ -11,6 +11,7 @@ import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getOmFakta } from "@/lib/om-fakta";
 import { OG_IMAGE } from "@/lib/page-helpers";
 import { UDGIVER } from "@/lib/udgiver";
+import { LegacyNoContent } from "./legacy-no-content";
 
 /** Danish title and description: under 60 and 155 characters (tested). */
 // The title names the site itself, so it is used with `absolute` (no layout suffix).
@@ -123,6 +124,16 @@ function DaContent({ baseUrl }: { baseUrl: string }) {
   const annoncerMedSamtykke = showsCookieConsent("da");
   const afsender = `${UDGIVER.firma} v/ ${UDGIVER.ansvarlig}`;
   const mailFejl = `mailto:${UDGIVER.email}?subject=${encodeURIComponent("Fejl i en sats")}`;
+  const noegletal: Array<{ key: string; label: string; value: ReactNode }> = [
+    { key: "beregnere", label: "Beregnere på sitet", value: fakta.beregnere.toLocaleString("da-DK") },
+    { key: "kilder", label: "Kildelinks bag satserne", value: fakta.kilder.toLocaleString("da-DK") },
+    {
+      key: "kontrolleret",
+      label: "Satser senest kontrolleret",
+      value: <time dateTime={fakta.senestKontrolleret}>{datoDa(fakta.senestKontrolleret)}</time>,
+    },
+    { key: "aar", label: "Satserne gælder for", value: AKTIVT_AAR },
+  ];
 
   return (
     <article data-om-da="">
@@ -148,30 +159,14 @@ function DaContent({ baseUrl }: { baseUrl: string }) {
       </header>
 
       <dl aria-label="MinBeregner.dk i tal" className="mt-6 divide-y divide-line rounded-lg border border-line bg-surface">
-        <div className="flex items-baseline justify-between gap-4 px-4 py-3">
-          <dt className="text-ink-2">Beregnere på sitet</dt>
-          <dd data-fakta="beregnere" className="font-semibold tabular-nums text-ink">
-            {fakta.beregnere.toLocaleString("da-DK")}
-          </dd>
-        </div>
-        <div className="flex items-baseline justify-between gap-4 px-4 py-3">
-          <dt className="text-ink-2">Kildelinks bag satserne</dt>
-          <dd data-fakta="kilder" className="font-semibold tabular-nums text-ink">
-            {fakta.kilder.toLocaleString("da-DK")}
-          </dd>
-        </div>
-        <div className="flex items-baseline justify-between gap-4 px-4 py-3">
-          <dt className="text-ink-2">Satser senest kontrolleret</dt>
-          <dd data-fakta="kontrolleret" className="whitespace-nowrap font-semibold tabular-nums text-ink">
-            <time dateTime={fakta.senestKontrolleret}>{datoDa(fakta.senestKontrolleret)}</time>
-          </dd>
-        </div>
-        <div className="flex items-baseline justify-between gap-4 px-4 py-3">
-          <dt className="text-ink-2">Satserne gælder for</dt>
-          <dd data-fakta="aar" className="font-semibold tabular-nums text-ink">
-            {AKTIVT_AAR}
-          </dd>
-        </div>
+        {noegletal.map((t) => (
+          <div key={t.key} className="flex items-baseline justify-between gap-4 px-4 py-3">
+            <dt className="text-ink-2">{t.label}</dt>
+            <dd data-fakta={t.key} className="whitespace-nowrap font-semibold tabular-nums text-ink">
+              {t.value}
+            </dd>
+          </div>
+        ))}
       </dl>
 
       <Afsnit id="hvem" title="Hvem står bag">
@@ -224,10 +219,6 @@ function DaContent({ baseUrl }: { baseUrl: string }) {
             {
               term: "1. september",
               text: "Et nyt ferieår begynder. Det styrer, hvornår feriepenge optjenes og bruges.",
-            },
-            {
-              term: "Når en lov ændres",
-              text: "Ændres en regel midt i året, kontrollerer vi satserne igen, når ændringen træder i kraft.",
             },
           ]}
         />
@@ -284,9 +275,10 @@ function DaContent({ baseUrl }: { baseUrl: string }) {
 
       <Afsnit id="privatliv" title="Dit privatliv">
         <p>
-          Det, du skriver i en beregner, bliver regnet ud i din browser og gemmes ikke i en database. Der er ingen
-          login. Statistikken er cookiefri (Umami) og tæller sidevisninger, ikke personer. Deler du en beregning, står
-          dine tal i linket.{" "}
+          De fleste beregninger bliver regnet ud i din browser, og det, du skriver, gemmes ikke i en database. Enkelte
+          opslag går via vores server: CVR-nummer på momsberegneren, adresser i BBR-opslaget og ruter
+          mellem to adresser. Privatlivspolitikken beskriver, hvad der sendes videre, og hvornår noget gemmes. Der er
+          ingen login, og statistikken er cookiefri (Umami). Deler du en beregning, står dine tal i linket.{" "}
           {annoncerMedSamtykke
             ? "Annoncer fra Google vises kun, hvis du har sagt ja til dem, og du kan ændre dit valg under Cookieindstillinger nederst på siden."
             : "Vi viser ikke annoncer fra Google i dag. Kommer de, vises de kun, hvis du siger ja til dem."}{" "}
@@ -460,7 +452,13 @@ export default async function OmPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <Breadcrumbs items={[{ name: breadcrumbName, href: "/om" }]} />
-      {locale === "se" ? <SeContent /> : <DaContent baseUrl={dc.baseUrl} />}
+      {locale === "se" ? (
+        <SeContent />
+      ) : locale === "no" ? (
+        <LegacyNoContent locale={locale} />
+      ) : (
+        <DaContent baseUrl={dc.baseUrl} />
+      )}
     </div>
   );
 }

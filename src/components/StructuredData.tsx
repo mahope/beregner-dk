@@ -281,6 +281,8 @@ export function OrganizationSchema({
   const schema = {
     "@context": "https://schema.org",
     "@type": "Organization",
+    // Same @id as AboutPageSchema, so search engines merge the two into one entity.
+    "@id": `${url}/#organisation`,
     name,
     url,
     logo: `${url}/icon.svg`,
