@@ -4,6 +4,13 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useLocaleOptional } from "@/components/LocaleProvider";
 import { type AdPosition, getAdSenseSlot, hasAdFreePrefix, showsAds } from "@/lib/ads";
+import { fromDomainSegmentPath } from "@/lib/domain-segment";
+
+// Public path: prerendered pages see `/minberegner.dk/…` on the server.
+function usePublicPathname() {
+  const pathname = usePathname();
+  return pathname ? fromDomainSegmentPath(pathname) : pathname;
+}
 
 /*
  * The only place with AdSense code (src/lib/ads-source.test.ts).
@@ -130,7 +137,7 @@ function AdUnit({ slot }: { slot: string }) {
  */
 export function AdSlot({ position = "result" }: { position?: AdPosition }) {
   const locale = useLocaleOptional()?.locale;
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   if (!showsAds(locale, pathname)) return null;
   const slot = getAdSenseSlot(position);
   if (!slot) return null;
@@ -151,7 +158,7 @@ function showRevocationMessage() {
 
 /** Footer link that reopens Google's consent message, so consent can be withdrawn. */
 export function AdSettingsButton({ label }: { label: string }) {
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   if (pathname && hasAdFreePrefix(pathname)) return null;
   return (
     <button
