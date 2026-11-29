@@ -65,7 +65,7 @@ export default async function KoerselsgodtgoerelsePage() {
         title={pageData.title}
         intro={
           <>
-            Statens takst i {nu} er {kr2(sNu.bilHoej)} kr. pr. km op til {graense} km og {kr2(sNu.bilLav)} kr. derover. Skriv din kørsel, så får du beløbet pr. tur, måned og år.
+            Statens takst i {nu}: {kr2(sNu.bilHoej)} kr. pr. km op til {graense} km og {kr2(sNu.bilLav)} kr. derover. Se beløbet pr. tur, måned og år.
           </>
         }
         next={[

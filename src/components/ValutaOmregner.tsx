@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowUpDown, ChevronDown } from "lucide-react";
 import { ShareCalculation } from "@/components/ShareCalculation";
@@ -136,7 +137,9 @@ export default function ValutaOmregner({ kursData, startFra = "DKK", startTil = 
   const resultatTekst = resultat === null ? null : formatBeloeb(resultat);
   const beloebTekst = beloeb === null ? "" : formatBeloeb(beloeb);
   const resume = resultatTekst === null ? "" : `${beloebTekst} ${fra} = ${resultatTekst} ${til}`;
-  const parLink = parSti(fra, til);
+  const sti = usePathname();
+  // No link to the page the reader is already on.
+  const parLink = parSti(fra, til) === sti ? null : parSti(fra, til);
   const fraNavn = findValuta(fra)?.navn ?? fra;
 
   const getShareableLink = useCallback(() => {

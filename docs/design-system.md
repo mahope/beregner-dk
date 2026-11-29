@@ -218,6 +218,11 @@ beraknare.se.
 
 Measured at 390×844 (before → after), see `docs/audit-2026-11/redesign-shots/`.
 
+Built on the shell later: `/valuta` with the pair pages `/valuta/<fra>-til-<til>`
+and the new `/koerselsgodtgoerelse` (screenshots in `docs/screenshots/valuta-koersel/`).
+The currency pickers use a native `<select>` with an `<optgroup>` for the most
+used currencies, styled like `Select`.
+
 ## How to migrate a calculator
 
 Work page by page; each migration is one PR.

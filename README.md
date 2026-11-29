@@ -127,6 +127,34 @@ beløbet efter skat.
   (Adtraction, `src/lib/adtraction.ts`). Det Faglige Hus er ikke godkendt til denne side.
 - Skærmbilleder (desktop, mobil, mørk): [docs/screenshots/barselsdagpenge/](docs/screenshots/barselsdagpenge/).
 
+## Valutaomregner og par-sider
+
+`/valuta` (dansk) er bygget i `CalculatorShell` med `ValutaOmregner`. Kurserne
+hentes på serveren i rækkefølgen Danmarks Nationalbank → ECB (frankfurter.dev)
+→ de faste `VEJLEDENDE_KURSER`, så siden aldrig er tom, og kilden og kursdatoen
+står altid ved resultatet. Alle kald har `next.revalidate` på en time.
+Kurserne regnes ikke om i browseren, og der hentes intet fra browseren.
+
+- Ren logik: [`src/lib/valuta.ts`](src/lib/valuta.ts) (omregning, rækkefølge med de mest brugte først,
+  par-sider, beløbstabel, kurshistorik), tekster i `src/lib/valuta-indhold.ts`, hentning i
+  `src/lib/valutakurser-server.ts`.
+- Par-sider: `/valuta/<fra>-til-<til>` for de otte par i `VALUTA_PAR`, med kursdato, tabel over
+  typiske beløb og 30 dages historik fra ECB. Kun på dansk. Andre domæner giver 404.
+- Den svenske `/valuta` er frosset og bruger stadig `ValutaBeregner`.
+- Tests: `src/lib/valuta.test.ts`, `src/components/ValutaOmregner.test.tsx`.
+
+## Kørselsgodtgørelse
+
+`/koerselsgodtgoerelse` regner skattefri kørselsgodtgørelse pr. tur, måned og år
+for bil/MC (høj sats til 20.000 km pr. arbejdsgiver pr. år, lav sats derover) og
+cykel/knallert. Satserne for 2026 og 2027 ligger i
+[`src/lib/satser-koerselsgodtgoerelse.ts`](src/lib/satser-koerselsgodtgoerelse.ts) med kilde
+(skat.dk, Skatterådet 17/11-2026) og `verifiedAt`. Beregneren starter på `AKTIVT_AAR`.
+Tests: `src/lib/koerselsgodtgoerelse.test.ts`, `src/components/KoerselsgodtgoerelseBeregner.test.tsx`.
+
+Skærmbilleder (390×844 lys og mørk, 1440×900, før og efter for `/valuta`):
+[docs/screenshots/valuta-koersel/](docs/screenshots/valuta-koersel/).
+
 ## Skatteberegning (én fælles motor)
 
 Al indkomstskat regnes af `beregnSkat(input, satser)` i

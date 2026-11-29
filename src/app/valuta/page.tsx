@@ -58,7 +58,7 @@ export default async function ValutaPage() {
         title={pageData.title}
         intro={
           <>
-            Skriv et beløb og vælg valutaer. {eur !== null && <>1 euro koster {formatKurs(eur)} kr. </>}
+            {eur !== null && <>1 euro koster {formatKurs(eur)} kr. </>}
             ({kildeKort(kursData.kilde)}, {dato}).
           </>
         }
