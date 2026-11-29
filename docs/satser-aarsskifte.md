@@ -40,9 +40,11 @@ across 1 December and 1 January. Written 28/11-2026 while adding 2027.
 | Ekstra kørselsfradrag (maks., aftrapning) | skat.dk, "Beregn dit kørselsfradrag", and svmn.dk Ligningsloven § 9 C | November |
 | Kommuneskat og kirkeskat, landsgennemsnit | svmn.dk, "Kommuneskatteændringer i <år>" and "gennemsnitsprocenten i <år>" | late October |
 | Dagpenge, beskæftigelsestillæg, indkomstkrav, G-dage, efterlønspræmie | BM, "Vejledning om satser … arbejdsløshedsforsikringens område <år>" (VEJ 10295 af 16/11-2026) | mid November |
-| Folkepension, boligsikring/boligydelse, børnetilskud, normalbidrag | BM, "Vejledning om regulering pr. 1. januar <år> af satser" (VEJ 10334 af 25/11-2026) | late November |
+| Folkepension, førtidspension (tabel 5-6), tidlig pension (tabel 20-21), boligsikring/boligydelse, børnetilskud, normalbidrag | BM, "Vejledning om regulering pr. 1. januar <år> af satser" (VEJ 10334 af 25/11-2026) | late November |
 | Børne- og ungeydelse | svmn.dk, Børne- og ungeydelsesloven rate sheet | August-November |
 | SU, fribeløb, SU-lån | su.dk/satser | early November |
+| Fleksløntilskud: maksimum (98 % af højeste dagpengesats) og lønindtægtsgrænse | STAR, "Vejledning om satser m.v. <år>" (VEJ 10246 af 12/12-2025 for 2026), tabel 9 | December |
+| Fratrædelsesgodtgørelse, skattefri del (LL § 7 U) | Den juridiske vejledning C.A.3.5.1; 8.000 kr., reguleres ikke | (fast) |
 | Barsels- og sygedagpenge, max uge- og timesats | borger.dk and BM's "Satser for <år>" | December |
 | SU-lånerente efter studiet | su.dk, "Renter på dit SU-lån" (diskonto + tillæg fra finansloven) | January |
 | Børnebidrag, vejledende indkomstniveauer | Familieretshuset / retsinformation.dk | around New Year |

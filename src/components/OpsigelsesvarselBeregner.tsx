@@ -16,7 +16,7 @@ import {
 
 function varselTekst(r: OpsigelseResultat): string {
   if (r.varselDage !== null) return `${r.varselDage} dage`;
-  if (r.varselMaaneder !== null) return `${r.varselMaaneder} ${r.varselMaaneder === 1 ? "måned" : "måneder"} til udgangen af en måned`;
+  if (r.varselMaaneder !== null) return `${r.varselMaaneder} ${r.varselMaaneder === 1 ? "måned" : "måneder"}`;
   return "Intet lovbestemt varsel";
 }
 

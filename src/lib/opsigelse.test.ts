@@ -1,9 +1,10 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
   ansaettelsestid,
   beregnOpsigelse,
   formatAnsaettelsestid,
   godtgoerelseMaanederFor,
+  standardDatoIso,
 } from "./opsigelse";
 
 // Funktionærloven (LBK nr. 1002 af 24/8-2017) § 2, § 2 a og § 5, stk. 2.
@@ -126,4 +127,13 @@ test("ansættelsestid regnes i hele måneder til og med dagen før", () => {
   expect(formatAnsaettelsestid({ aar: 2, maaneder: 9 })).toBe("2 år og 9 måneder");
   expect(formatAnsaettelsestid({ aar: 1, maaneder: 0 })).toBe("1 år");
   expect(formatAnsaettelsestid({ aar: 0, maaneder: 1 })).toBe("1 måned");
+});
+
+test("standarddatoen er byggedatoen (SATS_DATO), så server og browser er enige", () => {
+  vi.stubEnv("SATS_DATO", "2026-12-01");
+  try {
+    expect(standardDatoIso()).toBe("2026-12-01");
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

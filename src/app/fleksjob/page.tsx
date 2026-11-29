@@ -67,7 +67,7 @@ export default async function FleksjobPage() {
               </p>
               <ol>
                 <li>
-                  Kommunen tager udgangspunkt i {kr(FJ.maksTilskudMaaned)}. Det er 98 % af den højeste dagpengesats på{" "}
+                  Kommunen tager udgangspunkt i {kr(FJ.maksTilskudMaaned)} Det er 98 % af den højeste dagpengesats på{" "}
                   {kr(DAGPENGE.fuldtid)} i {AKTIVT_AAR}.
                 </li>
                 <li>

@@ -104,8 +104,8 @@ export default function FoertidspensionBeregner({
         explanation={
           r
             ? r.pensionAar === r.fuldPension
-              ? `Fuld førtidspension i ${aar}: din indkomst er under fradraget på ${kr(r.fradrag)}.`
-              : `Pensionen nedsættes med ${pct} af indkomsten over ${kr(r.fradrag)}. Den er helt væk ved en egen indkomst på ${kr(r.bortfaldVedEgenIndkomst)}.`
+              ? `Fuld førtidspension i ${aar}: din indkomst er under fradraget på ${kr(r.fradrag)}`
+              : `Pensionen nedsættes med ${pct} af indkomsten over ${kr(r.fradrag)} Den er helt væk ved en egen indkomst på ${kr(r.bortfaldVedEgenIndkomst)}`
             : undefined
         }
         breakdown={

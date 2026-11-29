@@ -107,7 +107,7 @@ export default async function FoertidspensionPage() {
                 <li>
                   Bor du med en partner, tæller partnerens indkomst, men ikke partnerens løn. Er partneren ikke pensionist, trækkes{" "}
                   {kr(fp.fradragPartnerIkkePensionist)} fra, og højst {kr(fp.maksPartnerIkkePensionist)} tæller med. Er partneren
-                  pensionist, tæller højst {kr(fp.maksPartnerPensionist)}.
+                  pensionist, tæller højst {kr(fp.maksPartnerPensionist)}
                 </li>
                 <li>Summen rundes ned til hele 100 kr.</li>
                 <li>
@@ -118,7 +118,7 @@ export default async function FoertidspensionPage() {
                 </li>
               </ol>
               <p>
-                Som enlig er pensionen væk ved en indkomst på {kr(VIST.fpBortfaldEnlig)}. For gifte er grænsen{" "}
+                Som enlig er pensionen væk ved en indkomst på {kr(VIST.fpBortfaldEnlig)} For gifte er grænsen{" "}
                 {kr(VIST.fpBortfaldPartnerIkkePensionist)}, når partneren ikke er pensionist, og {kr(VIST.fpBortfaldPartnerPensionist)},
                 når partneren er pensionist.
               </p>
