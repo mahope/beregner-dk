@@ -7,6 +7,8 @@ import Footer from "@/components/Footer";
 import CookieConsent from "@/components/CookieConsent";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { LocaleProvider } from "@/components/LocaleProvider";
+import { RenderTidProvider } from "@/components/RenderTidProvider";
+import { iDagPaSiden } from "@/lib/lokal-dato";
 import { SkipLink } from "@/components/SkipLink";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
@@ -111,6 +113,10 @@ export default async function RootLayout({
   const locale = await getLocale();
   const domainConfig = await getCurrentDomainConfig();
   const htmlLang = domainConfig.hreflangCode;
+  // The render moment, shared with client components so their first render
+  // matches this HTML even when it is served from the cache later.
+  const nu = new Date();
+  const renderTid = { nu: nu.toISOString(), iDag: iDagPaSiden(nu, locale) };
   return (
     // (with globals.css' `html { scroll-behavior:
     // smooth }`) makes Next restore instant scroll-to-top during SPA navigation.
@@ -158,19 +164,21 @@ export default async function RootLayout({
       >
         <ThemeProvider>
           <LocaleProvider locale={locale} domainConfig={domainConfig}>
-            <SkipLink />
-            <Header />
+            <RenderTidProvider value={renderTid}>
+              <SkipLink />
+              <Header />
 
-            <main
-              id="main-content"
-              tabIndex={-1}
-              className="flex-1 max-w-6xl mx-auto px-4 pt-4 pb-10 sm:pt-6 w-full min-w-0 outline-none"
-            >
-              {children}
-            </main>
+              <main
+                id="main-content"
+                tabIndex={-1}
+                className="flex-1 max-w-6xl mx-auto px-4 pt-4 pb-10 sm:pt-6 w-full min-w-0 outline-none"
+              >
+                {children}
+              </main>
 
-            <CookieConsent />
-            <ServiceWorkerRegistration />
+              <CookieConsent />
+              <ServiceWorkerRegistration />
+            </RenderTidProvider>
           </LocaleProvider>
         </ThemeProvider>
 
