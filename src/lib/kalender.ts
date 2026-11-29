@@ -280,13 +280,24 @@ function helligdagOpslag(aar: number): Map<string, HelligdagInfo> {
   );
 }
 
-function flagdagOpslag(aar: number): Map<string, string> {
-  const opslag = new Map<string, string>();
+function flagdagOpslag(aar: number): Map<string, string[]> {
+  const opslag = new Map<string, string[]>();
   for (const f of flagdage(aar)) {
-    const eksisterende = opslag.get(f.iso);
-    opslag.set(f.iso, eksisterende ? `${eksisterende} og ${f.navn.toLowerCase()}` : f.navn);
+    opslag.set(f.iso, [...(opslag.get(f.iso) ?? []), f.navn]);
   }
   return opslag;
+}
+
+/**
+ * The flag day text for one date. A flag day named like the holiday is left
+ * out when another flag day shares the date (påskedag and Dronning
+ * Margrethes fødselsdag in 2028), so the holiday is not repeated. Names keep
+ * their case, since most of them are proper names.
+ */
+function flagdagTekst(navne: string[] | undefined, helligdag: string | undefined): string | null {
+  if (!navne || navne.length === 0) return null;
+  const andre = navne.filter((n) => n !== helligdag);
+  return andre.length > 0 ? andre.join(" og ") : navne[0];
 }
 
 /** Hele året som tolv måneder med ISO-uger, helligdage og flagdage. */
@@ -314,7 +325,7 @@ export function kalenderAar(aar: number): KalenderMaaned[] {
         weekend: ugedag >= 6,
         helligdag: h?.navn ?? null,
         officielHelligdag: h?.officiel ?? false,
-        flagdag: flag.get(iso) ?? null,
+        flagdag: flagdagTekst(flag.get(iso), h?.navn),
       };
     }
     return { maaned, navn, uger };

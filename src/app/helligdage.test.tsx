@@ -20,7 +20,7 @@ import {
   type HelligdagLocale,
 } from "@/lib/helligdage";
 import { buildHelligdagMetadata } from "@/components/Helligdag";
-import { helligdageAar, helligdageDaMetaTekst } from "@/components/HelligdageDa";
+import { helligdageAar, helligdageDaFaq, helligdageDaMetaTekst } from "@/components/HelligdageDa";
 import { buildSitemap } from "./sitemap";
 import HelligdagPage from "./helligdage/page";
 import HelgdagarPage from "./helgdagar/page";
@@ -41,6 +41,11 @@ vi.mock("@/components/FAQ", () => ({
   ),
 }));
 vi.mock("@/components/StructuredData", () => ({
+  CalculatorSchema: ({ name, url }: { name: string; url: string }) => (
+    <script type="application/ld+json" data-schema="WebApplication" data-url={url}>
+      {name}
+    </script>
+  ),
   FAQSchema: ({ items }: { items: Spg }) => (
     <script
       type="application/ld+json"
@@ -109,7 +114,28 @@ describe("helligdagssiden regner datoerne, den skriver dem ikke", () => {
     expect(html).toContain(`Helligdage ${primaer} i Danmark`);
     expect(html).toContain(`Helligdage ${sekundaer}`);
     expect(html).toContain(`href="/kalender/`);
+    expect(html).toContain(`href="/dage-i-aaret"`);
     expect(html).not.toContain("—");
+  });
+
+  test("den danske side har WebApplication-schema med sidens egen URL", async () => {
+    const html = await render("da");
+    const { primaer } = helligdageAar(new Date());
+    expect(html).toContain(
+      `data-schema="WebApplication" data-url="${getDomainConfigByLocale("da").baseUrl}/helligdage"`
+    );
+    expect(html).toContain(`Helligdage ${primaer} i Danmark</script>`);
+  });
+
+  test("FAQ'ens afstand til påskedag er regnet af datoerne", () => {
+    const r = helligdagRaekker(2027, "da");
+    const dag = (navn: string) => Date.parse(r.find((x) => x.navn === navn)!.iso);
+    const efter = (navn: string) => (dag(navn) - dag("Påskedag")) / 86_400_000;
+    const svar = helligdageDaFaq(2027, 2026).find((f) => f.question.startsWith("Hvornår er Kristi"))!.answer;
+    expect(svar).toContain(
+      `${efter("Kristi himmelfartsdag")}, ${efter("Pinsedag")} og ${efter("2. pinsedag")} dage efter påskedag`
+    );
+    expect(efter("Pinsedag")).not.toBe(efter("2. pinsedag"));
   });
 
   test("svensken får svenske navne og datoformat", async () => {

@@ -1979,7 +1979,7 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
         metaTitle: "Påskeferie {aar}: dage til påskeferien og datoer",
         question: "Hvor mange dage er der til påskeferie?",
         facts: [
-          "Påskeferien ligger typisk i ugen før påskedag, men datoen er ikke fastlagt i loven — hver kommune fastsætter den selv.",
+          "Påskeferien ligger typisk i ugen før påskedag, men datoen er ikke fastlagt i loven. Hver kommune fastsætter den selv.",
           "De fleste kommuner giver fri i hele ugen før påskedag (mandag til fredag), mens andre vælger kun at give fri på skærtorsdag og langfredag.",
           "Tjek altid din egen kommunes ferieplan, for datoen kan variere fra kommune til kommune.",
         ],

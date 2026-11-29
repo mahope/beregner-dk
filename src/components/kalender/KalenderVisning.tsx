@@ -35,7 +35,10 @@ export function KalenderVisning({
   const [maaned, setMaaned] = useState(startMaaned);
 
   const print = (v: Visning) => {
+    const foer = visning;
     setVisning(v);
+    // Put the user's own view back once the print dialog closes.
+    window.addEventListener("afterprint", () => setVisning(foer), { once: true });
     // Let React commit the visible view before the print dialog snapshots it.
     requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
   };

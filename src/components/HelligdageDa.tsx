@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
-import { FAQSchema } from "@/components/StructuredData";
+import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import {
+  HELLIGDAG_PATH,
   IKKE_OFFICIEL_KILDE,
   helligdagAntal,
   helligdagRaekker,
@@ -17,6 +18,8 @@ import {
   kalenderStandardAar,
   ugedagNavn,
 } from "@/lib/kalender";
+import { DAGE_I_AARET_PATH } from "@/lib/dage-i-aaret";
+import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { iDagISidensTidszone, parseIsoDato } from "@/lib/lokal-dato";
 
 /*
@@ -79,6 +82,12 @@ export function helligdageDaFaq(primaer: number, sekundaer: number): Array<{ que
     const x = r.find((y) => y.navn === navn);
     return x ? `${ugedagNavn(x.iso)} ${formatKalenderDato(x.iso)}` : "";
   };
+  // Days after Easter Sunday, read from the computed dates.
+  const paaskeIso = r.find((y) => y.navn === "Påskedag")?.iso;
+  const efterPaaske = (navn: string) => {
+    const x = r.find((y) => y.navn === navn);
+    return x && paaskeIso ? Math.round((Date.parse(x.iso) - Date.parse(paaskeIso)) / 86_400_000) : 0;
+  };
   return [
     {
       question: `Hvor mange helligdage er der i ${primaer}?`,
@@ -90,7 +99,7 @@ export function helligdageDaFaq(primaer: number, sekundaer: number): Array<{ que
     },
     {
       question: `Hvornår er Kristi himmelfartsdag og pinse ${primaer}?`,
-      answer: `Kristi himmelfartsdag er ${dato("Kristi himmelfartsdag")}, pinsedag ${dato("Pinsedag")} og 2. pinsedag ${dato("2. pinsedag")}. De ligger altid 39, 49 og 50 dage efter påskedag.`,
+      answer: `Kristi himmelfartsdag er ${dato("Kristi himmelfartsdag")}, pinsedag ${dato("Pinsedag")} og 2. pinsedag ${dato("2. pinsedag")}. De ligger altid ${efterPaaske("Kristi himmelfartsdag")}, ${efterPaaske("Pinsedag")} og ${efterPaaske("2. pinsedag")} dage efter påskedag.`,
     },
     {
       question: "Er der fri for en helligdag, der falder i weekenden?",
@@ -115,6 +124,12 @@ export function HelligdageDa({ nu }: { nu: Date }) {
 
   return (
     <>
+      <CalculatorSchema
+        name={`Helligdage ${primaer} i Danmark`}
+        description={`Helligdage ${primaer} og ${sekundaer} i Danmark med dato, ugedag og ekstra fridage.`}
+        url={`${getDomainConfigByLocale("da").baseUrl}${HELLIGDAG_PATH.da}`}
+        category="UtilitiesApplication"
+      />
       <FAQSchema items={faq} />
       <CalculatorShell
         breadcrumbs={
@@ -181,7 +196,7 @@ export function HelligdageDa({ nu }: { nu: Date }) {
           <h2 className="mb-2 text-lg font-semibold text-ink">Alle helligdage {primaer}</h2>
           <HelligdagTabel aar={primaer} />
           <p className="mt-3 text-[0.9375rem] text-ink-2">
-            Se dem i en <Link href={`/kalender/${kalenderAar}`} className="text-accent underline underline-offset-2">kalender med ugenumre</Link>, eller find <Link href="/arbejdsdage" className="text-accent underline underline-offset-2">antal arbejdsdage</Link>.
+            Se dem i en <Link href={`/kalender/${kalenderAar}`} className="text-accent underline underline-offset-2">kalender med ugenumre</Link>, find <Link href="/arbejdsdage" className="text-accent underline underline-offset-2">antal arbejdsdage</Link>, eller se <Link href={DAGE_I_AARET_PATH.da} className="text-accent underline underline-offset-2">hvor mange dage der er tilbage af året</Link>.
           </p>
         </div>
       </CalculatorShell>

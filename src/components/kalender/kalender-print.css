@@ -4,9 +4,18 @@
  * hidden; the site header and footer are already hidden by globals.css.
  */
 @media print {
-  @page {
+  /*
+   * A named page, so the landscape size only applies to the calendar. A plain
+   * `@page` would stay in force on other pages if this stylesheet is still
+   * loaded after a client-side navigation.
+   */
+  @page kalender {
     size: A4 landscape;
     margin: 8mm;
+  }
+
+  [data-kalender-side] {
+    page: kalender;
   }
 
   [data-kalender-side] article > :not([data-kalender-print-omraade]):not(:has([data-kalender-print-omraade])) {

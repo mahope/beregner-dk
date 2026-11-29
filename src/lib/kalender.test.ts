@@ -124,6 +124,13 @@ describe("kalenderAar", () => {
     expect(anden).toMatchObject({ helligdag: "2. påskedag", flagdag: null });
   });
 
+  it("gentager ikke helligdagen, når en anden flagdag falder samme dag", () => {
+    // 2028: påskedag er 16. april, Dronning Margrethes fødselsdag.
+    const dage = kalenderAar(2028).flatMap((m) => m.uger.flatMap((u) => u.dage));
+    const dag = dage.find((d) => d?.iso === "2028-04-16");
+    expect(dag).toMatchObject({ helligdag: "Påskedag", flagdag: "Dronning Margrethes fødselsdag" });
+  });
+
   it("har et skudårs 29. februar i 2028", () => {
     const februar = kalenderAar(2028)[1];
     const dage = februar.uger.flatMap((u) => u.dage).filter((d) => d !== null);
