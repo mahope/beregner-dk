@@ -6,7 +6,7 @@ import { PrintResult } from "@/components/PrintResult";
 import { InputField } from "@/components/InputField";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking, setCalculationContext } from "@/lib/analytics";
-import { bucketAmount } from "@/lib/analytics-taxonomy";
+import { bucketAmount } from "@/lib/analytics-buckets";
 import { SATSER_2026 } from "@/lib/satser-2026";
 import { KOMMUNER } from "@/lib/kommuner";
 import { beregnSkat } from "@/lib/skattefordeling";

@@ -1,6 +1,6 @@
 import Script from "next/script";
 import type { DomainConfig } from "@/lib/domain-config";
-import { UMAMI_BEFORE_SEND } from "@/lib/umami-before-send";
+import { UMAMI_BEFORE_SEND } from "@/lib/umami-before-send-name";
 
 const UMAMI_SRC = "https://stats.mahoje.dk/s.js";
 

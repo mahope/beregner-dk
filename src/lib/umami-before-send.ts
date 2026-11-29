@@ -10,7 +10,7 @@ import { cleanEventData } from "./analytics-taxonomy";
  * - Events outside the taxonomy are dropped; event data is cleaned.
  * - `identify` (user ids) and error payloads are never sent.
  */
-export const UMAMI_BEFORE_SEND = "umamiBeforeSend";
+export { UMAMI_BEFORE_SEND } from "./umami-before-send-name";
 
 type Payload = Record<string, unknown> & { url?: unknown; referrer?: unknown; name?: unknown; data?: unknown };
 

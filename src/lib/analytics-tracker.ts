@@ -2,10 +2,14 @@
  * Central, delegated event tracking for the Danish site (docs/analytics.md).
  * One set of capture listeners on the document covers every page, so the
  * calculators need no tracking code of their own. Started from
- * instrumentation-client; no cookies, no storage, no ids.
+ * instrumentation-client (lazily, on idle); no cookies, no storage, no ids.
  */
-import { leavePage, noteFieldInput, startPage, trackDa } from "./analytics";
+import { leavePage, noteFieldInput, send, startPage } from "./analytics-deep";
 import { umamiBeforeSend, UMAMI_BEFORE_SEND } from "./umami-before-send";
+
+// Re-exported so analytics.ts and instrumentation-client share one lazy chunk.
+export { umamiBeforeSend };
+export { noteResult, send, setCalculationContext, trackCalculation, trackSearch } from "./analytics-deep";
 
 /** Our own copy as an identifier. Digits are removed, so no number ever leaks. */
 export function slugify(text: string | null | undefined): string {
@@ -50,13 +54,13 @@ function onClick(e: MouseEvent): void {
   const target = e.target as Element | null;
   if (!target?.closest) return;
   if (target.closest('[data-testid="sticky-result"]')) {
-    trackDa("sticky_resultat");
+    send("sticky_resultat");
     return;
   }
   const summary = target.closest("summary");
   const details = summary?.parentElement;
   if (details instanceof HTMLDetailsElement && !details.open) {
-    trackDa("fold_ud", { afsnit: details.id || slugify(summary?.textContent) });
+    send("fold_ud", { afsnit: details.id || slugify(summary?.textContent) });
     return;
   }
   const a = target.closest("a[href]") as HTMLAnchorElement | null;
@@ -70,11 +74,11 @@ function onClick(e: MouseEvent): void {
   }
   if (!url.protocol.startsWith("http")) return;
   if (url.host !== location.host) {
-    trackDa("udgaaende_link", { domaene: url.hostname, zone: zoneOf(a) });
+    send("udgaaende_link", { domaene: url.hostname, zone: zoneOf(a) });
   } else if (a.closest("[data-next-calculation]")) {
-    trackDa("naeste_beregning", { fra: location.pathname, til: url.pathname });
+    send("naeste_beregning", { fra: location.pathname, til: url.pathname });
   } else if (url.pathname !== location.pathname) {
-    trackDa("intern_link", { fra: location.pathname, til: url.pathname, zone: zoneOf(a) });
+    send("intern_link", { fra: location.pathname, til: url.pathname, zone: zoneOf(a) });
   }
 }
 
@@ -86,7 +90,7 @@ function onInvalidField(el: Element): void {
   const key = `${location.pathname} ${felt}`;
   if (reported.has(key)) return;
   reported.add(key);
-  trackDa("felt_fejl", { felt });
+  send("felt_fejl", { felt });
 }
 
 let scrolled = new Set<number>();
@@ -103,7 +107,7 @@ function onScroll(): void {
     for (const depth of [25, 50, 75, 100]) {
       if (pct >= depth - 1 && !scrolled.has(depth)) {
         scrolled.add(depth);
-        trackDa("scroll_depth", { depth });
+        send("scroll_depth", { depth });
       }
     }
   });
@@ -118,7 +122,7 @@ function trackEmbed(): void {
   } catch {
     // keep "ukendt"
   }
-  trackDa("embed_visning", { vaert });
+  send("embed_visning", { vaert });
 }
 
 /** Next's onRouterTransitionStart: a new page starts. */
@@ -144,12 +148,12 @@ export function startDeepTracking(): void {
   started = true;
   (window as unknown as Record<string, unknown>)[UMAMI_BEFORE_SEND] = umamiBeforeSend;
   const opts = { capture: true, passive: true };
+  // "input" only: "change" also fires on blur and would count an edit twice.
   document.addEventListener("input", onField, opts);
-  document.addEventListener("change", onField, opts);
   document.addEventListener("click", onClick, opts);
   document.addEventListener("invalid", (e) => onInvalidField(e.target as Element), opts);
   addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("beforeprint", () => trackDa("print"));
+  addEventListener("beforeprint", () => send("print"));
   addEventListener("pagehide", () => leavePage(true));
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") leavePage(true);

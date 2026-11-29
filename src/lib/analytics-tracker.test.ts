@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { leavePage, startPage, trackCalculation } from "./analytics";
+import { leavePage, startPage, trackCalculation } from "./analytics-deep";
 import { isCleanEvent } from "./analytics-taxonomy";
 import { fieldId, onRouteStart, slugify, startDeepTracking, zoneOf } from "./analytics-tracker";
 import { umamiBeforeSend } from "./umami-before-send";
@@ -74,7 +74,8 @@ describe("central tracker", () => {
     const input = document.getElementById("bl") as HTMLInputElement;
     input.value = "41250";
     input.dispatchEvent(new Event("input", { bubbles: true }));
-    document.querySelector("select")?.dispatchEvent(new Event("change", { bubbles: true }));
+    document.querySelector("select")?.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true })); // blur: no extra burst
     vi.advanceTimersByTime(1000);
 
     const got = events();
@@ -98,8 +99,8 @@ describe("central tracker", () => {
       click(a);
     }
     expect(events()).toEqual([
-      { event: "naeste_beregning", data: { fra: "/loen-efter-skat", til: "/skat" } },
-      { event: "intern_link", data: { fra: "/loen-efter-skat", til: "/bmi", zone: "populaere-beregnere" } },
+      { event: "naeste_beregning", data: { side: "/loen-efter-skat", fra: "/loen-efter-skat", til: "/skat" } },
+      { event: "intern_link", data: { side: "/loen-efter-skat", fra: "/loen-efter-skat", til: "/bmi", zone: "populaere-beregnere" } },
       { event: "udgaaende_link", data: { side: "/loen-efter-skat", domaene: "skat.dk", zone: "kilder" } },
     ]);
   });
@@ -137,10 +138,13 @@ describe("central tracker", () => {
     expect(events()).toEqual([{ event: "felt_fejl", data: { side: "/loen-efter-skat", felt: "alder" } }]);
   });
 
-  it("starts a new page on route change", () => {
+  it("starts a new page on route change, and blur is not a recalculation", () => {
     trackCalculation("loen-efter-skat");
     document.body.innerHTML = `<main><input name="loen"></main>`;
     document.querySelector("input")?.dispatchEvent(new Event("input", { bubbles: true }));
+    vi.advanceTimersByTime(1000);
+    // Blur after typing fires "change": not a recalculation.
+    document.querySelector("input")?.dispatchEvent(new Event("change", { bubbles: true }));
     vi.advanceTimersByTime(1000);
     onRouteStart("/bmi");
     const got = events();

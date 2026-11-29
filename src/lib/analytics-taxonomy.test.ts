@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   EVENT_SCHEMA,
-  bucketAge,
-  bucketAmount,
-  bucketSeconds,
   cleanEventData,
   cleanPath,
   isCleanEvent,
 } from "./analytics-taxonomy";
+import { bucketAge, bucketAmount, bucketSeconds } from "./analytics-buckets";
 
 /** Something a visitor could type: a salary, a CPR-like run, a weight. */
 const RAW_NUMBERS = [523417, 47.5, 0.8, "523417", "523.417", "12,5", "4 000", "0101901234"];

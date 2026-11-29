@@ -6,90 +6,66 @@
  * value of the wrong kind. That is the guarantee that no raw number a visitor
  * typed and no free text ever reaches Umami: numbers only pass as small counts
  * we produce ourselves or as interval strings from the bucket helpers below.
+ *
+ * Kinds are one letter to keep the browser bundle small:
+ * - `i` id: short identifier from our own code (calculator, partner, field).
+ *   Never number-like, never an e-mail.
+ * - `p` path: without query or hash; digit runs of 5+ masked as "_".
+ * - `h` host: a host name with at least one letter, nothing else.
+ * - `b` bucket: an interval string from a bucket helper ("300000-399999", "2000000+").
+ * - `c` count: an integer we produce ourselves, 0..20; larger becomes "20+".
+ * - `l` list: comma separated ids, each with at least one letter.
+ * - an array: one of the listed values.
+ *
+ * Every event may also carry `side` (the page path, kind `p`).
  */
-
-/** Value kinds. */
-type Kind =
-  /** Short identifier from our own code, e.g. a calculator or partner name. */
-  | "id"
-  /** A path without query or hash. Long digit runs are masked. */
-  | "path"
-  /** A host name, nothing else. */
-  | "host"
-  /** An interval string from a bucket helper: "300000-399999" or "1000000+". */
-  | "bucket"
-  /** A count we produce ourselves (0..20); larger counts become "20+". */
-  | "count"
-  /** Comma separated field identifiers. */
-  | "list"
-  | readonly (string | number)[];
-
-const SIDE = { side: "path" } as const;
-const CALC = { calculator: "id", side: "path" } as const;
+type Kind = "i" | "p" | "h" | "b" | "c" | "l" | readonly (string | number)[];
 
 export const EVENT_SCHEMA = {
   // Existing names (kept so older Umami reports still work).
-  beregning_udført: {
-    ...CALC,
-    interaktion: ["ja", "nej"],
-    felter: "count",
-    felt_liste: "list",
-    tid_s: "bucket",
-    loen_spand: "bucket",
-    alder_spand: "bucket",
-  },
-  resultat_kopieret: CALC,
-  del_klikket: { ...CALC, platform: ["open", "link", "qr", "twitter", "facebook", "email"] },
-  ad_clicked: { ...CALC, destination: "host", partner: "id", placering: "id" },
-  bbr_opslag: { ...CALC, result: ["fundet", "ikke_fundet", "uden_areal", "utilgaengelig"] },
-  scroll_depth: { page: "id", ...SIDE, depth: [25, 50, 75, 100] },
-  "404": { path: "path" },
+  beregning_udført: { calculator: "i", felter: "c", felt_liste: "l", tid_s: "b", loen_spand: "b", alder_spand: "b" },
+  resultat_kopieret: { calculator: "i" },
+  del_klikket: { calculator: "i", platform: ["open", "link", "qr", "twitter", "facebook", "email"] },
+  ad_clicked: { calculator: "i", destination: "h", partner: "i", placering: "i" },
+  bbr_opslag: { calculator: "i", result: ["fundet", "ikke_fundet", "uden_areal", "utilgaengelig"] },
+  scroll_depth: { page: "i", depth: [25, 50, 75, 100] },
+  "404": { path: "p" },
   // New in the Umami-only setup.
-  beregning_opsummering: { ...SIDE, genberegninger: "count" },
-  foerste_interaktion: { ...SIDE, felt: "id", tid_s: "bucket" },
-  felt_fejl: { ...SIDE, felt: "id" },
-  nulstil: SIDE,
-  naeste_beregning: { fra: "path", til: "path" },
-  intern_link: { fra: "path", til: "path", zone: "id" },
-  udgaaende_link: { ...SIDE, domaene: "host", zone: "id" },
-  fold_ud: { ...SIDE, afsnit: "id" },
-  sticky_resultat: SIDE,
-  tema_skiftet: { ...SIDE, tema: ["light", "dark", "system"] },
-  mobilmenu_aabnet: SIDE,
-  soegning: { ...SIDE, soeg: "id", match: ["ja", "nej"], resultater: "count", laengde: "count" },
-  soegeresultat_valgt: { ...SIDE, til: "path", position: "count" },
-  embed_visning: { ...SIDE, vaert: "host" },
-  print: SIDE,
+  beregning_opsummering: { genberegninger: "c" },
+  foerste_interaktion: { felt: "i", tid_s: "b" },
+  felt_fejl: { felt: "i" },
+  nulstil: {},
+  naeste_beregning: { fra: "p", til: "p" },
+  intern_link: { fra: "p", til: "p", zone: "i" },
+  udgaaende_link: { domaene: "h", zone: "i" },
+  fold_ud: { afsnit: "i" },
+  sticky_resultat: {},
+  tema_skiftet: { tema: ["light", "dark", "system"] },
+  mobilmenu_aabnet: {},
+  soegning: { soeg: "i", match: ["ja", "nej"], resultater: "c", laengde: "c" },
+  soegeresultat_valgt: { til: "p", position: "c" },
+  embed_visning: { vaert: "h" },
+  print: {},
 } as const satisfies Record<string, Record<string, Kind>>;
 
 export type AnalyticsEvent = keyof typeof EVENT_SCHEMA;
 export type EventData = Record<string, string | number | boolean | undefined>;
 
-const COUNT_CAP = 20;
-const BUCKET = /^\d+-\d+$|^\d+\+$/;
 /** Looks like a number (also "523.417", "12,5", "4 000"): never an id. */
 const NUMERIC = /^[\d\s.,:+-]*\d[\d\s.,:+-]*$/;
+const ID = /^[\wæøå-]{1,40}$/i;
+const LETTER = /[a-zæøå]/i;
 
-function cleanValue(kind: Kind, value: unknown): string | number | undefined {
-  if (Array.isArray(kind)) return kind.includes(value as never) ? (value as string | number) : undefined;
-  if (kind === "count") {
-    if (typeof value === "string") return value === `${COUNT_CAP}+` ? value : undefined;
-    if (typeof value !== "number" || !Number.isInteger(value) || value < 0) return undefined;
-    return value > COUNT_CAP ? `${COUNT_CAP}+` : value;
-  }
-  if (typeof value !== "string") return undefined;
-  if (kind === "bucket") return BUCKET.test(value) ? value : undefined;
-  if (kind === "path") return cleanPath(value);
-  // A host needs a letter: IP addresses and bare numbers are not sent.
-  if (kind === "host") return /^[a-z0-9.-]{1,100}$/i.test(value) && /[a-z]/i.test(value) ? value.toLowerCase() : undefined;
-  if (kind === "list") {
-    // Every item an identifier with at least one letter, never a bare number.
-    const items = value.split(",");
-    return value.length <= 200 && items.every((i) => /^[\wæøå-]{1,40}$/i.test(i) && /[a-zæøå]/i.test(i)) ? value : undefined;
-  }
-  // id: short, no digits-only value, no e-mail.
-  const v = value.trim().slice(0, 80);
-  return v && !NUMERIC.test(v) && !v.includes("@") ? v : undefined;
+function cleanValue(kind: Kind, v: unknown): string | number | undefined {
+  if (typeof kind !== "string") return kind.includes(v as never) ? (v as string | number) : undefined;
+  if (kind === "c") return v === "20+" || (Number.isInteger(v) && (v as number) >= 0) ? ((v as number) > 20 ? "20+" : (v as number)) : undefined;
+  if (typeof v !== "string") return undefined;
+  if (kind === "b") return /^\d+(-\d+|\+)$/.test(v) ? v : undefined;
+  if (kind === "p") return cleanPath(v);
+  if (kind === "h") return /^[a-z0-9.-]{1,100}$/i.test(v) && LETTER.test(v) ? v.toLowerCase() : undefined;
+  if (kind === "l") return v.length <= 200 && v.split(",").every((i) => ID.test(i) && LETTER.test(i)) ? v : undefined;
+  const id = v.trim().slice(0, 80);
+  return id && !NUMERIC.test(id) && !id.includes("@") ? id : undefined;
 }
 
 /** Path only: no query, no hash, digit runs of 5+ masked as "_" (could be CPR or phone). */
@@ -102,14 +78,14 @@ export function cleanPath(value: string): string | undefined {
  * Keep only the declared properties with values of the declared kind.
  * Returns null for events outside the taxonomy.
  */
-export function cleanEventData(event: string, data?: EventData | Record<string, unknown>): Record<string, string | number> | null {
-  const schema = (EVENT_SCHEMA as Record<string, Record<string, Kind>>)[event];
+export function cleanEventData(event: string, data?: Record<string, unknown>): Record<string, string | number> | null {
+  const schema: Record<string, Kind> | undefined = (EVENT_SCHEMA as Record<string, Record<string, Kind>>)[event];
   if (!schema) return null;
   const out: Record<string, string | number> = {};
   for (const [key, value] of Object.entries(data ?? {})) {
-    const kind = Object.hasOwn(schema, key) ? schema[key] : undefined;
-    const clean = kind === undefined ? undefined : cleanValue(kind, value);
-    if (clean !== undefined) out[key] = clean;
+    const kind = key === "side" ? "p" : Object.hasOwn(schema, key) ? schema[key] : undefined;
+    const clean = kind && cleanValue(kind, value);
+    if (clean !== undefined && clean !== "") out[key] = clean;
   }
   return out;
 }
@@ -120,31 +96,3 @@ export function isCleanEvent(event: string, data: Record<string, unknown> = {}):
   return clean !== null && Object.keys(data).every((k) => clean[k] === data[k]);
 }
 
-/**
- * An amount in steps, e.g. bucketAmount(523417, 100000) -> "500000-599999".
- * Amounts at or above `cap` become "<cap>+". Negative and invalid -> undefined.
- */
-export function bucketAmount(value: number, step: number, cap = step * 20): string | undefined {
-  if (!Number.isFinite(value) || value < 0) return undefined;
-  if (value >= cap) return `${cap}+`;
-  const lo = Math.floor(value / step) * step;
-  return `${lo}-${lo + step - 1}`;
-}
-
-/** Age in 10-year buckets: 34 -> "30-39", 95 -> "90+". */
-export function bucketAge(age: number): string | undefined {
-  return bucketAmount(age, 10, 90);
-}
-
-const SECOND_EDGES = [5, 10, 30, 60, 120, 300];
-
-/** Seconds in coarse intervals: 0-4, 5-9, 10-29, 30-59, 60-119, 120-299, 300+. */
-export function bucketSeconds(ms: number): string {
-  const s = Math.max(0, ms) / 1000;
-  let lo = 0;
-  for (const edge of SECOND_EDGES) {
-    if (s < edge) return `${lo}-${edge - 1}`;
-    lo = edge;
-  }
-  return `${lo}+`;
-}

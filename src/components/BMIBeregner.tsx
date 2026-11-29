@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { trackCalculation, initScrollDepthTracking, setCalculationContext } from "@/lib/analytics";
-import { bucketAge } from "@/lib/analytics-taxonomy";
+import { bucketAge } from "@/lib/analytics-buckets";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { PrintResult } from "@/components/PrintResult";
 import { CopyResultButton, ResetButton } from "@/components/ui";

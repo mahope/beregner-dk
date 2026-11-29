@@ -2,10 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   initScrollDepthTracking,
-  leavePage,
-  noteFieldInput,
   setCalculationContext,
-  startPage,
   trackAffiliateClick,
   trackCalculation,
   trackDa,
@@ -13,14 +10,16 @@ import {
   trackSearch,
   umamiTrack,
 } from './analytics';
-import { bucketAmount, isCleanEvent } from './analytics-taxonomy';
+import { bucketAmount } from './analytics-buckets';
+import * as deep from './analytics-deep';
+import { isCleanEvent } from './analytics-taxonomy';
 
 function setLang(lang: string) {
   document.documentElement.lang = lang;
 }
 
 /** Every payload Umami received, checked against the taxonomy. */
-function sent(track: ReturnType<typeof vi.fn>) {
+function sent(track: { mock: { calls: unknown[][] } }) {
   return track.mock.calls.map(([event, data]) => ({ event: event as string, data: (data ?? {}) as Record<string, unknown> }));
 }
 
@@ -51,11 +50,12 @@ describe('analytics helper on a frozen locale (Plausible and Umami)', () => {
     expect(track).toHaveBeenCalledWith('beregning_udført', { calculator: 'bmi' });
   });
 
-  it('sends no Danish-only events', () => {
+  it('sends no Danish-only events', async () => {
     const track = vi.fn();
     window.umami = { track };
     trackDa('nulstil');
     trackSearch(null, 5, 0);
+    await vi.dynamicImportSettled();
     vi.runAllTimers();
     expect(track).not.toHaveBeenCalled();
   });
@@ -101,8 +101,14 @@ describe('analytics helper on a frozen locale (Plausible and Umami)', () => {
   });
 });
 
+/** Let the lazy import of analytics-deep resolve and its callbacks run. */
+async function settle() {
+  await vi.dynamicImportSettled();
+  for (let i = 0; i < 5; i++) await Promise.resolve();
+}
+
 describe('analytics helper on the Danish site (Umami only)', () => {
-  let track: ReturnType<typeof vi.fn>;
+  let track: ReturnType<typeof vi.fn<(event: string, data?: Record<string, unknown>) => void>>;
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -110,11 +116,11 @@ describe('analytics helper on the Danish site (Umami only)', () => {
     track = vi.fn();
     window.umami = { track };
     window.history.replaceState(null, '', '/loen-efter-skat');
-    startPage('/forrige-side');
-    startPage('/loen-efter-skat');
+    deep.startPage('/forrige-side');
+    deep.startPage('/loen-efter-skat');
   });
   afterEach(() => {
-    leavePage();
+    deep.leavePage();
     vi.runAllTimers();
     vi.useRealTimers();
     window.plausible = undefined;
@@ -122,29 +128,33 @@ describe('analytics helper on the Danish site (Umami only)', () => {
     setLang('');
   });
 
-  it('never calls Plausible, even when its global exists', () => {
+  it('never calls Plausible, even when its global exists', async () => {
     window.plausible = vi.fn();
     trackEvent('resultat_kopieret', { calculator: 'bmi' });
+    await settle();
     vi.runAllTimers();
     expect(window.plausible).not.toHaveBeenCalled();
     expect(track).toHaveBeenCalledWith('resultat_kopieret', { calculator: 'bmi', side: '/loen-efter-skat' });
   });
 
-  it('sends from an idle callback, never inside the input handler', () => {
+  it('sends from an idle callback, never inside the input handler', async () => {
     trackDa('nulstil');
+    await settle();
     expect(track).not.toHaveBeenCalled();
     vi.runAllTimers();
     expect(track).toHaveBeenCalledTimes(1);
   });
 
-  it('drops events outside the taxonomy', () => {
+  it('drops events outside the taxonomy', async () => {
     trackEvent('noget_nyt', { a: 'b' });
+    await settle();
     vi.runAllTimers();
     expect(track).not.toHaveBeenCalled();
   });
 
-  it('sends only the partner host, never the link with its sub-id', () => {
+  it('sends only the partner host, never the link with its sub-id', async () => {
     trackAffiliateClick('Billån', 'https://track.adtraction.com/t/t?a=1&epi=loen-efter-skat', { partner: 'Lendo', placering: 'billaan' });
+    await settle();
     vi.runAllTimers();
     expect(track).toHaveBeenCalledWith('ad_clicked', {
       calculator: 'Billån',
@@ -155,14 +165,27 @@ describe('analytics helper on the Danish site (Umami only)', () => {
     });
   });
 
+  it('forwards calculation calls to the lazy module', async () => {
+    trackCalculation('loen-efter-skat');
+    setCalculationContext({ loen_spand: '400000-499999' });
+    await settle();
+    deep.noteFieldInput('bruttoloen');
+    vi.advanceTimersByTime(1000);
+    vi.runAllTimers();
+    expect(sent(track).find((e) => e.event === 'beregning_udført')?.data).toMatchObject({
+      calculator: 'loen-efter-skat',
+      loen_spand: '400000-499999',
+    });
+  });
+
   it('counts a calculation only after the visitor typed, with fields, time and buckets', () => {
-    trackCalculation('loen-efter-skat'); // calculators call this on mount
+    deep.trackCalculation('loen-efter-skat'); // calculators call this on mount
     vi.runAllTimers();
     expect(sent(track).map((e) => e.event)).toEqual([]);
 
-    setCalculationContext({ loen_spand: bucketAmount(41250 * 12, 100000) });
-    noteFieldInput('bruttoloen');
-    noteFieldInput('kommune');
+    deep.setCalculationContext({ loen_spand: bucketAmount(41250 * 12, 100000) });
+    deep.noteFieldInput('bruttoloen');
+    deep.noteFieldInput('kommune');
     vi.advanceTimersByTime(1000);
     vi.runAllTimers();
 
@@ -178,17 +201,25 @@ describe('analytics helper on the Danish site (Umami only)', () => {
     expect(events[1].data.tid_s).toMatch(/^\d+-\d+$|^\d+\+$/);
   });
 
+  it('counts a ResultCard result as a calculation without trackCalculation', () => {
+    deep.noteResult();
+    deep.noteFieldInput('vaegt');
+    vi.advanceTimersByTime(1000);
+    vi.runAllTimers();
+    expect(sent(track).find((e) => e.event === 'beregning_udført')?.data).toMatchObject({ calculator: '/loen-efter-skat' });
+  });
+
   it('counts later bursts as recalculations and reports them on leaving', () => {
-    trackCalculation('loen-efter-skat');
-    noteFieldInput('bruttoloen');
+    deep.trackCalculation('loen-efter-skat');
+    deep.noteFieldInput('bruttoloen');
     vi.advanceTimersByTime(1000);
-    noteFieldInput('bruttoloen');
+    deep.noteFieldInput('bruttoloen');
     vi.advanceTimersByTime(300);
-    noteFieldInput('bruttoloen'); // same burst
+    deep.noteFieldInput('bruttoloen'); // same burst
     vi.advanceTimersByTime(1000);
-    noteFieldInput('pension');
+    deep.noteFieldInput('pension');
     vi.advanceTimersByTime(1000);
-    leavePage();
+    deep.leavePage();
     vi.runAllTimers();
 
     const summary = sent(track).find((e) => e.event === 'beregning_opsummering');
@@ -196,9 +227,10 @@ describe('analytics helper on the Danish site (Umami only)', () => {
     expect(sent(track).filter((e) => e.event === 'beregning_udført')).toHaveLength(1);
   });
 
-  it('sends the search match as a calculator slug, else only its length', () => {
+  it('sends the search match as a calculator slug, else only its length', async () => {
     trackSearch('loen-efter-skat', 4, 3);
     trackSearch(null, 11, 0);
+    await settle();
     vi.runAllTimers();
     expect(sent(track).map((e) => e.data)).toEqual([
       { side: '/loen-efter-skat', soeg: 'loen-efter-skat', match: 'ja', resultater: 3 },
@@ -213,16 +245,18 @@ describe('analytics helper on the Danish site (Umami only)', () => {
     add.mockRestore();
   });
 
-  it('sends no raw typed number in any event of a full visit', () => {
+  it('sends no raw typed number in any event of a full visit', async () => {
     const typed = [523417, 41250, 82, 1.8];
-    trackCalculation('loen-efter-skat');
-    setCalculationContext({ loen_spand: bucketAmount(typed[0], 100000), loen: typed[0] } as never);
-    noteFieldInput('bruttoloen');
+    deep.trackCalculation('loen-efter-skat');
+    deep.setCalculationContext({ loen_spand: bucketAmount(typed[0], 100000), loen: typed[0] });
+    deep.noteFieldInput('bruttoloen');
     vi.advanceTimersByTime(1000);
     trackEvent('beregning_udført', { calculator: 'x', felter: typed[1] });
     trackEvent('scroll_depth', { page: 'bmi', depth: typed[2] });
     trackEvent('404', { path: `/kontakt/${typed[0]}?vaegt=${typed[2]}` });
-    leavePage();
+    trackDa('felt_fejl', { felt: String(typed[3]) });
+    await settle();
+    deep.leavePage();
     vi.runAllTimers();
 
     expect(track).toHaveBeenCalled();

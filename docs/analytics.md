@@ -20,7 +20,16 @@ Principles:
   `"30-39"`, `"2000000+"`). Identifiers that look like numbers are dropped.
   Paths lose query and hash, and digit runs of five or more become `_`.
 - **Never in the way of input.** Events are cleaned and sent from
-  `requestIdleCallback`. The Umami script loads `afterInteractive`.
+  `requestIdleCallback`. The Umami script loads `afterInteractive`. The
+  tracker, the taxonomy and the page state live in one lazy chunk
+  (`analytics-tracker.ts` with `analytics-deep.ts`), fetched when the browser
+  is idle. `analytics.ts`, which the calculators import, only forwards to it,
+  and the before-send hook waits for it. Measured on 29/11-2026 (sum of the
+  page's script files, each gzipped): `/` 215.588 → 216.185 bytes,
+  `/loen-efter-skat` 236.478 → 236.626, `/barselsdagpenge` 239.551 → 239.723.
+  The lazy chunk itself is about 3,6 KB gzip.
+- **Bursts, not keystrokes.** Only `input` events count (not `change`, which
+  also fires on blur). A burst ends after 1 s without input.
 - **Central, not per page.** One set of delegated capture listeners
   (`src/lib/analytics-tracker.ts`, started from `src/instrumentation-client.ts`)
   covers every page. Shared components add the few events the DOM cannot
@@ -45,7 +54,7 @@ server, see the PR notes).
 
 ## Event taxonomy
 
-Every event also carries `side` (the path) unless noted. Kinds: *id* = short
+Every event also carries `side` (the page path). Kinds: *id* = short
 identifier from our own code, *path* = path without query, *host* = host name
 only, *bucket* = interval string, *count* = 0..20 or `"20+"`.
 
@@ -58,8 +67,8 @@ only, *bucket* = interval string, *count* = 0..20 or `"20+"`.
 | `nulstil` | | `ResetButton`. | |
 | `resultat_kopieret` | `calculator` (id, optional) | `CopyResultButton`, share dialog copy. | |
 | `del_klikket` | `calculator` (id), `platform`: `open`, `link`, `qr`, `twitter`, `facebook`, `email` | `ShareCalculation`. | Share channel. |
-| `naeste_beregning` | `fra`, `til` (path) | Click on a "Næste beregning" link (`data-next-calculation`). No `side`. | The calculator-to-calculator funnel. |
-| `intern_link` | `fra`, `til` (path), `zone` (id) | Any other internal link to another page. `zone` is the labelled nav/section/aside (`populaere-beregnere`, `relaterede-beregnere`, `guides-om-emnet` …) or the landmark (`header`, `footer`, `main`). No `side`. | Which related and popular links work. |
+| `naeste_beregning` | `fra`, `til` (path) | Click on a "Næste beregning" link (`data-next-calculation`). | The calculator-to-calculator funnel. |
+| `intern_link` | `fra`, `til` (path), `zone` (id) | Any other internal link to another page. `zone` is the labelled nav/section/aside (`populaere-beregnere`, `relaterede-beregnere`, `guides-om-emnet` …) or the landmark (`header`, `footer`, `main`). | Which related and popular links work. |
 | `ad_clicked` | `calculator` (box title), `destination` (host), `partner` (id), `placering` (id) | `AffiliateBox` link click. Never the link itself (it carries the sub-id). | Partner, placement and page. |
 | `udgaaende_link` | `domaene` (host), `zone` (id) | Click on a link to another site (not sponsored links, not share links). | Where people leave to. |
 | `fold_ud` | `afsnit` (details `id` or summary text slug, digits removed) | Opening a `<details>` (content sections, FAQ). Closing is not counted. | Which sections people need. |
@@ -69,7 +78,7 @@ only, *bucket* = interval string, *count* = 0..20 or `"20+"`.
 | `mobilmenu_aabnet` | | Opening the mobile menu. | Navigation on phones. |
 | `soegning` | `soeg` (calculator slug, or `ingen_match`), `match` (`ja`/`nej`), `resultater` (count), `laengde` (count, only with `ingen_match`) | 1.2 s after typing stops in `SearchBar`. The text itself is only sent as the slug of a calculator it names exactly. | What people search for and fail to find. |
 | `soegeresultat_valgt` | `til` (path), `position` (count) | Click on a search result. | |
-| `404` | `path` | `NotFoundSearch`. No `side`. | Broken links. |
+| `404` | `path` | `NotFoundSearch`. | Broken links. |
 | `embed_visning` | `vaert` (host of the embedding page, or `ukendt`) | An `/embed/*` page loaded inside an iframe. | Who embeds us. |
 | `print` | | `beforeprint`. | |
 | `bbr_opslag` | `calculator`, `result` (`fundet`, `ikke_fundet`, `uden_areal`, `utilgaengelig`) | `HentFraBbr`. | |
@@ -84,7 +93,7 @@ when one is built.
 
 1. Declare it in `EVENT_SCHEMA` with a kind for every property. Numbers that
    come from a visitor go through `bucketAmount`, `bucketAge` or
-   `bucketSeconds`, never as they are.
+   `bucketSeconds` (`src/lib/analytics-buckets.ts`), never as they are.
 2. Send it with `trackDa(event, props)` (Danish only) or from the central
    tracker. `trackEvent` with an undeclared name is dropped on the Danish site.
 3. Add it to the table above. `analytics-taxonomy.test.ts` fails if any
