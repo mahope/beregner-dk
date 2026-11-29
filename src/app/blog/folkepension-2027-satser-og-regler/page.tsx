@@ -164,9 +164,11 @@ export default function Folkepension2027Page() {
             </tbody>
           </RulleTabel>
         <p>
-          Er din samlever ikke pensionist, tæller kun {pct(ny.samleverAndelMedRegel)} af samleverens indkomst med.
-          Det er grunden til, at den sidste række har en lavere bortfaldsgrænse, selv om nedsættelsen starter samme
-          sted.
+          Er din samlever ikke pensionist, nedsættes tillægget med{" "}
+          {pct(ny.indkomstgraenser.samlevendeUdenPensionist.pct)} i stedet for{" "}
+          {pct(ny.indkomstgraenser.samlevendeMedPensionist.pct)} af indkomsten over grænsen. Det er grunden til, at den
+          sidste række har en lavere bortfaldsgrænse, selv om nedsættelsen starter samme sted. Af samleverens egen
+          indkomst tæller {pct(ny.samleverAndelMedRegel)} med.
         </p>
 
         <h2>Regneeksempel: enlig med privat pension</h2>

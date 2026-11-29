@@ -45,7 +45,10 @@ const KENDTE_SLUGS = new Set(BLOG_ARTIKLER.map((a) => a.slug));
 function haandskrevneTal(fil: string, tekst: string): string[] {
   const sf = ts.createSourceFile(fil, tekst, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const fund: string[] = [];
-  const tilladt = (s: string) => KENDTE_SLUGS.has(s) || s.startsWith("/") || s.startsWith("https://");
+  // Paths and URLs only: no spaces, and no digits in a query string.
+  const sti = /^\/[a-z0-9\-/#]*$/;
+  const url = /^https:\/\/[^\s?]+$/;
+  const tilladt = (s: string) => KENDTE_SLUGS.has(s) || sti.test(s) || url.test(s);
   const visit = (node: ts.Node) => {
     if (ts.isImportDeclaration(node)) return;
     if (ts.isJsxAttribute(node) && ["className", "key"].includes(node.name.getText(sf))) return;
@@ -115,9 +118,11 @@ describe("the eight 2027 articles", () => {
       'const e = <div className="mt-2">ok</div>;',
       'import f from "@/lib/satser-2026";',
       'const g = "/blog/su-2027-satser-og-regler";',
+      'const h = "/ 12 måneder";',
+      'const i = "https://example.dk/?beloeb=1000";',
     ].join("\n");
     const fund = haandskrevneTal("fixture.tsx", fixture);
-    expect(fund).toHaveLength(4);
+    expect(fund).toHaveLength(6);
   });
 
   test("no article page writes a number by hand", () => {

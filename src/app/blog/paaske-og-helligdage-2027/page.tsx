@@ -109,7 +109,7 @@ export default function PaaskeHelligdage2027Page() {
             ny: r.ugedag,
             aendring: kortDato(forrige.get(r.navn)?.iso),
           }))}
-          beregner={{ href: "/helligdage", tekst: "Se helligdagene for i år og næste år", medAar: false }}
+          beregner={{ href: "/helligdage", tekst: "Se helligdagsoversigten", medAar: false }}
         />
 
         <p className="lead">

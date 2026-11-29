@@ -14,6 +14,7 @@ import {
   kr,
   NYE,
   pct,
+  retning,
   ugedagOgDato,
 } from "@/lib/blog-2027";
 import {
@@ -63,7 +64,7 @@ const faq: FaqPunkt[] = [
   },
   {
     question: `Stiger børnepengene i ${BLOG_AAR}?`,
-    answer: `Ja. For et barn på ${smaa.alder} stiger kvartalsbeløbet fra ${kr(smaaGl.hel)} til ${kr(smaa.hel)}, altså ${forskelKr(smaa.hel, smaaGl.hel)} pr. kvartal.`,
+    answer: `For et barn på ${smaa.alder} ${retning(smaa.hel, smaaGl.hel)} kvartalsbeløbet fra ${kr(smaaGl.hel)} til ${kr(smaa.hel)}, altså ${forskelKr(smaa.hel, smaaGl.hel)} pr. kvartal.`,
   },
   {
     question: "Hvad er børnepenge omregnet til pr. måned?",

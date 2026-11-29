@@ -177,10 +177,17 @@ offentliggør 2027-satsen" (`ForeloebigSats`). Titler, FAQ og schema skriver
 fradrags-, arve-, gave-, pensions- og ydelsesberegnerne har en årsvælger (`AarVaelger`).
 Et link med `?aar=2027` forvælger året i årsvælgeren én gang efter indlæsning
 (`src/lib/aar-fra-url.ts`); et år uden satsfil ignoreres.
+Fra 2027 hører søskende til den nærmeste familie ved arv og gave.
+De gamle `*_2026`-navne i `src/lib/satser-2026.ts` er tynde aliaser.
+
+Tjeklisten til næste årsskifte: [docs/satser-aarsskifte.md](docs/satser-aarsskifte.md).
+Tests: `src/lib/satser/satser.test.ts` (felter, foreløbige satser, officielle
+eksempler for begge år) og `src/lib/satser/visning-2027.test.ts` (ingen
+2026-beløb på satssiderne, når året er 2027).
 
 ### Blogindlæg om næste års satser
 
-De otte 2027-indlæg (`/blog/*-2027-*`) bygges af `src/lib/blog-2027.ts`
+De otte 2027-indlæg (alle `/blog/`-slugs med `2027`) bygges af `src/lib/blog-2027.ts`
 (satser, formattering, eksempelinput og kalenderhjælpere) og
 `src/lib/blog-2027-meta.ts` (titel, beskrivelse, beregner, relaterede indlæg og
 det 2026-indlæg, der linker videre). Siderne bruger rammen i
@@ -189,13 +196,6 @@ skrives i hånden i indlæggene: `src/lib/blog-2027.test.ts` scanner kilden for
 cifre og låser titel (under 60 tegn), beskrivelse (under 155), links begge veje
 (`blog-kobling.ts`), sitemap og blogoversigt. Knappen til beregneren sender
 `?aar=2027` med. 2026-indlæg om samme emne viser `<NyereUdgave />` øverst.
-Fra 2027 hører søskende til den nærmeste familie ved arv og gave.
-De gamle `*_2026`-navne i `src/lib/satser-2026.ts` er tynde aliaser.
-
-Tjeklisten til næste årsskifte: [docs/satser-aarsskifte.md](docs/satser-aarsskifte.md).
-Tests: `src/lib/satser/satser.test.ts` (felter, foreløbige satser, officielle
-eksempler for begge år) og `src/lib/satser/visning-2027.test.ts` (ingen
-2026-beløb på satssiderne, når året er 2027).
 
 ## Titler og direkte svar (GSC-løft, 21/11-2026)
 
