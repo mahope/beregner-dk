@@ -15,7 +15,7 @@ import { describe, expect, test } from "vitest";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import { isCalculatorPath } from "@/lib/calculator-list";
 
-const APP = join(process.cwd(), "src", "app");
+const APP = join(process.cwd(), "src", "app", "[domain]");
 const COMPONENTS = join(process.cwd(), "src", "components");
 
 function walk(dir: string, out: string[] = []): string[] {

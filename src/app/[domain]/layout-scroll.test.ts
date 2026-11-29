@@ -16,11 +16,11 @@ import { describe, expect, test } from "vitest";
  * Footer that a jsdom render cannot await cleanly, and the attribute itself is
  * plain markup either way.
  */
-const ROOT = resolve(__dirname, "..", "..");
+const ROOT = resolve(__dirname, "..", "..", "..");
 
 describe("root layout scroll behaviour", () => {
   test("<html> opts back into Next's instant scroll-to-top", () => {
-    const layout = readFileSync(join(ROOT, "src/app/layout.tsx"), "utf8");
+    const layout = readFileSync(join(ROOT, "src/app/[domain]/layout.tsx"), "utf8");
     const htmlTag = layout.match(/<html\b[^>]*>/)?.[0];
 
     expect(htmlTag).toBeDefined();

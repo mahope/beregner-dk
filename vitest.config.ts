@@ -17,9 +17,11 @@ const serverComponentTests = [
   "procent-i-synlig-tekst",
 ];
 
+// Paths are globs: the brackets of the `[domain]` route segment must be
+// escaped, or they match one of the letters d, o, m, a, i, n.
 const browserTests = [
-  "src/app/embed/moms/page.test.tsx",
-  "src/app/privatlivspolitik/page.test.tsx",
+  "src/app/\\[domain\\]/embed/moms/page.test.tsx",
+  "src/app/\\[domain\\]/privatlivspolitik/page.test.tsx",
   "src/lib/analytics.test.ts",
   "src/lib/calculation-state.test.ts",
   "src/lib/fejlspor-browser.test.ts",
@@ -29,7 +31,7 @@ const browserTests = [
 ];
 
 // vmThreads makes jsdom's window.location non-configurable, so tests that stub it run in forks.
-const locationStubTests = ["src/app/error.test.tsx"];
+const locationStubTests = ["src/app/\\[domain\\]/error.test.tsx"];
 
 // These tests change TZ during execution, which only affects Date in forks.
 const timezoneTests = [
@@ -43,6 +45,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
+      "next/root-params": path.resolve(__dirname, "vitest.root-params.ts"),
     },
   },
   test: {

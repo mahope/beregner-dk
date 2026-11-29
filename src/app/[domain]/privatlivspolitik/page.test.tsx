@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import CookiePolicy, { generateMetadata } from "@/app/cookiepolitik/page";
+import CookiePolicy, { generateMetadata } from "@/app/[domain]/cookiepolitik/page";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import PrivacyPolicy from "./page";

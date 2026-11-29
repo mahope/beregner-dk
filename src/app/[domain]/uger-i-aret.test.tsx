@@ -217,7 +217,7 @@ describe("stien *er* sprogvalget", () => {
 
 describe("tovejslink", () => {
   test("/ugenummer linker til uger i året", () => {
-    const kilde = readFileSync("src/app/ugenummer/page.tsx", "utf-8");
+    const kilde = readFileSync("src/app/[domain]/ugenummer/page.tsx", "utf-8");
     expect(kilde).toContain('href="/uger-i-aret"');
   });
 

@@ -360,7 +360,7 @@ describe("stien *er* sprogvalget", () => {
 describe("tovejslink", () => {
   test("/tidsberegner linker til begge siders time-periode", () => {
     const kilde = readFileSync(
-      "src/app/tidsberegner/page.tsx",
+      "src/app/[domain]/tidsberegner/page.tsx",
       "utf-8"
     );
     expect(kilde).toContain('href="/timer-i-aret"');

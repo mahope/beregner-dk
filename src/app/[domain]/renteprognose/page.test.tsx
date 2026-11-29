@@ -52,7 +52,7 @@ describe("/renteprognose", () => {
   });
 
   test("brødteksten viser det samme rentebeløb som modulet regner", async () => {
-    const kilde = readFileSync(join(process.cwd(), "src", "app", "renteprognose", "page.tsx"), "utf-8");
+    const kilde = readFileSync(join(process.cwd(), "src", "app", "[domain]", "renteprognose", "page.tsx"), "utf-8");
     // 5-årig fastrente, 0 procentpoint udvikling: ydelsen i år 1.
     const r = beregnRenteprognose({ ...FORUDSETNING, renteudvikling: 0 });
     expect(kilde).toContain("renteudvikling: 0");

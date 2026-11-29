@@ -231,10 +231,10 @@ describe("dage i året: siden peger på sit eget spørgsmål", () => {
     // Kilden læses, fordi `/dato`s og `/ugenummer`s egen testport ikke kan se
     // en ny sides indhold — og en død indgang er den nye sides eneste interne
     // vej fra sitets største dato-side (136.071 GSC-visninger).
-    const dato = readFileSync("src/app/dato/page.tsx", "utf8");
+    const dato = readFileSync("src/app/[domain]/dato/page.tsx", "utf8");
     expect(dato).toContain('href="/dage-i-aaret"');
     expect(dato).toContain('href="/dagar-i-aret"');
-    expect(readFileSync("src/app/ugenummer/page.tsx", "utf8")).toContain(
+    expect(readFileSync("src/app/[domain]/ugenummer/page.tsx", "utf8")).toContain(
       'href="/dage-i-aaret"'
     );
   });

@@ -159,7 +159,7 @@ describe("promille page", () => {
     // Talværdien kan ikke bruges som port: 0,2 i koden og 0,2 i konstanten er
     // det samme tal. Porten er derfor, at hver grænse i den svenska FAQ er et
     // udtryk med en konstant i, så den flytter sig med modulet.
-    const src = readFileSync(resolve(__dirname, "..", "..", "lib", "page-data.ts"), "utf8");
+    const src = readFileSync(resolve(__dirname, "..", "..", "..", "lib", "page-data.ts"), "utf8");
     // Samme nøgle findes i `daPages`, så søgningen skal starte i den svenska blok.
     const seStart = src.indexOf("const sePages: Record<string, PageData> = {");
     expect(seStart).toBeGreaterThan(-1);

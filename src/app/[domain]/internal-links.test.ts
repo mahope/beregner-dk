@@ -4,9 +4,9 @@ import { describe, expect, test } from "vitest";
 import { getCalculatorsByLocale, getRelatedCalculators } from "@/lib/calculator-list";
 import { internalPathAnyLocale } from "@/lib/locale-slugs";
 
-const root = join(__dirname, "..", "..");
+const root = join(__dirname, "..", "..", "..");
 const srcDir = join(root, "src");
-const appDir = join(srcDir, "app");
+const appDir = join(srcDir, "app", "[domain]");
 
 function walk(dir: string, matcher: RegExp, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {

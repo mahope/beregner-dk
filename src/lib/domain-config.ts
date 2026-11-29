@@ -99,7 +99,7 @@ export type DomainSegment = keyof typeof domainConfigs & string;
 
 export function getDomainSegmentForHost(hostname: string): DomainSegment {
   const normalizedHostname = normalizeHostname(hostname);
-  return Object.prototype.hasOwnProperty.call(domainConfigs, normalizedHostname)
+  return Object.hasOwn(domainConfigs, normalizedHostname)
     ? normalizedHostname
     : "localhost";
 }
@@ -121,7 +121,7 @@ export function getPrerenderedDomainSegments(): DomainSegment[] {
  * otherwise render the front page with its first path part as the domain.
  */
 export function isDomainSegment(value: string): value is DomainSegment {
-  return Object.prototype.hasOwnProperty.call(domainConfigs, value);
+  return Object.hasOwn(domainConfigs, value);
 }
 
 /** Config for a `[domain]` segment value; unknown values get the fallback. */

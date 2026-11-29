@@ -186,70 +186,70 @@ function findFejl(kode: string, fil: string): Fund[] {
  * commit af `ULIJ_HAEJ`/`ULIJ_LAV`. Resten er den kø, porten låser.
  */
 const HAARDKODEDE_BELOB: Record<string, number> = {
-  "src/app/aktieskat/page.tsx": 0,
-  "src/app/alder/page.tsx": 1,
-  "src/app/befordringsfradrag/page.tsx": 3,
-  "src/app/blog/30-procent-reglen-husleje/page.tsx": 4,
-  "src/app/blog/arveafgift-regler-og-satser/page.tsx": 2,
-  "src/app/blog/biloekonomi-2026-hvad-koster-det-at-eje-bil/page.tsx": 47,
-  "src/app/blog/boernepenge-2026-satser-og-regler/page.tsx": 0,
-  "src/app/blog/boliglaan-2026-renter-og-afdrag/page.tsx": 4,
-  "src/app/blog/boligsalg-2026-guide-til-omkostninger-og-provenu/page.tsx": 42,
-  "src/app/blog/dagpenge-saadan-finder-du-din-sats/page.tsx": 3,
-  "src/app/blog/elpriser-2026-beregn-dit-forbrug/page.tsx": 10,
-  "src/app/gaveafgift/page.tsx": 0,
-  "src/app/kirkeskat/page.tsx": 0,
-  "src/app/skatteprocent/page.tsx": 0,
-  "src/app/blog/fradrag-2026-komplet-guide/page.tsx": 1,
-  "src/app/blog/guide-feriepenge-hvornaar-og-hvor-meget/page.tsx": 9,
-  "src/app/blog/guide-til-laan-og-renter/page.tsx": 8,
-  "src/app/blog/hvordan-beregner-man-moms/page.tsx": 8,
-  "src/app/blog/koeb-af-bolig-2026-omkostninger/page.tsx": 21,
-  "src/app/blog/kvadratmeter-saadan-regner-du-ud/page.tsx": 5,
-  "src/app/blog/leasing-af-bil-2026-pris-og-guide/page.tsx": 13,
-  "src/app/blog/maanedsbudget-2026-komplet-guide/page.tsx": 25,
-  "src/app/blog/pension-hvor-meget-skal-du-spare-op/page.tsx": 27,
-  "src/app/blog/privatoekonomi-for-unge/page.tsx": 9,
-  "src/app/blog/saadan-beregner-du-din-reelle-timeloen/page.tsx": 17,
-  "src/app/blog/saadan-finder-du-din-timepris-som-freelancer/page.tsx": 5,
-  "src/app/blog/skat-2026-alt-du-skal-vide/page.tsx": 5,
-  "src/app/blog/spar-penge-paa-braendstof/page.tsx": 2,
-  "src/app/boernepenge/page.tsx": 0,
-  "src/app/bolan/page.tsx": 1,
-  "src/app/boliglaan/page.tsx": 4,
-  "src/app/byggepris/page.tsx": 1,
-  "src/app/boligsalg/page.tsx": 0,
-  "src/app/brok/page.tsx": 1,
-  "src/app/brutto-netto/page.tsx": 4,
-  "src/app/bryllup/page.tsx": 4,
-  "src/app/budget/page.tsx": 2,
-  "src/app/dagpenge/page.tsx": 0,
-  "src/app/elberegner/page.tsx": 2,
-  "src/app/enheder/page.tsx": 2,
-  "src/app/feriepenge/page.tsx": 4,
-  "src/app/flyttebudget/page.tsx": 3,
-  "src/app/kalorier/page.tsx": 2,
-  "src/app/konfirmation/page.tsx": 0,
+  "src/app/[domain]/aktieskat/page.tsx": 0,
+  "src/app/[domain]/alder/page.tsx": 1,
+  "src/app/[domain]/befordringsfradrag/page.tsx": 3,
+  "src/app/[domain]/blog/30-procent-reglen-husleje/page.tsx": 4,
+  "src/app/[domain]/blog/arveafgift-regler-og-satser/page.tsx": 2,
+  "src/app/[domain]/blog/biloekonomi-2026-hvad-koster-det-at-eje-bil/page.tsx": 47,
+  "src/app/[domain]/blog/boernepenge-2026-satser-og-regler/page.tsx": 0,
+  "src/app/[domain]/blog/boliglaan-2026-renter-og-afdrag/page.tsx": 4,
+  "src/app/[domain]/blog/boligsalg-2026-guide-til-omkostninger-og-provenu/page.tsx": 42,
+  "src/app/[domain]/blog/dagpenge-saadan-finder-du-din-sats/page.tsx": 3,
+  "src/app/[domain]/blog/elpriser-2026-beregn-dit-forbrug/page.tsx": 10,
+  "src/app/[domain]/gaveafgift/page.tsx": 0,
+  "src/app/[domain]/kirkeskat/page.tsx": 0,
+  "src/app/[domain]/skatteprocent/page.tsx": 0,
+  "src/app/[domain]/blog/fradrag-2026-komplet-guide/page.tsx": 1,
+  "src/app/[domain]/blog/guide-feriepenge-hvornaar-og-hvor-meget/page.tsx": 9,
+  "src/app/[domain]/blog/guide-til-laan-og-renter/page.tsx": 8,
+  "src/app/[domain]/blog/hvordan-beregner-man-moms/page.tsx": 8,
+  "src/app/[domain]/blog/koeb-af-bolig-2026-omkostninger/page.tsx": 21,
+  "src/app/[domain]/blog/kvadratmeter-saadan-regner-du-ud/page.tsx": 5,
+  "src/app/[domain]/blog/leasing-af-bil-2026-pris-og-guide/page.tsx": 13,
+  "src/app/[domain]/blog/maanedsbudget-2026-komplet-guide/page.tsx": 25,
+  "src/app/[domain]/blog/pension-hvor-meget-skal-du-spare-op/page.tsx": 27,
+  "src/app/[domain]/blog/privatoekonomi-for-unge/page.tsx": 9,
+  "src/app/[domain]/blog/saadan-beregner-du-din-reelle-timeloen/page.tsx": 17,
+  "src/app/[domain]/blog/saadan-finder-du-din-timepris-som-freelancer/page.tsx": 5,
+  "src/app/[domain]/blog/skat-2026-alt-du-skal-vide/page.tsx": 5,
+  "src/app/[domain]/blog/spar-penge-paa-braendstof/page.tsx": 2,
+  "src/app/[domain]/boernepenge/page.tsx": 0,
+  "src/app/[domain]/bolan/page.tsx": 1,
+  "src/app/[domain]/boliglaan/page.tsx": 4,
+  "src/app/[domain]/byggepris/page.tsx": 1,
+  "src/app/[domain]/boligsalg/page.tsx": 0,
+  "src/app/[domain]/brok/page.tsx": 1,
+  "src/app/[domain]/brutto-netto/page.tsx": 4,
+  "src/app/[domain]/bryllup/page.tsx": 4,
+  "src/app/[domain]/budget/page.tsx": 2,
+  "src/app/[domain]/dagpenge/page.tsx": 0,
+  "src/app/[domain]/elberegner/page.tsx": 2,
+  "src/app/[domain]/enheder/page.tsx": 2,
+  "src/app/[domain]/feriepenge/page.tsx": 4,
+  "src/app/[domain]/flyttebudget/page.tsx": 3,
+  "src/app/[domain]/kalorier/page.tsx": 2,
+  "src/app/[domain]/konfirmation/page.tsx": 0,
   // 1 → 0 den 3/10: `kvadratmeter`'s «20 m² til 150 kr./m² er 3.000 kr.» lå
   // håndskrevet i den danske blok, mens den svenske allerede læste sit beløb
   // fra `PRIS_EKSEMPEL`. Begge læser nu `kvadratmeter-eksempler`, så de to
   // sprog ikke kan få hver sin pris, og de fire arealer kommer fra
   // `AREAL_EKSEEMPLER` i stedet for at være skrevet i `<strong>`.
-  "src/app/kvadratmeter/page.tsx": 0,
-  "src/app/loen-efter-skat/page.tsx": 1,
-  "src/app/loenstigning/page.tsx": 2,
-  "src/app/lon-efter-skatt/page.tsx": 0,
-  "src/app/moms/page.tsx": 3,
-  "src/app/pension/page.tsx": 2,
-  "src/app/renteberegner/page.tsx": 6,
-  "src/app/rygestop/page.tsx": 2,
+  "src/app/[domain]/kvadratmeter/page.tsx": 0,
+  "src/app/[domain]/loen-efter-skat/page.tsx": 1,
+  "src/app/[domain]/loenstigning/page.tsx": 2,
+  "src/app/[domain]/lon-efter-skatt/page.tsx": 0,
+  "src/app/[domain]/moms/page.tsx": 3,
+  "src/app/[domain]/pension/page.tsx": 2,
+  "src/app/[domain]/renteberegner/page.tsx": 6,
+  "src/app/[domain]/rygestop/page.tsx": 2,
   // 8 → 1 den 2/10: de tre skattetrins-grænser, deres bruttotals (697.000 og
   // 845.500 kr.) og deres månedstal læses fra `src/lib/satser-2026.ts` nu, med
   // beregnerens egen betingelse `grænse / (1 - AM-bidrag)`. Det ene fund er
   // «lønforhøjelse på 1.000 kr.», der beholder sit tal, fordi den netop *er*
   // den illustrerede forhøjelse.
-  "src/app/topskat/page.tsx": 1,
-  "src/app/vaegttab/page.tsx": 2,
+  "src/app/[domain]/topskat/page.tsx": 1,
+  "src/app/[domain]/vaegttab/page.tsx": 2,
 };
 
 /**
@@ -371,40 +371,40 @@ const HAARDKODEDE_BELOB_I_KOMPONENTER_I_LISTEN = 0;
  * rød, og en rettet tekst sænker den.
  */
 const HAARDKODEDE_BELOB_I_STRENGE: Record<string, number> = {
-  "src/app/blog/arveafgift-regler-og-satser/page.tsx": 0,
-  "src/app/blog/su-2026-satser-og-regler/page.tsx": 0,
-  "src/app/blog/biloekonomi-2026-hvad-koster-det-at-eje-bil/page.tsx": 5,
-  "src/app/blog/boligsalg-2026-guide-til-omkostninger-og-provenu/page.tsx": 4,
+  "src/app/[domain]/blog/arveafgift-regler-og-satser/page.tsx": 0,
+  "src/app/[domain]/blog/su-2026-satser-og-regler/page.tsx": 0,
+  "src/app/[domain]/blog/biloekonomi-2026-hvad-koster-det-at-eje-bil/page.tsx": 5,
+  "src/app/[domain]/blog/boligsalg-2026-guide-til-omkostninger-og-provenu/page.tsx": 4,
   "src/components/ForbrugslaanBeregner.tsx": 3,
   "src/components/DagpengeBeregner.tsx": 0,
   "src/components/barsel/Opsaetning.tsx": 3,
   "src/components/BillaanBeregner.tsx": 3,
   "src/components/BoligstoetteBeregner.tsx": 3,
   "src/components/BilBeregner.tsx": 3,
-  "src/app/blog/dagpenge-saadan-finder-du-din-sats/page.tsx": 3,
-  "src/app/blog/leasing-af-bil-2026-pris-og-guide/page.tsx": 3,
+  "src/app/[domain]/blog/dagpenge-saadan-finder-du-din-sats/page.tsx": 3,
+  "src/app/[domain]/blog/leasing-af-bil-2026-pris-og-guide/page.tsx": 3,
   "src/components/GaeldsfriBeregner.tsx": 2,
   "src/components/BraendstofBeregner.tsx": 2,
   "src/components/EnhederBeregner.tsx": 2,
   "src/app/opengraph-image.tsx": 2,
-  "src/app/blog/saadan-finder-du-din-timepris-som-freelancer/page.tsx": 1,
+  "src/app/[domain]/blog/saadan-finder-du-din-timepris-som-freelancer/page.tsx": 1,
   "src/components/HuslejeNettoprisindeks.tsx": 1,
   "src/components/barsel/InfoTip.tsx": 1,
   "src/components/HuslejePrKvm.tsx": 1,
   "src/components/ArveafgiftBeregner.tsx": 1,
   "src/components/AlderSeSvar.tsx": 1,
   "src/components/AktieskatBeregner.tsx": 1,
-  "src/app/blog/hvordan-beregner-man-moms/page.tsx": 1,
-  "src/app/blog/guide-feriepenge-hvornaar-og-hvor-meget/page.tsx": 1,
-  "src/app/blog/privatoekonomi-for-unge/page.tsx": 1,
-  "src/app/blog/saadan-beregner-du-din-reelle-timeloen/page.tsx": 1,
-  "src/app/blog/boliglaan-2026-renter-og-afdrag/page.tsx": 1,
-  "src/app/blog/kvadratmeter-saadan-regner-du-ud/page.tsx": 1,
-  "src/app/blog/maanedsbudget-2026-komplet-guide/page.tsx": 1,
-  "src/app/blog/spar-penge-paa-braendstof/page.tsx": 1,
-  "src/app/blog/koeb-af-bolig-2026-omkostninger/page.tsx": 1,
-  "src/app/blog/pension-hvor-meget-skal-du-spare-op/page.tsx": 1,
-  "src/app/blog/elpriser-2026-beregn-dit-forbrug/page.tsx": 1,
+  "src/app/[domain]/blog/hvordan-beregner-man-moms/page.tsx": 1,
+  "src/app/[domain]/blog/guide-feriepenge-hvornaar-og-hvor-meget/page.tsx": 1,
+  "src/app/[domain]/blog/privatoekonomi-for-unge/page.tsx": 1,
+  "src/app/[domain]/blog/saadan-beregner-du-din-reelle-timeloen/page.tsx": 1,
+  "src/app/[domain]/blog/boliglaan-2026-renter-og-afdrag/page.tsx": 1,
+  "src/app/[domain]/blog/kvadratmeter-saadan-regner-du-ud/page.tsx": 1,
+  "src/app/[domain]/blog/maanedsbudget-2026-komplet-guide/page.tsx": 1,
+  "src/app/[domain]/blog/spar-penge-paa-braendstof/page.tsx": 1,
+  "src/app/[domain]/blog/koeb-af-bolig-2026-omkostninger/page.tsx": 1,
+  "src/app/[domain]/blog/pension-hvor-meget-skal-du-spare-op/page.tsx": 1,
+  "src/app/[domain]/blog/elpriser-2026-beregn-dit-forbrug/page.tsx": 1,
 };
 
 /**
@@ -436,7 +436,7 @@ const HAARDKODEDE_BELOB_I_STRENGE: Record<string, number> = {
  */
 const HAARDKODEDE_BELOB_I_STRENGE_I_LISTEN = 57;
 
-const ROT = join(__dirname, "..", "..");
+const ROT = join(__dirname, "..", "..", "..");
 const tekstfiler = () =>
   execSync("find src/app src/lib -name '*.ts' -o -name '*.tsx'", { encoding: "utf8", cwd: ROT })
     .toString()
@@ -818,7 +818,7 @@ describe("beløb i strengliteraler", () => {
     expect(komponenterAndSider.length).toBeGreaterThan(150);
     expect(HAARDKODEDE_BELOB_I_STRENGE).not.toHaveProperty("src/components/TimeprisBeregner.tsx");
     expect(HAARDKODEDE_BELOB_I_STRENGE).toHaveProperty(
-      "src/app/blog/su-2026-satser-og-regler/page.tsx"
+      "src/app/[domain]/blog/su-2026-satser-og-regler/page.tsx"
     );
     expect(Object.keys(HAARDKODEDE_BELOB_I_STRENGE).length).toBeGreaterThan(20);
   });
@@ -856,7 +856,7 @@ describe("beløb i strengliteraler", () => {
  * forklaringerne skrev alle «25%», «12,50%» og «5%» i den *renderede* side
  * længe efter at de to sider var skrevet om. De er derfor ikke her, men i
  * to renderede porte: `procent-formler.test.tsx` (da + se på `/procent`) og
- * `src/app/boliglaan/page.test.tsx`, som begge kræver nul `/\d%/` i markupken.
+ * `src/app/[domain]/boliglaan/page.test.tsx`, som begge kræver nul `/\d%/` i markupken.
  * Et nyt interpoleret procenttal på en af de to sider bliver rødt der.
  *
  * Før scanneren fandt denne, var `procentAf`-reglen ovenfor blind for den:
@@ -914,7 +914,7 @@ const procentfiler = execSync(
  * procent i løbende tekst. Det er derfor undtaget — og kun der.
  */
 const PROCENT_UNDTAGELSER: Record<string, string[]> = {
-  "src/app/husleje/page.tsx": ["30% reglen forklaret"],
+  "src/app/[domain]/husleje/page.tsx": ["30% reglen forklaret"],
   // Samme regelnavn som ovenfor, men her i `page-data.ts`: det er husets
   // *navn* på tommelfingerreglen, og det står i keywords og i huslejens svar,
   // så «30 % reglen» ville være en ny opfindelse i stedet for en rettelse.
@@ -922,24 +922,24 @@ const PROCENT_UNDTAGELSER: Record<string, string[]> = {
   // 3/10 10:1x, samme begrundelse i de to blogindlægs sidelink til
   // `/husleje`. Undtagelsen er hele noden, så de løse procenter i samme
   // indlæg (der var 37 på denne slice) stadig skal være skrevet «8 %».
-  "src/app/blog/boliglaan-2026-renter-og-afdrag/page.tsx": ["30% reglen"],
-  "src/app/blog/maanedsbudget-2026-komplet-guide/page.tsx": ["30% reglen"],
+  "src/app/[domain]/blog/boliglaan-2026-renter-og-afdrag/page.tsx": ["30% reglen"],
+  "src/app/[domain]/blog/maanedsbudget-2026-komplet-guide/page.tsx": ["30% reglen"],
   // «4%-reglen» er indlæggets *navn* på reglen. Scanneren undtager hele
   // noden, så afsnittet «Dette er baseret på "4%-reglen" …» springes over med
   // sit ene løse «4%» i samme sætning — det er samme fejl slags som de to
   // «30% reglen»-noder ovenfor, og de er kun tre noder i hele korpuset.
-  "src/app/blog/pension-hvor-meget-skal-du-spare-op/page.tsx": ["4%-reglen"],
+  "src/app/[domain]/blog/pension-hvor-meget-skal-du-spare-op/page.tsx": ["4%-reglen"],
 };
 
 const PROCENT_UDEN_MELLEMRUM_LOFT = 203;
 
 const PROCENT_MED_MELLEMRUM = [
-  "src/app/blog/koeb-af-bolig-2026-omkostninger/page.tsx",
-  "src/app/boliglaan/page.tsx",
-  "src/app/feriepenge/page.tsx",
-  "src/app/husleje/page.tsx",
-  "src/app/laaneberegner/page.tsx",
-  "src/app/procent/page.tsx",
+  "src/app/[domain]/blog/koeb-af-bolig-2026-omkostninger/page.tsx",
+  "src/app/[domain]/boliglaan/page.tsx",
+  "src/app/[domain]/feriepenge/page.tsx",
+  "src/app/[domain]/husleje/page.tsx",
+  "src/app/[domain]/laaneberegner/page.tsx",
+  "src/app/[domain]/procent/page.tsx",
   "src/components/AlkoholenhederBeregner.tsx",
   "src/components/LaanebeloebTabel.tsx",
   "src/lib/categories.ts",

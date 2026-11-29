@@ -1,5 +1,5 @@
 import { LocaleProvider } from "@/components/LocaleProvider";
-import nextConfig from "../../../next.config";
+import nextConfig from "../../../../next.config";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import BoligstoettePage, { generateMetadata } from "./page";

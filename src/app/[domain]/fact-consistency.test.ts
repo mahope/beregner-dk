@@ -26,10 +26,10 @@ import { SATSER_2026 } from "@/lib/satser-2026";
 const laes = (...segments: string[]) => readFileSync(join(__dirname, ...segments), "utf8");
 
 const solcellerSide = laes("solceller", "page.tsx");
-const solcelleBeregner = laes("..", "components", "SolcelleBeregner.tsx");
+const solcelleBeregner = laes("..", "..", "components", "SolcelleBeregner.tsx");
 const huslejeSide = laes("husleje", "page.tsx");
-const huslejeBudgetBeregner = laes("..", "components", "HuslejeBudgetBeregner.tsx");
-const loenBeregner = laes("..", "components", "LoenBeregner.tsx");
+const huslejeBudgetBeregner = laes("..", "..", "components", "HuslejeBudgetBeregner.tsx");
+const loenBeregner = laes("..", "..", "components", "LoenBeregner.tsx");
 
 describe("solcellernes levetid", () => {
   test("ligger i det nedre ende af det dokumenterede interval", () => {

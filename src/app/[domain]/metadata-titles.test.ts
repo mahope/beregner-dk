@@ -47,7 +47,7 @@ describe("metadata-titler", () => {
   });
 
   test("blogindlæg og blogindeks har titler uden dobbelt domænesuffiks", () => {
-    const blogFiles = pageFiles.filter((file) => file.includes(`${join("app", "blog")}`));
+    const blogFiles = pageFiles.filter((file) => file.includes(`${join("app", "[domain]", "blog")}`));
     expect(blogFiles.length).toBeGreaterThan(20);
 
     for (const file of blogFiles) {

@@ -1354,7 +1354,7 @@ describe("/promille — svar på udlandsklyngen", () => {
   const da = getPageData("promille", "da")!;
 
   test("de tre nye spørgsmål er i den danske FAQ, som også går i JSON-LD", () => {
-    // FAQ'en er mocket væk i src/app/promille/page.test.tsx (C85's fælde),
+    // FAQ'en er mocket væk i src/app/[domain]/promille/page.test.tsx (C85's fælde),
     // så den skal testes her, hvor den ligger som data.
     for (const spoergsmaal of [
       "Hvad er promillegrænsen i Tyskland?",
@@ -1520,7 +1520,7 @@ describe("svensk CTR på tid- og dato-siderne", () => {
 });
 
 describe("/brok — svar på regneregel-klyngen", () => {
-  // FAQ'en er mocket væk i src/app/brok/page.test.tsx (C85's fælde), så de tre
+  // FAQ'en er mocket væk i src/app/[domain]/brok/page.test.tsx (C85's fælde), så de tre
   // nye spørgsmål testes her, hvor de ligger som data — og dermed også som
   // JSON-LD, som er der Google's snippet læser.
   const da = getPageData("brok", "da")!;

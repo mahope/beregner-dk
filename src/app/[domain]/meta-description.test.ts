@@ -52,6 +52,8 @@ const SIDER_UDEN_DESCRIPTION = new Set([
   "/embed/moms",
   "/design-system",
   "/locale-unavailable",
+  // The catch-all for unknown paths only calls `notFound()`.
+  "/[...rest]",
   "/dagar-till",
   "/dagar-till/[dato]",
   "/dagar-mellan-datum",

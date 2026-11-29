@@ -2,21 +2,21 @@ import { describe, expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NaesteSkridt } from "./BlogNaesteSkridt";
 import { isCalculatorAvailable } from "@/lib/calculator-list";
-import BarselGuidePage from "@/app/blog/barsel-2026-regler-og-satser/page";
-import Boernepenge2026Page from "@/app/blog/boernepenge-2026-satser-og-regler/page";
-import FradragGuidePage from "@/app/blog/fradrag-2026-komplet-guide/page";
-import SU2026GuidePage from "@/app/blog/su-2026-satser-og-regler/page";
-import Boligstoette2026Page from "@/app/blog/boligstoette-2026-nye-regler/page";
-import KvadratmeterGuidePage from "@/app/blog/kvadratmeter-saadan-regner-du-ud/page";
-import BraendstofGuidePage from "@/app/blog/spar-penge-paa-braendstof/page";
-import DagpengeGuidePage from "@/app/blog/dagpenge-saadan-finder-du-din-sats/page";
-import ArveafgiftGuidePage from "@/app/blog/arveafgift-regler-og-satser/page";
-import MomsGuidePage from "@/app/blog/hvordan-beregner-man-moms/page";
-import TidszoneGuidePage from "@/app/blog/hvad-er-klokken-i-usa-naar-den-er-12-i-danmark/page";
-import ProcentReglenGuidePage from "@/app/blog/30-procent-reglen-husleje/page";
-import BmiBorneGuidePage from "@/app/blog/bmi-for-boern-saadan-tjekker-du/page";
-import FeriepengeGuidePage from "@/app/blog/guide-feriepenge-hvornaar-og-hvor-meget/page";
-import PensionGuidePage from "@/app/blog/pension-hvor-meget-skal-du-spare-op/page";
+import BarselGuidePage from "@/app/[domain]/blog/barsel-2026-regler-og-satser/page";
+import Boernepenge2026Page from "@/app/[domain]/blog/boernepenge-2026-satser-og-regler/page";
+import FradragGuidePage from "@/app/[domain]/blog/fradrag-2026-komplet-guide/page";
+import SU2026GuidePage from "@/app/[domain]/blog/su-2026-satser-og-regler/page";
+import Boligstoette2026Page from "@/app/[domain]/blog/boligstoette-2026-nye-regler/page";
+import KvadratmeterGuidePage from "@/app/[domain]/blog/kvadratmeter-saadan-regner-du-ud/page";
+import BraendstofGuidePage from "@/app/[domain]/blog/spar-penge-paa-braendstof/page";
+import DagpengeGuidePage from "@/app/[domain]/blog/dagpenge-saadan-finder-du-din-sats/page";
+import ArveafgiftGuidePage from "@/app/[domain]/blog/arveafgift-regler-og-satser/page";
+import MomsGuidePage from "@/app/[domain]/blog/hvordan-beregner-man-moms/page";
+import TidszoneGuidePage from "@/app/[domain]/blog/hvad-er-klokken-i-usa-naar-den-er-12-i-danmark/page";
+import ProcentReglenGuidePage from "@/app/[domain]/blog/30-procent-reglen-husleje/page";
+import BmiBorneGuidePage from "@/app/[domain]/blog/bmi-for-boern-saadan-tjekker-du/page";
+import FeriepengeGuidePage from "@/app/[domain]/blog/guide-feriepenge-hvornaar-og-hvor-meget/page";
+import PensionGuidePage from "@/app/[domain]/blog/pension-hvor-meget-skal-du-spare-op/page";
 
 /**
  * Plausible 28 dage (2026-09-29): /blog/barsel-2026-regler-og-satser havde 184

@@ -206,7 +206,7 @@ describe("/boernepenge — notationsform", () => {
 });
 
 describe("/boernepenge — brødteksten og FAQ-svaret siger det samme", () => {
-  const side = las("src/app/boernepenge/page.tsx");
+  const side = las("src/app/[domain]/boernepenge/page.tsx");
 
   test("brødteksten skriver «2 %», ikke «2%»", () => {
     // Mutation: brødteksten skrev «2%» to gange, mens FAQ-svaret på præcis

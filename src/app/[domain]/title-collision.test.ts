@@ -5,7 +5,7 @@ import { getPageData, getAvailableSlugs } from "@/lib/page-data";
 import { getDageTilEvents, getDageTilPrefix } from "@/lib/dage-til";
 import type { Locale } from "@/lib/i18n";
 
-const BLOG_DIR = join(process.cwd(), "src", "app", "blog");
+const BLOG_DIR = join(process.cwd(), "src", "app", "[domain]", "blog");
 const LOCALES: Locale[] = ["da", "no", "se"];
 
 function headline(title: string): string {

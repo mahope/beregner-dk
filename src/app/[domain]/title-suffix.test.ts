@@ -111,7 +111,7 @@ describe("renderede sidetitler overlever Googles afkortning", () => {
 
   test("alle blogindlæg er ≤ 60 tegn i den renderede titel", async () => {
     const config = getDomainConfigByLocale("da");
-    const blogDir = join(process.cwd(), "src", "app", "blog");
+    const blogDir = join(process.cwd(), "src", "app", "[domain]", "blog");
     const slugs = readdirSync(blogDir, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name);
