@@ -2,14 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   initScrollDepthTracking,
-  setCalculationContext,
   trackAffiliateClick,
   trackCalculation,
-  trackDa,
   trackEvent,
-  trackSearch,
   umamiTrack,
 } from './analytics';
+import { setCalculationContext, trackDa, trackSearch } from './analytics-da';
 import { bucketAmount } from './analytics-buckets';
 import * as deep from './analytics-deep';
 import { isCleanEvent } from './analytics-taxonomy';

@@ -10,7 +10,8 @@
  */
 
 import { useLocale } from '@/components/LocaleProvider';
-import { trackDa, trackResultCopied, trackShare } from '@/lib/analytics';
+import { trackResultCopied, trackShare } from '@/lib/analytics';
+import { trackDa } from '@/lib/analytics-da';
 import {
   ShareableLink,
   copyToClipboard,

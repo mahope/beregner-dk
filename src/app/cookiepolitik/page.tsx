@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getAdSenseResultSlot, showsCookieConsent } from "@/lib/ads";
+import { LOEN_SPAND_TEKST } from "@/lib/analytics-buckets";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { CONSENT_STORAGE_KEY } from "@/lib/cookie-consent";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
@@ -77,7 +78,7 @@ function DaContent({ showAdPolicy, showConsent }: { showAdPolicy: boolean; showC
       <ul>
         <li>bruger ingen cookies og gemmer intet i localStorage eller sessionStorage</li>
         <li>gemmer ingen IP-adresser og bruger ingen bruger-id&apos;er</li>
-        <li>aldrig får de tal, du indtaster, kun intervaller som årsløn i spand på 100.000 kr.</li>
+        <li>får aldrig de tal, du indtaster, men kun intervaller som årsløn i spand på {LOEN_SPAND_TEKST} kr.</li>
         <li>ikke deler data med tredjeparter</li>
       </ul>
       <p>

@@ -23,11 +23,15 @@ Principles:
   `requestIdleCallback`. The Umami script loads `afterInteractive`. The
   tracker, the taxonomy and the page state live in one lazy chunk
   (`analytics-tracker.ts` with `analytics-deep.ts`), fetched when the browser
-  is idle. `analytics.ts`, which the calculators import, only forwards to it,
+  is idle. `analytics.ts` (the existing API) and `analytics-da.ts` (the
+  Danish-only calls: `trackDa`, `noteResult`, `setCalculationContext`,
+  `trackSearch`) only forward to it,
   and the before-send hook waits for it. Measured on 29/11-2026 (sum of the
-  page's script files, each gzipped): `/` 215.588 → 216.185 bytes,
-  `/loen-efter-skat` 236.478 → 236.626, `/barselsdagpenge` 239.551 → 239.723.
-  The lazy chunk itself is about 3,6 KB gzip.
+  page's script files, each gzipped): `/` 215.588 → 216.295 bytes (+707),
+  `/loen-efter-skat` 236.478 → 237.389 (+911), `/barselsdagpenge` 239.551 →
+  240.275 (+724). Turbopack regroups chunks between builds, so this sum moves
+  a few hundred bytes from build to build.
+  The lazy chunk itself is about 3,7 KB gzip.
 - **Bursts, not keystrokes.** Only `input` events count (not `change`, which
   also fires on blur). A burst ends after 1 s without input.
 - **Central, not per page.** One set of delegated capture listeners
@@ -94,14 +98,14 @@ when one is built.
 1. Declare it in `EVENT_SCHEMA` with a kind for every property. Numbers that
    come from a visitor go through `bucketAmount`, `bucketAge` or
    `bucketSeconds` (`src/lib/analytics-buckets.ts`), never as they are.
-2. Send it with `trackDa(event, props)` (Danish only) or from the central
+2. Send it with `trackDa(event, props)` from `src/lib/analytics-da.ts` or from the central
    tracker. `trackEvent` with an undeclared name is dropped on the Danish site.
 3. Add it to the table above. `analytics-taxonomy.test.ts` fails if any
    property lets a raw number through.
 
 ### Bucketed calculator context
 
-`setCalculationContext()` adds bucketed values to `beregning_udført`. In use:
+`setCalculationContext()` (`analytics-da.ts`) adds bucketed values to `beregning_udført`. In use:
 
 - `/loen-efter-skat` (`LoenBeregner`): `loen_spand`, yearly gross salary in
   100.000 kr. intervals (2.000.000+ on top).

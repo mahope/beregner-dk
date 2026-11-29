@@ -5,6 +5,7 @@ import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import type { Metadata } from "next";
 import { OG_IMAGE } from "@/lib/page-helpers";
 import { ruteCacheSætning } from "@/lib/rute-cache";
+import { LOEN_SPAND_TEKST } from "@/lib/analytics-buckets";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -234,7 +235,7 @@ function DaContent({ showConsent }: { showConsent: boolean }) {
         </ul>
         <p>
           <strong>Tal, du indtaster, sendes aldrig.</strong> Hvor et tal giver os indsigt,
-          sender vi kun et interval, fx årsløn i spand på 100.000 kr. og alder i
+          sender vi kun et interval, fx årsløn i spand på {LOEN_SPAND_TEKST} kr. og alder i
           10-års-spand.
         </p>
         <p>

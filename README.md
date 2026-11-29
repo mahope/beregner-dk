@@ -53,8 +53,7 @@ smider rå tal og fritekst væk; tal sendes kun som intervaller. Den centrale
 tracker (`src/lib/analytics-tracker.ts`) startes fra
 `src/instrumentation-client.ts` som en lazy chunk, når browseren er ledig, og
 dækker alle sider. Intervalhjælperne ligger i `src/lib/analytics-buckets.ts`.
-Eventlisten, script-
-opsætningen og de rapporter, der skal oprettes i Umami, står i
+Eventlisten, script-opsætningen og de rapporter, der skal oprettes i Umami, står i
 [`docs/analytics.md`](docs/analytics.md). Et nyt event skal erklæres i
 `EVENT_SCHEMA`, ellers bliver det droppet.
 

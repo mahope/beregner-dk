@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { useResultRegistry } from "@/components/shell/CalculatorArea";
-import { noteResult } from "@/lib/analytics";
+import { noteResult } from "@/lib/analytics-da";
 
 export interface ResultBreakdownRow {
   label: ReactNode;

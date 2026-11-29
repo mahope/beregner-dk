@@ -10,7 +10,7 @@
  * Other locales are frozen: Plausible and Umami side by side, exactly as
  * before.
  */
-import type { AnalyticsEvent, EventData } from "./analytics-taxonomy";
+import { withDeep } from "./analytics-da";
 
 // Event names as defined in backlog
 export const ANALYTICS_EVENTS = {
@@ -65,19 +65,6 @@ export function isDeepTracking(): boolean {
   return typeof document !== 'undefined' && document.documentElement.lang === 'da';
 }
 
-// The same chunk instrumentation-client loads, so the module is fetched once.
-type Deep = typeof import('./analytics-tracker');
-let deep: Promise<Deep> | undefined;
-
-/** Run `fn` with the lazily loaded Danish analytics module (Danish site only). */
-export function withDeep(fn: (m: Deep) => void): void {
-  if (typeof window === 'undefined' || !isDeepTracking()) return;
-  deep ??= import('./analytics-tracker');
-  deep.then(fn).catch(() => {
-    // Analytics failures must never affect the page
-  });
-}
-
 /**
  * Track a custom event
  * @param event - Event name
@@ -100,25 +87,6 @@ export function trackEvent(
     }
   }
   umamiTrack(event, props);
-}
-
-/** An event that only exists on the Danish site; a no-op elsewhere. */
-export function trackDa(event: AnalyticsEvent, props?: EventData): void {
-  withDeep((m) => m.send(event, props));
-}
-
-/** A ResultCard shows a value (Danish site). */
-export function noteResult(): void {
-  withDeep((m) => m.noteResult());
-}
-
-/**
- * Bucketed context for the calculation event, e.g. `{ loen_spand:
- * bucketAmount(aarsloen, 100000) }` (analytics-buckets.ts). Only values that
- * pass the taxonomy are sent. Call it whenever the inputs change.
- */
-export function setCalculationContext(data: EventData): void {
-  withDeep((m) => m.setCalculationContext(data));
 }
 
 /**
@@ -175,11 +143,6 @@ export function trackAffiliateClick(
  */
 export function trackBbrLookup(calculator: string, result: string): void {
   trackEvent(ANALYTICS_EVENTS.BBR_LOOKUP, { calculator, result });
-}
-
-/** The site search (Danish site): a calculator slug if one was named, else only the length. */
-export function trackSearch(match: string | null, queryLength: number, results: number): void {
-  withDeep((m) => m.trackSearch(match, queryLength, results));
 }
 
 /**

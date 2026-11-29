@@ -4,6 +4,12 @@
  * Kept apart from the taxonomy so calculators can import them for a few bytes.
  */
 
+/** Yearly salary is sent in intervals of this size (the policies quote it). */
+export const LOEN_SPAND_KR = 100_000;
+
+/** "100.000": the interval as the Danish policies print it. */
+export const LOEN_SPAND_TEKST = LOEN_SPAND_KR.toLocaleString("da-DK");
+
 /**
  * An amount in steps, e.g. bucketAmount(523417, 100000) -> "500000-599999".
  * Amounts at or above `cap` become "<cap>+". Negative and invalid -> undefined.

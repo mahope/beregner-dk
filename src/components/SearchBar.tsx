@@ -8,7 +8,7 @@ import { useLocale } from "@/components/LocaleProvider";
 import { getTranslations, type Locale } from "@/lib/i18n";
 import type { SearchItem } from "@/lib/search-index";
 import { getCalculatorSearchKeywords } from "@/lib/search-content";
-import { trackDa, trackSearch } from "@/lib/analytics";
+import { trackDa, trackSearch } from "@/lib/analytics-da";
 
 interface SearchBarProps {
   /** Pre-built index (homepage). Without it the index loads on first focus. */

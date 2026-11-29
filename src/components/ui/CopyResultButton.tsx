@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { Copy, Check } from "lucide-react";
 import { useLocale } from "@/components/LocaleProvider";
-import { trackDa } from "@/lib/analytics";
+import { trackDa } from "@/lib/analytics-da";
 
 interface CopyResultButtonProps {
   text: string;

@@ -14,7 +14,7 @@ import { useLocale } from "./LocaleProvider";
 import { getNavigation, type NavItem } from "@/lib/navigation";
 import { CalcIcon } from "@/components/ui/icons";
 import { getTranslations } from "@/lib/i18n";
-import { trackDa } from "@/lib/analytics";
+import { trackDa } from "@/lib/analytics-da";
 
 /*
  * Site header: logo, search on every page, category menu and theme toggle.

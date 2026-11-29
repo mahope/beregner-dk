@@ -2,7 +2,7 @@
 
 import { RotateCcw } from "lucide-react";
 import { useLocale } from "@/components/LocaleProvider";
-import { trackDa } from "@/lib/analytics";
+import { trackDa } from "@/lib/analytics-da";
 
 interface ResetButtonProps {
   onReset: () => void;

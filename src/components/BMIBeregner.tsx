@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
-import { trackCalculation, initScrollDepthTracking, setCalculationContext } from "@/lib/analytics";
+import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
+import { setCalculationContext } from "@/lib/analytics-da";
 import { bucketAge } from "@/lib/analytics-buckets";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { PrintResult } from "@/components/PrintResult";
