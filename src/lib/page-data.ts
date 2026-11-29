@@ -900,7 +900,7 @@ const SKATTEPROCENT_EKSEMPEL_INDKOMST = 500_000;
 const SKATTEPROCENT_KBH = beregnSkat({
   bruttoloen: SKATTEPROCENT_EKSEMPEL_INDKOMST,
   kommuneskat: kommuneskatFraNavn("København") / 100,
-  kirkeskat: kirkeskatSats("København") / 100,
+  kirkeskat: (KOMMUNER.find((k) => k.navn === "København")?.kirkeskat ?? kirkeskatSats("København")) / 100,
 }, SATSER_VIST)!;
 const SKATTEPROCENT_KBH_KR = kr(Math.round(SKATTEPROCENT_KBH.samletSkat));
 const SKATTEPROCENT_KBH_EFFEKTIV = formatNumber(SKATTEPROCENT_KBH.effektivSkat, "da", { minimumFractionDigits: 1 });
