@@ -1,23 +1,59 @@
-import Breadcrumbs from "@/components/Breadcrumbs";
-import { AKTIVT_AAR } from "@/lib/aktivt-aar";
-import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
-import { getHomeCalculatorCount } from "@/lib/home-data";
-import type { Locale } from "@/lib/i18n";
-import { localizedPath } from "@/lib/locale-slugs";
+import { ArrowRight, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { AboutPageSchema } from "@/components/StructuredData";
+import { showsCookieConsent } from "@/lib/ads";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import type { DomainConfig } from "@/lib/domain-config";
+import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
+import { getOmFakta } from "@/lib/om-fakta";
 import { OG_IMAGE } from "@/lib/page-helpers";
+import { UDGIVER } from "@/lib/udgiver";
+import { LegacyNoContent } from "./legacy-no-content";
+
+/** Danish title and description: under 60 and 155 characters (tested). */
+// The title names the site itself, so it is used with `absolute` (no layout suffix).
+export function daOmMeta(siteName: string): { title: string; description: string } {
+  const title = `Om ${siteName}: hvem står bag, kilder og metode`;
+  return {
+    title,
+    description: `${siteName} drives af ${UDGIVER.firma}, CVR ${UDGIVER.cvr}. Se hvor satserne kommer fra, hvornår de skifter, og hvordan du melder en fejl.`,
+  };
+}
+
+function daMetadata(dc: DomainConfig): Metadata {
+  const { title, description } = daOmMeta(dc.siteName);
+  return {
+    title: { absolute: title },
+    description,
+    openGraph: {
+      images: OG_IMAGE,
+      title,
+      description,
+      url: `${dc.baseUrl}/om`,
+      type: "website",
+      siteName: dc.siteName,
+      locale: dc.ogLocale,
+    },
+    alternates: {
+      canonical: `${dc.baseUrl}/om`,
+    },
+  };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
   const locale = await getLocale();
+  if (locale === "da") return daMetadata(dc);
   const title = `Om ${dc.siteName}`;
   const desc =
     locale === "se"
       ? `Läs om ${dc.siteName} - gratis beräkningsverktyg online för ekonomi, hälsa och vardag. 100% gratis, ingen inloggning, inga inmatningar sparas i vår databas.`
       : `Læs om ${dc.siteName} - gratis online beregnere til økonomi, sundhed og hverdag. 100% gratis, ingen login, og dine input gemmes ikke i vores database.`;
   return {
-    title: locale === "da" ? { absolute: title } : title,
+    title,
     description: desc,
     openGraph: {
       images: OG_IMAGE,
@@ -37,137 +73,270 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-function DaContent({ locale }: { locale: Locale }) {
+const datoFormat = new Intl.DateTimeFormat("da-DK", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/Copenhagen",
+});
+
+function datoDa(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : datoFormat.format(d);
+}
+
+/** "a, b og c" */
+function opremsning(items: readonly string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} og ${items[items.length - 1]}`;
+}
+
+const linkClass = "font-medium text-accent underline underline-offset-2 hover:no-underline";
+
+function Afsnit({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <>
-      <h1 className="text-3xl font-bold mb-6">Om MinBeregner.dk</h1>
+    <section aria-labelledby={id} className="mt-10 scroll-mt-24">
+      <h2 id={id} className="text-xl font-semibold leading-snug text-ink sm:text-2xl">
+        {title}
+      </h2>
+      <div className="mt-3 space-y-3 text-ink-2">{children}</div>
+    </section>
+  );
+}
 
-      <div className="prose max-w-none">
-        <p className="text-lg text-gray-600 mb-8">
-          MinBeregner.dk er Danmarks samling af gratis online beregnere til
-          økonomi, sundhed og hverdag. Vi gør det nemt at få overblik over alt
-          fra din løn efter skat til dit elforbrug.
+/** Term and description rows on hairlines: the ledger look of the result breakdowns. */
+function Raekker({ rows, label }: { rows: Array<{ term: ReactNode; text: ReactNode }>; label: string }) {
+  return (
+    <dl aria-label={label} className="divide-y divide-line border-y border-line">
+      {rows.map((row, i) => (
+        <div key={i} className="grid gap-1 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4">
+          <dt className="font-semibold text-ink">{row.term}</dt>
+          <dd className="min-w-0">{row.text}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function DaContent({ baseUrl }: { baseUrl: string }) {
+  const fakta = getOmFakta();
+  const { title, description } = daOmMeta("MinBeregner.dk");
+  const annoncerMedSamtykke = showsCookieConsent("da");
+  const afsender = `${UDGIVER.firma} v/ ${UDGIVER.ansvarlig}`;
+  const mailFejl = `mailto:${UDGIVER.email}?subject=${encodeURIComponent("Fejl i en sats")}`;
+  const noegletal: Array<{ key: string; label: string; value: ReactNode }> = [
+    { key: "beregnere", label: "Beregnere på sitet", value: fakta.beregnere.toLocaleString("da-DK") },
+    { key: "kilder", label: "Kildelinks bag satserne", value: fakta.kilder.toLocaleString("da-DK") },
+    {
+      key: "kontrolleret",
+      label: "Satser senest kontrolleret",
+      value: <time dateTime={fakta.senestKontrolleret}>{datoDa(fakta.senestKontrolleret)}</time>,
+    },
+    { key: "aar", label: "Satserne gælder for", value: AKTIVT_AAR },
+  ];
+
+  return (
+    <article data-om-da="">
+      <AboutPageSchema
+        url={`${baseUrl}/om`}
+        name={title}
+        description={description}
+        organization={{
+          legalName: UDGIVER.firma,
+          founder: UDGIVER.ansvarlig,
+          taxID: UDGIVER.cvr,
+          email: UDGIVER.email,
+        }}
+      />
+
+      <header>
+        <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight text-ink sm:text-4xl">
+          Om MinBeregner.dk
+        </h1>
+        <p className="mt-2 text-base text-ink-2 sm:text-lg">
+          {`Gratis beregnere til skat, løn, ydelser og hverdag. Siden drives af ${afsender}, og satserne er læst i officielle kilder.`}
         </p>
+      </header>
 
-        <h2>Vores mission</h2>
+      <dl aria-label="MinBeregner.dk i tal" className="mt-6 divide-y divide-line rounded-lg border border-line bg-surface">
+        {noegletal.map((t) => (
+          <div key={t.key} className="flex items-baseline justify-between gap-4 px-4 py-3">
+            <dt className="text-ink-2">{t.label}</dt>
+            <dd data-fakta={t.key} className="whitespace-nowrap font-semibold tabular-nums text-ink">
+              {t.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <Afsnit id="hvem" title="Hvem står bag">
         <p>
-          Vi tror på, at alle skal have adgang til nyttige værktøjer uden at
-          betale eller opgive personlige data. Derfor er alle vores beregnere:
-        </p>
-        <ul>
-          <li><strong>100% gratis</strong> - ingen premium-funktioner eller skjulte gebyrer</li>
-          <li><strong>Uden login</strong> - du behøver ikke oprette en konto</li>
-          <li><strong>Privat</strong> - beregningerne sker lokalt, og input gemmes ikke i en database. Query-baserede delelinks kan sendes, når de åbnes; eksterne delingstjenester modtager linket, når du vælger dem</li>
-          <li><strong>Opdateret</strong> - med de nyeste danske satser og regler</li>
-        </ul>
-
-        <h2>Vores {getHomeCalculatorCount("da")}+ beregnere</h2>
-        <p>Vi tilbyder i øjeblikket beregnere inden for følgende kategorier:</p>
-
-        <h3>Økonomi og skat</h3>
-        <ul>
-          <li><Link href="/loen-efter-skat">Løn efter skat</Link> - beregn din nettoløn med {AKTIVT_AAR}-satser</li>
-          <li><Link href="/moms">Momsberegner</Link> - tillæg og fratræk 25% moms</li>
-          <li><Link href="/dagpenge">Dagpengeberegner</Link> - beregn din dagpengesats</li>
-          <li><Link href="/feriepenge">Feriepenge</Link> - beregn dine feriepenge</li>
-          <li><Link href="/pension">Pensionsberegner</Link> - beregn din fremtidige pension</li>
-          <li><Link href="/efterloen">Efterløn</Link> - beregn efterløn og se betingelser</li>
-          <li><Link href="/su">SU Beregner</Link> - beregn din SU og fribeløb</li>
-          <li><Link href="/boernepenge">Børnepenge</Link> - se børne- og ungeydelse</li>
-          <li><Link href="/barselsdagpenge">Barselsdagpenge</Link> - beregn barselsdagpenge</li>
-          <li><Link href="/arveafgift">Arveafgift</Link> - beregn boafgift og tillægsafgift</li>
-          <li><Link href="/rentefradrag">Rentefradrag</Link> - beregn din skattebesparelse</li>
-          <li><Link href="/procent">Procentberegner</Link> - beregn procenter</li>
-          <li><Link href="/valuta">Valutaberegner</Link> - omregn mellem valutaer</li>
-        </ul>
-
-        <h3>Bolig og lån</h3>
-        <ul>
-          <li><Link href={localizedPath("/boliglaan", locale)}>Boliglån</Link> - beregn boliglånsydelse</li>
-          <li><Link href={localizedPath("/laaneberegner", locale)}>Låneberegner</Link> - generel låneberegner</li>
-          <li><Link href={localizedPath("/billaan", locale)}>Billån</Link> - beregn billånsydelse</li>
-          <li><Link href={localizedPath("/forbrugslaan", locale)}>Forbrugslån</Link> - beregn forbrugslånsydelse</li>
-          <li><Link href={localizedPath("/renteberegner", locale)}>Renteberegner</Link> - beregn renter og afdrag</li>
-          <li><Link href={localizedPath("/opsparing", locale)}>Opsparingsberegner</Link> - se renters rente-effekt</li>
-          <li><Link href="/ejendomsvaerdiskat">Ejendomsværdiskat</Link> - beregn boligskat 2026</li>
-          <li><Link href="/boligstoette">Boligstøtte</Link> - se standardinterval og formuegrænser</li>
-          <li><Link href="/husleje">Huslejebudget</Link> - hvad har du råd til?</li>
-        </ul>
-
-        <h3>Sundhed</h3>
-        <ul>
-          <li><Link href="/bmi">BMI Beregner for voksne</Link> - tjek dit Body Mass Index</li>
-          <li><Link href="/kalorier">Kalorieberegner</Link> - beregn dit daglige kaloriebehov</li>
-        </ul>
-
-        <h3>Hverdag og praktisk</h3>
-        <ul>
-          <li><Link href={localizedPath("/elberegner", locale)}>Elberegner</Link> - se hvad dine apparater koster</li>
-          <li><Link href={localizedPath("/braendstof", locale)}>Brændstof</Link> - beregn transportomkostninger</li>
-          <li><Link href="/bil">Bil værdtab</Link> - beregn bilens samlede omkostninger</li>
-          <li><Link href="/timepris">Timeprisberegner</Link> - find din freelance-timepris</li>
-          <li><Link href="/kvadratmeter">Kvadratmeter</Link> - beregn arealer</li>
-          <li><Link href="/dato">Datoberegner</Link> - beregn dage mellem datoer</li>
-          <li><Link href="/alder">Aldersberegner</Link> - beregn din præcise alder</li>
-          <li><Link href={localizedPath("/tidsberegner", locale)}>Tidsberegner</Link> - beregn tid mellem tidspunkter</li>
-          <li><Link href={localizedPath("/tidszone", locale)}>Tidszoneberegner</Link> - se klokken i andre lande</li>
-        </ul>
-
-        <h2>Præcision og ansvarsfraskrivelse</h2>
-        <p>
-          Vores værktøjer giver <strong>estimater eller screeninger</strong> baseret på
-          officielle satser, formler og dokumenterede signaler. Dine faktiske beløb og
-          ydelser kan variere afhængigt af din specifikke situation.
-        </p>
-        <p>
-          Beregnerne er kun til <strong>informationsformål</strong> og erstatter ikke
-          professionel rådgivning. Ved tvivl bør du altid konsultere de officielle kilder:
-        </p>
-        <ul>
-          <li><a href="https://skat.dk" target="_blank" rel="noopener noreferrer">skat.dk</a> - for skatteoplysninger</li>
-          <li><a href="https://borger.dk" target="_blank" rel="noopener noreferrer">borger.dk</a> - for offentlige ydelser</li>
-          <li><a href="https://su.dk" target="_blank" rel="noopener noreferrer">su.dk</a> - for SU-oplysninger</li>
-        </ul>
-
-        <h2>Kontakt</h2>
-        <p>
-          Har du feedback, forslag til nye beregnere, eller har du fundet en
-          fejl? Vi vil meget gerne høre fra dig!
+          {`MinBeregner.dk drives af ${afsender}, CVR ${UDGIVER.cvr}. ${UDGIVER.ansvarlig} er ansvarlig for indholdet.`}{" "}
+          Du kan se virksomheden i{" "}
+          <a href={UDGIVER.cvrUrl} className={linkClass} target="_blank" rel="noopener noreferrer">
+            CVR-registeret
+          </a>
+          .
         </p>
         <p>
-          Du kan kontakte os på:{" "}
-          <a href="mailto:kontakt@minberegner.dk">kontakt@minberegner.dk</a>
+          Sitet er gratis at bruge. Nogle beregnere har links til banker og andre partnere. De er markeret med
+          &quot;Annonce&quot;, og vi kan få betaling, hvis du vælger et produkt via linket. Det ændrer ikke, hvordan
+          beregningerne regner.
         </p>
+      </Afsnit>
 
-        <h2>Sådan sikrer vi korrekte tal</h2>
+      <Afsnit id="metode" title="Sådan bliver tallene til">
         <p>
-          Alle beregnere opdateres løbende med de nyeste satser og regler fra officielle kilder:
+          Hver sats står ét sted i koden sammen med et link til den officielle side, den er læst på, og datoen for,
+          hvornår den sidst blev efterprøvet. Lige nu er det {fakta.kilder.toLocaleString("da-DK")} links fordelt på{" "}
+          {fakta.domaener.length} websteder: {opremsning(fakta.domaener)}. Satserne er kontrolleret mellem{" "}
+          <time dateTime={fakta.foersteKontrol}>{datoDa(fakta.foersteKontrol)}</time> og{" "}
+          <time dateTime={fakta.senestKontrolleret}>{datoDa(fakta.senestKontrolleret)}</time>.
         </p>
-        <ul>
-          <li><strong>Skatteministeriet</strong> (skm.dk) — skattesatser og fradrag</li>
-          <li><strong>Skattestyrelsen</strong> (skat.dk) — personfradrag, AM-bidrag, kommuneskat</li>
-          <li><strong>Borger.dk</strong> — offentlige ydelser og satser</li>
-          <li><strong>SU-styrelsen</strong> (su.dk) — SU-satser og fribeløb</li>
-        </ul>
         <p>
-          Vi verificerer satserne ved hvert årsskifte og når lovændringer træder i kraft.
-          <strong> Seneste danske satser kontrolleret:</strong> 24. september 2026.
+          Udregningerne er dækket af automatiske tests, som kører ved hver ændring af koden. Flere beregnere viser
+          deres kilder og kontroldato nederst under{" "}
+          <strong className="font-semibold text-ink">Kilder og senest kontrolleret</strong>.
         </p>
+      </Afsnit>
 
-        <h2>Teknisk information</h2>
+      <Afsnit id="opdateringer" title="Hvornår satserne skifter">
         <p>
-          MinBeregner.dk er bygget med <strong>moderne teknologier</strong> for at sikre hurtig
-          indlæsning og god brugeroplevelse:
+          Nye satser lægges ind, når myndighederne har offentliggjort dem. Indtil da regner beregnerne med
+          satserne for {AKTIVT_AAR}.
         </p>
-        <ul>
-          <li>Next.js 15 med React 19</li>
-          <li>TypeScript for bedre kodekvalitet</li>
-          <li>Tailwind CSS for responsivt design</li>
-          <li>Privacy-fokuseret analytics (Plausible og Umami — ingen persondata, ingen cookies)</li>
-          <li>Alle beregninger sker lokalt i din browser</li>
+        <Raekker
+          label="Datoer for nye satser"
+          rows={[
+            {
+              term: "1. januar",
+              text: "Skat, fradrag, AM-bidrag og de fleste ydelser får nye satser ved årsskiftet.",
+            },
+            {
+              term: "Første mandag i januar",
+              text: "Dagpengesatsen skifter fra årets første mandag, ikke fra 1. januar.",
+            },
+            {
+              term: "1. september",
+              text: "Et nyt ferieår begynder. Det styrer, hvornår feriepenge optjenes og bruges.",
+            },
+          ]}
+        />
+      </Afsnit>
+
+      <Afsnit id="begraensninger" title="Det kan en beregner ikke">
+        <p>
+          Resultaterne er vejledende og ikke rådgivning. De bygger på de tal, du skriver, og på de almindelige regler.
+          Din egen sag kan have detaljer, som en beregner ikke kender. Spørg den, der afgør sagen:
+        </p>
+        <Raekker
+          label="Hvem du skal spørge"
+          rows={[
+            {
+              term: "Skat og fradrag",
+              text: (
+                <>
+                  Skattestyrelsen på{" "}
+                  <a href="https://skat.dk" className={linkClass} target="_blank" rel="noopener noreferrer">
+                    skat.dk
+                  </a>
+                  , fx om din forskudsopgørelse.
+                </>
+              ),
+            },
+            {
+              term: "Ydelser",
+              text: (
+                <>
+                  Udbetaling Danmark via{" "}
+                  <a href="https://www.borger.dk" className={linkClass} target="_blank" rel="noopener noreferrer">
+                    borger.dk
+                  </a>{" "}
+                  om boligstøtte, børne- og ungeydelse, barsel og folkepension.
+                </>
+              ),
+            },
+            { term: "Dagpenge", text: "Din a-kasse." },
+            {
+              term: "SU",
+              text: (
+                <>
+                  <a href="https://www.su.dk" className={linkClass} target="_blank" rel="noopener noreferrer">
+                    su.dk
+                  </a>{" "}
+                  eller dit uddannelsessted.
+                </>
+              ),
+            },
+            { term: "Lån og pension", text: "Din bank, dit realkreditinstitut eller dit pensionsselskab." },
+          ]}
+        />
+      </Afsnit>
+
+      <Afsnit id="privatliv" title="Dit privatliv">
+        <p>
+          De fleste beregninger bliver regnet ud i din browser, og det, du skriver, gemmes ikke i en database. Enkelte
+          opslag går via vores server: CVR-nummer på momsberegneren, adresser i BBR-opslaget og ruter
+          mellem to adresser. Privatlivspolitikken beskriver, hvad der sendes videre, og hvornår noget gemmes. Der er
+          ingen login, og statistikken er cookiefri (Umami). Deler du en beregning, står dine tal i linket.{" "}
+          {annoncerMedSamtykke
+            ? "Annoncer fra Google vises kun, hvis du har sagt ja til dem, og du kan ændre dit valg under Cookieindstillinger nederst på siden."
+            : "Vi viser ikke annoncer fra Google i dag. Kommer de, vises de kun, hvis du siger ja til dem."}{" "}
+          Læs mere i{" "}
+          <Link href="/privatlivspolitik" className={linkClass}>
+            privatlivspolitikken
+          </Link>{" "}
+          og{" "}
+          <Link href="/cookiepolitik" className={linkClass}>
+            cookiepolitikken
+          </Link>
+          .
+        </p>
+      </Afsnit>
+
+      <Afsnit id="fejl" title="Fandt du en forkert sats?">
+        <p>
+          Skriv til <a href={`mailto:${UDGIVER.email}`} className={linkClass}>{UDGIVER.email}</a>. Skriv hvilken side
+          det gælder, hvilket tal du mener er forkert, og gerne et link til kilden. Så kan vi tjekke tallet og rette
+          det. Forslag til nye beregnere er også velkomne.
+        </p>
+        <p>
+          <a
+            href={mailFejl}
+            className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-4 py-2 font-medium text-on-accent hover:opacity-90"
+          >
+            <Mail aria-hidden="true" className="size-5 shrink-0" />
+            Meld en fejl i en sats
+          </a>
+        </p>
+      </Afsnit>
+
+      <nav aria-labelledby="kategorier" className="mt-10">
+        <h2 id="kategorier" className="text-xl font-semibold leading-snug text-ink sm:text-2xl">
+          Find en beregner
+        </h2>
+        <ul className="mt-3 divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+          {fakta.kategorier.map((k) => (
+            <li key={k.slug}>
+              <Link
+                href={`/kategori/${k.slug}`}
+                data-kategori={k.slug}
+                className="group flex min-h-12 items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-2"
+              >
+                <span className="min-w-0 flex-1 font-medium text-ink group-hover:underline">{k.name}</span>
+                <span className="text-sm tabular-nums text-ink-3">{k.antal} beregnere</span>
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
+              </Link>
+            </li>
+          ))}
         </ul>
-      </div>
-    </>
+        <p className="mt-3">
+          <Link href="/" className={linkClass}>
+            Se alle {fakta.beregnere.toLocaleString("da-DK")} beregnere på forsiden
+          </Link>
+        </p>
+      </nav>
+    </article>
   );
 }
 
@@ -283,7 +452,13 @@ export default async function OmPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <Breadcrumbs items={[{ name: breadcrumbName, href: "/om" }]} />
-      {locale === "se" ? <SeContent /> : <DaContent locale={locale} />}
+      {locale === "se" ? (
+        <SeContent />
+      ) : locale === "no" ? (
+        <LegacyNoContent locale={locale} />
+      ) : (
+        <DaContent baseUrl={dc.baseUrl} />
+      )}
     </div>
   );
 }

@@ -218,6 +218,21 @@ beraknare.se.
 
 Measured at 390×844 (before → after), see `docs/audit-2026-11/redesign-shots/`.
 
+### `/om` (trust page)
+
+Not a calculator, so no shell: H1 and intro as in the shell header, a quiet
+ledger of facts (`<dl>` on hairlines), then plain sections with real `<h2>`s
+and term/description rows instead of cards. Every number on the page comes
+from code: the calculator count from `getHomeCalculatorCount`, the source
+count, domains and verification range from `src/lib/om-fakta.ts` (which walks
+the Danish rate modules for https URLs and `*verifi*` dates), the rate year
+from `AKTIVT_AAR`. Publisher details live in `src/lib/udgiver.ts` and feed both
+the copy and the `AboutPageSchema` (AboutPage + Organization, sharing the
+`/#organisation` @id with the layout's `OrganizationSchema`). The Swedish
+branch and the hidden Norwegian domain (old markup in
+`src/app/[domain]/om/legacy-no-content.tsx`) are frozen and pinned by snapshots written
+before the redesign (`src/app/[domain]/om/__snapshots__/`). Screenshots: `docs/screenshots/om-redesign/`.
+
 ## How to migrate a calculator
 
 Work page by page; each migration is one PR.
