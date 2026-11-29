@@ -150,7 +150,7 @@ export default function NedtaellingUr() {
             {!r.erPasseret && r.kalenderdage > 0 && (
               <>
                 {". "}
-                {tal.format(r.kalenderdage)} {r.kalenderdage === 1 ? "dag" : "dage"} i kalenderen
+                {r.kalenderdage === 1 ? "Det er i morgen" : `Datoen ligger ${tal.format(r.kalenderdage)} dage fremme i kalenderen`}
                 {r.kalenderdage >= 7 && ` (${ugerOgDage(r.kalenderdage)})`}.
               </>
             )}

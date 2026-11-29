@@ -761,7 +761,8 @@ export function omregnMeta(par: OmregnPar): OmregnMeta {
   const metaTitle = `${par.navn}: ${svar}`;
   const anvendelse = ANVENDELSE_KORT[par.slug];
   return {
-    title: `${par.navn}: omregn ${h.fra.flertal} til ${h.til.flertal}`,
+    // The H1: short enough for two lines on a phone, with the search words.
+    title: `Omregn ${par.navn.charAt(0).toLowerCase()}${par.navn.slice(1)}`,
     metaTitle,
     metaDescription: `Omregn ${h.fra.flertal} til ${h.til.flertal} med det samme. ${svar}. Tabel med almindelige værdier, formlen og ${anvendelse}.`,
     keywords: par.soegeord,
