@@ -14,7 +14,6 @@ import {
 } from "./AffiliateBox";
 
 const partnerAdsPresets = [
-  ...bilforsikringAffiliates,
   ...boligforsikringAffiliates,
   ...selvstaendigAffiliates,
   ...testamenteAffiliates,
@@ -50,6 +49,11 @@ describe("affiliate-links", () => {
       .filter((f) => f.endsWith(".tsx") && !f.includes(".test."))
       .filter((f) => /url:\s*"https?:\/\/[^"]*[?&]ref=minberegner/.test(readFileSync(join(dir, f), "utf-8")));
     expect(syndere).toEqual([]);
+  });
+
+  test("bilforsikring går kun gennem Adtraction (Cover er ikke godkendt)", () => {
+    expect(bilforsikringAffiliates).toHaveLength(1);
+    expect(bilforsikringAffiliates[0].url).toMatch(/^https:\/\/go\.findforsikring\.dk\/t\/t\?/);
   });
 
   test("pantelån går gennem Partner-ads", () => {

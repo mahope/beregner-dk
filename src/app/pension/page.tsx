@@ -2,6 +2,7 @@ import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 const PensionBeregner = dynamic(() => import("@/components/PensionBeregner"));
 const FolkepensionsalderBeregner = dynamic(() => import("@/components/FolkepensionsalderBeregner"));
 import FAQ from "@/components/FAQ";
@@ -317,6 +318,11 @@ export default async function PensionPage() {
             personlig vejledning.
           </p>
         </div>
+
+        <h2>Læs videre</h2>
+        <ul>
+          <li><Link href="/pensionsalder">Pensionsalder-beregner</Link> - se hvornår du selv kan gå på pension</li>
+        </ul>
 
         <h2>Nyttige links</h2>
         <ul>

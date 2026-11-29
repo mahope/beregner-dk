@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -64,6 +65,11 @@ export default async function KropsfedtPage() {
               Vejledende ligger et sundt niveau typisk på <strong>14-24 % for mænd</strong> og{" "}
               <strong>21-31 % for kvinder</strong>. Atleter ligger ofte lavere. Fedtprocent siger dog
               ikke alt om sundhed — se den sammen med kondition, kost og velvære.
+            </p>
+            <p>
+              Vil du se, hvad en ændring i fedtprocenten svarer til, kan du regne med{" "}
+              <Link href="/procent">procentberegneren</Link>. Vil du sammenligne med BMI, finder du den
+              i <Link href="/bmi">BMI-beregneren</Link>.
             </p>
           </div>
         )}

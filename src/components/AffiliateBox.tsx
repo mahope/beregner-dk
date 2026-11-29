@@ -143,7 +143,6 @@ export function AffiliateBox({ title, subtitle, icon: Icon, links, placement, cr
 // Sub-id (uid) pr. side og boks tilføjes af AffiliateBox via withSubid().
 // Tilføj ALDRIG links med en hjemmelavet ?ref= — de giver ingen kommission.
 
-const COVER_BILFORSIKRING = "110013"; // Cover Forsikring (11253), 275 kr./lead
 const FINDFORSIKRING = "60068"; // Findforsikring.dk (4935), 60 kr./lead
 const DINERO = "50128"; // Dinero Regnskab (5513), 50 kr./lead
 const JURA_DOCS = "99220"; // Jura-Docs (10074), 35 %
@@ -171,17 +170,11 @@ export const forsikringAffiliates: AffiliateLink[] = [
 
 export const bilforsikringAffiliates: AffiliateLink[] = [
   {
-    name: "Cover Bilforsikring",
-    description: "Skift bilforsikring online (i samarbejde med Aros Forsikring)",
-    url: partnerAdsLink(COVER_BILFORSIKRING),
-    cta: "Se pris",
-    highlight: true,
-  },
-  {
     name: "Findforsikring.dk",
     description: "Få 3 gratis tilbud på din bilforsikring",
-    url: partnerAdsLink(FINDFORSIKRING),
+    url: adtractionLink("1873805482", "https://www.findforsikring.dk/"),
     cta: "Få tilbud",
+    highlight: true,
   },
 ];
 

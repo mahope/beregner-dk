@@ -2,8 +2,7 @@
 
 import { useMemo, useEffect, useRef, useCallback } from "react";
 import { InputField } from "./InputField";
-import { AffiliateBox, PantelaanAffiliate } from "./AffiliateBox";
-import { partnerAdsLink } from "@/lib/partner-ads";
+import { BilforsikringAffiliate, PantelaanAffiliate } from "./AffiliateBox";
 import { ShareCalculation } from "./ShareCalculation";
 import { PrintResult } from "./PrintResult";
 import { CopyResultButton, ResetButton } from "@/components/ui";
@@ -364,15 +363,7 @@ export default function BillaanBeregner() {
         </ul>
       </div>
 
-      <AffiliateBox
-        placement="bilforsikring"
-        title="Bilforsikring"
-        subtitle="Se din pris på bilforsikring"
-        links={[
-          { name: "Cover Forsikring", description: "Se din pris på bilforsikring hos Cover Forsikring.", url: partnerAdsLink("110013"), cta: "Beregn din bilforsikring", highlight: true },
-        ]}
-        className="mt-6"
-      />
+      <BilforsikringAffiliate className="mt-6" />
 
       <PantelaanAffiliate className="mt-6" />
 

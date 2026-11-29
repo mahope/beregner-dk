@@ -515,6 +515,16 @@ export default function Boernepenge2026Page() {
             <Link href="/budget" className="text-blue-600 hover:underline">Budgetberegner</Link>
             {' · '}
             <Link href="/loen-efter-skat" className="text-blue-600 hover:underline">Løn efter skat</Link>
+            {' · '}
+            <Link href="/boernebidrag" className="text-blue-600 hover:underline">Børnebidrag</Link>
+          </p>
+          <p className="text-gray-700 dark:text-gray-300 mt-2">
+            <strong>Læs også:</strong>{' '}
+            <Link href="/blog/boernebidrag-2026-satser-og-regler" className="text-blue-600 hover:underline">Børnebidrag 2026</Link>
+            {' · '}
+            <Link href="/blog/bmi-for-boern-saadan-tjekker-du" className="text-blue-600 hover:underline">BMI for børn</Link>
+            {' · '}
+            <Link href="/blog/arveafgift-regler-og-satser" className="text-blue-600 hover:underline">Arveafgift: regler og satser</Link>
           </p>
         </div>
 
