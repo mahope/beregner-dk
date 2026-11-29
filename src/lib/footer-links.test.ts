@@ -4,7 +4,7 @@ import path from "node:path";
 import { getFooterCategories, getFooterBlogLinks } from "./footer-data";
 import { internalPathAnyLocale } from "./locale-slugs";
 
-const appDir = path.join(process.cwd(), "src/app");
+const appDir = path.join(process.cwd(), "src/app/[domain]");
 
 function routeExists(href: string): boolean {
   const segments = internalPathAnyLocale(href).split(/[?#]/)[0].split("/").filter(Boolean);

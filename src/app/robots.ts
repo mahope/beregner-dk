@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import type { DomainConfig } from "@/lib/domain-config";
-import { getCurrentDomainConfig } from "@/lib/get-locale";
+import { getRequestDomainConfig } from "@/lib/request-domain";
 
 export function buildRobots(domainConfig: DomainConfig): MetadataRoute.Robots {
   return {
@@ -16,5 +16,5 @@ export function buildRobots(domainConfig: DomainConfig): MetadataRoute.Robots {
 }
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
-  return buildRobots(await getCurrentDomainConfig());
+  return buildRobots(await getRequestDomainConfig());
 }

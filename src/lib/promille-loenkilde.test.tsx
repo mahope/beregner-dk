@@ -31,7 +31,7 @@ import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { PROMILLEGRANSE, PROMILLEGRANSE_UDLAND, PROMILLEGROV_SE } from "@/lib/promille";
 import { getPageData } from "@/lib/page-data";
-import PromillePage from "@/app/promille/page";
+import PromillePage from "@/app/[domain]/promille/page";
 
 vi.mock("@/components/PromilleBeregner", () => ({
   default: () => <div>Promilleværktøj</div>,

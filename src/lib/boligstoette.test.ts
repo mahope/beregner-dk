@@ -378,3 +378,29 @@ describe("normaliserBoligstoetteInputs", () => {
     });
   });
 });
+
+describe("beregnBoligstoette efter satsår", () => {
+  test("bruger 2026-maksimum som standard og for 2026", () => {
+    const input = { ...baseInput, householdSize: 2, children: 1 };
+    expect(beregnBoligstoette(input)?.maximumMonthly).toBe(4201);
+    expect(beregnBoligstoette(input, 2026)?.maximumMonthly).toBe(4201);
+  });
+
+  test("bruger 2027-maksimum for børn og folkepension i 2027", () => {
+    const boern = { ...baseInput, householdSize: 2, children: 1 };
+    expect(beregnBoligstoette(boern, 2027)).toMatchObject({
+      maximumMonthly: 4280,
+      screeningHighMonthly: 4280,
+    });
+    const pension = { ...baseInput, pensionStatus: "folkepension" as const, monthlyRent: 8000 };
+    expect(beregnBoligstoette(pension, 2026)?.maximumMonthly).toBe(4969);
+    expect(beregnBoligstoette(pension, 2027)?.maximumMonthly).toBe(5113);
+  });
+
+  test("flytter formuegrænsen mellem 2026 og 2027", () => {
+    const input = { ...baseInput, wealth: 1_000_000 };
+    // (1.000.000 - 896.400) * 10 % i 2026, (1.000.000 - 913.500) * 10 % i 2027
+    expect(beregnBoligstoette(input, 2026)?.wealthIncomeEquivalent).toBeCloseTo(10_360, 6);
+    expect(beregnBoligstoette(input, 2027)?.wealthIncomeEquivalent).toBeCloseTo(8_650, 6);
+  });
+});

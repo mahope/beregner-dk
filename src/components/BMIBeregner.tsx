@@ -2,6 +2,8 @@
 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
+import { setCalculationContext } from "@/lib/analytics-da";
+import { bucketAge } from "@/lib/analytics-buckets";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { PrintResult } from "@/components/PrintResult";
 import { CopyResultButton, ResetButton } from "@/components/ui";
@@ -530,6 +532,11 @@ export default function BMIBeregner({ shell = false }: { shell?: boolean } = {})
       return () => { clearTimeout(timer); cleanupScroll(); };
     }
   }, [resultat]);
+
+  // Analytics: age in 10-year intervals, never the age itself.
+  useEffect(() => {
+    setCalculationContext({ alder_spand: bucketAge(alder) });
+  }, [alder]);
 
   // Håndter enhedsskift med konvertering af værdier
   const handleEnhedSkift = (nyEnhed: Enhed) => {

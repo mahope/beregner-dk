@@ -16,6 +16,7 @@ import { getDageIAaretPath } from "@/lib/dage-i-aaret";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { OG_IMAGE } from "@/lib/page-helpers";
+import { HelligdageDa, helligdageDaMetaTekst } from "@/components/HelligdageDa";
 
 function isHelligdagLocale(locale: string): locale is HelligdagLocale {
   return locale === "da" || locale === "se";
@@ -202,10 +203,12 @@ export async function buildHelligdagMetadata(
   const c = COPY[locale];
   const ar = today.getFullYear();
   const { total } = helligdagAntal(ar, locale);
-  const title =
-    locale === "da"
-      ? `Helligdage ${ar}: alle ${total} med dato og ugedag`
-      : `Helgdagar ${ar}: alla ${total} med datum och veckodag`;
+  // Dansk: næste år øverst fra 1. oktober (se `HelligdageDa`). Svensk uændret.
+  const da = locale === "da" ? helligdageDaMetaTekst(today) : null;
+  const title = da
+    ? da.title
+    : `Helgdagar ${ar}: alla ${total} med datum och veckodag`;
+  const description = da ? da.description : c.lead;
   const canonical = `${baseUrl}${HELLIGDAG_PATH[locale]}`;
   const languages: Record<string, string> = {
     [getDomainConfigByLocale("da").hreflangCode]: `${getDomainConfigByLocale("da").baseUrl}${HELLIGDAG_PATH.da}`,
@@ -215,10 +218,10 @@ export async function buildHelligdagMetadata(
 
   return {
     title: { absolute: title },
-    description: c.lead,
+    description,
     openGraph: {
       title,
-      description: c.lead,
+      description,
       url: canonical,
       type: "website",
       siteName,
@@ -228,7 +231,7 @@ export async function buildHelligdagMetadata(
     twitter: {
       card: "summary_large_image",
       title,
-      description: c.lead,
+      description,
       images: OG_IMAGE,
     },
     alternates: { canonical, languages },
@@ -238,9 +241,11 @@ export async function buildHelligdagMetadata(
 export async function HelligdagRoute({ prefix }: { prefix: string }) {
   const { locale } = await sideLocale(prefix);
   const today = new Date();
+  if (locale === "da") return <HelligdageDa nu={today} />;
   const c = COPY[locale];
   const sti = HELLIGDAG_PATH[locale];
-  const da = locale === "da";
+  // The JSX below is now only rendered for the frozen Swedish page.
+  const da = (locale as HelligdagLocale) === "da";
   const aar = today.getFullYear();
   const raekker = helligdagRaekker(aar, locale);
   const { total, paaHverdag } = helligdagAntal(aar, locale);

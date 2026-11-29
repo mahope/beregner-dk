@@ -188,7 +188,7 @@ describe("parsiderne", () => {
       expect(parSomLinkerTil(side).length, side).toBeGreaterThan(0);
       // RelatedCalculators renders the back links for `current`; a page
       // without it would give the pairs a one-way link again.
-      const kilde = readFileSync(join(__dirname, "..", "app", side.slice(1), "page.tsx"), "utf8");
+      const kilde = readFileSync(join(__dirname, "..", "app", "[domain]", side.slice(1), "page.tsx"), "utf8");
       expect(kilde, side).toContain("<RelatedCalculators current=");
       expect(kilde.includes(`"${side}"`) || kilde.includes(`"${side.slice(1)}"`), side).toBe(true);
     }

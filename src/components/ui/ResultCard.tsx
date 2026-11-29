@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { useResultRegistry } from "@/components/shell/CalculatorArea";
+import { noteResult } from "@/lib/analytics-da";
 
 export interface ResultBreakdownRow {
   label: ReactNode;
@@ -69,6 +70,7 @@ export function ResultCard({
     const el = ref.current;
     if (!registry || !el) return;
     registry.report(text ? { el, label, text } : null, el);
+    if (text) noteResult();
   }, [registry, label, text]);
 
   useEffect(() => {

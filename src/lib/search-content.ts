@@ -79,6 +79,7 @@ const danishCalculatorKeywords: Record<string, readonly string[]> = {
   "/opsparing": ["opsparing", "spare", "renters rente"],
   "/timepris": ["timepris", "timeløn", "freelance"],
   "/gaeldsfri": ["gæld", "gældsfri", "afdrag"],
+  "/kalender": ["kalender", "kalender 2027", "kalender 2028", "ugenumre", "ugekalender", "helligdage", "flagdage", "skoleferie", "print kalender"],
   "/stopur": ["stopur", "stopwatch", "tidtagning", "omgang", "omgangstid"],
   "/timer": ["timer", "nedtællingsur", "æggeur", "alarm", "countdown"],
   "/pomodoro": ["pomodoro", "fokus", "studietimer", "pause"],

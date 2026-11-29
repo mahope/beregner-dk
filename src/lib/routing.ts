@@ -113,7 +113,7 @@ export const swedishAliases: Record<string, string> = {
 };
 
 // `/omregn` holds the Danish unit pair pages; the Swedish site has none.
-const danishOnlySections = ["/blog", "/kategori", "/omregn"] as const;
+const danishOnlySections = ["/blog", "/kategori", "/kalender", "/omregn"] as const;
 
 function normalizePathname(pathname: string): string {
   if (pathname === "/") return pathname;
