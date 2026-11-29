@@ -4,6 +4,7 @@ import { Moon, Sun, Monitor } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { useLocale } from "@/components/LocaleProvider";
 import type { Locale } from "@/lib/i18n";
+import { trackDa } from "@/lib/analytics-da";
 
 const themeLabels = {
   da: { system: "Tema: Automatisk (følger system)", dark: "Tema: Mørk", light: "Tema: Lys", toggle: "Skift tema" },
@@ -21,21 +22,22 @@ export default function ThemeToggle() {
     const currentIndex = themes.indexOf(theme);
     const nextTheme = themes[(currentIndex + 1) % themes.length];
     setTheme(nextTheme);
+    trackDa("tema_skiftet", { tema: nextTheme });
   };
 
   return (
     <button type="button"
       onClick={cycleTheme}
-      className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+      className="theme-toggle inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
       title={theme === "system" ? l.system : theme === "dark" ? l.dark : l.light}
       aria-label={l.toggle}
     >
       {theme === "system" ? (
-        <Monitor className="w-5 h-5" />
+        <Monitor aria-hidden="true" className="h-[22px] w-[22px]" />
       ) : resolvedTheme === "dark" ? (
-        <Moon className="w-5 h-5" />
+        <Moon aria-hidden="true" className="h-[22px] w-[22px]" />
       ) : (
-        <Sun className="w-5 h-5" />
+        <Sun aria-hidden="true" className="h-[22px] w-[22px]" />
       )}
     </button>
   );

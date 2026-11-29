@@ -150,12 +150,14 @@ describe("PensionBeregner — pensionstillæg efter indkomst", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Tillægget sættes ned med 30,9 % af indkomsten over 99\.200\skr\./),
+        screen.getByText(/Det årlige tillæg sættes ned med 30,9 % af den årlige indkomst over 99\.200\skr\./),
       ).toBeInTheDocument();
     });
-    // 8.729 - 20.000 x 0,309 = 2.549 kr. i tillæg, 7.544 + 2.549 = 10.093 kr.
-    expect(folkepensionTotal()).toMatch(/10\.093\skr\./);
-    expect(række(/Nedsat på grund af andre indkomster/)).toMatch(/6\.180\skr\./);
+    // Årlig nedsættelse 20.000 x 0,309 = 6.180 kr., dvs. 515 kr. om måneden:
+    // 8.729 - 515 = 8.214 kr. i tillæg, 7.544 + 8.214 = 15.758 kr.
+    // (Den gamle enhedsfejl trak hele årsbeløbet fra og gav 10.093 kr.)
+    expect(folkepensionTotal()).toMatch(/15\.758\skr\./);
+    expect(række(/Nedsat på grund af andre indkomster/)).toMatch(/515\skr\./);
   });
 
   test("fjerner pensionstillægget over bortfaldsgrænsen, men ikke grundbeløbet", async () => {
@@ -190,12 +192,13 @@ describe("PensionBeregner — pensionstillæg efter indkomst", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Tillægget sættes ned med 16 % af indkomsten over 198\.800\skr\./),
+        screen.getByText(/Det årlige tillæg sættes ned med 16 % af den årlige indkomst over 198\.800\skr\./),
       ).toBeInTheDocument();
     });
     expect(screen.queryByText(/kun 46 % af din samlevers indkomst/)).not.toBeInTheDocument();
-    // 4.467 - 1.200 x 0,16 = 4.275 kr. i tillæg, 7.544 + 4.275 = 11.819 kr.
-    expect(folkepensionTotal()).toMatch(/11\.819\skr\./);
+    // 1.200 x 0,16 / 12 = 16 kr. om måneden: 4.467 - 16 = 4.451 kr. i tillæg,
+    // 7.544 + 4.451 = 11.995 kr.
+    expect(folkepensionTotal()).toMatch(/11\.995\skr\./);
   });
 
   test("deler samlivsstatus og indkomst i delelinket", async () => {    renderPension();

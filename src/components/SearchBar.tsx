@@ -1,60 +1,87 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useId } from "react";
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { CalcIcon } from "@/components/ui/icons";
 import { useLocale } from "@/components/LocaleProvider";
+import { getTranslations, type Locale } from "@/lib/i18n";
+import type { SearchItem } from "@/lib/search-index";
 import { getCalculatorSearchKeywords } from "@/lib/search-content";
-import { getTranslations } from "@/lib/i18n";
-
-interface Beregner {
-  title: string;
-  description: string;
-  href: string;
-  category: string;
-  keywords?: string[];
-}
+import { trackDa, trackSearch } from "@/lib/analytics-da";
 
 interface SearchBarProps {
-  beregnere: Beregner[];
+  /** Pre-built index (homepage). Without it the index loads on first focus. */
+  beregnere?: SearchItem[];
+  variant?: "hero" | "header";
+  autoFocus?: boolean;
+  /** Called after the user picks a result (closes the header search). */
+  onNavigate?: () => void;
+  /** Called on Escape in an empty field (closes the header search). */
+  onEscape?: () => void;
 }
 
-export default function SearchBar({ beregnere }: SearchBarProps) {
+export default function SearchBar({ beregnere, variant = "hero", autoFocus, onNavigate, onEscape }: SearchBarProps) {
   const { locale } = useLocale();
   const placeholder = getTranslations(locale).ui.searchPlaceholder;
+  const [items, setItems] = useState<SearchItem[] | null>(beregnere ?? null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const baseId = useId();
+  const inputId = `${baseId}-search`;
+  const listId = `${baseId}-results`;
+
+  const loadIndex = useCallback(() => {
+    if (items) return;
+    import("@/lib/search-index-light").then((m) => setItems(m.buildLightSearchIndex(locale as Locale)));
+  }, [items, locale]);
+
+  useEffect(() => {
+    if (autoFocus) {
+      inputRef.current?.focus();
+      loadIndex();
+    }
+  }, [autoFocus, loadIndex]);
 
   const normalizedQuery = query.toLowerCase().trim();
-  const exactMatches: Beregner[] = [];
-  const partialMatches: Beregner[] = [];
-
-  if (normalizedQuery.length > 0) {
-    for (const calculator of beregnere) {
-      const synonyms = getCalculatorSearchKeywords(locale, calculator.href);
+  // Exact synonym hits first ("barsel" -> /barselsdagpenge), then partial matches.
+  const exactMatches: SearchItem[] = [];
+  const partialMatches: SearchItem[] = [];
+  if (normalizedQuery.length > 0 && items) {
+    for (const calculator of items) {
+      const synonyms = getCalculatorSearchKeywords(locale as Locale, calculator.href);
       if (synonyms.some((synonym) => synonym.toLowerCase() === normalizedQuery)) {
         exactMatches.push(calculator);
-      } else if ([
-        calculator.title,
-        calculator.description,
-        calculator.category,
-        ...(calculator.keywords ?? []),
-        ...synonyms,
-      ].some((value) => value.toLowerCase().includes(normalizedQuery))) {
+      } else if (
+        [calculator.title, calculator.description, calculator.category, ...(calculator.keywords ?? []), ...synonyms].some(
+          (value) => value.toLowerCase().includes(normalizedQuery),
+        )
+      ) {
         partialMatches.push(calculator);
       }
     }
   }
-
   const results = [...exactMatches, ...partialMatches].slice(0, 8);
+  // Analytics only learns which calculator was meant, never the typed text.
+  const slugQuery = normalizedQuery.replace(/\s+/g, "-");
+  const known = exactMatches[0] ?? results.find((r) => r.title.toLowerCase() === normalizedQuery || r.href.slice(1) === slugQuery);
+  const knownSlug = known ? known.href.replace(/^\//, "") : null;
+  const resultCount = results.length;
+  const searchReady = items !== null && normalizedQuery.length > 1;
+
+  useEffect(() => {
+    if (!searchReady) return;
+    const timer = setTimeout(() => trackSearch(knownSlug, normalizedQuery.length, resultCount), 1200);
+    return () => clearTimeout(timer);
+  }, [searchReady, knownSlug, normalizedQuery.length, resultCount]);
 
   const showDropdown = open && results.length > 0;
+  // Danish only: the frozen Swedish site keeps its current behaviour.
+  const showEmpty = locale === "da" && open && normalizedQuery.length > 1 && items !== null && results.length === 0;
 
-  // Close on click outside
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -65,85 +92,115 @@ export default function SearchBar({ beregnere }: SearchBarProps) {
     return () => document.removeEventListener("mousedown", handleClick);
   }, []);
 
-  // Reset active index when results change
+  // Reset the highlighted row whenever the query changes.
   useEffect(() => {
     setActiveIndex(-1);
   }, [query]);
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (!showDropdown) return;
+  // Click the result's own <Link>, so navigation stays client-side.
+  const go = (index: number) => {
+    document.getElementById(`${listId}-${index}`)?.querySelector("a")?.click();
+  };
 
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        setActiveIndex((i) => (i < results.length - 1 ? i + 1 : 0));
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        setActiveIndex((i) => (i > 0 ? i - 1 : results.length - 1));
-      } else if (e.key === "Enter" && activeIndex >= 0) {
-        e.preventDefault();
-        window.location.href = results[activeIndex].href;
-      } else if (e.key === "Escape") {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") {
+      if (query && open) {
         setOpen(false);
-        setActiveIndex(-1);
-        inputRef.current?.blur();
+      } else {
+        onEscape?.();
       }
-    },
-    [showDropdown, activeIndex, results],
-  );
+      setActiveIndex(-1);
+      return;
+    }
+    if (!showDropdown) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((i) => (i < results.length - 1 ? i + 1 : 0));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((i) => (i > 0 ? i - 1 : results.length - 1));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      go(Math.max(activeIndex, 0));
+    }
+  };
+
+  const hero = variant === "hero";
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-xl mx-auto">
-      <label htmlFor="site-search" className="sr-only">{placeholder}</label>
+    <div ref={containerRef} className={`relative w-full ${hero ? "max-w-xl" : ""}`}>
+      <label htmlFor={inputId} className="sr-only">
+        {placeholder}
+      </label>
       <div className="relative">
-        <Search aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
+        <Search
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-ink-3 ${hero ? "left-4 h-[22px] w-[22px]" : "left-3 h-[18px] w-[18px]"}`}
+        />
         <input
-          id="site-search"
+          id={inputId}
           ref={inputRef}
-          type="text"
+          type="search"
+          enterKeyHint="search"
+          autoComplete="off"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
             setOpen(true);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setOpen(true);
+            loadIndex();
+          }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="w-full pl-12 pr-4 py-4 text-lg rounded-2xl shadow-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 transition-shadow"
+          className={`w-full rounded-md border bg-surface text-ink placeholder:text-ink-3 transition-colors focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden ${
+            hero
+              ? "min-h-14 border-line-strong pl-12 pr-4 text-lg shadow-raised"
+              : "min-h-11 border-line pl-10 pr-3 text-base"
+          }`}
           role="combobox"
           aria-expanded={showDropdown}
           aria-autocomplete="list"
-          aria-controls="search-results"
-          aria-activedescendant={activeIndex >= 0 ? `search-result-${activeIndex}` : undefined}
+          aria-controls={listId}
+          aria-activedescendant={activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
         />
       </div>
 
       {showDropdown && (
         <ul
-          id="search-results"
+          id={listId}
           role="listbox"
-          className="absolute z-50 mt-2 w-full bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
+          aria-label={placeholder}
+          className="absolute z-50 mt-2 max-h-[min(70vh,28rem)] w-full overflow-y-auto rounded-lg border border-line bg-surface py-1 shadow-overlay"
         >
           {results.map((b, i) => (
-            <li key={b.href} id={`search-result-${i}`} role="option" aria-selected={i === activeIndex}>
+            <li key={b.href} id={`${listId}-${i}`} role="option" aria-selected={i === activeIndex}>
               <Link
                 href={b.href}
-                onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 transition-colors ${
-                  i === activeIndex
-                    ? "bg-blue-50 dark:bg-blue-900/30"
-                    : "hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                onClick={() => {
+                  trackDa("soegeresultat_valgt", { til: b.href, position: i + 1 });
+                  setOpen(false);
+                  onNavigate?.();
+                }}
+                className={`flex min-h-12 items-center gap-3 px-4 py-2 transition-colors ${
+                  i === activeIndex ? "bg-accent-soft" : "hover:bg-surface-2"
                 }`}
               >
-                <CalcIcon href={b.href} className="h-5 w-5 flex-shrink-0 text-gray-400 dark:text-gray-500" />
-                <div className="min-w-0">
-                  <div className="font-medium text-gray-900 dark:text-white truncate">{b.title}</div>
-                  <div className="text-sm text-gray-500 dark:text-gray-400 truncate">{b.category}</div>
-                </div>
+                <CalcIcon href={b.href} className="h-5 w-5 flex-shrink-0 text-ink-3" />
+                <span className="min-w-0">
+                  <span className="block truncate font-medium text-ink">{b.title}</span>
+                  <span className="block truncate text-sm text-ink-3">{b.category || b.description}</span>
+                </span>
               </Link>
             </li>
           ))}
         </ul>
+      )}
+      {showEmpty && (
+        <p role="status" className="absolute z-50 mt-2 w-full rounded-lg border border-line bg-surface px-4 py-3 text-ink-2 shadow-overlay">
+          Ingen beregner matcher «{query.trim()}». Prøv et kortere ord, fx «løn» eller «dage».
+        </p>
       )}
     </div>
   );

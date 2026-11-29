@@ -5,6 +5,7 @@ import {
   boligsikringFormueTillaeg,
   boligsikringIndkomstGraense,
   boligsikringMaksHusleje,
+  boligsikringSatserFor,
   boligsikringTilladtAreal,
 } from "./boligsikring";
 
@@ -71,23 +72,24 @@ describe("boligsikringFormueTillaeg", () => {
     expect(boligsikringFormueTillaeg(896_400)).toBe(0);
   });
 
-  it("regner 10 pct. af hele formuen mellem grænserne", () => {
-    expect(boligsikringFormueTillaeg(1_000_000)).toBe(100_000);
-    expect(boligsikringFormueTillaeg(1_793_000)).toBe(179_300);
+  it("regner 10 pct. af den del af formuen, der ligger over den laveste grænse", () => {
+    // (1.000.000 − 896.400) × 10 % = 10.360 kr. (Den gamle fejl gav 100.000 kr.)
+    expect(boligsikringFormueTillaeg(1_000_000)).toBeCloseTo(10_360, 6);
+    expect(boligsikringFormueTillaeg(1_793_000)).toBeCloseTo(89_660, 6);
   });
 
-  it("regner 20 pct. af hele formuen over den højeste grænse", () => {
-    expect(boligsikringFormueTillaeg(2_000_000)).toBe(400_000);
+  it("regner 20 pct. af den del, der ligger over den højeste grænse", () => {
+    // 89.660 + (2.000.000 − 1.793.000) × 20 % = 131.060 kr.
+    expect(boligsikringFormueTillaeg(2_000_000)).toBeCloseTo(131_060, 6);
   });
 
   it("trækker formuen fra indkomsten i beregningen", () => {
     const medFormue = beregnBoligsikring({ ...base, formue: 1_000_000 });
     const udenFormue = beregnBoligsikring(base);
-    // 10 pct. af 1 mio. = 100.000 kr. mere i indkomst, og 18 pct. af det
-    // trækkes fra boligsikringen.
-    expect(medFormue.formueTillaeg).toBe(100_000);
-    expect(udenFormue.grundlinje - medFormue.grundlinje).toBe(18_000);
-    expect(udenFormue.aarlig - medFormue.aarlig).toBe(18_000);
+    // 10 pct. af formuen over 896.400 kr. = 10.360 kr. mere i indkomst, og
+    // 18 pct. af det trækkes fra boligsikringen.
+    expect(medFormue.formueTillaeg).toBeCloseTo(10_360, 6);
+    expect(udenFormue.grundlinje - medFormue.grundlinje).toBeCloseTo(1_864.8, 6);
   });
 });
 
@@ -243,5 +245,49 @@ describe("beregnBoligsikring", () => {
       expect(r.egenbetaling).toBeGreaterThanOrEqual(0);
       expect(r.egenbetaling + r.aarlig).toBeCloseTo(r.boligudgift, 6);
     }
+  });
+});
+
+describe("mindstebeløbet", () => {
+  it("udbetaler ikke boligsikring under mindstebeløbet på 3.696 kr. om året", () => {
+    let underMinimum = 0;
+    for (let indkomst = 0; indkomst <= 1_000_000; indkomst += 1_000) {
+      const r = beregnBoligsikring({ ...base, husstandsindkomst: indkomst });
+      expect(r.aarlig === 0 || r.aarlig >= BOLIGSIKRING_2026.minimumsBeloeb).toBe(true);
+      if (r.begraensetAf === "minimumsbeloeb") underMinimum++;
+    }
+    // Mindst én indkomst rammer intervallet, ellers prøver testen ingenting.
+    expect(underMinimum).toBeGreaterThan(0);
+  });
+});
+
+describe("beregnBoligsikring efter satsår", () => {
+  const input = {
+    huslejeMaanedlig: 6000,
+    antalVoksne: 1,
+    antalBoernUnder18: 1,
+    husstandsindkomst: 250_000,
+    formue: 0,
+    arealKvm: 70,
+    undtagetFraLoftUdenBoern: false,
+  };
+
+  it("regner med 2026-satserne som standard og for 2026", () => {
+    // 60 % af 72.000 = 43.200 minus 18 % af (250.000 - 170.300) = 14.346
+    expect(beregnBoligsikring(input).aarlig).toBeCloseTo(28_854, 6);
+    expect(beregnBoligsikring({ ...input, aar: 2026 }).aarlig).toBeCloseTo(28_854, 6);
+  });
+
+  it("regner med 2027-satserne for 2027", () => {
+    // 43.200 minus 18 % af (250.000 - 173.500) = 13.770
+    const r = beregnBoligsikring({ ...input, aar: 2027 });
+    expect(r.indkomstGraense).toBe(173_500);
+    expect(r.aarlig).toBeCloseTo(29_430, 6);
+  });
+
+  it("giver forskellig indkomstgrænse og maksimum pr. år", () => {
+    expect(boligsikringIndkomstGraense(3, 2026)).toBe(170_300 + 2 * 44_900);
+    expect(boligsikringIndkomstGraense(3, 2027)).toBe(173_500 + 2 * 45_700);
+    expect(boligsikringSatserFor(2027).maksBoligsikring).toBe(51_360);
   });
 });

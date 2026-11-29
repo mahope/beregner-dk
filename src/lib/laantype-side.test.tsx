@@ -20,6 +20,11 @@ vi.mock("@/lib/get-locale", () => ({
   })),
 }));
 
+// The sitemap is a root route handler: it reads the host from headers.
+vi.mock("@/lib/request-domain", async () => {
+  const { getDomainConfig } = await import("@/lib/domain-config");
+  return { getRequestDomainConfig: vi.fn(async () => getDomainConfig("minberegner.dk")) };
+});
 vi.mock("@/components/LaantypeBeregner", () => ({ default: () => <div>Lånetypeværktøj</div> }));
 vi.mock("@/components/Breadcrumbs", () => ({ default: () => null }));
 vi.mock("@/components/FAQ", () => ({ default: () => null }));
@@ -31,7 +36,7 @@ vi.mock("@/components/StructuredData", () => ({
 }));
 
 async function markup(): Promise<string> {
-  const Page = (await import("@/app/laantype/page")).default;
+  const Page = (await import("@/app/[domain]/laantype/page")).default;
   return renderToStaticMarkup(await Page());
 }
 
@@ -55,7 +60,7 @@ const staende = laanetypeEksempelFor("staende");
  */
 describe("/laantype — dansk", () => {
   test("svarer på sitets største søgning: annuitetslån vs serielån", async () => {
-    const { generateMetadata } = await import("@/app/laantype/page");
+    const { generateMetadata } = await import("@/app/[domain]/laantype/page");
     const meta = await generateMetadata();
     // `title` er `{ absolute }` — layouten sætter sit eget suffix på titlen,
     // så kun den absolute streng er sidens egen.
@@ -70,7 +75,7 @@ describe("/laantype — dansk", () => {
   });
 
 test("canonical og hreflang peger på /laantype på begge domæner", async () => {
-    const { generateMetadata } = await import("@/app/laantype/page");
+    const { generateMetadata } = await import("@/app/[domain]/laantype/page");
     const meta = await generateMetadata();
     expect(meta.alternates?.canonical).toBe("https://minberegner.dk/laantype");
     const sprog = meta.alternates?.languages as Record<string, string>;

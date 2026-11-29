@@ -25,7 +25,8 @@
  */
 
 import { AKTIVT_AAR } from "./aktivt-aar";
-import { DAGPENGE_2026, SATSER_2026 } from "./satser-2026";
+import { DAGPENGE_2026 } from "./satser-2026";
+import { satserFor } from "./satser";
 import { estimerNettoMaaned } from "./barsel/netto";
 import { formatNumber } from "./format";
 import type { Locale } from "./i18n";
@@ -41,17 +42,25 @@ import type { Locale } from "./i18n";
  * `/dagpenge`. Flyttet her, fordi det skal have ét sted at blive rettet i — ikke
  * fordi tallet er blevet verificeret.
  */
-export const BESKAEFTIGELSESTILLAEG_2026 = 26198;
+export const BESKAEFTIGELSESTILLAEG_2026 = DAGPENGE_2026.beskaeftigelsestillaeg;
 
 /**
  * Indkomstkravet for ret til dagpenge: den samlede indkomst over de seneste 3
  * år, som et medlem skal have haft for at blive dagpengeberettiget.
  *
- * **Kilde: ingen læst.** Tallet stod kun i brødteksten på `/dagpenge` («have
- * haft en samlet indkomst på mindst 263.232 kr inden for de seneste 3 år») og i
- * én FAQ-streng. Se `❓` om dagpengekrav i `IMPLEMENTATION_PLAN.md`.
+ * Fuldtidsforsikrede, 2026: 286.632 kr. pr. år (højst 23.886 kr. pr. måned
+ * medregnes). Kilde: Beskæftigelsesministeriets vejledning om satser på
+ * arbejdsløshedsforsikringens område 2026 (VEJ nr. 10230 af 9/12-2025),
+ * "Indkomstkrav ved optjening af ret til dagpenge", § 53, stk. 2, jf. stk. 7.
+ * Det tidligere tal 263.232 kr. var 2024-tallet.
  */
-export const INDKOMSTKRAV_2026 = 263232;
+export const INDKOMSTKRAV_2026 = DAGPENGE_2026.indkomstkrav;
+
+/** Kilde og verifikation for {@link INDKOMSTKRAV_2026}. */
+export const INDKOMSTKRAV_2026_KILDE = {
+  source: "https://www.retsinformation.dk/eli/retsinfo/2025/10230",
+  verifiedAt: "2026-11-28",
+} as const;
 
 /** Én række i sats-tabellen på `/dagpenge`. */
 export interface DagpengeSats {
@@ -66,54 +75,60 @@ export interface DagpengeSats {
 }
 
 /**
- * Alle 2026-satserne i den rækkefølge, tabellen viser dem: fra det højeste
+ * Alle satserne for `aar` i den rækkefølge, tabellen viser dem: fra det højeste
  * beløb til det laveste, så læseren kan se forskellen på nyuddannet og
  * forsørger.
  */
-export const DAGPENGE_SATSER: readonly DagpengeSats[] = [
+export function dagpengeSatserFor(aar: number): readonly DagpengeSats[] {
+  const D = satserFor(aar).dagpenge;
+  return [
   {
     id: "beskaeftigelsestillaeg",
     label: "Med beskæftigelsestillæg",
-    belob: BESKAEFTIGELSESTILLAEG_2026,
+    belob: D.beskaeftigelsestillaeg,
     note: "Kun de første 3 måneder, og kun hvis du opfylder beskæftigelseskravet.",
   },
   {
     id: "fuldtid",
     label: "Max dagpengesats, fuldtidsforsikret",
-    belob: DAGPENGE_2026.fuldtid,
+    belob: D.fuldtid,
     note: "Dagsatsen for dig med den højeste løn de seneste 12 måneder.",
   },
   {
     id: "dimittend-forsorger",
     label: "Dimittend, fuldtid med forsørgelsespligt",
-    belob: DAGPENGE_2026.dimittendFuldtidMedForsorgerpligt,
+    belob: D.dimittendFuldtidMedForsorgerpligt,
     note: "Nyuddannet med børn eller andre under 18 år, du har forsørgelsespligt for.",
   },
   {
     id: "dimittend",
     label: "Dimittend, fuldtid uden forsørgelsespligt",
-    belob: DAGPENGE_2026.dimittendFuldtidUdenForsorgerpligt,
+    belob: D.dimittendFuldtidUdenForsorgerpligt,
     note: "Nyuddannet uden forsørgelsespligt.",
   },
   {
     id: "deltid",
     label: "Max dagpengesats, deltidsforsikret",
-    belob: DAGPENGE_2026.deltid,
+    belob: D.deltid,
     note: "2/3 af fuldtidssatsen — du er forsikret for under 37 timer pr. uge.",
   },
   {
     id: "dimittend-deltid-forsorger",
     label: "Dimittend, deltid med forsørgelsespligt",
-    belob: DAGPENGE_2026.dimittendDeltidMedForsorgerpligt,
+    belob: D.dimittendDeltidMedForsorgerpligt,
     note: "Nyuddannet, deltidsforsikret, med forsørgelsespligt.",
   },
   {
     id: "dimittend-deltid",
     label: "Dimittend, deltid uden forsørgelsespligt",
-    belob: DAGPENGE_2026.dimittendDeltidUdenForsorgerpligt,
+    belob: D.dimittendDeltidUdenForsorgerpligt,
     note: "Nyuddannet, deltidsforsikret, uden forsørgelsespligt.",
   },
-];
+  ];
+}
+
+/** 2026-satserne. */
+export const DAGPENGE_SATSER: readonly DagpengeSats[] = dagpengeSatserFor(2026);
 
 /** Én række med både beløbet før og efter skat. */
 export interface DagpengeEfterSkat {
@@ -138,7 +153,7 @@ export interface DagpengeEfterSkat {
  */
 export function dagpengeEfterSkat(
   belob: number,
-  valg: { kommuneskat?: number; kirkeskat?: boolean } = {},
+  valg: { kommuneskat?: number; kirkeskat?: boolean; aar?: number } = {},
 ): DagpengeEfterSkat {
   const foerSkat = Math.max(0, belob || 0);
   const { skat, netto } = estimerNettoMaaned({
@@ -146,6 +161,7 @@ export function dagpengeEfterSkat(
     ydelse: foerSkat,
     kommuneskat: valg.kommuneskat,
     kirkeskat: valg.kirkeskat,
+    aar: valg.aar,
   });
   return { foerSkat, skat, efterSkat: Math.max(0, netto) };
 }
@@ -161,12 +177,12 @@ export const dagpengeKroner = (belob: number): string =>
 export const dagpengeTimer = (timer: number, locale: Locale = "da"): string =>
   formatNumber(Math.round(timer), locale);
 
-/** svmn.dk's 2026-gennemsnit for kommuneskat, som procent med tre decimaler. */
-export const KOMMUNESKAT_SNIT_PCT_DAGPENGE = formatNumber(
-  SATSER_2026.kommuneskatSnit * 100,
-  "da",
-  { maximumFractionDigits: 3 },
-);
+/** svmn.dk's gennemsnit for kommuneskat i `aar`, som procent med tre decimaler. */
+export const kommuneskatSnitPctDagpenge = (aar: number = AKTIVT_AAR): string =>
+  formatNumber(satserFor(aar).skat.kommuneskatSnit * 100, "da", { maximumFractionDigits: 3 });
+
+/** svmn.dk's gennemsnit for kommuneskat i det viste år, som procent med tre decimaler. */
+export const KOMMUNESKAT_SNIT_PCT_DAGPENGE = kommuneskatSnitPctDagpenge();
 
 /**
  * Svaret til «Hvad er dagpenge efter skat?».
@@ -175,12 +191,13 @@ export const KOMMUNESKAT_SNIT_PCT_DAGPENGE = formatNumber(
  * sats» og nr. 2 under «dagpenge sats 2026» (målt 2/10 11:25). Siden lovede det
  * i sin egen `keywords` og FAQ, men havde intet beløb — dette er det første.
  */
-export function dagpengeEfterSkatFaqSvar(): string {
-  const max = dagpengeEfterSkat(DAGPENGE_2026.fuldtid);
-  const dimittend = dagpengeEfterSkat(DAGPENGE_2026.dimittendFuldtidUdenForsorgerpligt);
+export function dagpengeEfterSkatFaqSvar(aar: number = AKTIVT_AAR): string {
+  const D = satserFor(aar).dagpenge;
+  const max = dagpengeEfterSkat(D.fuldtid, { aar });
+  const dimittend = dagpengeEfterSkat(D.dimittendFuldtidUdenForsorgerpligt, { aar });
   return (
     `Ja, dagpenge er skattepligtig indkomst. Regner man med ` +
-    `${KOMMUNESKAT_SNIT_PCT_DAGPENGE} % i kommunaleskat og ${AKTIVT_AAR}'s øvrige satser, er ` +
+    `${kommuneskatSnitPctDagpenge(aar)} % i kommunaleskat og ${aar}'s øvrige satser, er ` +
     `maxsatsen på ${dagpengeKroner(max.foerSkat)} før skat ca. ` +
     `${dagpengeKroner(max.efterSkat)} om måneden tilbage på kontoen. ` +
     `Dimittendsatsen på ${dagpengeKroner(dimittend.foerSkat)} før skat er ca. ` +
@@ -198,19 +215,20 @@ export function dagpengeEfterSkatFaqSvar(): string {
  * 2026» (målt 2/10 11:25). Procentforholdene er regnet, ikke skrevet — de er
  * udledt af ministeriets egne tal.
  */
-export function dagpengeNyuddannetFaqSvar(): string {
+export function dagpengeNyuddannetFaqSvar(aar: number = AKTIVT_AAR): string {
+  const D = satserFor(aar).dagpenge;
   const pct = (belob: number) =>
-    `${formatNumber((belob / DAGPENGE_2026.fuldtid) * 100, "da", { maximumFractionDigits: 1 })} %`;
+    `${formatNumber((belob / D.fuldtid) * 100, "da", { maximumFractionDigits: 1 })} %`;
   return (
     `Er du nyuddannet — altså dimittend — får du ` +
-    `${dagpengeKroner(DAGPENGE_2026.dimittendFuldtidUdenForsorgerpligt)} pr. måned før ` +
+    `${dagpengeKroner(D.dimittendFuldtidUdenForsorgerpligt)} pr. måned før ` +
     `skat uden forsørgelsespligt, og ` +
-    `${dagpengeKroner(DAGPENGE_2026.dimittendFuldtidMedForsorgerpligt)} hvis du har ` +
-    `forsørgelsespligt. Det er ${pct(DAGPENGE_2026.dimittendFuldtidUdenForsorgerpligt)} ` +
-    `hhv. ${pct(DAGPENGE_2026.dimittendFuldtidMedForsorgerpligt)} af maxsatsen på ` +
-    `${dagpengeKroner(DAGPENGE_2026.fuldtid)}. Dimittendsatsen gælder, når din ` +
-    `uddannelse har varet mindst ${DAGPENGE_2026.dimittendUddannelseMdr} måneder, og du ` +
-    `skal tilmelde dig A-kassen senest ${DAGPENGE_2026.dimittendTilmeldingDage} dage ` +
+    `${dagpengeKroner(D.dimittendFuldtidMedForsorgerpligt)} hvis du har ` +
+    `forsørgelsespligt. Det er ${pct(D.dimittendFuldtidUdenForsorgerpligt)} ` +
+    `hhv. ${pct(D.dimittendFuldtidMedForsorgerpligt)} af maxsatsen på ` +
+    `${dagpengeKroner(D.fuldtid)}. Dimittendsatsen gælder, når din ` +
+    `uddannelse har varet mindst ${D.dimittendUddannelseMdr} måneder, og du ` +
+    `skal tilmelde dig A-kassen senest ${D.dimittendTilmeldingDage} dage ` +
     `efter, at uddannelsen er afsluttet.`
   );
 }
@@ -220,12 +238,13 @@ export function dagpengeNyuddannetFaqSvar(): string {
  * spørgsmål, «dagpenge nyuddannet» har ti svar på («… sats», «… efter skat»,
  * «… hvor længe» er nr. 1-3, målt 2/10 11:25).
  */
-export function dagpengeNyuddannetPeriodeFaqSvar(): string {
+export function dagpengeNyuddannetPeriodeFaqSvar(aar: number = AKTIVT_AAR): string {
+  const D = satserFor(aar).dagpenge;
   return (
     `Nyuddannede har samme ret til dagpenge som alle andre: normalt ` +
-    `${formatNumber(DAGPENGE_2026.dagpengeperiodeTimer / DAGPENGE_2026.fuldtidTimerPerAar, "da")} ` +
-    `år, svarende til ${dagpengeTimer(DAGPENGE_2026.dagpengeperiodeTimer)} timer ` +
-    `fuldtid, inden for ${DAGPENGE_2026.indkomstkravAar} år. Dimittendsatsen gælder hele ` +
+    `${formatNumber(D.dagpengeperiodeTimer / D.fuldtidTimerPerAar, "da")} ` +
+    `år, svarende til ${dagpengeTimer(D.dagpengeperiodeTimer)} timer ` +
+    `fuldtid, inden for ${D.indkomstkravAar} år. Dimittendsatsen gælder hele ` +
     `perioden, også hvis du først finder job bagefter.`
   );
 }

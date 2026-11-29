@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { THEME_STORAGE_KEY } from "@/lib/theme-script";
 
 type Theme = "light" | "dark" | "system";
 
@@ -14,7 +15,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function useTheme() {
   const context = useContext(ThemeContext);
-  // Return default values for SSR/SSG - allows components to render without provider
+  // Default values for SSR/SSG, so components can render without a provider.
   if (!context) {
     return {
       theme: "system" as Theme,
@@ -25,78 +26,65 @@ export function useTheme() {
   return context;
 }
 
+function systemTheme(): "light" | "dark" {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function applyTheme(resolved: "light" | "dark") {
+  const root = document.documentElement;
+  root.classList.toggle("dark", resolved === "dark");
+  root.style.colorScheme = resolved;
+}
+
+/**
+ * Theme state. The class on <html> is already correct before first paint
+ * (themeInitScript in layout.tsx), so this provider never hides or unmounts
+ * the app tree: it renders its children from the first server render on and
+ * only syncs state after hydration.
+ */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("system");
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
-  const [mounted, setMounted] = useState(false);
+  const [ready, setReady] = useState(false);
 
-  // Get system preference
-  const getSystemTheme = (): "light" | "dark" => {
-    if (typeof window === "undefined") return "light";
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  };
-
-  // Initialize theme from localStorage or system preference
   useEffect(() => {
-    const stored = localStorage.getItem("theme") as Theme | null;
-    const initialTheme = stored || "system";
-    setThemeState(initialTheme);
-
-    const resolved =
-      initialTheme === "system" ? getSystemTheme() : initialTheme;
-    setResolvedTheme(resolved);
-    setMounted(true);
+    let stored: Theme | null = null;
+    try {
+      stored = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
+    } catch {
+      // Storage blocked: fall back to the system theme.
+    }
+    const initial = stored === "light" || stored === "dark" ? stored : "system";
+    setThemeState(initial);
+    setResolvedTheme(initial === "system" ? systemTheme() : initial);
+    setReady(true);
   }, []);
 
-  // Update resolved theme when theme or system preference changes
   useEffect(() => {
-    if (!mounted) return;
-
-    const updateResolvedTheme = () => {
-      const resolved = theme === "system" ? getSystemTheme() : theme;
+    // Until the stored choice is read, the head script owns the class.
+    if (!ready) return;
+    const update = () => {
+      const resolved = theme === "system" ? systemTheme() : theme;
       setResolvedTheme(resolved);
-
-      // Update document class
-      if (resolved === "dark") {
-        document.documentElement.classList.add("dark");
-      } else {
-        document.documentElement.classList.remove("dark");
-      }
+      applyTheme(resolved);
     };
+    update();
+    if (theme !== "system") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [theme, ready]);
 
-    updateResolvedTheme();
+  const setTheme = useCallback((next: Theme) => {
+    setThemeState(next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // Not persisted; the choice still applies to this page view.
+    }
+  }, []);
 
-    // Listen for system preference changes
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = () => {
-      if (theme === "system") {
-        updateResolvedTheme();
-      }
-    };
+  const value = useMemo(() => ({ theme, setTheme, resolvedTheme }), [theme, setTheme, resolvedTheme]);
 
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, [theme, mounted]);
-
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-    localStorage.setItem("theme", newTheme);
-  };
-
-  // Prevent flash by not rendering until mounted
-  if (!mounted) {
-    return (
-      <div className="min-h-screen bg-gray-50" suppressHydrationWarning>
-        {children}
-      </div>
-    );
-  }
-
-  return (
-    <ThemeContext.Provider value={{ theme, setTheme, resolvedTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

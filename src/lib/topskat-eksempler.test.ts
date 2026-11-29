@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { getPageData } from "@/lib/page-data";
 import { formatBelob } from "@/lib/format";
 import { SATSER_2026 } from "@/lib/satser-2026";
@@ -23,6 +23,11 @@ import {
   topskatBeskrivelse,
   topskatFaqItems,
 } from "@/lib/topskat-eksempler";
+
+// These gates lock the published 2026 wording and amounts, so they pin the
+// shown year instead of following today's date. `visning-2027.test.ts` and the
+// CI date matrix cover the same pages in 2027.
+vi.mock("@/lib/aktivt-aar", () => ({ AKTIVT_AAR: 2026 }));
 
 /**
  * Påstande i tekst er kode (punkt 11). `/topskat` skrev de tre grænser, de tre
@@ -267,9 +272,11 @@ describe("/topskat — beløbsform", () => {
 
     expect(marginalSkatPct(efterAm(3_000_000), kc, ki)).toBe(61.1);
     expect(marginalSkatPct(efterAm(5_000_000), kc, ki)).toBe(61.1);
-    // Kommunefeltet kan tastes til vilje, så kappen ville også have under-
-    // rapporteret en høj kommuneskat: 40 % giver 70,24 %, ikke 60,1 %.
-    expect(marginalSkatPct(efterAm(1_500_000), 0.4, ki)).toBe(70.2);
+    // Kommunefeltet kan tastes til vilje. Ved 40 % kommuneskat giver det
+    // lovbestemte skatteloft (PSL § 19, 44,57 %) nedslag i hele mellemskatten:
+    // 8 % + 92 % × (12,01 + 40 + 0,639 + 7,5 + 5) % = 63,3 %. Den gamle,
+    // ubetingede kappe ville have skrevet 60,1 %, og uden skatteloft 70,2 %.
+    expect(marginalSkatPct(efterAm(1_500_000), 0.4, ki)).toBe(63.3);
   });
 
   test("marginalskatten følger de tre trin over hele skalaen", () => {
@@ -302,12 +309,12 @@ describe("/topskat — beløbsform", () => {
     // krones nøjagtighed (845.544), siden til hundrede (845.500) — så værktøjet
     // og brødteksten viste to tal for den samme grænse.
     const komponent = las("src/components/TopskatBeregner.tsx");
-    expect(komponent).toContain("bruttoGraense(TOPSKAT_GRAENSE)");
-    expect(komponent).toContain("bruttoGraense(MELLEMSKAT_GRAENSE)");
+    expect(komponent).toContain("bruttoGraense(TOPSKAT_GRAENSE, 1, SATSER.amBidrag)");
+    expect(komponent).toContain("bruttoGraense(MELLEMSKAT_GRAENSE, 1, SATSER.amBidrag)");
     expect(komponent).not.toMatch(/GRAENSE \/ \(1 - AM_BIDRAG\)/);
 
-    const side = las("src/app/topskat/page.tsx");
-    expect(side).toContain("bruttoGraense(SATSER_2026.topskatGraense, 12)");
+    const side = las("src/app/[domain]/topskat/page.tsx");
+    expect(side).toContain("bruttoGraense(SATSER_VIST.topskatGraense, 12)");
     expect(side).not.toContain("caBelob");
     // Svensk og norsk læser dansk `page-data`, så listen skal skrive den
     // danske sats — ellers skrev den «7,5%» med sin egen formatter.
@@ -390,5 +397,19 @@ describe("/topskat — dansk tekst", () => {
         "AM-bidrag og kirkeskat). Med AM-bidrag (8 %) er din marginalskat dér " +
         "55,9 %, og over top-topskat-grænsen lægges yderligere 5 % oveni."
     );
+  });
+});
+describe("højeste marginalskat i skat-2026-artiklen", () => {
+  test("tager AM-bidrag og medlemmernes kirkeskat med", () => {
+    // 8 + 0,92 × (12,01 + 25,049 + 0,867 + 7,5 + 7,5 + 5) = 61,3 %. Den gamle
+    // artikel lagde satserne sammen uden AM og med alle skatteyderes kirkeskat: 57,7 %.
+    const pct = marginalSkatPct(
+      SATSER_2026.topTopskatGraense + 1,
+      SATSER_2026.kommuneskatSnit,
+      SATSER_2026.kirkeskatSnitMedlemmer,
+    );
+    expect(pct).toBe(61.3);
+    const artikel = readFileSync(join(__dirname, "..", "app", "[domain]", "blog", "skat-2026-alt-du-skal-vide", "page.tsx"), "utf8");
+    expect(artikel).toContain("marginalSkatPct(");
   });
 });

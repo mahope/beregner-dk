@@ -1,17 +1,23 @@
 import { AKTIVT_AAR } from "./aktivt-aar";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { getPageData } from "@/lib/page-data";
 import { formatBelob } from "@/lib/format";
 import { KOMMUNER } from "@/lib/kommuner";
 import { SATSER_2026 } from "@/lib/satser-2026";
 import {
   KOMMUNESKAT_HOEJESTE,
+  PERSONFRADRAG_2025,
   KOMMUNESKAT_LAVESTE,
   loenBelob,
   loenBelobI,
   loenEfterSkatFaqItems,
   loenEfterSkatOgBeskrivelse,
 } from "@/lib/loen-efter-skat-eksempler";
+
+// These gates lock the published 2026 wording and amounts, so they pin the
+// shown year instead of following today's date. `visning-2027.test.ts` and the
+// CI date matrix cover the same pages in 2027.
+vi.mock("@/lib/aktivt-aar", () => ({ AKTIVT_AAR: 2026 }));
 
 /**
  * Påstande i tekst er kode (punkt 11). `/loen-efter-skat` skrev personfradraget,
@@ -33,11 +39,8 @@ import {
 /**
  * Alle beløb, porten accepterer — de kommer alle fra `SATSER_2026`.
  *
- * `49.700` er den **ene** håndskrevne undtagelse: det er sidens påstand om
- * 2025-personfradraget, som står i samme sætning som 2026-tallet. Modulet
- * regner ikke med fortiden, så tallet kan ikke afledes, og det er heller ikke
- * slået op (punkt 11) — det er bevaret uændret og dømmes derfor af sit eget
- * `toBe` nedenfor, så det ikke kan glide væk fra den sætning, det hører til.
+ * `PERSONFRADRAG_2025` (51.600) er 2025-personfradraget, som står i samme
+ * sætning som 2026-tallet. Det tidligere tal 49.700 var 2024-satsen.
  */
 const TILLADTE_BELOB = new Set(
   [
@@ -45,7 +48,7 @@ const TILLADTE_BELOB = new Set(
     SATSER_2026.mellemskatGraense,
     SATSER_2026.topskatGraense,
     SATSER_2026.topTopskatGraense,
-    49700,
+    PERSONFRADRAG_2025,
   ].map((belob) => formatBelob(belob, "da"))
 );
 
@@ -175,7 +178,7 @@ describe("/loen-efter-skat — dansk tekst", () => {
         "arbejdsmarkedsordninger. AM-bidrag trækkes før skat beregnes."
     );
     expect(svar.get("Hvad er personfradraget i 2026?")).toBe(
-      "Personfradraget i 2026 er 54.100 kr (op fra 49.700 kr). Det betyder, at " +
+      "Personfradraget i 2026 er 54.100 kr (op fra 51.600 kr i 2025). Det betyder, at " +
         "du ikke betaler skat af de første 54.100 kr af din årlige indkomst (efter " +
         "AM-bidrag). Alle skatteydere får automatisk dette fradrag."
     );

@@ -11,6 +11,7 @@
 
 import { useLocale } from '@/components/LocaleProvider';
 import { trackResultCopied, trackShare } from '@/lib/analytics';
+import { trackDa } from '@/lib/analytics-da';
 import {
   ShareableLink,
   copyToClipboard,
@@ -181,7 +182,9 @@ export function ShareCalculation({
     setIsCopied(success);
     setHasCopyError(!success);
     if (success) {
-      trackResultCopied(calculatorName);
+      // Danish site: a link copy is a share, not a copied result (docs/analytics.md).
+      if (locale !== 'da') trackResultCopied(calculatorName);
+      trackDa('del_klikket', { calculator: calculatorName, platform: 'link' });
       setTimeout(() => setIsCopied(false), 2000);
     }
   };
@@ -201,7 +204,7 @@ export function ShareCalculation({
     <>
       <button type="button"
         onClick={handleOpen}
-        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+        className="inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 text-[0.9375rem] font-medium transition-colors border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink"
         aria-label={l.shareButton}
       >
         <Share2 className="w-4 h-4" />
@@ -309,9 +312,9 @@ export function ShareCalculation({
                     rel="noopener noreferrer"
                     onClick={() => trackShare(calculatorName, 'twitter')}
                     className="flex items-center justify-center w-12 h-12 rounded-full bg-[#1DA1F2] text-white hover:opacity-90 transition-opacity"
-                    aria-label={l.twitter}
                   >
                     <span aria-hidden="true" className="text-lg font-bold leading-none">X</span>
+                    <span className="sr-only">{l.twitter}</span>
                   </a>
                   <a
                     href={socialLinks.facebook}
@@ -319,9 +322,9 @@ export function ShareCalculation({
                     rel="noopener noreferrer"
                     onClick={() => trackShare(calculatorName, 'facebook')}
                     className="flex items-center justify-center w-12 h-12 rounded-full bg-[#1877F2] text-white hover:opacity-90 transition-opacity"
-                    aria-label={l.facebook}
                   >
                     <span aria-hidden="true" className="text-xl font-bold leading-none">f</span>
+                    <span className="sr-only">{l.facebook}</span>
                   </a>
                   <a
                     href={socialLinks.email}
@@ -332,7 +335,10 @@ export function ShareCalculation({
                     <Mail className="w-5 h-5" />
                   </a>
                   <button type="button"
-                    onClick={() => setShowQr(!showQr)}
+                    onClick={() => {
+                      if (!showQr) trackDa('del_klikket', { calculator: calculatorName, platform: 'qr' });
+                      setShowQr(!showQr);
+                    }}
                     className={`flex items-center justify-center w-12 h-12 rounded-full transition-colors ${
                       showQr
                         ? 'bg-blue-600 text-white'

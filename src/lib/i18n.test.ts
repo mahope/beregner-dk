@@ -1,5 +1,6 @@
 import { describe, test, expect } from "vitest";
-import { getSiteTranslations, getTranslations, t } from "./i18n";
+import { getTranslations, t } from "./i18n";
+import { getSiteTranslations } from "./site-translations";
 import { getHomeCalculatorCount } from "./home-data";
 
 describe("getTranslations", () => {

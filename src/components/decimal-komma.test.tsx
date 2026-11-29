@@ -202,8 +202,8 @@ describe("decimal-komma — procenter i dansk og svensk tekst", () => {
       // Uden formatNumber skrev linjen «Kommuneskat (24.94 %)» lige under
       // «Kirkeskat (0,64 %)» på samme side.
       const tekst = helTekst(renderIn(<LoenBeregner />, "da").container);
-      expect(tekst).toContain("Kommuneskat (24,94 %)");
-      expect(tekst).not.toContain("24.94 %");
+      expect(tekst).toContain("Kommuneskat (25,049 %)");
+      expect(tekst).not.toContain("25.049 %");
     });
 
     test("da: kommune-listen skriver komma, ikke punktum", () => {
@@ -211,7 +211,7 @@ describe("decimal-komma — procenter i dansk og svensk tekst", () => {
       // satsen råt fra `KOMMUNER`, så hvert af de 98 valg skrev
       // «Gentofte (22.8 %)» med punktum i dansk markup.
       const tekst = helTekst(renderIn(<LoenBeregner />, "da").container);
-      expect(tekst).toContain("Gentofte (22,8 %)");
+      expect(tekst).toContain("Gentofte (24,14 %)");
       expect(tekst).not.toMatch(/\(\d+\.\d+ ?%\)/);
     });
 
@@ -221,8 +221,8 @@ describe("decimal-komma — procenter i dansk og svensk tekst", () => {
         target: { value: "Gentofte" },
       });
       const tekst = helTekst(container);
-      expect(tekst).toContain("Kirkeskat: 0,43 %");
-      expect(tekst).not.toContain("0.43 %");
+      expect(tekst).toContain("Kirkeskat: 0,38 %");
+      expect(tekst).not.toContain("0.38 %");
     });
   });
 

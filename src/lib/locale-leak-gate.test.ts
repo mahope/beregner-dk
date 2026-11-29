@@ -1,7 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { scanLocaleLeaks } from "../../scripts/locale-leak.mjs";
 
 /**
  * The locale-leak scanner is a gate, so the gate is itself tested. A scanner
@@ -25,35 +27,16 @@ type ScanResult = {
   reviewed: { file: string; verdict: string; reviewNote: string }[];
 };
 
-/**
- * One scanner run answers both questions this file asks.
- *
- * `--gate --json` writes the JSON to stdout (locale-leak.mjs:1562) *and* exits 1
- * on an unreviewed candidate (1617), so the verdict and the findings come out of
- * a single walk over the repo instead of two. That is worth more than the time:
- * two runs could in principle disagree, and "the gate went red" plus "this string
- * is in the findings" is only a claim about the *same* scan if it is one scan.
- *
- * The cost of asking twice was measurable. Every test here spawns a fresh
- * process over all 743 candidates, ~790 ms a run, so a two-question test cost
- * 1.6 s and the file took 29 s. The Norwegian-plant test asked three times and
- * reached 5033 ms in CI — past vitest's 5000 ms default — so it reddened a
- * green train on 30/9 and passed again on the next run. One run per test puts
- * the slowest at ~0.8 s here, ~1.7 s on CI's slower runner.
- */
-function runScanner(): { failed: boolean; json: ScanResult } {
+function runScanner(root = ROOT): { failed: boolean; json: ScanResult } {
   let stdout: string;
   let failed = false;
   try {
-    stdout = execFileSync("node", [SCRIPT, "--gate", "--json"], {
-      cwd: ROOT,
+    stdout = execFileSync(process.execPath, [resolve(root, "scripts", "locale-leak.mjs"), "--gate", "--json"], {
+      cwd: root,
       encoding: "utf8",
     });
   } catch (error) {
     const failure = error as { status: number; stdout: string };
-    // Only exit 1 is an answer this file expects: the gate refusing. Any other
-    // status is the scanner itself crashing, and swallowing that would turn a
-    // broken gate into a passing test.
     if (failure.status !== 1) throw error;
     failed = true;
     stdout = failure.stdout;
@@ -61,22 +44,12 @@ function runScanner(): { failed: boolean; json: ScanResult } {
   return { failed, json: JSON.parse(stdout) as ScanResult };
 }
 
-/**
- * Every spawn this file makes costs a full walk of the repo (~0,8 s locally,
- * ~1,7 s on CI's slower runner). Only the plants need a scan of their *own* —
- * they change the repo, so each one must see the state it created. The seven
- * tests that only ask questions about the repo as committed were each paying for
- * their own walk, which is what made this file the slowest in the suite.
- *
- * 6/10 measured it: 13 spawns, 38 s for the file, and the run reddens on
- * *timeout* alone under full-suite parallel load (three times, no assertion ever
- * failed) — vitest's default per-test limit is 5 s, and a spawn that normally
- * takes 0,8 s can cross that when six workers hammer the disk at once. The
- * answer is not to loosen the limit for the whole repo, and not to delete the
- * plants: it is to ask once, and to give the tests that genuinely spawn an
- * explicit limit of their own.
- */
-const SPAWN_TIMEOUT = 30_000;
+function scanFixture(file: string, source: string) {
+  const json = scanLocaleLeaks(new Map([[file, source]]), new Set([file]));
+  return { failed: json.unreviewed.length > 0, json };
+}
+
+const SCAN_TIMEOUT = 30_000;
 
 /**
  * Inserts an entry *inside* the `sePages` object literal, not at module scope.
@@ -96,19 +69,11 @@ function plantInSePages(src: string, entry: string): string {
 }
 
 describe("locale-leak scanner", () => {
-  /**
-   * One walk of the repo, shared by every test that only asks about it.
-   *
-   * The plants below each need their own run — they mutate a file, so a cached
-   * answer would answer about the wrong repo. These seven cannot, so they read
-   * this. `beforeAll` rather than a module-level const because the suite must
-   * not walk the repo at import time, before vitest has set up the environment.
-   */
   let repo: { failed: boolean; json: ScanResult };
 
   beforeAll(() => {
     repo = runScanner();
-  }, SPAWN_TIMEOUT);
+  }, SCAN_TIMEOUT);
 
   it("fails the gate: every candidate a human has not judged is known", () => {
     // The load-bearing assertion. If someone pastes a Danish string into a
@@ -166,29 +131,41 @@ describe("locale-leak scanner", () => {
     // (checked against the live Swedish page: none renders), unreviewed stayed
     // at 0. A broken exclusion still adds hundreds — that is what the bound is
     // for — so 960 leaves it the headroom it needs without going deaf.
+    //
+    // Moved a fifth time, 960 → 1040, when the 11/2026 batch landed together
+    // (calendar, time tools, unit and currency pair pages, kørselsgodtgørelse):
+    // more Danish-only components, not a looser rule. The gate itself still
+    // demands 0 unreviewed, and the dead share below is unchanged.
     const result = repo.json;
-    expect(result.candidates).toBeLessThan(960);
+    expect(result.candidates).toBeLessThan(1040);
     expect(result.dead / result.candidates).toBeGreaterThan(0.9);
   });
 
-  it("flags a module-scope Danish string in an SE-mounted component", { timeout: SPAWN_TIMEOUT }, () => {
+  it("flags a module-scope Danish string in an SE-mounted component", { timeout: SCAN_TIMEOUT }, () => {
     // Reverse verification: this is the exact shape that made C65's real bug
     // (STANDARD_APPARATER in Elberegner.tsx). Plant it, and the gate must go
     // red — otherwise the gate is a rubber stamp.
     const target = resolve(ROOT, "src", "components", "MomsBeregner.tsx");
-    const original = readFileSync(target);
+    const original = readFileSync(target, "utf8");
+    const root = mkdtempSync(resolve(tmpdir(), "locale-leak-"));
     try {
+      cpSync(resolve(ROOT, "src"), resolve(root, "src"), { recursive: true });
+      mkdirSync(resolve(root, "scripts"));
+      cpSync(SCRIPT, resolve(root, "scripts", "locale-leak.mjs"));
       writeFileSync(
-        target,
-        `${original.toString("utf8")}\nconst PLANTED = [{ titel: "Vaskemaskine (per vask)" }];\n`
+        resolve(root, "src", "components", "MomsBeregner.tsx"),
+        `${original}\nconst PLANTED = [{ titel: "Vaskemaskine (per vask)" }];\n`
       );
-      const run = runScanner();
+      const run = runScanner(root);
       expect(run.failed).toBe(true);
-      expect(JSON.stringify(run.json.unreviewed)).toContain("Vaskemaskine");
+      expect(run.json.unreviewed).toContainEqual(
+        expect.objectContaining({
+          file: "src/components/MomsBeregner.tsx",
+          string: "Vaskemaskine (per vask)",
+        })
+      );
     } finally {
-      // byte-exact, not a shell heredoc: a heredoc appends a newline and the
-      // next run would diff a file it thinks it restored.
-      writeFileSync(target, original);
+      rmSync(root, { recursive: true, force: true });
     }
   });
 
@@ -199,115 +176,95 @@ describe("locale-leak scanner", () => {
     expect(JSON.stringify(repo.json.unreviewed)).not.toContain("BolanBeregner");
   });
 
-  it("refuses Danish copy that sits in the Danish branch of a locale dispatcher", { timeout: SPAWN_TIMEOUT }, () => {
+  it("refuses Danish copy that sits in the Danish branch of a locale dispatcher", { timeout: SCAN_TIMEOUT }, () => {
     // HomeContent was the scanner's biggest reviewed entry: 38 finds, and a
     // note claiming the whole Danish homepage text stood on beraknare.se. It
     // does not — the file dispatches internally. Planted here so the verdict
     // cannot be lost with the REVIEWED entry it replaced (opgave 96).
     const target = resolve(ROOT, "src", "components", "MomsBeregner.tsx");
-    const original = readFileSync(target);
-    try {
-      writeFileSync(
-        target,
-        `${original.toString("utf8")}\n` +
-          `function PlantetSE() { return <div>Gratis kalkylator</div>; }\n` +
-          `function PlantetNO() { return <div>Gratis kalkulator</div>; }\n` +
-          `function PlantetDA() { return <div>Tørremaskine (per vask)</div>; }\n` +
-          `export function Plantet({ locale }: { locale: string }) {\n` +
-          `  if (locale === "no") return <PlantetNO />;\n` +
-          `  if (locale === "se") return <PlantetSE />;\n` +
-          `  return <PlantetDA />;\n` +
-          `}\n`
-      );
-      const run = runScanner();
-      expect(run.failed).toBe(false);
-      expect(JSON.stringify(run.json.unreviewed)).not.toContain("Tørremaskine");
-    } finally {
-      writeFileSync(target, original);
-    }
+    const original = readFileSync(target, "utf8");
+    const run = scanFixture(
+      target,
+      `${original}\n` +
+        `function PlantetSE() { return <div>Gratis kalkylator</div>; }\n` +
+        `function PlantetNO() { return <div>Gratis kalkulator</div>; }\n` +
+        `function PlantetDA() { return <div>Tørremaskine (per vask)</div>; }\n` +
+        `export function Plantet({ locale }: { locale: string }) {\n` +
+        `  if (locale === "no") return <PlantetNO />;\n` +
+        `  if (locale === "se") return <PlantetSE />;\n` +
+        `  return <PlantetDA />;\n` +
+        `}\n`
+    );
+    expect(run.failed).toBe(false);
+    expect(JSON.stringify(run.json.unreviewed)).not.toContain("Tørremaskine");
   });
 
-  it("still flags a dispatcher that leaves a locale on its default branch", { timeout: SPAWN_TIMEOUT }, () => {
+  it("still flags a dispatcher that leaves a locale on its default branch", { timeout: SCAN_TIMEOUT }, () => {
     // The safety property of the rule above: a file that only diverts `se` falls
     // through to its default on `no`, and that default is what a Norwegian
     // reader would see — so it must not be excused.
     const target = resolve(ROOT, "src", "components", "MomsBeregner.tsx");
-    const original = readFileSync(target);
-    try {
-      writeFileSync(
-        target,
-        `${original.toString("utf8")}\n` +
-          `function PlantetSE2() { return <div>Gratis kalkylator</div>; }\n` +
-          `function PlantetDA2() { return <div>Opvaskemaskine (per vask)</div>; }\n` +
-          `export function Plantet2({ locale }: { locale: string }) {\n` +
-          `  if (locale === "se") return <PlantetSE2 />;\n` +
-          `  return <PlantetDA2 />;\n` +
-          `}\n`
-      );
-      const run = runScanner();
-      expect(run.failed).toBe(true);
-      expect(JSON.stringify(run.json.unreviewed)).toContain("Opvaskemaskine");
-    } finally {
-      writeFileSync(target, original);
-    }
+    const original = readFileSync(target, "utf8");
+    const run = scanFixture(
+      target,
+      `${original}\n` +
+        `function PlantetSE2() { return <div>Gratis kalkylator</div>; }\n` +
+        `function PlantetDA2() { return <div>Opvaskemaskine (per vask)</div>; }\n` +
+        `export function Plantet2({ locale }: { locale: string }) {\n` +
+        `  if (locale === "se") return <PlantetSE2 />;\n` +
+        `  return <PlantetDA2 />;\n` +
+        `}\n`
+    );
+    expect(run.failed).toBe(true);
+    expect(JSON.stringify(run.json.unreviewed)).toContain("Opvaskemaskine");
   });
 
-  it("flags a Danish value inside the se: block — the leak R1-R3 cannot see", { timeout: SPAWN_TIMEOUT }, () => {
+  it("flags a Danish value inside the se: block — the leak R1-R3 cannot see", { timeout: SCAN_TIMEOUT }, () => {
     // C71 gave /del-regning's tællerknapper names and pasted the Danish words
     // into `se`, so beraknare.se served "Færre personer" on an otherwise Swedish
     // page. Every other rule skips locale objects — that is where translations
     // live — so without R4 the string is invisible by construction. Planted:
     // the gate must go red on the Swedish block alone.
     const target = resolve(ROOT, "src", "components", "MomsBeregner.tsx");
-    const original = readFileSync(target);
-    try {
-      writeFileSync(
-        target,
-        `${original.toString("utf8")}\n` +
-          `const PLANTET_LABELS = { da: { apparat: "Støvsuger" }, se: { apparat: "Støvsuger" } };\n` +
-          `export function Plantet3() { return <div>{PLANTET_LABELS.se.apparat}</div>; }\n`
-      );
-      const run = runScanner();
-      expect(run.failed).toBe(true);
-      // Egen streng, ikke den i DelRegningBeregner: ellers ville plantet være
-      // grønt på grund af en virkelig lækage, og R4's egen dækning ville være
-      // ubevis. Samme argument som i "flags a module-scope Danish string".
-      expect(JSON.stringify(run.json.unreviewed)).toContain("Støvsuger");
-    } finally {
-      writeFileSync(target, original);
-    }
+    const original = readFileSync(target, "utf8");
+    const run = scanFixture(
+      target,
+      `${original}\n` +
+        `const PLANTET_LABELS = { da: { apparat: "Støvsuger" }, se: { apparat: "Støvsuger" } };\n` +
+        `export function Plantet3() { return <div>{PLANTET_LABELS.se.apparat}</div>; }\n`
+    );
+    expect(run.failed).toBe(true);
+    // Egen streng, ikke den i DelRegningBeregner: ellers ville plantet være
+    // grønt på grund af en virkelig lækage, og R4's egen dækning ville være
+    // ubevis. Samme argument som i "flags a module-scope Danish string".
+    expect(JSON.stringify(run.json.unreviewed)).toContain("Støvsuger");
   });
 
-  it("does not flag Norwegian æ/ø, nor a Danish fallback nested in se", { timeout: SPAWN_TIMEOUT }, () => {
+  it("does not flag Norwegian æ/ø, nor a Danish fallback nested in se", { timeout: SCAN_TIMEOUT }, () => {
     // The safety property of R4. Norwegian writes æ and ø itself ("Færre
     // personer" is correct in Norwegian), so the same test must not run on a
     // `no:` block — C68's lesson about `ø` as a Danish marker. And a `da:`
     // object nested inside `se:` is a fallback, not Swedish copy, so it must
     // stay out too. Both plants must leave the gate green.
     const target = resolve(ROOT, "src", "components", "MomsBeregner.tsx");
-    const original = readFileSync(target);
-    try {
-      writeFileSync(
-        target,
-        `${original.toString("utf8")}\n` +
-          `const PLANTET_OK = {\n` +
-          `  no: { faerre: "Færre personer", bokmaal: "lønn" },\n` +
-          `  se: { opphoeg: { da: "højde", se: "höjd" } },\n` +
-          `};\n` +
-          `export function Plantet4() { return <div>{PLANTET_OK.no.faerre}</div>; }\n`
-      );
-      const run = runScanner();
-      expect(run.failed).toBe(false);
-      expect(JSON.stringify(run.json.unreviewed)).not.toContain("Færre personer");
-      // `ø` i den norske blok er det samme argument: norsk skriver ø, så det må
-      // ikke give en ny vurdering hverken.
-      expect(JSON.stringify(run.json.unreviewed)).not.toContain("lønn");
-    } finally {
-      writeFileSync(target, original);
-    }
+    const original = readFileSync(target, "utf8");
+    const run = scanFixture(
+      target,
+      `${original}\n` +
+        `const PLANTET_OK = {\n` +
+        `  no: { faerre: "Færre personer", bokmaal: "lønn" },\n` +
+        `  se: { opphoeg: { da: "højde", se: "höjd" } },\n` +
+        `};\n` +
+        `export function Plantet4() { return <div>{PLANTET_OK.no.faerre}</div>; }\n`
+    );
+    expect(run.failed).toBe(false);
+    expect(JSON.stringify(run.json.unreviewed)).not.toContain("Færre personer");
+    // `ø` i den norske blok er det samme argument: norsk skriver ø, så det må
+    // ikke give en ny vurdering hverken.
+    expect(JSON.stringify(run.json.unreviewed)).not.toContain("lønn");
   });
 
-  it("scans page-data.ts, and flags Danish in its Swedish block", { timeout: SPAWN_TIMEOUT }, () => {
+  it("scans page-data.ts, and flags Danish in its Swedish block", { timeout: SCAN_TIMEOUT }, () => {
     // The blind spot that let two Danish answers live on beraknare.se's
     // third-largest page. Two independent reasons, and the test has to cover
     // both, because either one alone is enough to make the scan blind again:
@@ -318,24 +275,19 @@ describe("locale-leak scanner", () => {
     // The plant is ASCII Danish, which is the harder half: it has no æ or ø,
     // so R4's letter test cannot see it and only R5's word list can.
     const target = resolve(ROOT, "src", "lib", "page-data.ts");
-    const original = readFileSync(target);
-    try {
-      writeFileSync(
-        target,
-        plantInSePages(
-          original.toString("utf8"),
-          '  procent: { slug: "plantet", faqItems: [{ question: "Q", answer: "hvor A1 er det gamle tallet og B1 er det nye" }], },'
-        )
-      );
-      const run = runScanner();
-      expect(run.failed).toBe(true);
-      expect(JSON.stringify(run.json.unreviewed)).toContain("hvor A1 er det gamle tallet");
-    } finally {
-      writeFileSync(target, original);
-    }
+    const original = readFileSync(target, "utf8");
+    const run = scanFixture(
+      target,
+      plantInSePages(
+        original,
+        '  procent: { slug: "plantet", faqItems: [{ question: "Q", answer: "hvor A1 er det gamle tallet og B1 er det nye" }], },'
+      )
+    );
+    expect(run.failed).toBe(true);
+    expect(JSON.stringify(run.json.unreviewed)).toContain("hvor A1 er det gamle tallet");
   });
 
-  it("does not flag a Danish identifier inside a ${…} interpolation", { timeout: SPAWN_TIMEOUT }, () => {
+  it("does not flag a Danish identifier inside a ${…} interpolation", { timeout: SCAN_TIMEOUT }, () => {
     // The safety property of R5, using the *real* `/bil` answer verbatim:
     // `Med kalkylatorns standardvärden på ${elbilSe.forudsætninger.kmPrAar}`.
     // The reader sees "Med kalkylatorns standardvärden på 15.000 km per år" —
@@ -349,44 +301,34 @@ describe("locale-leak scanner", () => {
     // the test was wrong. A safety test has to isolate the one property it
     // names, or it stops testing that property.
     const target = resolve(ROOT, "src", "lib", "page-data.ts");
-    const original = readFileSync(target);
-    try {
-      writeFileSync(
-        target,
-        plantInSePages(
-          original.toString("utf8"),
-          '  plantet: { slug: "plantet", faqItems: [{ question: "Q", answer: `Med kalkylatorns standardvärden på ${elbilSe.forudsætninger.kmPrAar} km per år är besparingen ca.` }], },'
-        )
-      );
-      const run = runScanner();
-      expect(run.failed).toBe(false);
-    } finally {
-      writeFileSync(target, original);
-    }
+    const original = readFileSync(target, "utf8");
+    const run = scanFixture(
+      target,
+      plantInSePages(
+        original,
+        '  plantet: { slug: "plantet", faqItems: [{ question: "Q", answer: `Med kalkylatorns standardvärden på ${elbilSe.forudsætninger.kmPrAar} km per år är besparingen ca.` }], },'
+      )
+    );
+    expect(run.failed).toBe(false);
   });
 
-  it("flags a long Danish answer in the Swedish block, not just a short one", { timeout: SPAWN_TIMEOUT }, () => {
+  it("flags a long Danish answer in the Swedish block, not just a short one", { timeout: SCAN_TIMEOUT }, () => {
     // The 200-char ceiling R4 inherited from `scanStrings` (where it skips
     // minified bundles) dropped exactly the two real leaks: 308 and 236
     // characters. A cap that skips the longest strings skips the ones with the
     // most prose in them, which is the opposite of what a length cap is for.
     const target = resolve(ROOT, "src", "lib", "page-data.ts");
-    const original = readFileSync(target);
-    try {
-      const long = "hvor ".repeat(60);
-      writeFileSync(
-        target,
-        plantInSePages(
-          original.toString("utf8"),
-          `  plantet: { slug: "plantet", faqItems: [{ question: "Q", answer: "${long}" }], },`
-        )
-      );
-      const run = runScanner();
-      expect(run.failed).toBe(true);
-      expect(JSON.stringify(run.json.unreviewed)).toContain("hvor hvor");
-    } finally {
-      writeFileSync(target, original);
-    }
+    const original = readFileSync(target, "utf8");
+    const long = "hvor ".repeat(60);
+    const run = scanFixture(
+      target,
+      plantInSePages(
+        original,
+        `  plantet: { slug: "plantet", faqItems: [{ question: "Q", answer: "${long}" }], },`
+      )
+    );
+    expect(run.failed).toBe(true);
+    expect(JSON.stringify(run.json.unreviewed)).toContain("hvor hvor");
   });
 
   // ------------------------------------------------------------------ P1/P2
@@ -401,7 +343,7 @@ describe("locale-leak scanner", () => {
 
   /**
    * Plants inside a `{locale === "se" && (…)}` block, the arm a Swedish reader
-   * actually sees. `src/app/procent/page.tsx` is the host because C157 found a
+   * actually sees. `src/app/[domain]/procent/page.tsx` is the host because C157 found a
    * real Danish block in its Swedish half, so the shape is the one the bug had,
    * not an invented one.
    */
@@ -432,43 +374,29 @@ describe("locale-leak scanner", () => {
     expect(repo.json.candidatesFromPages).toBeGreaterThan(0);
   });
 
-  it("flags Danish in the visible Swedish branch of a page", { timeout: SPAWN_TIMEOUT }, () => {
-    const target = resolve(ROOT, "src", "app", "procent", "page.tsx");
-    const original = readFileSync(target);
-    try {
-      writeFileSync(
-        target,
-        plantInSeBranch(original.toString("utf8"), "hvor A1 er det gamle tallet")
-      );
-      const run = runScanner();
-      expect(run.failed).toBe(true);
-      expect(JSON.stringify(run.json.unreviewed)).toContain("hvor A1 er det gamle tallet");
-    } finally {
-      writeFileSync(target, original);
-    }
+  it("flags Danish in the visible Swedish branch of a page", { timeout: SCAN_TIMEOUT }, () => {
+    const target = resolve(ROOT, "src", "app", "[domain]", "procent", "page.tsx");
+    const original = readFileSync(target, "utf8");
+    const run = scanFixture(target, plantInSeBranch(original, "hvor A1 er det gamle tallet")
+    );
+    expect(run.failed).toBe(true);
+    expect(JSON.stringify(run.json.unreviewed)).toContain("hvor A1 er det gamle tallet");
   });
 
-  it("does not flag the same string in a da: branch of the same page", { timeout: SPAWN_TIMEOUT }, () => {
+  it("does not flag the same string in a da: branch of the same page", { timeout: SCAN_TIMEOUT }, () => {
     // The safety property, and the half that would break silently. If the port
     // walk cannot see a `{locale === "da" && (…)}` wrapper, every page's Danish
     // answer-first block becomes a finding and the gate is noise. Both halves
     // run against the same host file, so the difference is the port alone.
-    const target = resolve(ROOT, "src", "app", "procent", "page.tsx");
-    const original = readFileSync(target);
-    try {
-      writeFileSync(
-        target,
-        plantInDaBranch(original.toString("utf8"), "hvor A1 er det gamle tallet")
-      );
-      const run = runScanner();
-      expect(run.failed).toBe(false);
-      expect(JSON.stringify(run.json.unreviewed)).not.toContain("hvor A1 er det gamle tallet");
-    } finally {
-      writeFileSync(target, original);
-    }
+    const target = resolve(ROOT, "src", "app", "[domain]", "procent", "page.tsx");
+    const original = readFileSync(target, "utf8");
+    const run = scanFixture(target, plantInDaBranch(original, "hvor A1 er det gamle tallet")
+    );
+    expect(run.failed).toBe(false);
+    expect(JSON.stringify(run.json.unreviewed)).not.toContain("hvor A1 er det gamle tallet");
   });
 
-  it("reads the else-arm of a locale ternary as Danish, not as Swedish", { timeout: SPAWN_TIMEOUT }, () => {
+  it("reads the else-arm of a locale ternary as Danish, not as Swedish", { timeout: SCAN_TIMEOUT }, () => {
     // The bug this rule was written after, on a real page. `/alder`'s
     // answer-first block is `{locale === "se" ? "Svar på de vanligaste
     // åldersfrågorna" : "Svar på de oftest stillede aldersspørgsmål"}` — the
@@ -477,43 +405,31 @@ describe("locale-leak scanner", () => {
     // character immediately before the `?`, matched zero of the 24 ternaries it
     // was written for, and reported every one of them as a leak. Locked by
     // planting a Danish string in that exact alternate arm.
-    const target = resolve(ROOT, "src", "app", "alder", "page.tsx");
-    const original = readFileSync(target);
-    try {
-      const src = original.toString("utf8");
-      const anchor = /(:\s*)"Svar på de oftest stillede aldersspørgsmål"/;
-      expect(anchor.test(src)).toBe(true);
-      writeFileSync(
-        target,
-        src.replace(anchor, '$1"Svar på de oftest stillede aldersspørgsmål og hvor gammel er jeg"')
-      );
-      const run = runScanner();
-      expect(run.failed).toBe(false);
-      expect(JSON.stringify(run.json.unreviewed)).not.toContain("hvor gammel er jeg");
-    } finally {
-      writeFileSync(target, original);
-    }
+    const target = resolve(ROOT, "src", "app", "[domain]", "alder", "page.tsx");
+    const original = readFileSync(target, "utf8");
+    const src = original;
+    const anchor = /(:\s*)"Svar på de oftest stillede aldersspørgsmål"/;
+    expect(anchor.test(src)).toBe(true);
+    const run = scanFixture(target, src.replace(anchor, '$1"Svar på de oftest stillede aldersspørgsmål og hvor gammel er jeg"')
+    );
+    expect(run.failed).toBe(false);
+    expect(JSON.stringify(run.json.unreviewed)).not.toContain("hvor gammel er jeg");
   });
 
-  it("does not excuse a table that is read outside a da-port", { timeout: SPAWN_TIMEOUT }, () => {
+  it("does not excuse a table that is read outside a da-port", { timeout: SCAN_TIMEOUT }, () => {
     // P2 ("every read of this table sits behind a da-port") is a real rule, so
     // it needs its negative too: move the one read of `/promille`'s country
     // table out of the Danish block, and the Danish rows in it must be
     // reported. Without this, P2 could be satisfied by a table that is simply
     // never read at all.
-    const target = resolve(ROOT, "src", "app", "promille", "page.tsx");
-    const original = readFileSync(target);
-    try {
-      const src = original.toString("utf8");
-      // Un-gate the read: the `{locale === "da" && (` above it becomes a plain
-      // fragment, which is the state a real leak would be in.
-      writeFileSync(target, src.replace(/\{locale === "da" && \(\n/, "{\n"));
-      const run = runScanner();
-      expect(run.failed).toBe(true);
-      expect(JSON.stringify(run.json.unreviewed)).toContain("Østrig");
-    } finally {
-      writeFileSync(target, original);
-    }
+    const target = resolve(ROOT, "src", "app", "[domain]", "promille", "page.tsx");
+    const original = readFileSync(target, "utf8");
+    const src = original;
+    // Un-gate the read: the `{locale === "da" && (` above it becomes a plain
+    // fragment, which is the state a real leak would be in.
+    const run = scanFixture(target, src.replace(/\{locale === "da" && \(\n/, "{\n"));
+    expect(run.failed).toBe(true);
+    expect(JSON.stringify(run.json.unreviewed)).toContain("Østrig");
   });
 
   /**
@@ -539,23 +455,16 @@ describe("locale-leak scanner", () => {
     return `${src.slice(0, m.index + m[0].length)}${block}${src.slice(m.index + m[0].length)}`;
   }
 
-  it("flags Danish copy that ends in a {…} interpolation, on its own line", { timeout: SPAWN_TIMEOUT }, () => {
-    const target = resolve(ROOT, "src", "app", "procent", "page.tsx");
-    const original = readFileSync(target);
-    try {
-      writeFileSync(
-        target,
-        plantInSeBranchAsJsxWritesIt(original.toString("utf8"), "En lønsprocent kan du se")
-      );
-      const run = runScanner();
-      expect(run.failed).toBe(true);
-      expect(JSON.stringify(run.json.unreviewed)).toContain("En lønsprocent kan du se");
-    } finally {
-      writeFileSync(target, original);
-    }
+  it("flags Danish copy that ends in a {…} interpolation, on its own line", { timeout: SCAN_TIMEOUT }, () => {
+    const target = resolve(ROOT, "src", "app", "[domain]", "procent", "page.tsx");
+    const original = readFileSync(target, "utf8");
+    const run = scanFixture(target, plantInSeBranchAsJsxWritesIt(original, "En lønsprocent kan du se")
+    );
+    expect(run.failed).toBe(true);
+    expect(JSON.stringify(run.json.unreviewed)).toContain("En lønsprocent kan du se");
   });
 
-  it("does not read a TypeScript generic as JSX copy", { timeout: SPAWN_TIMEOUT }, () => {
+  it("does not read a TypeScript generic as JSX copy", { timeout: SCAN_TIMEOUT }, () => {
     // The other half of the same fix. A bare `>` matches `useState<string>('4.5')`
     // — the `>` closes `string` and what follows looks like copy to a rule that
     // only looks forwards. The rule is anchored on the tag's own `<` instead,
@@ -563,34 +472,27 @@ describe("locale-leak scanner", () => {
     // for C163 would have traded a missed leak for a class of false ones on
     // every `useState<T>('…')` in the repo.
     const target = resolve(ROOT, "src", "components", "LeasingBeregner.tsx");
-    const original = readFileSync(target);
-    try {
-      const src = original.toString("utf8");
-      // Anchoren følger koden: `LeasingBeregner.tsx` læser sine startværdier fra
-      // `LEASING_EKSEMPEL` (2/10), så der står ikke længere et bogstaveligt tal i
-      // `useState`. Det planten skal have er en `useState<string>(` **generisk**,
-      // så formen matcher kilden uanset hvad der står som startværdi.
-      const anchor = /^ {2}const \[bilpris, setBilpris\] = useState<string>\(.*$/m;
-      expect(anchor.test(src)).toBe(true);
-      // The exact false positive the first attempt produced: a generic whose
-      // `>` is followed by more declarations, so a rule that only looks
-      // forwards reads the rest of the component as one long run of copy. The
-      // `æø` sits in an *identifier*, not in a quoted string, so the quoted
-      // rule cannot see it — a real leak would be caught by that one, and this
-      // plant has to isolate the JSX rule instead.
-      writeFileSync(
-        target,
-        src.replace(
-          anchor,
-          "  const [bilpris, setBilpris] = useState<string>('300000');\n  const [udbætaling, setUdbætaling] = useState<string>('4.5');"
-        )
-      );
-      const run = runScanner();
-      expect(run.failed).toBe(false);
-      expect(JSON.stringify(run.json.unreviewed)).not.toContain("udbætaling");
-    } finally {
-      writeFileSync(target, original);
-    }
+    const original = readFileSync(target, "utf8");
+    const src = original;
+    // Anchoren følger koden: `LeasingBeregner.tsx` læser sine startværdier fra
+    // `LEASING_EKSEMPEL` (2/10), så der står ikke længere et bogstaveligt tal i
+    // `useState`. Det planten skal have er en `useState<string>(` **generisk**,
+    // så formen matcher kilden uanset hvad der står som startværdi.
+    const anchor = /^ {2}const \[bilpris, setBilpris\] = useState<string>\(.*$/m;
+    expect(anchor.test(src)).toBe(true);
+    // The exact false positive the first attempt produced: a generic whose
+    // `>` is followed by more declarations, so a rule that only looks
+    // forwards reads the rest of the component as one long run of copy. The
+    // `æø` sits in an *identifier*, not in a quoted string, so the quoted
+    // rule cannot see it — a real leak would be caught by that one, and this
+    // plant has to isolate the JSX rule instead.
+    const run = scanFixture(target, src.replace(
+        anchor,
+        "  const [bilpris, setBilpris] = useState<string>('300000');\n  const [udbætaling, setUdbætaling] = useState<string>('4.5');"
+      )
+    );
+    expect(run.failed).toBe(false);
+    expect(JSON.stringify(run.json.unreviewed)).not.toContain("udbætaling");
   });
 
   it("finds the Norwegian-on-Swedish copy that shipped on beraknare.se/procent", () => {
@@ -599,7 +501,7 @@ describe("locale-leak scanner", () => {
     // it, without anyone re-deriving a plant. The string is Norwegian
     // (`lønsprocent`) *and* ends in Danish `her`, so it trips both halves of
     // the same argument.
-    const target = resolve(ROOT, "src", "app", "procent", "page.tsx");
+    const target = resolve(ROOT, "src", "app", "[domain]", "procent", "page.tsx");
     const src = readFileSync(target).toString("utf8");
     const seBranch = src.slice(src.indexOf('{locale === "se" && ('));
     expect(seBranch).not.toContain("lønsprocent");

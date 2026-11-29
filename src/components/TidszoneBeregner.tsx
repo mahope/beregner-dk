@@ -7,6 +7,7 @@ import { CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from "@/components/LocaleProvider";
+import { useRenderTid } from "@/components/RenderTidProvider";
 import { utcOffsetMinutter, type DstRegel } from "@/lib/sommertid";
 import { formatNumber } from "@/lib/format";
 
@@ -165,7 +166,10 @@ export default function TidszoneBeregner() {
   const [tilTidszone, setTilTidszone] = useState<string>("us_east");
   const [timer, setTimer] = useState<number>(12);
   const [minutter, setMinutter] = useState<number>(0);
-  const [aktuelTid, setAktuelTid] = useState<Date>(new Date());
+  // Starts at the server render's moment so hydration matches the cached
+  // HTML; the interval below moves it to the reader's clock right away.
+  const renderTid = useRenderTid();
+  const [aktuelTid, setAktuelTid] = useState<Date>(() => new Date(renderTid.nu));
 
   const hasLoadedUrl = useRef(false);
   const hasTracked = useRef(false);
@@ -207,6 +211,7 @@ export default function TidszoneBeregner() {
 
   // Opdater aktuel tid hvert sekund
   useEffect(() => {
+    setAktuelTid(new Date());
     const interval = setInterval(() => {
       setAktuelTid(new Date());
     }, 1000);
@@ -254,7 +259,9 @@ export default function TidszoneBeregner() {
     const tilMinutter = totalMinutterTil % 60;
     
     // Aktuelle tider
-    const now = new Date();
+    // The ticking clock state, not a fresh `new Date()`: the first render must
+    // show the same time as the server HTML (see RenderTidProvider).
+    const now = aktuelTid;
     const utcNow = now.getTime() + now.getTimezoneOffset() * 60000;
     
     const fraLokalTid = new Date(utcNow + fraOffset * 60000);

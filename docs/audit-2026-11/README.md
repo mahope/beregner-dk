@@ -11,6 +11,7 @@ Independent review of minberegner.dk on 28/11-2026, used as the shared brief for
 | `agy-satser.md` | AGY (Gemini 4) | same brief, independent cross-check |
 | `seo.md` | Claude Sonnet + OpenSEO/GSC | CTR quick wins, new calculators, 2027 seasonality |
 | `ctr-titler.md` | Implementation | Danish title inventory and 14- and 28-day GSC measurement plan |
+| `tech-radar.md` | Technology audit | CI, rendering and framework measurements |
 
 Where the two rate reports disagree, the official source decides. Never pick a number because one report says so.
 
@@ -44,9 +45,11 @@ Danish crawler rules allow Next.js rendering assets. The chat widget's Danish
 synonyms now work in the existing homepage search. Exact synonym matches
 appear before partial matches.
 
-Danish cookie settings, the consent banner and the AdSense sections in the
-policies require both an enabled AdSense flag and a numeric result slot ID.
-The policies explain how to withdraw consent when ads are enabled.
+The Danish site has no cookie banner of its own. Google's CMP asks for ad
+consent (see `docs/annoncer.md`). The footer link "Annonceindstillinger" and
+the AdSense sections in the policies require both an enabled AdSense flag and
+a numeric result slot ID. The policies explain how to withdraw consent when
+ads are enabled.
 
 The SU form and default estimate are available in the server HTML. The time
 calculator formats Danish seconds with an explicit locale, and the percentage

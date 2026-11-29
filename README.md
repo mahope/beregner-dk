@@ -4,8 +4,162 @@ Next.js-beregnere til minberegner.dk, beraknare.se og beregner.no.
 
 ## Udvikling
 
-Projektet bruger Node.js 26 LTS, Next.js 16.4, React 19.3, TypeScript 6.0 og
-Tailwind CSS 4.3. Kør `nvm use`, `npm ci` og `npm run dev` for at starte lokalt.
+Projektet bruger Node.js 26 LTS, Next.js 16.4, React 19.3, TypeScript 7 og
+Tailwind CSS 4.3. Kør `nvm use`, installér pnpm-versionen fra `package.json`,
+og kør `pnpm install --frozen-lockfile` efterfulgt af `pnpm run dev`.
+pnpm bruger den låste Node 26-runtime til projektscripts, også hvis
+værtsmaskinen starter pnpm med en anden Node-version.
+
+Kør `pnpm run lint`, `pnpm run typecheck`, `pnpm test` og `pnpm run build` før
+en pull request. Typecheck genererer Next.js-rutetyper. Vitest kører almindelige
+tests i Node og komponenttests med browser-DOM i jsdom. Browser- og
+tidszoneundtagelser står i `vitest.config.ts`. Docker-buildet kræver desuden
+`pnpm run typecheck:app`, som tjekker appen og de genererede rutetyper.
+Locale-scannerens fixtures bruger sidernes fulde importgraf og scanner kun
+den ændrede fil. CLI-testene kører den fulde scanning på arbejdsområdet og på
+en midlertidig kopi med en indsat lækage.
+
+## Rendering og caching
+
+Siderne er statiske. `src/proxy.ts` omskriver værten og stien til et internt
+segment, så `minberegner.dk/bmi` renderes fra `src/app/[domain]/bmi` med
+`domain = "minberegner.dk"`. Root-layoutet ligger i `src/app/[domain]/`, og
+siderne læser domænet med `getLocale()` og `getCurrentDomainConfig()` fra
+`src/lib/get-locale.ts`. De læser root-parametret (`next/root-params`) og
+ikke request-headers, og derfor kan Next prerendere hver side én gang pr.
+domæne. Segmentet har kun fire værdier: `minberegner.dk`, `beraknare.se`,
+`beregner.no` og `localhost` (alle andre værter, som før). Layoutet sætter
+`dynamicParams = false`, så andre værdier giver 404 uden render.
+
+Det betyder for nye sider:
+
+- En ny side lægges under `src/app/[domain]/`. Ligger den direkte i `src/app/`,
+  har den intet root-layout, og buildet fejler.
+- Stier i tests og scripts skal have `[domain]` med. I globs i
+  `vitest.config.ts` skal klammerne escapes (`\\[domain\\]`).
+- Route handlers på app-roden (`sitemap.ts`, `robots.ts`, `manifest.ts`,
+  `opengraph-image.tsx`) og `/api` læser stadig værten fra headers via
+  `src/lib/request-domain.ts`. De ligger uden for segmentet, og proxyen
+  præfikser dem ikke (`src/lib/domain-segment.ts`). Det samme gælder filer i
+  `public/`, som kendes på et punktum i sidste del af stien. Undtagelsen er
+  stier, hvis første del er en domæneværdi (`/beregner.no`): de præfikses
+  altid og giver 404, så ét domæne aldrig viser et andet domænes sider.
+  Tjekket sker på den afkodede stidel, fordi routeren afkoder stien
+  (`/%62eregner.no` er også `/beregner.no`).
+- Offentlige URL'er, canonicals, hreflang, sitemap, robots, redirects og
+  `/api/v1` er uændrede. `src/app/sitemap-urls.test.ts` sammenligner sitemap
+  med listen fra før omlægningen og tjekker, at en side svarer på hver URL.
+
+Revalidering (ISR) og cache-headers:
+
+| Sider | `revalidate` | `Cache-Control` |
+|---|---|---|
+| Alle sider (layoutets standard) | 3600 s | `s-maxage=3600, stale-while-revalidate=3600` |
+| Dansk forside og dagssider (`/dato`, `/alder`, `/dage-til/*`, `/ugenummer`, `/helligdage` osv.) | 300 s | `s-maxage=300, stale-while-revalidate=6900` |
+| `/elberegner`, `/elbil` (spotpriser) | 900 s | `s-maxage=900, stale-while-revalidate=6300` |
+| `/klokken-i/*` (klokken lige nu) og de frosne svenske dagssider | dynamisk | `private, no-cache, no-store` |
+
+`expireTime: 7200` i `next.config.ts` begrænser `stale-while-revalidate`, så
+en cachet dagsside højst serveres et par timer for gammel, mens den
+genopbygges. Next skriver ikke `public` i headeren og overskriver en header,
+der er sat i `next.config.ts` eller proxyen, for disse sider. `s-maxage` er
+direktivet for delte caches, og Cloudflare respekterer det, når HTML er
+"eligible for cache" (en Cache Rule). Cloudflare cacher ikke HTML uden en
+sådan regel, uanset headeren.
+
+Ved deploy skal Cloudflares cache tømmes. Ellers kan en cachet side pege på
+JavaScript-chunks fra det forrige build, som ikke findes længere.
+
+Klientkomponenter, der viser "i dag" (`DatoBeregner`, `UgenummerBeregner`,
+`TidszoneBeregner`), starter fra servertidspunktet i `RenderTidProvider`
+(sat i layoutet). Første render matcher dermed den cachede HTML, og efter
+mount skifter de til læserens ur. `src/components/RenderTidProvider.test.tsx`
+hydrerer HTML fra en anden dag uden fejl.
+
+Kendt begrænsning: Next 16.4 renderer ikke `[domain]/not-found.tsx` på
+serveren, når root-layoutet ligger i et dynamisk segment. 404-svar har
+korrekt status, `noindex` og titel, men HTML'en er Next's fejlskal, og
+browseren tegner 404-siden med header og footer, når JavaScript kører.
+
+Lokalt: start `next start` med `-H localhost`, ikke `-H 127.0.0.1`. Ellers ser
+Next proxyens rewrite som ekstern og sender den rundt i ring.
+
+## Fejlrapportering
+
+Produktionsbuilds sender JavaScript-fejl til fejlspor. De bruger projekt 22 som
+standard. Sæt build-variablen eller Docker-argumentet
+`NEXT_PUBLIC_FEJLSPOR_DSN=""` for at slå rapportering fra, eller giv det et
+testprojekts DSN ved lokal afprøvning. Udvikling, Vitest og CI-builds har
+rapportering slået fra.
+
+Giv `NEXT_PUBLIC_FEJLSPOR_RELEASE` commitens git-SHA ved build for at knytte fejl
+fra både browser og server til en udgivelse. Serveren kan også læse
+`FEJLSPOR_RELEASE` ved kørsel. Fejlhændelser indeholder fejltype, tekniske
+stackframes, sidesti og sprog. Fejlbeskrivelsen er fast, så fritekst fra
+undtagelser og afviste promises ikke kan sende beregningsdata videre.
+Cachede V8-stacks udelades, når deres overskrift afviger fra fejlens aktuelle
+navn og besked.
+Sidestien kommer fra en publiceret side eller en rutedefinition. Query,
+fragment, cookies, request-body og traces indsamles ikke. Browseren sender højst
+ti forskellige fejl pr. sidesti ved navigation, også ved tilbage og frem.
+Serveren sender fejl asynkront, så et forsinket svar fra fejlspor ikke
+forsinker brugerens fejlsvar.
+
+Browseren bruger `fetch` med `keepalive` og uden cookies. Ved lukning kan
+`NEXT_PUBLIC_FEJLSPOR_COOKIE_FREE_INGEST=1` aktivere `sendBeacon` for ventende
+events, hvis ingest-værten med sikkerhed er cookiefri.
+
+## Statistik (Umami)
+
+Det danske site måles kun med Umami på `stats.mahoje.dk`, uden cookies,
+storage og id'er. Plausible indlæses kun på den frosne svenske locale.
+Alle events går gennem taksonomien i `src/lib/analytics-taxonomy.ts`, som
+smider rå tal og fritekst væk; tal sendes kun som intervaller. Den centrale
+tracker (`src/lib/analytics-tracker.ts`) startes fra
+`src/instrumentation-client.ts` som en lazy chunk, når browseren er ledig, og
+dækker alle sider. Intervalhjælperne ligger i `src/lib/analytics-buckets.ts`.
+Eventlisten, script-opsætningen og de rapporter, der skal oprettes i Umami, står i
+[`docs/analytics.md`](docs/analytics.md). Et nyt event skal erklæres i
+`EVENT_SCHEMA`, ellers bliver det droppet.
+
+## Designsystem
+
+Farver, typografi og komponenter er beskrevet i `docs/design-system.md` og vist
+live på `/design-system`. Alle farver er tokens i `@theme` i
+`src/app/globals.css`. Nye beregnersider bygges i `CalculatorShell`
+(`src/components/shell/`) med `NumberInput`, `ResultCard` og kontrollerne i
+`src/components/ui/`. Dokumentet slutter med en guide til at flytte en
+beregner over i skallen. Talfelter parser dansk komma og tusindtalspunktum med
+`src/lib/parse-number.ts`.
+
+## Tidsværktøjer og enhedsomregnere (28/11-2026)
+
+`/stopur`, `/timer`, `/pomodoro` og den danske `/nedtaelling` er bygget i
+`CalculatorShell`. Logikken ligger i `src/lib/tidsvaerktoej.ts`: alle ure
+regnes ud fra tidsstempler (`Date.now()` ind som argument), aldrig ved at
+tælle tik, så de går rigtigt i en baggrundsfane. Browserdelen ligger i
+`src/components/tid/hooks.ts`: Wake Lock, mellemrum/O/N som genveje (ikke i
+felter, og mellemrum ikke på knapper), alarmlyd med Web Audio og
+notifikation, når brugeren har givet lov. Første render læser aldrig uret, så
+server- og klient-HTML er ens (testet i `tidsvaerktoejer.test.tsx`).
+Pomodoro-tiderne står i `POMODORO_STANDARD` med kilde og `verifiedAt`.
+`/nedtaelling` regner i Europe/Copenhagen-tid (`kbhTidspunkt`, også ved skift
+til og fra sommertid). Dato og klokkeslæt står i adressen; navnet på
+nedtællingen ligger kun i `#`, så det aldrig når serveren eller Umami. Den
+svenske `/nedrakning` er uændret.
+
+Enhedsomregnerne er par-sider på `/omregn/<fra>-til-<til>` (18 sider, ni par
+og deres omvendte). Én tabel i `src/lib/omregn.ts` holder enhederne med deres
+eksakte definitioner (NIST SP 811, BIPM) og pr. par: tabelværdier, typisk
+brug, faldgruber og FAQ. Alle tal i teksterne regnes fra definitionerne. Én
+skabelon, `src/app/[domain]/omregn/[par]/page.tsx`, bygger siderne; hver side er sin
+egen canonical. `/omregn` er dansk-only (`danishOnlySections` i
+`routing.ts`), siderne står i sitemap og søgning fra samme tabel, og
+`/enheder` er hub. `/gram-til-dl` er sin egen side og linkes fra rumfangs-
+parrene. Linkene går begge veje: `RelatedCalculators` viser under
+"Omregn direkte" de par, hvis `relaterede` peger på den aktuelle side
+(`parSomLinkerTil`), kun på dansk. Nyt par: tilføj det og dets omvendte i `PAR`, og testene i
+`omregn.test.ts` tjekker titellængde, unikt indhold og links.
 
 ## Låneplan (annuitetslån og forbrugslån)
 
@@ -39,11 +193,13 @@ statistik pr. sub-id står i [docs/affiliate-subid.md](docs/affiliate-subid.md).
 
 Annoncer er slået fra som standard. Ved build tænder
 `NEXT_PUBLIC_ADSENSE_ENABLED=1` eller `true` for den manuelle annonceenhed,
-hvis `NEXT_PUBLIC_ADSENSE_SLOT_RESULT` indeholder dens numeriske slot-id.
-Det danske samtykkebanner og Cookieindstillinger i sidefoden vises kun, når
-både flaget og det numeriske slot-id er sat. Brugere kan ændre deres gemte valg
-under Cookieindstillinger. Sæt flaget til `0` og byg igen for at slå annoncerne
-fra og skjule banneret og linket.
+hvis `NEXT_PUBLIC_ADSENSE_SLOT_RESULT` indeholder dens numeriske slot-id
+(`NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM` er valgfri). Annoncer vises kun på det
+danske domæne, højst to pr. beregnerside via `CalculatorShell`, og aldrig på
+`/embed/*` eller siderne i `AD_FREE_PATHS`. Samtykket styres af Googles egen
+CMP fra AdSense, og **Annonceindstillinger** i sidefoden åbner den igen.
+Scriptet indlæses først, når browseren er ledig eller ved første interaktion.
+Sæt flaget til `0` og byg igen for at fjerne pladser, script og link.
 
 Se [.env.example](.env.example) og [annonceopsætningen](docs/annoncer.md)
 for placering, samtykke og Docker-build.
@@ -73,12 +229,96 @@ beløbet efter skat.
 
 - Beregning og regler: [`src/lib/barselsdagpenge.ts`](src/lib/barselsdagpenge.ts)
   (genbruger `ugesats()` og skatteestimatet fra barselsplanlæggeren).
-- Satser og kilder med dato: `BARSEL_2026` i `src/lib/satser-2026.ts`
-  (Borger.dk, barselsloven). Regelgrundlag: [docs/barsel/regler-2026.md](docs/barsel/regler-2026.md).
-- Tests: `src/lib/barselsdagpenge.test.ts` (kendte eksempler) og `src/app/barselsdagpenge/page.test.tsx`.
+- Satser og kilder med dato: `barsel` i `src/lib/satser/<år>.ts` (aliaset
+  `BARSEL_2026` findes stadig). 2027-maksimum er foreløbigt indtil december 2026. Regelgrundlag: [docs/barsel/regler-2026.md](docs/barsel/regler-2026.md).
+- Tests: `src/lib/barselsdagpenge.test.ts` (kendte eksempler) og `src/app/[domain]/barselsdagpenge/page.test.tsx`.
 - Annoncer: kun godkendte programmer, mærket "Annonce". A-kasse-boksen bruger ASE
   (Adtraction, `src/lib/adtraction.ts`). Det Faglige Hus er ikke godkendt til denne side.
 - Skærmbilleder (desktop, mobil, mørk): [docs/screenshots/barselsdagpenge/](docs/screenshots/barselsdagpenge/).
+
+## Valutaomregner og par-sider
+
+`/valuta` (dansk) er bygget i `CalculatorShell` med `ValutaOmregner`. Kurserne
+hentes på serveren i rækkefølgen Danmarks Nationalbank → ECB (frankfurter.dev)
+→ de faste `VEJLEDENDE_KURSER`, så siden aldrig er tom, og kilden og kursdatoen
+står altid ved resultatet. Alle kald har `next.revalidate` på en time.
+Kurserne regnes ikke om i browseren, og der hentes intet fra browseren.
+
+- Ren logik: [`src/lib/valuta.ts`](src/lib/valuta.ts) (omregning, rækkefølge med de mest brugte først,
+  par-sider, beløbstabel, kurshistorik), tekster i `src/lib/valuta-indhold.ts`, hentning i
+  `src/lib/valutakurser-server.ts`.
+- Par-sider: `/valuta/<fra>-til-<til>` for de otte par i `VALUTA_PAR`, med kursdato, tabel over
+  typiske beløb og 30 dages historik fra ECB. Kun på dansk. Andre domæner giver 404.
+- Den svenske `/valuta` er frosset og bruger stadig `ValutaBeregner`.
+- Tests: `src/lib/valuta.test.ts`, `src/components/ValutaOmregner.test.tsx`.
+
+## Kørselsgodtgørelse
+
+`/koerselsgodtgoerelse` regner skattefri kørselsgodtgørelse pr. tur, måned og år
+for bil/MC (høj sats til 20.000 km pr. arbejdsgiver pr. år, lav sats derover) og
+cykel/knallert. Satserne for 2026 og 2027 ligger i
+[`src/lib/satser-koerselsgodtgoerelse.ts`](src/lib/satser-koerselsgodtgoerelse.ts) med kilde
+(skat.dk, Skatterådet 17/11-2026) og `verifiedAt`. Beregneren starter på `AKTIVT_AAR`.
+Tests: `src/lib/koerselsgodtgoerelse.test.ts`, `src/components/KoerselsgodtgoerelseBeregner.test.tsx`.
+
+Skærmbilleder (390×844 lys og mørk, 1440×900, før og efter for `/valuta`):
+[docs/screenshots/valuta-koersel/](docs/screenshots/valuta-koersel/).
+
+## Skatteberegning (én fælles motor)
+
+Al indkomstskat regnes af `beregnSkat(input, satser)` i
+[`src/lib/skattefordeling.ts`](src/lib/skattefordeling.ts). Løn efter skat,
+brutto/netto, skatteprocent, topskat, barsel/dagpenge-estimaterne og
+`/api/v1/loen` kalder den, så sitet kun viser én nettoløn for samme input.
+
+- Bundskat af personlig indkomst minus personfradrag. Beskæftigelses- og
+  jobfradrag regnes af lønnen før AM-bidrag og sænker kun kommune- og kirkeskat.
+- Skatteloftet (44,57 %) giver nedslag i mellemskatten i de dyreste kommuner.
+- Satser: `satserFor(aar).skat` med kilder i `skatKilder` (`src/lib/satser/`).
+  Kommune- og kirkeskat for alle 98 kommuner står i `src/lib/kommuner.ts`
+  (svmn.dk's regneark for 2026), og `kommunerFor(aar)` lægger hvert års
+  ændringsliste oveni.
+- `/api/v1/loen` har samme svarform som før. `skat.topskat` indeholder også
+  toptopskatten, så delbeløbene summerer til `skat.total`.
+- Tests: `src/lib/skattefordeling.test.ts` (håndregnede eksempler),
+  `src/lib/kommuner.test.ts` og `src/app/api/v1/loen/route.test.ts`.
+
+## Satser pr. år
+
+Alle årsafhængige satser står i én fil pr. år: `src/lib/satser/2026.ts` og
+`src/lib/satser/2027.ts`. Begge har typen `DanskeSatser` (`types.ts`), så
+compileren afviser en årsfil, der mangler et felt. `src/lib/satser/index.ts`
+har `satserFor(aar)` og vælger året ud fra datoen:
+
+- `AKTIVE_SATSER`: satserne i kraft (skat og SU fra 1. januar, barsels- og
+  sygedagpenge fra første mandag i januar, ferieåret fra 1. september).
+- `AKTIVT_AAR` / `VIST_SATS_AAR`: året, sitet viser i titler, FAQ og som
+  standard i årsvælgeren. Det skifter allerede 1. december.
+- Datoen er `SATS_DATO` (ISO-dato). `next.config.ts` sætter den til byggedatoen,
+  så server og browser er enige. Statiske sider skifter derfor år, når sitet
+  bygges på eller efter skiftedatoen. Byg med `SATS_DATO=2026-12-01` for at se
+  sitet, som det ser ud 1. december.
+- Testene kører med dagens dato og skal være grønne på enhver dato. En test,
+  der dømmer et beløb, låser sit år (`satserFor(2026)` eller en mock af
+  `@/lib/aktivt-aar`) eller regner forventningen ud fra `satserFor(AKTIVT_AAR)`.
+  CI kører desuden hele suiten med `SATS_DATO=2026-12-01` og `2027-01-04`
+  (jobbet `test_dates`). Lokalt: `SATS_DATO=2027-01-04 pnpm test`.
+- `/api/health` viser `satser.foraeldet: true`, når bygget er ældre end et
+  årsskifte (1/12, 1/1 og første mandag i januar), så overvågningen kan bede
+  om et nyt deploy. Se `docs/satser-aarsskifte.md`.
+
+Satser, som ministeriet ikke har offentliggjort endnu, står med sidste års værdi
+i `foreloebige`, og beregneren viser "Foreløbig sats, opdateres når ministeriet
+offentliggør 2027-satsen" (`ForeloebigSats`). Titler, FAQ og schema skriver
+"(foreløbig sats)" efter et foreløbigt beløb (`foreloebigMarkering`). Skat-, løn-,
+fradrags-, arve-, gave-, pensions- og ydelsesberegnerne har en årsvælger (`AarVaelger`).
+Fra 2027 hører søskende til den nærmeste familie ved arv og gave.
+De gamle `*_2026`-navne i `src/lib/satser-2026.ts` er tynde aliaser.
+
+Tjeklisten til næste årsskifte: [docs/satser-aarsskifte.md](docs/satser-aarsskifte.md).
+Tests: `src/lib/satser/satser.test.ts` (felter, foreløbige satser, officielle
+eksempler for begge år) og `src/lib/satser/visning-2027.test.ts` (ingen
+2026-beløb på satssiderne, når året er 2027).
 
 ## Titler og direkte svar (GSC-løft, 21/11-2026)
 
@@ -91,13 +331,37 @@ direkte svar øverst (kun minberegner.dk; beraknare.se er urørt):
 - `/boligstoette` ("uden login") og `/promille` ("promille beregner"): kun titel/beskrivelse.
 - `/dage-til/1-advent`: fik oprindeligt en titel med år, ugedag og dato. Se CTR-opdateringen nedenfor.
 
-Tests: `src/lib/gsc-titler.test.ts`, `src/app/ugenummer/page.test.tsx`, `src/app/tidszone/page.test.tsx`.
+Tests: `src/lib/gsc-titler.test.ts`, `src/app/[domain]/ugenummer/page.test.tsx`, `src/app/[domain]/tidszone/page.test.tsx`.
 
 ## Danske CTR-titler (28/11-2026)
 
 20 prioriterede beregnersider har nye sidetitler og metabeskrivelser. Titlerne
 på `/dage-til/*` ligger fast, mens nedtællingen opdateres på siden. Satsåret i
-beregnermetadata styres via `AKTIVT_AAR` i `src/lib/aktivt-aar.ts`. Skift først
-året, når beregnerne har satserne for det nye år.
+beregnermetadata er `AKTIVT_AAR` i `src/lib/aktivt-aar.ts`. Det følger datoen
+(se Satser pr. år nedenfor).
 
 [Se titelændringer og måleplan for Search Console](docs/audit-2026-11/ctr-titler.md).
+
+Undtagelse: påske, påskeferie, vinterferie, sommerferie og efterårsferie har
+`metaTitle` i `src/lib/dage-til.ts` med `{aar}`, så titlen nævner det år,
+nedtællingen går til («Påske 2027: …»). Siderne viser også en årstabel for
+2026-2028 fra `dageTilAarsTabel()` i `src/lib/kalender.ts`.
+
+## Kalender og helligdage (28/11-2026)
+
+- `/kalender/[aar]` viser 2026, 2027 og 2028 (`KALENDER_AAR` i
+  `src/lib/kalender.ts`; udvid listen for flere år, så følger sitemap og links
+  med). `/kalender` viser indeværende år og fra 1. december det næste, og dens
+  canonical er årssiden. Siden findes kun på dansk.
+- Ugenumre følger ISO 8601, helligdage kommer fra `src/lib/helligdage.ts`, og
+  påsken regnes af `easterSunday()` i `src/lib/dage-til.ts`.
+- Flagdage står i `FLAGDAGE_SATS` med kilde (Justitsministeriet) og
+  `verifiedAt`. Tjek listen hvert år, for ministeriet kan tilføje dage.
+- Skoleferier står i `src/lib/skoleferie-sats.ts`. Kun sommerferiens start er
+  lov; resten er den typiske uge, og siderne siger, at kommunerne bestemmer.
+- Print: `src/components/kalender/kalender-print.css` sætter A4 liggende. «Print
+  året» giver én side, «Print måned» én side for den valgte måned.
+- `/helligdage` (dansk) ligger i `CalculatorShell` med næste år øverst fra
+  1. oktober (`helligdagePrimaertAar`) og det andet år som egen sektion. Den
+  svenske `/helgdagar` er uændret.
+- Skærmbilleder: `docs/audit-2026-11/kalender-shots/`.

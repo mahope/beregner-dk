@@ -1,29 +1,40 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import Home from "@/app/page";
-import BMIPage from "@/app/bmi/page";
-import TidsberegnerPage from "@/app/tidsberegner/page";
+import Home from "@/app/[domain]/page";
+import BMIPage from "@/app/[domain]/bmi/page";
+import TidsberegnerPage from "@/app/[domain]/tidsberegner/page";
 import CookieConsent from "@/components/CookieConsent";
 import Footer from "@/components/Footer";
 import { LocaleProvider } from "@/components/LocaleProvider";
-import * as ads from "@/lib/ads";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import type { Locale } from "@/lib/i18n";
+import { AdSettingsButton, AdSlot, IDLE_TIMEOUT_MS, resetAdSenseScriptForTests } from "./AdBanner";
 
 vi.mock("@/lib/get-locale", () => ({
   getLocale: vi.fn(),
   getCurrentDomainConfig: vi.fn(),
 }));
 
+const navigation = vi.hoisted(() => ({ pathname: "/bmi" as string | null }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  usePathname: () => navigation.pathname,
+}));
+
 vi.mock("@/components/Breadcrumbs", () => ({ default: () => null }));
 vi.mock("@/components/RelatedCalculators", () => ({ default: () => null }));
 
 const consentKey = "mb_cookie_consent_v2";
-const getScript = () =>
-  document.querySelector<HTMLScriptElement>('script[src*="pagead2.googlesyndication.com"]');
+const getScripts = () => document.querySelectorAll<HTMLScriptElement>('script[src*="pagead2.googlesyndication.com"]');
+const reservedSlots = () => document.querySelectorAll("[data-ad-slot-reserved]");
 
-async function renderPage(Page: typeof TidsberegnerPage, locale: Locale = "da") {
+type IdleCallback = () => void;
+let idleCallbacks: Array<{ callback: IdleCallback; timeout?: number }> = [];
+
+async function renderPage(Page: typeof TidsberegnerPage, locale: Locale = "da", pathname = "/tidsberegner") {
+  navigation.pathname = pathname;
   const domainConfig = getDomainConfigByLocale(locale);
   vi.mocked(getLocale).mockResolvedValue(locale);
   vi.mocked(getCurrentDomainConfig).mockResolvedValue(domainConfig);
@@ -41,18 +52,27 @@ async function renderPage(Page: typeof TidsberegnerPage, locale: Locale = "da") 
   });
 }
 
-function storeConsent(accepted: boolean, version = 2) {
-  localStorage.setItem(consentKey, JSON.stringify({ date: Date.now(), accepted, version }));
+function runIdleCallbacks() {
+  act(() => {
+    for (const { callback } of idleCallbacks.splice(0)) callback();
+  });
 }
 
 function expectNoAds() {
   expect(screen.queryByText("Annonce", { exact: true, selector: "p" })).not.toBeInTheDocument();
+  expect(reservedSlots()).toHaveLength(0);
   expect(document.querySelector("[data-ad-slot]")).toBeNull();
-  expect(getScript()).toBeNull();
+  runIdleCallbacks();
+  expect(getScripts()).toHaveLength(0);
 }
 
 beforeEach(() => {
-  vi.spyOn(ads, "reloadAfterAdConsentWithdrawal").mockImplementation(() => {});
+  idleCallbacks = [];
+  vi.stubGlobal("requestIdleCallback", (callback: IdleCallback, options?: { timeout?: number }) => {
+    idleCallbacks.push({ callback, timeout: options?.timeout });
+    return idleCallbacks.length;
+  });
+  vi.stubGlobal("cancelIdleCallback", () => {});
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", "1234567890");
   localStorage.clear();
@@ -60,79 +80,143 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  resetAdSenseScriptForTests();
+  for (const script of getScripts()) script.remove();
+  delete window.adsbygoogle;
+  delete window.googlefc;
   localStorage.removeItem(consentKey);
-  fireEvent(window, new StorageEvent("storage", { key: consentKey }));
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
 
-test.each([["forsiden", Home], ["/bmi", BMIPage]] as const)(
-  "%s har ingen annoncer med aktiveret flag og samtykke",
-  async (_route, Page) => {
-    storeConsent(true);
-    await renderPage(Page);
-    expectNoAds();
+test.each([
+  ["/bmi", BMIPage, "/bmi"],
+  ["/tidsberegner", TidsberegnerPage, "/tidsberegner"],
+] as const)("%s viser to reserverede pladser uden vores eget samtykkebanner", async (_route, Page, path) => {
+  await renderPage(Page, "da", path);
+
+  expect(reservedSlots()).toHaveLength(2);
+  expect(screen.getAllByText("Annonce", { exact: true, selector: "p" })).toHaveLength(2);
+  expect(document.querySelectorAll('ins.adsbygoogle[data-ad-slot="1234567890"]')).toHaveLength(2);
+  // Google's CMP asks for consent. Our own banner stays away on the Danish site.
+  expect(screen.queryByRole("button", { name: "Accepter" })).not.toBeInTheDocument();
+  expect(within(screen.getByRole("contentinfo")).queryByRole("button", { name: "Cookieindstillinger" })).toBeNull();
+});
+
+test("forsiden har ingen annoncepladser", async () => {
+  await renderPage(Home, "da", "/");
+  expectNoAds();
+});
+
+test("pladsen har fast reserveret højde pr. breakpoint i serverens HTML", () => {
+  navigation.pathname = "/bmi";
+  const html = renderToStaticMarkup(
+    <LocaleProvider locale="da" domainConfig={getDomainConfigByLocale("da")}>
+      <AdSlot />
+    </LocaleProvider>,
+  );
+  const slot = new DOMParser().parseFromString(html, "text/html").querySelector("[data-ad-slot-reserved]");
+  expect(slot?.className).toMatch(/(^| )h-\[18rem\]( |$)/);
+  expect(slot?.className).toMatch(/(^| )md:h-\[19rem\]( |$)/);
+  expect(slot?.className).toContain("overflow-hidden");
+  // The ad unit is fixed at 250 x 250, which fits inside both heights.
+  const unit = slot?.querySelector<HTMLElement>("ins.adsbygoogle");
+  expect(unit?.style.width).toBe("250px");
+  expect(unit?.style.height).toBe("250px");
+});
+
+test("scriptet indsættes først, når browseren er ledig", async () => {
+  await renderPage(BMIPage, "da", "/bmi");
+
+  expect(getScripts()).toHaveLength(0);
+  // Both units are queued, so the tag fills them as soon as it loads.
+  expect(window.adsbygoogle).toHaveLength(2);
+  expect(idleCallbacks).toHaveLength(1);
+  expect(idleCallbacks[0].timeout).toBe(IDLE_TIMEOUT_MS);
+
+  runIdleCallbacks();
+
+  const scripts = getScripts();
+  expect(scripts).toHaveLength(1);
+  expect(scripts[0].async).toBe(true);
+  expect(scripts[0].src).toContain("client=ca-pub-1902871361369866");
+  expect(scripts[0].parentElement).toBe(document.head);
+});
+
+test.each(["scroll", "pointerdown", "keydown", "touchstart"] as const)(
+  "scriptet indsættes ved første %s før browseren er ledig",
+  async (type) => {
+    await renderPage(BMIPage, "da", "/bmi");
+    expect(getScripts()).toHaveLength(0);
+
+    fireEvent(window, new Event(type));
+    expect(getScripts()).toHaveLength(1);
+
+    fireEvent(window, new Event(type));
+    runIdleCallbacks();
+    expect(getScripts()).toHaveLength(1);
   },
 );
 
-test("en udvalgt side viser først annoncen, når brugeren accepterer i banneret", async () => {
-  await renderPage(TidsberegnerPage);
-  expectNoAds();
+test("før load-hændelsen venter scriptet på load og derefter på ledig tid", async () => {
+  const readyState = vi.spyOn(document, "readyState", "get").mockReturnValue("interactive");
+  await renderPage(BMIPage, "da", "/bmi");
+  expect(idleCallbacks).toHaveLength(0);
 
-  fireEvent.click(screen.getByRole("button", { name: "Accepter" }));
+  readyState.mockReturnValue("complete");
+  fireEvent(window, new Event("load"));
+  expect(idleCallbacks).toHaveLength(1);
+  expect(getScripts()).toHaveLength(0);
 
-  expect(screen.getByText("Annonce", { exact: true })).toBeInTheDocument();
-  const ads = document.querySelectorAll('[data-ad-slot="1234567890"]');
-  expect(ads).toHaveLength(1);
-  expect(ads[0]).not.toHaveAttribute("data-ad-format", "auto");
-  expect(getScript()).not.toBeNull();
+  runIdleCallbacks();
+  expect(getScripts()).toHaveLength(1);
 });
 
-test("banner og annonce følger accept og afslag fra en anden fane", async () => {
-  await renderPage(TidsberegnerPage);
-  expect(screen.getByRole("button", { name: "Accepter" })).toBeInTheDocument();
-  expectNoAds();
-
-  storeConsent(true);
-  fireEvent(window, new StorageEvent("storage", { key: consentKey }));
-
-  expect(screen.getByText("Annonce", { exact: true })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Accepter" })).not.toBeInTheDocument();
-
-  storeConsent(false);
-  fireEvent(window, new StorageEvent("storage", { key: consentKey }));
-
-  expectNoAds();
-  expect(screen.queryByRole("button", { name: "Accepter" })).not.toBeInTheDocument();
-
-  localStorage.removeItem(consentKey);
-  fireEvent(window, new StorageEvent("storage", { key: consentKey }));
-
-  expect(screen.getByRole("button", { name: "Accepter" })).toBeInTheDocument();
+test("uden requestIdleCallback indlæses scriptet efter en timeout", async () => {
+  vi.stubGlobal("requestIdleCallback", undefined);
+  vi.useFakeTimers();
+  try {
+    await renderPage(BMIPage, "da", "/bmi");
+    act(() => vi.advanceTimersByTime(IDLE_TIMEOUT_MS - 1));
+    expect(getScripts()).toHaveLength(0);
+    act(() => vi.advanceTimersByTime(1));
+    expect(getScripts()).toHaveLength(1);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
-test("afvisning i banneret indlæser intet", async () => {
-  await renderPage(TidsberegnerPage);
-  fireEvent.click(screen.getByRole("button", { name: "Afvis" }));
+test.each(["/embed/bmi", "/embed", "/privatlivspolitik", "/om/"])("%s viser aldrig annoncer", async (path) => {
+  await renderPage(BMIPage, "da", path);
   expectNoAds();
 });
 
-test("et tidligere afslag indlæser intet", async () => {
-  storeConsent(false, 1);
-  await renderPage(TidsberegnerPage);
+test.each(["/embed/bmi", "/minberegner.dk/embed/bmi"])(
+  "embed-ruter viser heller ikke linket til annonceindstillinger (%s)",
+  (path) => {
+    // The second form is what a prerendered page sees on the server.
+    navigation.pathname = path;
+    render(<AdSettingsButton label="Annonceindstillinger" />);
+    expect(screen.queryByRole("button", { name: "Annonceindstillinger" })).toBeNull();
+  },
+);
+
+test("det svenske domæne viser aldrig annoncer eller annonceindstillinger", async () => {
+  await renderPage(TidsberegnerPage, "se", "/tidsberegner");
   expectNoAds();
-  expect(screen.queryByRole("button", { name: "Accepter" })).not.toBeInTheDocument();
+  expect(within(screen.getByRole("contentinfo")).queryByRole("button", { name: "Annonceindstillinger" })).toBeNull();
 });
 
-test.each([
-  { accepted: true },
-  { accepted: true, version: 2 },
-  { accepted: false },
-])("gammelt samtykke på v1-nøglen åbner banneret uden annoncer (%j)", async (consent) => {
-  localStorage.setItem("mb_cookie_consent_v1", JSON.stringify(consent));
-  await renderPage(TidsberegnerPage);
-  expectNoAds();
-  expect(screen.getByRole("button", { name: "Accepter" })).toBeInTheDocument();
+test.each(["se", "no"] as const)("AdSlot er tom uden for det danske locale (%s)", (locale) => {
+  navigation.pathname = "/kvadratmeter";
+  const html = renderToStaticMarkup(
+    <LocaleProvider locale={locale} domainConfig={getDomainConfigByLocale(locale)}>
+      <AdSlot />
+    </LocaleProvider>,
+  );
+  expect(html).toBe("");
+  expect(renderToStaticMarkup(<AdSlot />)).toBe("");
 });
 
 test.each([
@@ -140,41 +224,38 @@ test.each([
   [undefined, "1234567890"],
   ["true", undefined],
   ["true", "footer"],
-])("en udvalgt side kræver gyldigt flag %s og slot %s", async (flag, slot) => {
+])("flag %s og slot %s fjerner alt", async (flag, slot) => {
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", flag);
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", slot);
-  storeConsent(true);
-  await renderPage(TidsberegnerPage);
+  await renderPage(BMIPage, "da", "/bmi");
   expectNoAds();
-});
-
-test.each([
-  ["se", "Webbplatsen använder inga kakor.", "Acceptera"],
-  ["no", "Nettstedet bruker ingen informasjonskapsler.", "Godta"],
-] as const)("locale %s beskriver det cookiefrie site og viser ingen annoncer efter accept", async (locale, body, accept) => {
-  await renderPage(TidsberegnerPage, locale);
-  expect(screen.getByText(body, { exact: false })).toBeInTheDocument();
-
-  fireEvent.click(screen.getByRole("button", { name: accept }));
-
-  expect(screen.queryByRole("button", { name: accept })).not.toBeInTheDocument();
-  expectNoAds();
-});
-
-test.each([
-  ["0", "1234567890"],
-  [undefined, "1234567890"],
-  ["1", undefined],
-  ["1", ""],
-  ["1", "footer"],
-])("dansk samtykke og cookieindstillinger skjules med flag %s og slot %s", async (flag, slot) => {
-  vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", flag);
-  vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", slot);
-  await renderPage(TidsberegnerPage);
+  expect(window.adsbygoogle).toBeUndefined();
+  expect(idleCallbacks).toHaveLength(0);
+  expect(within(screen.getByRole("contentinfo")).queryByRole("button", { name: "Annonceindstillinger" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Accepter" })).not.toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Afvis" })).not.toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Cookieindstillinger" })).not.toBeInTheDocument();
-  expectNoAds();
+});
+
+test("pladsen nederst bruger sin egen annonceenhed, når den er sat", async () => {
+  vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM", "9876543210");
+  await renderPage(BMIPage, "da", "/bmi");
+  expect(document.querySelector('[data-ad-slot-reserved="result"] ins')).toHaveAttribute("data-ad-slot", "1234567890");
+  expect(document.querySelector('[data-ad-slot-reserved="bottom"] ins')).toHaveAttribute("data-ad-slot", "9876543210");
+});
+
+test("Annonceindstillinger i sidefoden åbner Googles samtykkemeddelelse igen", async () => {
+  await renderPage(Home, "da", "/");
+  expect(getScripts()).toHaveLength(0);
+
+  fireEvent.click(within(screen.getByRole("contentinfo")).getByRole("button", { name: "Annonceindstillinger" }));
+
+  // Pages without a slot load the tag on this click, so the CMP can open.
+  expect(getScripts()).toHaveLength(1);
+  const queue = window.googlefc?.callbackQueue;
+  expect(queue).toHaveLength(1);
+  const showRevocationMessage = vi.fn();
+  window.googlefc = { ...window.googlefc, showRevocationMessage };
+  queue?.[0].CONSENT_API_READY();
+  expect(showRevocationMessage).toHaveBeenCalledOnce();
 });
 
 test("svensk samtykke kan stadig ændres fra sidefoden med flaget fra", async () => {
@@ -191,7 +272,6 @@ test("svensk samtykke kan stadig ændres fra sidefoden med flaget fra", async ()
   expectNoAds();
 
   const trigger = within(screen.getByRole("contentinfo")).getByRole("button", { name: settings });
-  expect(trigger.closest("footer")).not.toBeNull();
   fireEvent.click(trigger);
   expect(screen.getByRole("button", { name: decline })).toHaveFocus();
   fireEvent.click(screen.getByRole("button", { name: decline }));
@@ -206,26 +286,13 @@ test("svensk samtykke kan stadig ændres fra sidefoden med flaget fra", async ()
   fireEvent.click(screen.getByRole("button", { name: accept }));
   expect(JSON.parse(localStorage.getItem(consentKey) ?? "null")).toMatchObject({ accepted: true, version: 2 });
   expectNoAds();
-  expect(ads.reloadAfterAdConsentWithdrawal).not.toHaveBeenCalled();
 });
 
-test("afslag fra cookieindstillingerne fjerner annonce og annoncescript", async () => {
-  storeConsent(true);
-  await renderPage(TidsberegnerPage);
-  expect(getScript()).not.toBeNull();
-
-  fireEvent.click(screen.getByRole("button", { name: "Cookieindstillinger" }));
-  fireEvent.click(screen.getByRole("button", { name: "Afvis" }));
-
-  expectNoAds();
-  expect(ads.reloadAfterAdConsentWithdrawal).toHaveBeenCalledOnce();
-});
-
-test("et afslag erstatter tidligere samtykke selv med fuld lagerkvote", async () => {
+test("et svensk afslag erstatter tidligere samtykke selv med fuld lagerkvote", async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   try {
-    storeConsent(true);
-    await renderPage(TidsberegnerPage);
+    localStorage.setItem(consentKey, JSON.stringify({ date: Date.now(), accepted: true, version: 2 }));
+    await renderPage(TidsberegnerPage, "se");
     const available = localStorage.getItem(consentKey)?.length ?? 0;
     const setItem = Storage.prototype.setItem;
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key, value) {
@@ -235,61 +302,12 @@ test("et afslag erstatter tidligere samtykke selv med fuld lagerkvote", async ()
       setItem.call(this, key, value);
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Cookieindstillinger" }));
-    fireEvent.click(screen.getByRole("button", { name: "Afvis" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cookieinställningar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Avvisa" }));
 
     expect(JSON.parse(localStorage.getItem(consentKey) ?? "null")).toMatchObject({ accepted: false });
     expectNoAds();
-    expect(ads.reloadAfterAdConsentWithdrawal).toHaveBeenCalledOnce();
   } finally {
     vi.useRealTimers();
   }
-});
-
-test("afslag efter en scriptfejl fjerner annoncen uden genindlæsning", async () => {
-  storeConsent(true);
-  await renderPage(TidsberegnerPage);
-  const script = getScript();
-  if (!script) throw new Error("Annoncescriptet mangler");
-  fireEvent.error(script);
-
-  fireEvent.click(screen.getByRole("button", { name: "Cookieindstillinger" }));
-  fireEvent.click(screen.getByRole("button", { name: "Afvis" }));
-
-  expectNoAds();
-  expect(ads.reloadAfterAdConsentWithdrawal).not.toHaveBeenCalled();
-});
-
-test("gemt samtykke bruger ikke-personaliserede annoncer og genbruger Google-scriptet", async () => {
-  vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "true");
-  storeConsent(true);
-  await renderPage(TidsberegnerPage);
-
-  const script = getScript();
-  if (!script) throw new Error("Annoncescriptet mangler");
-  expect(window.adsbygoogle?.requestNonPersonalizedAds).toBe(1);
-  const push = vi.fn(() => window.adsbygoogle?.requestNonPersonalizedAds);
-  window.adsbygoogle = { push };
-  fireEvent.load(script);
-  expect(push).toHaveBeenCalledTimes(1);
-
-  cleanup();
-  await renderPage(BMIPage);
-  expectNoAds();
-  expect(push).toHaveBeenCalledTimes(1);
-
-  cleanup();
-  await renderPage(TidsberegnerPage);
-  expect(screen.getByText("Annonce", { exact: true })).toBeInTheDocument();
-  expect(getScript()).toBeNull();
-  expect(push).toHaveBeenCalledTimes(2);
-  expect(push.mock.results.map(({ value }) => value)).toEqual([1, 1]);
-
-  cleanup();
-  await renderPage(BMIPage);
-  storeConsent(false);
-  fireEvent(window, new StorageEvent("storage", { key: consentKey }));
-
-  expect(ads.reloadAfterAdConsentWithdrawal).toHaveBeenCalledOnce();
-  expectNoAds();
 });

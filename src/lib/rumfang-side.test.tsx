@@ -33,7 +33,7 @@ vi.mock("@/components/StructuredData", () => ({
 }));
 
 async function markup(): Promise<string> {
-  const RumfangPage = (await import("@/app/rumfang/page")).default;
+  const RumfangPage = (await import("@/app/[domain]/rumfang/page")).default;
   return renderToStaticMarkup(await RumfangPage());
 }
 

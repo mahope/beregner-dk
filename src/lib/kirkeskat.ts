@@ -6,13 +6,13 @@ import { SATSER_2026 } from "./satser-2026";
  * at melde dig ud af folkekirken.
  *
  * Kirkeskat er en skat til folkekirken, som betales af medlemmer af den
- * danske folkekirke. Satsen varierer kommune til kommune (0,42-1,10 % i 2026).
+ * danske folkekirke. Satsen varierer kommune til kommune (0,38-1,30 % i 2026).
  * Grundlaget er den skattepligtige indkomst efter fradrag.
  *
- * Kilde: skm.dk/satser/statistik/kommuneskatter (se `kommuner.ts`).
- * Det gennemsnitlige tal står i `SATSER_2026.kirkeskatSnit` — samme kilde som
- * BruttoNettoBeregner og TopskatBeregner bruger, så de tre kan ikke glide
- * fra hinanden.
+ * Kilde: svmn.dk's kommuneskatteregneark for 2026 (se `kommuner.ts`).
+ * Det gennemsnitlige tal for medlemmer står i
+ * `SATSER_2026.kirkeskatSnitMedlemmer`, samme kilde som BruttoNettoBeregner
+ * og TopskatBeregner bruger, så de tre kan ikke glide fra hinanden.
  */
 
 export interface KirkeskatResultat {
@@ -54,12 +54,13 @@ export function kirkeskatSats(kommune: string): number {
 }
 
 /**
- * Gennemsnitlig kirkeskattesats i Danmark (vægtet efter indbyggertal), i
- * **procent** — samme enhed som `KOMMUNER[].kirkeskat`, så den kan bruges som
- * fallback i {@link kirkeskatSats}. `SATSER_2026.kirkeskatSnit` er en brøkdel
- * (0,00639), derfor ganges den med 100 her.
+ * Gennemsnitlig kirkeskattesats for **medlemmer af folkekirken** i 2026
+ * (svmn.dk, tabel 2: 0,867 %), i **procent**, samme enhed som
+ * `KOMMUNER[].kirkeskat`, så den kan bruges som fallback i
+ * {@link kirkeskatSats}. Gennemsnittet for alle skatteydere (0,639 %) er lavere,
+ * fordi kun knap 75 % er medlemmer, og passer derfor ikke på et medlem.
  */
-export const KIRKESKAT_SNIT = SATSER_2026.kirkeskatSnit * 100;
+export const KIRKESKAT_SNIT = SATSER_2026.kirkeskatSnitMedlemmer * 100;
 
 /**
  * Den skattepligtige indkomst, som sidens gennemgående eksempel bruger (i

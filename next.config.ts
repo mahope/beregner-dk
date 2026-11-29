@@ -1,5 +1,4 @@
 import type { NextConfig } from 'next';
-import { withSentryConfig } from '@sentry/nextjs/config';
 
 const securityHeaders = [
   {
@@ -28,12 +27,28 @@ const securityHeaders = [
   },
 ];
 
+// The rate year (`src/lib/satser`) follows this date. Inline it into both the
+// server and browser bundles so they agree; set SATS_DATO=YYYY-MM-DD to build
+// the site as of another day. Defaults to the build date in Denmark.
+const SATS_DATO =
+  process.env.SATS_DATO ||
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Copenhagen' }).format(new Date());
+
 const nextConfig: NextConfig = {
   output: 'standalone',
+  env: { SATS_DATO },
+  // CI and the Docker builder require TypeScript checks with generated route types.
+  typescript: { ignoreBuildErrors: true },
   reactStrictMode: true,
   poweredByHeader: false,
   skipTrailingSlashRedirect: true,
   compress: true,
+  // Pages are prerendered per domain and revalidated (ISR). Next sends them
+  // with `s-maxage=<revalidate>, stale-while-revalidate=<expireTime -
+  // revalidate>`. Two hours caps how stale a cached copy of a daily page can be
+  // served while it refreshes (the default is a year). See README, "Rendering
+  // and caching".
+  expireTime: 7200,
   allowedDevOrigins: ['beregner.no', 'beraknare.se', 'minberegner.dk'],
   images: {
     formats: ['image/avif', 'image/webp'],
@@ -93,9 +108,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withSentryConfig(nextConfig, {
-  // We deliberately ship no auth token, so the build must not try to upload
-  // anything or inject Sentry's own value maps into the client bundle.
-  sourcemaps: { disable: true },
-  widenClientFileUpload: false,
-});
+export default nextConfig;

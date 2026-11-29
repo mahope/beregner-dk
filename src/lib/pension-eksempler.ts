@@ -21,8 +21,12 @@
 
 import { AKTIVT_AAR } from "./aktivt-aar";
 import { formatBelob, formatNumber } from "./format";
-import { FOLKEPENSION_2026, formatFolkepensionsalder } from "./folkepension";
-import { SATSER_2026 } from "./satser-2026";
+import { FOLKEPENSION_2026, folkepensionsalder, formatFolkepensionsalder } from "./folkepension";
+import { satserFor } from "./satser";
+
+/** Beløb for det viste år (`AKTIVT_AAR`). Alderskalaen er den samme alle år. */
+const FOLKEPENSION_VIST = satserFor(AKTIVT_AAR).folkepension;
+const SKAT_VIST = satserFor(AKTIVT_AAR).skat;
 
 /** The Danish reader, so the module has one separator and the page has one too. */
 const DA = "da" as const;
@@ -71,8 +75,8 @@ export interface PensionOverskrifter {
  * folkepension the calculator opens with.
  */
 export function pensionOverskrifter(): PensionOverskrifter {
-  const enlig = kr(FOLKEPENSION_2026.iAlt.enlig);
-  const samlevende = kr(FOLKEPENSION_2026.iAlt.samlevende);
+  const enlig = kr(FOLKEPENSION_VIST.iAlt.enlig);
+  const samlevende = kr(FOLKEPENSION_VIST.iAlt.samlevende);
   const metaTitle = `Pensionsberegner ${AKTIVT_AAR}: folkepension og opsparing`;
   return {
     metaTitle,
@@ -128,14 +132,12 @@ function alderBånd(): Aldertrin[] {
 
 /**
  * A birth band as a reader would say it: "1956-1962", "1. halvdel af 1955",
- * "1971 eller senere". The first band reaches further back than its own step,
- * because anyone born before it gets the same age.
+ * "1971 eller senere".
  */
-function alderFoedselsaar(bånd: Aldertrin, foerste: boolean): string {
+function alderFoedselsaar(bånd: Aldertrin): string {
   const [fraAar, fraMaaned] = bånd.fra.split("-").map(Number);
   if (bånd.til === null) return `for født ${fraAar} eller senere`;
   const [tilAar, tilMaaned] = bånd.til.split("-").map(Number);
-  if (foerste) return `for alle født ${fraAar} eller tidligere`;
   if (fraAar === tilAar) {
     if (fraMaaned === 1 && tilMaaned === 12) return `for født i ${fraAar}`;
     return `for den ${fraMaaned <= 6 ? "1." : "2."} halvdel af ${fraAar}`;
@@ -148,11 +150,17 @@ function alderFoedselsaar(bånd: Aldertrin, foerste: boolean): string {
  * built from `FOLKEPENSION_2026.alderSkala`.
  */
 export function folkepensionsalderFaqSprog(): string {
-  const klauser = alderBånd().map((bånd, i, alle) => {
-    const foedselsaar = alderFoedselsaar(bånd, i === 0);
-    const sidste = i === alle.length - 1;
-    return `${formatFolkepensionsalder(bånd.alder)} ${foedselsaar}${sidste ? "" : ","}`;
-  });
+  // Født 31. december 1953 eller tidligere: 65 år, som `folkepensionsalder()`
+  // giver før skalaens første trin (borger.dk's første række).
+  const foerFoersteTrin = Number(FOLKEPENSION_2026.alderSkala[0].fra.slice(0, 4)) - 1;
+  const klauser = [
+    `${formatFolkepensionsalder(folkepensionsalder(`${foerFoersteTrin}-12-31`))} for født ${foerFoersteTrin} eller tidligere,`,
+    ...alderBånd().map((bånd, i, alle) => {
+      const foedselsaar = alderFoedselsaar(bånd);
+      const sidste = i === alle.length - 1;
+      return `${formatFolkepensionsalder(bånd.alder)} ${foedselsaar}${sidste ? "" : ","}`;
+    }),
+  ];
   return `Folkepensionsalderen afhænger af dit fødselsår: ${klauser.join(" ").replace(/,([^,]*)$/, " og$1")}`;
 }
 
@@ -161,14 +169,14 @@ export function folkepensionsalderFaqSprog(): string {
  * `folkepension.ts` or `satser-2026.ts`.
  */
 export function pensionFaqItems(): PensionFaqItem[] {
-  const grund = kr(FOLKEPENSION_2026.grundbeloeb);
-  const enligTillaeg = kr(FOLKEPENSION_2026.tillaeg.enlig);
-  const samlTillaeg = kr(FOLKEPENSION_2026.tillaeg.samlevende);
-  const enligIAlt = kr(FOLKEPENSION_2026.iAlt.enlig);
-  const samlIAlt = kr(FOLKEPENSION_2026.iAlt.samlevende);
-  const tillaegForskel = kr(FOLKEPENSION_2026.tillaeg.enlig - FOLKEPENSION_2026.tillaeg.samlevende);
-  const gEnlig = FOLKEPENSION_2026.indkomstgraenser.enlig;
-  const gUden = FOLKEPENSION_2026.indkomstgraenser.samlevendeUdenPensionist;
+  const grund = kr(FOLKEPENSION_VIST.grundbeloeb);
+  const enligTillaeg = kr(FOLKEPENSION_VIST.tillaeg.enlig);
+  const samlTillaeg = kr(FOLKEPENSION_VIST.tillaeg.samlevende);
+  const enligIAlt = kr(FOLKEPENSION_VIST.iAlt.enlig);
+  const samlIAlt = kr(FOLKEPENSION_VIST.iAlt.samlevende);
+  const tillaegForskel = kr(FOLKEPENSION_VIST.tillaeg.enlig - FOLKEPENSION_VIST.tillaeg.samlevende);
+  const gEnlig = FOLKEPENSION_VIST.indkomstgraenser.enlig;
+  const gUden = FOLKEPENSION_VIST.indkomstgraenser.samlevendeUdenPensionist;
   const spar = PENSION_SPAREPROCENT;
   const leve = PENSION_LEVENIVEAU_PROCENT;
   const atp = PENSION_ATP_MD;
@@ -181,8 +189,8 @@ export function pensionFaqItems(): PensionFaqItem[] {
 
   return [
     {
-      question: "Hvad er folkepensionen i 2026?",
-      answer: `I 2026 er grundbeløbet ${grund} kr/md for alle. Dertil kommer pensionstillæg på ${enligTillaeg} kr/md for enlige eller ${samlTillaeg} kr/md for gifte/samlevende, altså ${enligIAlt} kr/md hhv. ${samlIAlt} kr/md i alt før skat. Grundbeløbet påvirkes ikke af andre indkomster, men pensionstillægget sættes ned af indkomster ud over arbejdsindkomst.`,
+      question: `Hvad er folkepensionen i ${AKTIVT_AAR}?`,
+      answer: `I ${AKTIVT_AAR} er grundbeløbet ${grund} kr/md for alle. Dertil kommer pensionstillæg på ${enligTillaeg} kr/md for enlige eller ${samlTillaeg} kr/md for gifte/samlevende, altså ${enligIAlt} kr/md hhv. ${samlIAlt} kr/md i alt før skat. Grundbeløbet påvirkes ikke af andre indkomster, men pensionstillægget sættes ned af indkomster ud over arbejdsindkomst.`,
     },
     {
       question: "Hvornår kan jeg gå på folkepension?",
@@ -194,7 +202,7 @@ export function pensionFaqItems(): PensionFaqItem[] {
     },
     {
       question: "Hvad er forskellen på ratepension og aldersopsparing?",
-      answer: `Ratepension giver fradrag ved indbetaling (op til ${kr(SATSER_2026.ratepensionMax)} kr/år i 2026) men beskattes ved udbetaling. Aldersopsparing giver ikke fradrag, men udbetales skattefrit. Max indbetaling til aldersopsparing er ${kr(SATSER_2026.aldersopsparingMax)} kr/år i 2026.`,
+      answer: `Ratepension giver fradrag ved indbetaling (op til ${kr(SKAT_VIST.ratepensionMax)} kr/år i ${AKTIVT_AAR}) men beskattes ved udbetaling. Aldersopsparing giver ikke fradrag, men udbetales skattefrit. Max indbetaling til aldersopsparing er ${kr(SKAT_VIST.aldersopsparingMax)} kr/år i ${AKTIVT_AAR}.`,
     },
     {
       question: "Hvad er ATP pension?",
@@ -217,15 +225,15 @@ export function pensionFaqItems(): PensionFaqItem[] {
     },
     {
       question: "Hvordan beregner jeg pension i Excel?",
-      answer: `Folkepensionen er grundbeløbet ${grund} kr plus pensionstillægget, altså ${grund}+${enligTillaeg} = ${enligIAlt} kr/md for enlige. Arbejdsmarkedspensionen er løn × sats, fx ${ampLon} kr × ${ampSats} = ${ampPrMaaned} kr. Nedsættelsen af pensionstillægget kræver to funktioner: tillæg minus MIN(tillæg;MAKS(0;(indkomst-${kr(gEnlig.nedsaetningOver)})×${sats(gEnlig.pct)})). Excel bruger semiklon mellem argumenterne på dansk og svensk Excel. Vores egen beregner bruger præcis samme regel.`,
+      answer: `Folkepensionen er grundbeløbet ${grund} kr plus pensionstillægget, altså ${grund}+${enligTillaeg} = ${enligIAlt} kr/md for enlige. Arbejdsmarkedspensionen er løn × sats, fx ${ampLon} kr × ${ampSats} = ${ampPrMaaned} kr. Nedsættelsen af pensionstillægget kræver to funktioner: tillæg minus MIN(tillæg;MAKS(0;(indkomst-${kr(gEnlig.nedsaetningOver)})×${sats(gEnlig.pct)}/12)), hvor indkomsten er årlig og tillægget pr. måned. Excel bruger semiklon mellem argumenterne på dansk og svensk Excel. Vores egen beregner bruger præcis samme regel.`,
     },
     {
       question: "Hvor meget er pensionstillægget for enlige?",
-      answer: `Pensionstillægget for enlige er ${enligTillaeg} kr/md i 2026, mod ${samlTillaeg} kr for gifte og samlevende, så en enlig får ${tillaegForskel} kr mere i tillæg. Grundbeløbet på ${grund} kr er det samme for alle. Hvis du har anden indkomst ud over arbejdsindkomst, bliver tillægget nedsat med ${pct(gEnlig.pct)} % af det beløb, der overstiger ${kr(gEnlig.nedsaetningOver)} kr — og over ${kr(gEnlig.bortfaldOver)} kr er tillægget væk, så du får kun grundbeløbet.`,
+      answer: `Pensionstillægget for enlige er ${enligTillaeg} kr/md i ${AKTIVT_AAR}, mod ${samlTillaeg} kr for gifte og samlevende, så en enlig får ${tillaegForskel} kr mere i tillæg. Grundbeløbet på ${grund} kr er det samme for alle. Hvis du har anden indkomst ud over arbejdsindkomst, bliver det årlige tillæg nedsat med ${pct(gEnlig.pct)} % af den årlige indkomst, der overstiger ${kr(gEnlig.nedsaetningOver)} kr. Over ${kr(gEnlig.bortfaldOver)} kr er tillægget væk, så du får kun grundbeløbet.`,
     },
     {
       question: "Hvornår forsvinder pensionstillægget helt?",
-      answer: `Pensionstillægget for enlige forsvinder ved ${kr(gEnlig.nedsaetningOver)} kr + ${enligTillaeg} kr delt med ${sats(gEnlig.pct)} = ${kr(Math.round(gEnlig.nedsaetningOver + FOLKEPENSION_2026.tillaeg.enlig / gEnlig.pct))} kr i årlig indkomst ud over arbejdsindkomst. Det er et lavere beløb end bortfaldsgrænsen på ${kr(gEnlig.bortfaldOver)} kr, fordi nedsættelsen med ${pct(gEnlig.pct)} % når hele tillægget, inden grænsen nås. Er du gift eller samlevende uden en pensionist, er grænsen ${kr(gUden.nedsaetningOver)} kr og satsen ${pct(gUden.pct)} %, så tillægget forsvinder allerede ved ${kr(Math.round(gUden.nedsaetningOver + FOLKEPENSION_2026.tillaeg.samlevende / gUden.pct))} kr.`,
+      answer: `Pensionstillægget for enlige forsvinder, når den årlige indkomst ud over arbejdsindkomst passerer ${kr(gEnlig.bortfaldOver)} kr. Her er det årlige tillæg (${enligTillaeg} kr × 12) nedsat helt, fordi ${pct(gEnlig.pct)} % af indkomsten over ${kr(gEnlig.nedsaetningOver)} kr svarer til hele tillægget. Er du gift eller samlevende med en, der ikke er pensionist, nedsættes tillægget med ${pct(gUden.pct)} % over ${kr(gUden.nedsaetningOver)} kr, og det forsvinder ved ${kr(gUden.bortfaldOver)} kr.`,
     },
   ];
 }

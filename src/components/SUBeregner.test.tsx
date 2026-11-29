@@ -64,6 +64,7 @@ describe("SUBeregner", () => {
 
     expect(markup).toContain("Uddannelsestype");
     expect(markup).toContain("Månedlig SU (før skat)");
+    expect(markup).toContain("data-result-value");
   });
 
   test("viser kun dokumenterede beløb før skat", () => {
@@ -79,7 +80,7 @@ describe("SUBeregner", () => {
   test("mærker hjemmeboende som et grundsats-scenarie", () => {
     renderSU();
 
-    fireEvent.click(screen.getByRole("button", { name: /Hjemmeboende/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Hjemme\u00ADboende/ }));
 
     expect(screen.getByText("Forældreindkomst påvirker satsen")).toBeInTheDocument();
     expect(resultCard("Månedlig SU (før skat)")).toHaveTextContent("1.154");
@@ -88,7 +89,7 @@ describe("SUBeregner", () => {
   test("kræver godkendelse før 18-19-årig udeboendesats", () => {
     renderSU();
 
-    fireEvent.click(screen.getByRole("button", { name: /Ungdomsuddannelse/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Ungdoms\u00ADuddannelse/ }));
     fireEvent.click(screen.getByRole("button", { name: /^18-19 år/ }));
     expect(screen.getByText("Udeboendesats kræver godkendelse")).toBeInTheDocument();
     expect(resultCard("Månedlig SU (før skat)")).toHaveTextContent("1.154");
@@ -101,7 +102,7 @@ describe("SUBeregner", () => {
   test("giver 18-19-årige med barn fuld udeboendesats uden godkendelse", () => {
     renderSU();
 
-    fireEvent.click(screen.getByRole("button", { name: /Ungdomsuddannelse/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Ungdoms\u00ADuddannelse/ }));
     fireEvent.click(screen.getByRole("button", { name: /^18-19 år/ }));
     fireEvent.click(screen.getByLabelText("Jeg har ét barn under 18 år"));
 
@@ -116,7 +117,7 @@ describe("SUBeregner", () => {
     expect(disability).toHaveTextContent("Videregående uddannelse");
     expect(disability).not.toHaveTextContent("Dansk erhvervsuddannelse");
 
-    fireEvent.click(screen.getByRole("button", { name: /Ungdomsuddannelse/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Ungdoms\u00ADuddannelse/ }));
     fireEvent.change(disability, { target: { value: "erhverv" } });
 
     expect(resultCard("Månedlig SU (før skat)")).toHaveTextContent("14.050");
@@ -186,7 +187,7 @@ describe("SUBeregner", () => {
   test("bevarer nuværende state-felter i et nyt delelink", () => {
     renderSU();
 
-    fireEvent.click(screen.getByRole("button", { name: /Hjemmeboende/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Hjemme\u00ADboende/ }));
     fireEvent.click(screen.getByLabelText("Jeg har ét barn under 18 år"));
     fireEvent.click(screen.getByLabelText("Jeg er fortsat indskrevet i de øvrige måneder"));
     fireEvent.click(screen.getByRole("button", { name: "Del beregning" }));
@@ -253,7 +254,7 @@ describe("SUBeregner", () => {
       target: { value: "1e309" },
     });
 
-    expect(screen.getByLabelText(/Forventet arbejdsindkomst/)).toHaveValue(0);
+    expect(screen.getByLabelText(/Forventet arbejdsindkomst/)).toHaveValue("0");
     expect(resultCard("Månedlig SU (før skat)")).toHaveTextContent("7.426");
   });
   test("skriver valutaenheden kun én gang", async () => {

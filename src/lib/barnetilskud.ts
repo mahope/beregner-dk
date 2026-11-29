@@ -1,5 +1,5 @@
 /**
- * Børnetilskud 2026 — single source of truth.
+ * Børnetilskud 2026 og 2027. Beløbene står i `src/lib/satser/<år>.ts`.
  *
  * Børnetilskud er en **egen ydelse** uden for børne- og ungeydelsen
  * (`borneungeydelse.ts`), og beløbene står derfor på deres egen side hos
@@ -11,6 +11,8 @@
  * Ikke dækket af denne fil, fordi beløbet står et andet sted på borger.dk:
  * børnetilskud til forældre i praktik.
  */
+
+import { danskDato, satsDato, satserFor } from "./satser";
 
 export interface BarnetilskudSats {
   /** Hvilken tilskudstype beløbet gælder. */
@@ -43,11 +45,17 @@ export type BarnetilskudType =
   | "pensionist-begge"
   | "pensionist-en";
 
-export const BARNETILSKUD_2026: readonly BarnetilskudSats[] = [
+const kr = (n: number) => n.toLocaleString("da-DK");
+
+/** Børnetilskuddene for `aar` med beløb fra sats-filerne i `src/lib/satser/`. */
+export function barnetilskudSatserFor(aar: number): readonly BarnetilskudSats[] {
+  const t = satserFor(aar).barnetilskud;
+  const saerligt = t.saerligtGrundbeloeb + t.saerligtTillaeg;
+  return [
   {
     type: "ordinært",
     label: "Børnetilskud pr. barn",
-    belob: 1741,
+    belob: t.ordinaert,
     interval: "kvartal",
     intervalNavn: "kvartal",
     afhaengerAfIndkomst: false,
@@ -59,7 +67,7 @@ export const BARNETILSKUD_2026: readonly BarnetilskudSats[] = [
   {
     type: "ekstra",
     label: "Ekstra børnetilskud",
-    belob: 1774,
+    belob: t.ekstra,
     interval: "kvartal",
     intervalNavn: "kvartal",
     afhaengerAfIndkomst: false,
@@ -71,7 +79,7 @@ export const BARNETILSKUD_2026: readonly BarnetilskudSats[] = [
   {
     type: "særligt-adoption",
     label: "Særligt børnetilskud ved adoption",
-    belob: 5025,
+    belob: saerligt,
     interval: "kvartal",
     intervalNavn: "kvartal",
     afhaengerAfIndkomst: false,
@@ -84,7 +92,7 @@ export const BARNETILSKUD_2026: readonly BarnetilskudSats[] = [
   {
     type: "flerlinger",
     label: "Børnetilskud til flerlinger",
-    belob: 2874,
+    belob: t.flerboern,
     interval: "kvartal",
     intervalNavn: "kvartal",
     afhaengerAfIndkomst: false,
@@ -92,12 +100,12 @@ export const BARNETILSKUD_2026: readonly BarnetilskudSats[] = [
     kraeverAnsogning: false,
     alder: "Til og med det kvartal, børnene fylder 7 år",
     bemaerkning:
-      "Pr. barn ud over det første. Tvillinger giver ét tilskud, trillinger to (5.748 kr.).",
+      `Pr. barn ud over det første. Tvillinger giver ét tilskud, trillinger to (${kr(2 * t.flerboern)} kr.).`,
   },
   {
     type: "pensionist-begge",
     label: "Børnetilskud som pensionist — begge er pensionister",
-    belob: 1741,
+    belob: t.ordinaert,
     interval: "kvartal",
     intervalNavn: "kvartal",
     afhaengerAfIndkomst: true,
@@ -105,12 +113,12 @@ export const BARNETILSKUD_2026: readonly BarnetilskudSats[] = [
     kraeverAnsogning: false,
     alder: "Til og med det kvartal, barnet fylder 18 år",
     bemaerkning:
-      "Børnetilskud på 1.741 kr. og særligt børnetilskud på 5.025 kr. Tilskuddet nedsættes med 3 % af indkomsten over grænsen for pensionstillæg.",
+      `Børnetilskud på ${kr(t.ordinaert)} kr. og særligt børnetilskud på ${kr(saerligt)} kr. Tilskuddet nedsættes med 3 % af indkomsten over grænsen for pensionstillæg.`,
   },
   {
     type: "pensionist-en",
     label: "Børnetilskud som pensionist — kun én er pensionist",
-    belob: 4449,
+    belob: t.saerligtGrundbeloeb,
     interval: "kvartal",
     intervalNavn: "kvartal",
     afhaengerAfIndkomst: true,
@@ -118,9 +126,12 @@ export const BARNETILSKUD_2026: readonly BarnetilskudSats[] = [
     kraeverAnsogning: false,
     alder: "Til og med det kvartal, barnet fylder 18 år",
     bemaerkning:
-      "Særligt børnetilskud på 4.449 kr. Tilskuddet nedsættes med 3 % af indkomsten over grænsen for pensionstillæg.",
+      `Særligt børnetilskud på ${kr(t.saerligtGrundbeloeb)} kr. Tilskuddet nedsættes med 3 % af indkomsten over grænsen for pensionstillæg.`,
   },
-] as const;
+];
+}
+
+export const BARNETILSKUD_2026: readonly BarnetilskudSats[] = barnetilskudSatserFor(2026);
 
 export const BARNETILSKUD_KILDE =
   "https://www.borger.dk/familie-og-boern/Familieydelser-oversigt/boernetilskud";
@@ -129,7 +140,9 @@ export const BARNETILSKUD_2026_KILDE = {
   source: BARNETILSKUD_KILDE,
   verifiedAt: "2026-09-25",
   /** Udbetalingsdatoer for børnetilskud, som de står hos borger.dk. */
-  udbetaalingsdatoer: [20, 4, 7, 10] as const,
+  // Dag og måneder holdt adskilt. Den gamle form [20, 4, 7, 10] blandede dag 20
+  // med tre måneder og manglede januar.
+  udbetaalingsdatoer: { dag: 20, maaneder: [1, 4, 7, 10] } as const,
   udbetaalingsdatoerNavn: ["20. januar", "20. april", "20. juli", "20. oktober"] as const,
   /**
    * Ansøgningsfrister: seneste ansøgningsdag og den første dag ydelsen kan
@@ -145,8 +158,8 @@ export const BARNETILSKUD_2026_KILDE = {
   enligErklaering: {
     senest: "5. november",
     rykkerbrev: "26. november",
-    /** Ved udeblivet svar stoppes børnetilskuddet fra dette år. */
-    stoppesFraAar: 2027,
+    /** Ved udeblivet svar stoppes børnetilskuddet fra året efter erklæringen. */
+    stoppesFraAar: danskDato(satsDato()).aar + 1,
   },
   /** Optjeningsprincip for nye modtagere. */
   optjening: {
@@ -157,8 +170,8 @@ export const BARNETILSKUD_2026_KILDE = {
   },
 } as const;
 
-export function barnetilskudSats(type: BarnetilskudType): BarnetilskudSats {
-  const sats = BARNETILSKUD_2026.find((s) => s.type === type);
+export function barnetilskudSats(type: BarnetilskudType, aar = 2026): BarnetilskudSats {
+  const sats = barnetilskudSatserFor(aar).find((s) => s.type === type);
   if (!sats) {
     throw new Error(`Ukendt børnetilskudstype: ${type}`);
   }
@@ -169,15 +182,15 @@ export function barnetilskudSats(type: BarnetilskudType): BarnetilskudSats {
  * Flerlingstilskuddet pr. kvartal for et givent antal børn født samtidig.
  * Tilskuddet gælder børn ud over det første, så to børn giver ét tilskud.
  */
-export function flerlingBelob(antalBorn: number): number {
+export function flerlingBelob(antalBorn: number, aar = 2026): number {
   if (!Number.isFinite(antalBorn) || antalBorn < 1) return 0;
-  return Math.floor(antalBorn - 1) * barnetilskudSats("flerlinger").belob;
+  return Math.floor(antalBorn - 1) * barnetilskudSats("flerlinger", aar).belob;
 }
 
 /** Samlet børnetilskud pr. kvartal for enlige forsørgere. */
-export function enligtilskudPrKvartal(antalBorn: number): number {
+export function enligtilskudPrKvartal(antalBorn: number, aar = 2026): number {
   if (!Number.isFinite(antalBorn) || antalBorn < 1) return 0;
-  return barnetilskudSats("ordinært").belob * antalBorn + barnetilskudSats("ekstra").belob;
+  return barnetilskudSats("ordinært", aar).belob * antalBorn + barnetilskudSats("ekstra", aar).belob;
 }
 
 /**

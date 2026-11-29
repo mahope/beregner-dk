@@ -1,5 +1,5 @@
 import { AKTIVT_AAR } from "./aktivt-aar";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { FOLKEPENSION_2026 } from "@/lib/folkepension";
 import { formatBelob } from "@/lib/format";
@@ -14,6 +14,11 @@ import {
   pensionOverskrifter,
 } from "@/lib/pension-eksempler";
 import { SATSER_2026 } from "@/lib/satser-2026";
+
+// These gates lock the published 2026 wording and amounts, so they pin the
+// shown year instead of following today's date. `visning-2027.test.ts` and the
+// CI date matrix cover the same pages in 2027.
+vi.mock("@/lib/aktivt-aar", () => ({ AKTIVT_AAR: 2026 }));
 
 const data = getPageData("pension", "da")!;
 const kr = (vaerdi: number) => formatBelob(vaerdi, "da");
@@ -110,8 +115,9 @@ describe("pension-eksempler", () => {
     // Mutation: sæt «8.729» tilbage i et svar som en konstant, så porten er rød
     // på præcis det beløb, der ikke læses fra `folkepension.ts`.
     expect(usourcede).toEqual([]);
-    // Og porten skal se mindst lige så mange beløb, som siden skriver i alt.
-    expect(tekster.flatMap(belob).length).toBeGreaterThanOrEqual(30);
+    // Og porten skal faktisk se beløbene: titler og FAQ skriver 29 i alt efter
+    // CTR-titlerne (#68), så et fald til under 25 betyder, at belob() er holdt op med at matche.
+    expect(tekster.flatMap(belob).length).toBeGreaterThanOrEqual(25);
   });
 
   test("folkepensionsalder-svaret følger alderSkala trin for trin", () => {
@@ -125,15 +131,13 @@ describe("pension-eksempler", () => {
     }
     expect(svar).toContain("65 ½ år");
     expect(svar).toContain("66 ½ år");
-    expect(svar).toContain("for født 1956-1962");
+    expect(svar).toContain("67 år for født 1955-1962");
     expect(svar).toContain("70 år for født 1971 eller senere");
-    // Ingen påstand om 1953: `folkepensionsalder()` giver 65 til alle født
-    // senest 1. januar 1954, så «født i 1953 eller før» er en anden regel end
-    // den, modulet bruger.
-    expect(svar).not.toContain("1953");
-    // Samme alder som `folkepensionsalder()` giver for de to fødselsdatoer,
-    // der ligger i hver sin halvdel af 1954.
-    expect(svar).toContain("65 år for alle født 1954 eller tidligere");
+    // borger.dk: 65 år for født 31. december 1953 eller tidligere, 65 ½ og 66
+    // år i hver sin halvdel af 1954.
+    expect(svar).toContain("65 år for født 1953 eller tidligere");
+    expect(svar).toContain("65 ½ år for den 1. halvdel af 1954");
+    expect(svar).toContain("66 år for den 2. halvdel af 1954");
   });
 
   test("spareprocenten og ATP-intervallet er erklærede, ikke opdigtede i sætningen", () => {

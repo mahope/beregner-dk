@@ -2,7 +2,8 @@
 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { CopyResultButton, ForeloebigSats, ResetButton } from "@/components/ui";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { generateShareableLink, getStateFromUrl, CalculationState, ShareableLink } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from '@/components/LocaleProvider';
@@ -175,6 +176,7 @@ export default function StudielaanBeregner() {
 
   return (
     <div className="space-y-6">
+      {locale === "da" && <ForeloebigSats aar={AKTIVT_AAR} felter={["su.loan.afterGraduationRate"]} />}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 space-y-5">
         <div className="flex justify-between items-center">
           <h2 className="text-lg font-semibold dark:text-white">Dit SU-lån</h2>
@@ -369,7 +371,7 @@ export default function StudielaanBeregner() {
           </div>
 
           <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            Rentesatsen er variabel. Pr. {SU_2026.verifiedAt} er den {SATSER.renteUnderUddannelse} % under studiet og {SATSER.renteEfterUddannelse} % fra 1. juli 2026 efter uddannelsen. Se{" "}
+            Rentesatsen er variabel. Pr. {SU_2026.loan.afterGraduationRateVerifiedAt} er den {SATSER.renteUnderUddannelse} % under studiet og {SATSER.renteEfterUddannelse} % fra {SU_2026.loan.afterGraduationRateFrom} efter uddannelsen. Se{" "}
             <a href={SU_2026.sources.loanInterest} target="_blank" rel="noopener noreferrer" className="underline">de officielle satser på su.dk</a>.
           </p>
         </div>

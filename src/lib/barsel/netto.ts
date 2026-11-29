@@ -9,9 +9,12 @@
  *   and earns beskæftigelsesfradrag.
  * - Public benefits (barselsdagpenge, a-dagpenge, SU) carry no AM-bidrag and
  *   earn no beskæftigelsesfradrag, but are taxed as personal income.
+ *
+ * The tax itself comes from the shared engine in skattefordeling.ts.
  */
 
-import { SATSER_2026 } from "../satser-2026";
+import { satserFor } from "../satser";
+import { beregnSkat } from "../skattefordeling";
 
 export interface NettoInput {
   /** Salary for the month (AM-bidrag applies). */
@@ -20,8 +23,10 @@ export interface NettoInput {
   ydelse: number;
   /** Municipal tax rate as a decimal; defaults to the 2026 average. */
   kommuneskat?: number;
-  /** Include average church tax. */
+  /** Include the average church tax for members of the folkekirke. */
   kirkeskat?: boolean;
+  /** Rate year, default 2026. */
+  aar?: number;
 }
 
 export interface NettoResult {
@@ -31,43 +36,25 @@ export interface NettoResult {
   netto: number;
 }
 
+
 export function estimerNettoMaaned(input: NettoInput): NettoResult {
   const loen = Math.max(0, input.loen || 0);
   const ydelse = Math.max(0, input.ydelse || 0);
-  const kommune = input.kommuneskat ?? SATSER_2026.kommuneskatSnit;
-  const kirke = input.kirkeskat ? SATSER_2026.kirkeskatSnit : 0;
-
-  const aarLoen = loen * 12;
-  const aarYdelse = ydelse * 12;
-  const am = aarLoen * SATSER_2026.amBidrag;
-  const loenEfterAm = aarLoen - am;
-  const personligIndkomst = loenEfterAm + aarYdelse;
-
-  const beskaeftigelsesfradrag = Math.min(
-    loenEfterAm * SATSER_2026.beskaeftigelsesfradragPct,
-    SATSER_2026.beskaeftigelsesfradragMax
-  );
-
-  const bundGrundlag = Math.max(0, personligIndkomst - SATSER_2026.personfradrag);
-  const skattepligtig = Math.max(
-    0,
-    personligIndkomst - SATSER_2026.personfradrag - beskaeftigelsesfradrag
-  );
-
-  const bundskat = bundGrundlag * SATSER_2026.bundskat;
-  const kommuneOgKirke = skattepligtig * (kommune + kirke);
-  const mellemskat =
-    Math.max(0, personligIndkomst - SATSER_2026.mellemskatGraense) * SATSER_2026.mellemskat;
-  const topskat =
-    Math.max(0, personligIndkomst - SATSER_2026.topskatGraense) * SATSER_2026.topskat;
-  const topTopskat =
-    Math.max(0, personligIndkomst - SATSER_2026.topTopskatGraense) * SATSER_2026.topTopskat;
-
-  const aarSkat = bundskat + kommuneOgKirke + mellemskat + topskat + topTopskat;
   const brutto = loen + ydelse;
-  const amMaaned = am / 12;
-  const skatMaaned = aarSkat / 12;
+  const satser = satserFor(input.aar ?? 2026).skat;
+  const skat = beregnSkat(
+    {
+      bruttoloen: loen * 12,
+      ydelser: ydelse * 12,
+      kommuneskat: input.kommuneskat ?? satser.kommuneskatSnit,
+      kirkeskat: input.kirkeskat ? satser.kirkeskatSnitMedlemmer : 0,
+    },
+    satser
+  );
+  if (!skat) return { brutto, amBidrag: 0, skat: 0, netto: brutto };
 
+  const amMaaned = skat.amBidrag / 12;
+  const skatMaaned = (skat.samletSkat - skat.amBidrag) / 12;
   return {
     brutto,
     amBidrag: amMaaned,

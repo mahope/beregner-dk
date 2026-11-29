@@ -34,7 +34,7 @@ import {
  * som `regnestykker`-porten ikke ser.
  */
 const ROT = join(__dirname, "..", "..");
-const sidekilde = readFileSync(join(ROT, "src/app/bil/page.tsx"), "utf8");
+const sidekilde = readFileSync(join(ROT, "src/app/[domain]/bil/page.tsx"), "utf8");
 
 describe("bil-omkostninger", () => {
   test("beregnerens sum er brændstof, forsikring, vægt, værditab, service og dæk", () => {
@@ -57,11 +57,12 @@ describe("bil-omkostninger", () => {
     const r = beregnBilOmkostninger({ ...s, braendstof: "el" }, "da");
     // 17 kWh/100 km × 150 km × 2,5 kr = 6.375 kr
     expect(r.braendstof).toBeCloseTo(6375, 6);
-    expect(r.vaegt).toBe(0);
-    // Benzinen har 4.000 kr mere i vægt *og* 7.125 kr mere i brændstof, så
-    // det er de to poster — ikke brændstoffet alene — der forklarer springet.
+    // Laveste ejerafgift 2026: 2 × 460 kr. (motorst.dk), ikke 0 kr.
+    expect(r.vaegt).toBe(920);
+    // Benzinen har 3.080 kr mere i vægt *og* 7.125 kr mere i brændstof, så
+    // det er de to poster, ikke brændstoffet alene, der forklarer springet.
     const benzin = beregnBilOmkostninger({ ...s, braendstof: "benzin" }, "da");
-    expect(benzin.aarligt - r.aarligt).toBeCloseTo(13500 - 6375 + 4000, 6);
+    expect(benzin.aarligt - r.aarligt).toBeCloseTo(13500 - 6375 + 4000 - 920, 6);
   });
 
   test("værdierne i brødteksten er beregnerens egne, for hver brændstoftype", () => {
@@ -75,7 +76,8 @@ describe("bil-omkostninger", () => {
     // 4,90 kr/km for benzin: 73.500 kr / 15.000 km.
     expect(rækker[0].prKm).toBeCloseTo(4.9, 6);
     const spænd = bilPrisPrKmSpaend("da");
-    expect(spænd.fra).toBeCloseTo(4.158333333, 5);
+    // Elbilen: 63.295 kr / 15.000 km (med 920 kr i ejerafgift).
+    expect(spænd.fra).toBeCloseTo(4.219666667, 5);
     expect(spænd.til).toBeCloseTo(5, 6);
   });
 
@@ -121,7 +123,7 @@ describe("bil-omkostninger", () => {
     // lige under sig selv i tabellen.
     expect(bilKrPrKm(4.9, "da")).toBe("4,90 kr.");
     expect(bilKrPrKm(4.9, "se")).toBe("4,90 kr");
-    expect(bilPrisPrKmSpaendTekst("da", "da")).toBe("4,16-5,00 kr.");
+    expect(bilPrisPrKmSpaendTekst("da", "da")).toBe("4,22-5,00 kr.");
     // Svensk har sin egen spændvidde: dyrere literpris, men 360 kr i
     // fordonsskatt på elbilen, så hybriden er billigst og diesel dyrest.
     expect(bilPrisPrKmSpaendTekst("se", "se")).toBe("4,10-5,27 kr");
@@ -136,9 +138,9 @@ describe("bil-omkostninger", () => {
     expect(da.map((r) => r.type)).toEqual(BIL_BRAENDSTOF);
     expect(da.map((r) => r.navn)).toEqual(["Benzin", "Diesel", "Hybrid", "Elbil"]);
     expect(se.map((r) => r.navn)).toEqual(["Bensin", "Diesel", "Laddhybrid", "Elbil"]);
-    // Svensk regner elbilen med en fordonsskatt, dansk uden — det er de to
-    // steder, hvor artiklen før 2/10 modsagde beregneren.
-    expect(da[3].vaegt).toBe(0);
+    // Begge sprog regner elbilen med en periodisk afgift: dansk 920 kr
+    // (laveste sats 2026), svensk 360 kr.
+    expect(da[3].vaegt).toBe(920);
     expect(se[3].vaegt).toBe(360);
   });
 

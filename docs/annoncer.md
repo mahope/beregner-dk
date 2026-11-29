@@ -1,36 +1,77 @@
 # Annoncer på MinBeregner.dk
 
-AdSense er begrænset til én manuel annonce på 250 × 250 px under
-beregnerresultatet på `/dato`, `/afstand-mellem-adresser`, `/tidsberegner` og
-`/kvadratmeter`. På tidsberegneren og kvadratmetersiden ligger annoncen efter
-sidens sidste værktøj. De fire sider har Google-trafik og ingen affiliatebokse.
-Placeringerne godkendes via `ADSENSE_PAGES` i `src/lib/ads.ts`. Kun det danske
-site bruger annonceenheden. Derfor omtaler kun det danske cookiebanner
-Googles annoncecookies.
+Google AdSense kører kun på det danske domæne. Samtykket styres af Googles
+egen samtykkeløsning (AdSense, Privacy & messaging, GDPR-meddelelsen, TCF
+v2.3). Vi har ikke længere vores eget annoncesamtykke. Baggrunden står i
+[cmp-research.md](audit-2026-11/cmp-research.md).
 
-Scriptet indlæses først efter accept i det danske cookiebanner. Banneret og
-annonceenheden følger samtykkeændringer på tværs af åbne faner. Banneret
-gemmer valget i `mb_cookie_consent_v2`. Cookieindstillinger i footeren åbner
-banneret igen. Afvis gemmer afslaget og fjerner annonceenheden og dens script.
-Hvis browseren afviser at gemme afslaget, forsøger siden at fjerne det tidligere
-samtykke. Hvis det også fejler, bliver indstillingerne stående med en fejlbesked.
-Siden genindlæses ved tilbagetræk, hvis Google-scriptet stadig er ved at indlæse
-eller allerede er kørt, også ved tilbagetræk i en anden fane. En afvist
-scriptindlæsning kræver ingen genindlæsning. Tidligere valg på v1-nøglen udløser
-et nyt spørgsmål. Annonceenheden beder om ikke-personaliserede annoncer.
-Google kan levere et begrænset udvalg afhængigt af trafikken og kontoens
-indstillinger. [Googles krav til samtykkeplatforme](https://support.google.com/adsense/answer/13554116).
+## Samtykke
+
+- AdSense-tagget (`adsbygoogle.js?client=…`) viser selv den udgivne
+  GDPR-meddelelse og holder annonceforespørgsler tilbage, indtil den besøgende
+  har valgt. Google afgør derefter, om annoncen bliver personaliseret,
+  ikke-personaliseret eller begrænset, eller om der slet ingen annonce kommer.
+  Der kræves ingen ekstra Funding Choices-tag ("your existing tag deploys user
+  messages once the message is published", Googles
+  [Privacy & messaging JavaScript API](https://developers.google.com/funding-choices/fc-api-docs)).
+- Vi sætter ikke `requestNonPersonalizedAds`. Valget ligger i TC-strengen fra
+  Googles CMP.
+- **Annonceindstillinger** i sidefoden åbner Googles meddelelse igen via
+  `googlefc.callbackQueue.push({ CONSENT_API_READY: … })` og
+  `googlefc.showRevocationMessage()`. På sider uden annonceplads indlæser
+  klikket selv tagget, så meddelelsen kan åbne.
+- Det danske site har intet eget cookiebanner, fordi analytics er cookiefri.
+  Den frosne svenske locale beholder sit banner (`mb_cookie_consent_v2`), men
+  den viser aldrig annoncer.
+
+## Placering
+
+- `CalculatorShell` renderer `AdSlot` selv. Alle danske sider i skallen får
+  højst to pladser: én efter resultatet og "Næste beregning" og én efter det
+  lange indhold med FAQ, før kilderne. Uden `content` er der kun den første.
+  Sider, der flyttes ind i skallen, får dermed annoncer automatisk.
+- I dag (29/11-2026) bruger kun seks danske beregnere skallen: `/bmi`, `/su`,
+  `/barselsdagpenge`, `/dato`, `/tidsberegner` og `/afstand-mellem-adresser`.
+  De øvrige cirka 150 beregnere (fx `/boliglaan`) har endnu ingen plads og
+  får annoncer, når de flyttes ind i skallen.
+- `/kvadratmeter` er endnu ikke i skallen og har én plads efter sidste værktøj.
+- Aldrig mellem indtastningsfelter og resultat, ingen sticky-, anker- eller
+  vignetannoncer. Indholdssider og blog må højst have tre pladser. I dag har
+  de ingen. Grænsen på to pr. beregnerside er `MAX_ADS_PER_CALCULATOR_PAGE`
+  i `src/lib/ads.ts`, og testen af skallen fejler, hvis den får flere.
+- `AD_FREE_PATHS` i `src/lib/ads.ts` slår sider fra (`/privatlivspolitik`,
+  `/cookiepolitik`, `/om`, `/design-system`). `/embed` og alt under den viser
+  aldrig annoncer, heller ikke linket til annonceindstillinger.
+- Hver plads er markeret med "Annonce" og har fast højde i serverens HTML:
+  18 rem på mobil og 19 rem fra `md`. Annonceenheden er fast 250 × 250 px.
+  Derfor flytter en sen eller udeblevet annonce intet (CLS 0). Et større
+  format kræver en ny annonceenhed i AdSense og en ny højde her.
+
+## Ydelse
+
+Tagget indsættes aldrig i `<head>` ved render. `AdSlot` lægger annoncen i
+køen, og `scheduleAdSenseScript` indsætter scriptet én gang. Det sker efter
+sidens `load`-hændelse, når browseren er ledig (`requestIdleCallback`,
+timeout 4 sekunder), eller ved første scroll, pointerdown, keydown eller
+touchstart, hvis det kommer før. Browsere uden `requestIdleCallback` venter
+4 sekunder efter `load`.
+
+Lighthouse mobil 28/11-2026 (median af 3, Docker-image, dummy-slot, ingen
+udfyldt annonce): master uden flag gav 100/100/100/100 på `/`, `/bmi`,
+`/dato` og `/barselsdagpenge`. Med flaget gav denne gren 100/98/97/97. Prisen
+er AdSense-scriptets egen kørsel (TBT cirka +130 ms) og Speed Index. CLS er 0
+på alle sider.
 
 ## Aktivering og slukning
 
-1. Opret én manuel displayannonce på 250 × 250 px i AdSense, når sitet er
-   godkendt. Hold Auto ads slået fra for sitet i AdSense, inklusive
-   ankerannoncer og vignetter. Den indstilling styres i AdSense-kontoen.
-2. Sæt `NEXT_PUBLIC_ADSENSE_ENABLED` til `1` eller `true`, og sæt
-   `NEXT_PUBLIC_ADSENSE_SLOT_RESULT` til annoncens numeriske slot-id.
-   Dockerfile tager begge værdier som build-args. Next.js indlejrer dem ved
-   build, så en ændring af runtime-miljøet alene ændrer ikke annoncerne.
-3. Sæt `NEXT_PUBLIC_ADSENSE_ENABLED=0` ved næste build for at slå alle
-   AdSense-enheder og scriptet fra. Uden et gyldigt slot-id forbliver
-   annoncerne også slået fra. Det danske samtykkebanner og Cookieindstillinger
-   i sidefoden vises kun med både aktivt flag og numerisk slot-id.
+1. GDPR-meddelelsen skal være udgivet i AdSense under Privacy & messaging.
+   Auto ads skal være slået fra for sitet, inklusive anker- og vignetannoncer.
+   Det styres kun i AdSense-kontoen, for koden aktiverer ikke Auto ads.
+2. Sæt build-argumenterne `NEXT_PUBLIC_ADSENSE_ENABLED=1` (eller `true`) og
+   `NEXT_PUBLIC_ADSENSE_SLOT_RESULT` til den numeriske slot-id på den manuelle
+   enhed. `NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM` er valgfri og giver pladsen nederst
+   sin egen enhed. Uden den genbruges resultatenheden. Next.js indlejrer
+   værdierne ved build, så en ændring af runtime-miljøet alene gør intet.
+3. `NEXT_PUBLIC_ADSENSE_ENABLED=0` (standard i Dockerfile) eller en manglende
+   eller ikke-numerisk slot-id fjerner alt: pladser, script, linket i
+   sidefoden og AdSense-afsnittene i politikkerne.

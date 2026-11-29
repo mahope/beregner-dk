@@ -2,7 +2,7 @@
 set -e
 URL=${1:-http://localhost:3000}
 if ! command -v lighthouse >/dev/null; then
-  echo "Install lighthouse (npm i -g lighthouse)" >&2
+  echo "Install lighthouse (pnpm add -g lighthouse)" >&2
   exit 1
 fi
 lighthouse "$URL" --preset=desktop --output=json --output-path=./lighthouse-report.json

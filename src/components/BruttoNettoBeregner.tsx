@@ -6,18 +6,32 @@ import { ShareCalculation } from '@/components/ShareCalculation';
 import { CopyResultButton, ResetButton } from '@/components/ui';
 import { generateShareableLink, getStateFromUrl, CalculationState } from '@/lib/calculation-state';
 import { trackCalculation, initScrollDepthTracking } from '@/lib/analytics';
-import { SATSER_2026 } from "@/lib/satser-2026";
+import { erSatsAar, satserFor } from "@/lib/satser";
+import { AarVaelger, ForeloebigSats } from "@/components/ui";
 import { beregnSkat, findBruttoFraNetto } from "@/lib/skattefordeling";
 import { useLocale } from "@/components/LocaleProvider";
 import { getCurrencySuffix } from "@/lib/format";
 
-// 2026-satser fra den fælles kilde (src/lib/satser-2026.ts)
-const KOMMUNE_SNIT = SATSER_2026.kommuneskatSnit;
-const KIRKESKAT_SNIT = SATSER_2026.kirkeskatSnit;
-const KOMMUNE_SNIT_PCT = (KOMMUNE_SNIT * 100).toFixed(3);
+// Satser pr. år fra sats-filerne (src/lib/satser/<år>.ts).
+const kommuneSnitPct = (aar: number) => (satserFor(aar).skat.kommuneskatSnit * 100).toFixed(3);
 
-export default function BruttoNettoBeregner() {
+export interface BruttoNettoBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function BruttoNettoBeregner({ standardAar = 2026, valgbareAar = [] }: BruttoNettoBeregnerProps = {}) {
   const { locale } = useLocale();
+  const [valgtAar, setValgtAar] = useState(standardAar);
+  // Kun den danske side har årsvælger; de andre locales regner som før med 2026.
+  const aar = locale === "da" ? valgtAar : 2026;
+  const SATSER = satserFor(aar).skat;
+  const KOMMUNE_SNIT = SATSER.kommuneskatSnit;
+  // Kirkeskat for et medlem uden valgt kommune: gennemsnittet for medlemmer af
+  // folkekirken, ikke gennemsnittet for alle skatteydere.
+  const KIRKESKAT_SNIT = SATSER.kirkeskatSnitMedlemmer;
 
   const labels = {
     da: {
@@ -106,7 +120,7 @@ export default function BruttoNettoBeregner() {
 
   const [oensketNetto, setOensketNetto] = useState<string>('25000');
   const [periode, setPeriode] = useState<'maaned' | 'aar'>('maaned');
-  const [kommuneSkat, setKommuneSkat] = useState<string>(KOMMUNE_SNIT_PCT);
+  const [kommuneSkat, setKommuneSkat] = useState<string>(() => kommuneSnitPct(locale === "da" ? standardAar : 2026));
   const [medKirkeskat, setMedKirkeskat] = useState(false);
 
   const hasLoadedUrl = useRef(false);
@@ -122,6 +136,7 @@ export default function BruttoNettoBeregner() {
       if (inputs.periode) setPeriode(inputs.periode);
       if (inputs.kommuneSkat !== undefined) setKommuneSkat(inputs.kommuneSkat);
       if (inputs.medKirkeskat !== undefined) setMedKirkeskat(inputs.medKirkeskat);
+      if (inputs.aar !== undefined && erSatsAar(Number(inputs.aar))) setValgtAar(Number(inputs.aar));
     }
   }, []);
 
@@ -138,31 +153,39 @@ export default function BruttoNettoBeregner() {
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: 'brutto-netto',
-      inputs: { oensketNetto, periode, kommuneSkat, medKirkeskat },
+      inputs: { oensketNetto, periode, kommuneSkat, medKirkeskat, aar },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [oensketNetto, periode, kommuneSkat, medKirkeskat]);
+  }, [oensketNetto, periode, kommuneSkat, medKirkeskat, aar]);
 
   const handleReset = useCallback(() => {
     setOensketNetto('25000');
     setPeriode('maaned');
-    setKommuneSkat(KOMMUNE_SNIT_PCT);
+    setValgtAar(standardAar);
+    setKommuneSkat(kommuneSnitPct(locale === "da" ? standardAar : 2026));
     setMedKirkeskat(false);
-  }, []);
+  }, [standardAar, locale]);
+
+  // Står kommuneskatten stadig på årets gennemsnit, følger den med til det nye år.
+  const skiftAar = useCallback((nyt: number) => {
+    if (kommuneSkat === kommuneSnitPct(valgtAar)) setKommuneSkat(kommuneSnitPct(nyt));
+    setValgtAar(nyt);
+  }, [kommuneSkat, valgtAar]);
 
   const result = useMemo(() => {
     const nettoInput = parseFloat(oensketNetto) || 0;
     if (nettoInput <= 0) return null;
 
     const nettoAar = periode === 'maaned' ? nettoInput * 12 : nettoInput;
-    const komPct = (parseFloat(kommuneSkat) || KOMMUNE_SNIT) / 100;
+    // Tomt felt falder tilbage til snittet (KOMMUNE_SNIT er en brøk, ikke procent).
+    const komPct = (parseFloat(kommuneSkat) || KOMMUNE_SNIT * 100) / 100;
     const kirPct = medKirkeskat ? KIRKESKAT_SNIT : 0;
 
-    const bruttoAar = findBruttoFraNetto(nettoAar, komPct, kirPct);
+    const bruttoAar = findBruttoFraNetto(nettoAar, komPct, kirPct, SATSER);
     const bruttoMd = bruttoAar / 12;
 
-    const skat = beregnSkat(bruttoAar, komPct, kirPct)!;
+    const skat = beregnSkat({ bruttoloen: bruttoAar, kommuneskat: komPct, kirkeskat: kirPct }, SATSER)!;
 
     return {
       bruttoAar: Math.round(bruttoAar),
@@ -175,12 +198,13 @@ export default function BruttoNettoBeregner() {
       kirkeSkatBeloeb: Math.round(skat.kirkeSkat),
       mellemSkat: Math.round(skat.mellemSkat),
       topSkat: Math.round(skat.topSkat),
+      topTopSkat: Math.round(skat.topTopSkat),
       samletSkat: Math.round(skat.samletSkat),
       effektivSkat: Math.round(skat.effektivSkat * 10) / 10,
       betalerMellemskat: skat.betalerMellemskat,
       betalerTopskat: skat.betalerTopskat,
     };
-  }, [oensketNetto, periode, kommuneSkat, medKirkeskat]);
+  }, [oensketNetto, periode, kommuneSkat, medKirkeskat, SATSER, KOMMUNE_SNIT, KIRKESKAT_SNIT]);
 
   const formatKr = (n: number) => n.toLocaleString(locale === "se" ? "sv-SE" : locale === "no" ? "nb-NO" : "da-DK");
 
@@ -190,6 +214,12 @@ export default function BruttoNettoBeregner() {
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
+      {locale === "da" && (
+        <>
+          <AarVaelger aar={valgtAar} valg={valgbareAar} onChange={skiftAar} />
+          <ForeloebigSats aar={valgtAar} felter={["skat.mellemskatGraense"]} />
+        </>
+      )}
       <div className="grid md:grid-cols-2 gap-6">
         {/* Input */}
         <div className="space-y-4">
@@ -265,6 +295,9 @@ export default function BruttoNettoBeregner() {
                 )}
                 {result.betalerTopskat && (
                   <div className="flex justify-between text-red-600 dark:text-red-400"><span>{l.topTax}</span><span>{formatKr(Math.round(result.topSkat / 12))} kr./md</span></div>
+                )}
+                {result.topTopSkat > 0 && (
+                  <div className="flex justify-between text-red-600 dark:text-red-400"><span>{locale === "da" ? "Toptopskat" : l.topTax}</span><span>{formatKr(Math.round(result.topTopSkat / 12))} kr./md</span></div>
                 )}
                 <div className="flex justify-between font-medium border-t pt-2 dark:border-gray-600">
                   <span className="dark:text-gray-200">{l.totalTax}</span>

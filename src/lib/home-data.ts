@@ -212,7 +212,7 @@ const daCalculators: HomeCalculator[] = [
   { title: "Løn efter skat", description: "Se hvad du får udbetalt efter skat, AM-bidrag og pension", href: "/loen-efter-skat", popular: true, category: "Økonomi" },
   // Non-popular
   { title: "Låneberegner", description: "Beregn ydelse, sammenlign lån og se afdragsplan", href: "/laaneberegner", popular: false, category: "Lån" },
-  { title: "Valutaberegner", description: "Omregn mellem DKK, EUR, USD og andre valutaer", href: "/valuta", popular: false, category: "Økonomi" },
+  { title: "Valutaomregner", description: "Omregn mellem DKK, EUR, USD og andre valutaer", href: "/valuta", popular: false, category: "Økonomi" },
   { title: "Opsparingsberegner", description: "Beregn renters rente og se din opsparing vokse", href: "/opsparing", popular: false, category: "Økonomi" },
   { title: "Aldersberegner", description: "Beregn din præcise alder i år, måneder og dage", href: "/alder", popular: false, category: "Hverdag" },
   { title: "Timeprisberegner", description: "Find din timepris som freelancer eller selvstændig", href: "/timepris", popular: false, category: "Erhverv" },
@@ -262,6 +262,7 @@ const daCalculators: HomeCalculator[] = [
   { title: "Sparemål", description: "Hvor meget skal du spare op om måneden?", href: "/sparemaal", popular: false, category: "Økonomi" },
   { title: "Lønstigning", description: "Beregn lønstigning i procent og kroner", href: "/loenstigning", popular: false, category: "Økonomi" },
   { title: "Befordringsfradrag", description: "Beregn dit kørselsfradrag 2026 og se skattebesparelsen", href: "/befordringsfradrag", popular: false, category: "Økonomi" },
+  { title: "Kørselsgodtgørelse", description: "Beregn skattefri kilometerpenge med statens takst", href: "/koerselsgodtgoerelse", popular: false, category: "Økonomi" },
 
   // Bolig
   { title: "Boligsalg Beregner", description: "Beregn nettoprovenu ved salg af bolig — alle omkostninger", href: "/boligsalg", popular: false, category: "Bolig" },
@@ -316,10 +317,14 @@ const daCalculators: HomeCalculator[] = [
   { title: "Løbetidsberegner", description: "Beregn tempo i min/km og holdtider pr. kilometer", href: "/pace", popular: false, category: "Hverdag" },
   { title: "Del regningen", description: "Fordel regningen ligeligt mellem flere personer", href: "/del-regning", popular: false, category: "Hverdag" },
   { title: "Nedtælling", description: "Tæl dage til en fødselsdag, ferie eller jul", href: "/nedtaelling", popular: false, category: "Hverdag" },
+  { title: "Stopur", description: "Stopur online med omgangstider og hundrededele", href: "/stopur", popular: false, category: "Hverdag" },
+  { title: "Timer", description: "Nedtælling på minutter med alarm og notifikation", href: "/timer", popular: false, category: "Hverdag" },
+  { title: "Pomodoro-timer", description: "Fokus og pauser efter pomodoro-teknikken", href: "/pomodoro", popular: false, category: "Hverdag" },
   { title: "Flyttebudget Beregner", description: "Beregn dit samlede flyttebudget", href: "/flyttebudget", popular: false, category: "Hverdag" },
 
   // Praktisk
   { title: "Ugenummer", description: "Se ISO-ugenummer for enhver dato", href: "/ugenummer", popular: false, category: "Praktisk" },
+  { title: "Kalender med ugenumre", description: "Kalender med ugenumre, helligdage og flagdage. Print året", href: "/kalender", popular: false, category: "Praktisk" },
   { title: "Hundeår", description: "Omregn hundeår til menneskeår efter størrelse", href: "/hundealder", popular: false, category: "Praktisk" },
 
   // Matematik

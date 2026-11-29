@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { useLocale } from "@/components/LocaleProvider";
-import { getCalculatorsByLocale } from "@/lib/calculator-list";
+import type { Calculator } from "@/lib/calculator-list";
 import type { Locale } from "@/lib/i18n";
 import { trackEvent } from "@/lib/analytics";
+import { trackSearch } from "@/lib/analytics-da";
 import { CalcIcon } from "@/components/ui/icons";
 
 function fuzzyMatch(query: string, text: string): boolean {
@@ -34,11 +35,16 @@ const searchText = {
   se: { placeholder: "Sök efter en kalkylator...", hint: "Menade du en av dessa?", noMatch: "Inga kalkylatorer matchade din sökning. Prova ett annat sökord." },
 } as const;
 
-export default function NotFoundSearch() {
+/**
+ * `calculators` comes from the server (not-found.tsx). Importing
+ * calculator-list here put the whole list (~8.5 KB gzip) into the JavaScript
+ * of every page, because the root not-found boundary ships with each route.
+ */
+export default function NotFoundSearch({ calculators }: { calculators: Calculator[] }) {
   const { locale } = useLocale();
   const l = locale as Locale;
   const texts = searchText[l] || searchText.da;
-  const allCalcs = useMemo(() => getCalculatorsByLocale(l), [l]);
+  const allCalcs = calculators;
   const [query, setQuery] = useState("");
   const [urlHint, setUrlHint] = useState<string | null>(null);
 
@@ -62,6 +68,19 @@ export default function NotFoundSearch() {
         )
         .slice(0, 6)
     : [];
+
+  // Analytics (Danish site only): which calculator was meant, never the typed
+  // text, and only once the visitor has typed; the prefill from the URL is
+  // already in the 404 event.
+  const typed = query.length > 1 && query !== urlHint;
+  const normalized = query.trim().toLowerCase();
+  const known = results.find((b) => b.title.toLowerCase() === normalized || b.href.slice(1) === normalized.replace(/\s+/g, "-"));
+  const knownSlug = known ? known.href.replace(/^\//, "") : null;
+  useEffect(() => {
+    if (!typed) return;
+    const timer = setTimeout(() => trackSearch(knownSlug, normalized.length, results.length), 1200);
+    return () => clearTimeout(timer);
+  }, [typed, knownSlug, normalized.length, results.length]);
 
   return (
     <div className="space-y-4">

@@ -23,7 +23,7 @@ giver hvem der kan få den, formlen 60/18 pct., arealgrænsen 65 + 20 m² og
 siden, FAQ'en og testen også læser. Dét ophævede blokeringen — den er ikke
 længere et ❓.
 
-**Gate:** `npm run typecheck && npm run lint && npm run test` (+ `npm run build` på kodeændringer). Seneste: 11/10 11:2x: typecheck 0, lint 0 (1044 filer), **5.818 tests i 350 filer grønne**, build grøn. Ældre: 11/10 08:5x: 5.786 tests i 348 filer.
+**Gate:** `pnpm run typecheck && pnpm run lint && pnpm run test` (+ `pnpm run build` på kodeændringer). Seneste: 11/10 11:2x: typecheck 0, lint 0 (1044 filer), **5.818 tests i 350 filer grønne**, build grøn. Ældre: 11/10 08:5x: 5.786 tests i 348 filer.
 
 ## Fase 3 — trafik-drevet
 
@@ -219,13 +219,11 @@ Målt på strippet HTML (ikke rå markup) fordi Next leverer én linje med et ta
 - `/magnesium-i-madvarer` 200, `<title>` «Magnesium i madvarer: 177 mg i havregryn, 79 mg i spinat», «I alt 357,6 mg».
 - `/calcium-i-madvarer` 200, `<title>` «Calcium i madvarer: 700 mg i gouda, 125 mg i letmælk», «I alt 1.046,8 mg».
 Alle fire står i `sitemap.xml`. **daOnly bekræftet mod beraknare.se direkte** (ikke `Host:`-header — den giver nu 403 på alle sider, så header-metoden er holdt op at virke som daOnly-port): `https://beraknare.se/kalium-i-madvarer` → 404, samme for de tre andre.
-**Åben 5/10 17:5x (Sentry):** MINBEREGNER-2 «useLocale must be used within a LocaleProvider» på POST / er rettet ved at wrappe NotFoundSearch i LocaleProvider (ceo/sentry-uselocale-fix 5/10 17:5x). Kun Sentrys hændelsestæller afgør, om den er væk (2 hændelser / 0 brugere på 14 dage) — læs den 14/10.
 **RETTELSE 10/9 16:0x — DEPLOY-MISSING 10/9 15:1x var for tidlig.** En ændring kan endnu ikke være live, hvis den ikke har haft et deploy-vindue efter merge-tidspunktet. DEPLOY-MISSING skrives først, når et vindue EFTER merge-tidspunktet er gået uden at ændringen er live.
 ⚠️ **Læs tal på strippet HTML, ikke rå markup.** Next leverer HTML'en som én linje, og der står et tag mellem tal og enhed. Strip med `curl -s URL | python3 -c "import sys,re,html;t=sys.stdin.read();t=re.sub(r'<[^>]+>',' ',t);print(re.sub(r'\s+',' ',html.unescape(t)))"` og grep på teksten. Interpolerede tal skrives som `1.515<!-- --> skridt` — tjek tal og enhed hver for sig.
 ## ❓ Til Mads
 
 - ❓ **IndexNow mangler to env-værdier.** `INDEXNOW_ENABLED=true` og `INDEXNOW_API_KEY=<8-128 tegn>` skal sættes i Dokploys miljøvariabler — nøglen må ikke i en commit.
-- ❓ **Sentry MINBEREGNER-2 — ét skærmbillede af hændelsen** (transactions + request headers + de to ssr-chunks) ville sige hvilken komponent der mangler kontekst. Undersøgt og ikke reproduceret.
 - ❓ **Kogetider og fødevaredata** — den 2. største søgning på `/tidsberegner`. `frbs.foodsearch.lex.dk` og `www.sst.dk` er uafgængelige fra maskinen. Ét skærmbillede af en fødevaredatabase-tabel låser både kogetider og kalorieportioner.
 - ❓ **Kvadratmeterpris pr. kommune** — én kilde pr. kommune er for mange; kun de 5-10 største byer er realistiske.
 - ❓ **Hvor deployes den norske udgave?** `beregner.no` serverer et helt andet site; dette repos `no`-locale er i `hiddenDomains`. Skal `beregner.no` servere denne app?

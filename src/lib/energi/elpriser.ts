@@ -6,6 +6,8 @@
  * is incl. 25% VAT, which is what households pay (excl. supplier markup).
  */
 
+import { AKTIVE_SATSER } from "../satser";
+
 export type PriceArea = "DK1" | "DK2";
 export const PRICE_AREAS: PriceArea[] = ["DK1", "DK2"];
 
@@ -22,7 +24,8 @@ export const STANDARD_TARIFFER = {
   nettarif: 0.25,
   transmission: 0.043,
   system: 0.072,
-  elafgift: 0.008,
+  // Elafgiften står i sats-filerne (src/lib/satser/<år>.ts).
+  elafgift: AKTIVE_SATSER.energi.elafgift,
 } as const;
 
 /** Fallback spot price (kr/kWh excl. VAT) when no 12-month average is available. */
