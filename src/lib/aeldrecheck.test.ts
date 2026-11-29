@@ -9,8 +9,7 @@ const S2027 = satserFor(2027).pensionstillaeg;
 describe("satserne fra borger.dk", () => {
   it("2027: 27.700 kr., 35.500 / 70.000 kr. og 653 / 1.319 kr. pr. procentpoint", () => {
     expect(S2027.aeldrecheck.maksBeloeb).toBe(27700);
-    // Ikke offentliggjort for ældrecheck endnu: 2026-værdien, markeret foreløbig.
-    expect(S2027.aeldrecheck.formuegraense).toBe(108000);
+    expect(S2027.aeldrecheck.formuegraense).toBe(111100);
     expect(S2027.helbredstillaeg.formuegraense).toBe(111100);
     expect(S2027.tillaegsprocent.enlig).toEqual({ fradrag: 35500, kronerPrProcentpoint: 653 });
     expect(S2027.tillaegsprocent.samlevende).toEqual({ fradrag: 70000, kronerPrProcentpoint: 1319 });
@@ -95,10 +94,9 @@ describe("beregnAeldrecheck", () => {
     expect(over.helbredstillaegDaekning).toBe(0);
   });
 
-  it("bruger hver sin formuegrænse til ældrecheck og helbredstillæg (2027)", () => {
-    const r = beregnAeldrecheck({ samliv: "enlig", egenAndenIndkomst: 0, formue: 110000 }, S2027);
-    expect(r.udenBeloeb).toBe("formue");
-    expect(r.helbredstillaegDaekning).toBeCloseTo(0.85);
+  it("følger årets formuegrænse: 110.000 kr. er for meget i 2026, men ikke i 2027", () => {
+    expect(beregnAeldrecheck({ samliv: "enlig", egenAndenIndkomst: 0, formue: 110000 }, S2026).udenBeloeb).toBe("formue");
+    expect(beregnAeldrecheck({ samliv: "enlig", egenAndenIndkomst: 0, formue: 110000 }, S2027).beloeb).toBe(27700);
     expect(beregnAeldrecheck({ samliv: "enlig", egenAndenIndkomst: 0, formue: 111101 }, S2027).helbredstillaegDaekning).toBe(0);
   });
 

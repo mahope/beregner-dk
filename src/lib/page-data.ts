@@ -562,6 +562,7 @@ import {
 } from "./aktieskat-eksempler";
 import { vaegttabFaqItems, vaegttabOverskrifter } from "./vaegttab-eksempler";
 import { pensionFaqItems, pensionOverskrifter } from "./pension-eksempler";
+import { aeldrecheckSideTekst, folkepensionSideTekst } from "./folkepension-tekst";
 import { annuitetsEksempel, hovedEksempel } from "./rente-eksempler";
 import { beregnLaaneplan, FORBRUGSLAAN_EKSEMPEL, sammenlign as sammenlignLaan } from "./laaneplan";
 import { eksempelBarnFor } from "./arveafgift";
@@ -3684,6 +3685,22 @@ faqItems: kalorierFaqItems("da"),
       schemaDescription: `Gratis pensionsberegner. Beregn folkepensionen for ${AKTIVT_AAR} og se hvor meget din opsparing giver pr. måned, når du går på pension.`,
       schemaCategory: "FinanceApplication",
       faqItems: pensionFaqItems(),
+    },
+    "folkepension": {
+      slug: "folkepension",
+      ...folkepensionSideTekst(AKTIVT_AAR),
+      category: "Økonomi",
+      breadcrumbCategory: "Økonomi",
+      breadcrumbCategoryHref: "/kategori/oekonomi",
+      schemaCategory: "FinanceApplication",
+    },
+    "aeldrecheck": {
+      slug: "aeldrecheck",
+      ...aeldrecheckSideTekst(AKTIVT_AAR),
+      category: "Økonomi",
+      breadcrumbCategory: "Økonomi",
+      breadcrumbCategoryHref: "/kategori/oekonomi",
+      schemaCategory: "FinanceApplication",
     },
     "pensionsalder": {
       slug: "pensionsalder",

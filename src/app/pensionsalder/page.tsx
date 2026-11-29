@@ -112,7 +112,8 @@ export default async function PensionsalderPage() {
             <strong>efterløn</strong>, som begge afhænger af, hvor længe du har været på
             arbejdsmarkedet. Den tager heller ikke højde for ældrecheck, seniorpension
             eller udskudt pension. Til det skal du bruge beregnerne for{" "}
-            <a href="/pension">pension</a> og <a href="/efterloen">efterløn</a>.
+            <a href="/pension">pension</a>, <a href="/folkepension">folkepension</a>,{" "}
+            <a href="/aeldrecheck">ældrecheck</a> og <a href="/efterloen">efterløn</a>.
           </p>
 
           <div className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 p-4 my-6 not-prose rounded">

@@ -310,6 +310,8 @@ export const SATSER_2026_DATA: DanskeSatser = {
       samlevendeUdenPensionist: { nedsaetningOver: 198800, bortfaldOver: 366400, pct: 0.32 },
     },
     samleverAndelMedRegel: 0.46,
+    // borger.dk: aktieindkomst tæller, "bortset fra aktieudbytte op til 5.000 kr."
+    aktieudbytteFritaget: 5000,
   },
   pensionstillaeg: {
     source: "https://www.borger.dk/pension-og-efterloen/folkepension-oversigt/folkepension-aeldrecheck",

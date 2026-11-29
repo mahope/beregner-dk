@@ -12,8 +12,10 @@
  * - Your own work income counts above `arbejdsindkomstBundfradrag`; a
  *   partner's work income does not count at all.
  * - Ældrecheck is the full amount times the percentage, but only when the
- *   household's liquid wealth on 1 January is at most the wealth limit, and
- *   amounts under 200 kr. are not paid.
+ *   household's liquid wealth on 1 January does not exceed the wealth limit
+ *   (pensionsloven: "ikke overstiger"; borger.dk words it "mindre end"), and
+ *   amounts under 200 kr. are not paid. You must be granted folkepension by
+ *   1 January.
  * - Helbredstillæg covers up to 85 % of your own expense, scaled by the same
  *   percentage, with the same kind of wealth limit.
  */

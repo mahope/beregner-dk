@@ -44,6 +44,8 @@ const danishCalculatorKeywords: Record<string, readonly string[]> = {
   "/dagpenge": ["dagpenge", "ledig", "arbejdsløs", "a-kasse"],
   "/feriepenge": ["feriepenge", "ferie", "feriedage"],
   "/pension": ["pension", "folkepension", "pensionsalder", "opsparing"],
+  "/folkepension": ["folkepension", "min pension", "pensionstillæg", "grundbeløb", "pensionist", "hvad får jeg i folkepension"],
+  "/aeldrecheck": ["ældrecheck", "aeldrecheck", "tillægsprocent", "helbredstillæg", "formuegrænse", "pensionist"],
   "/su": ["su", "studerende", "uddannelsesstøtte", "fribeløb"],
   "/boernepenge": ["børnepenge", "børneydelse", "ungeydelse", "børn"],
   "/barselsdagpenge": ["barsel", "barselsdagpenge", "orlov", "fødsel"],

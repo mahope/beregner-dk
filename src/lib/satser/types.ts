@@ -300,6 +300,8 @@ export interface FolkepensionSatser extends Kilde {
     samlevendeUdenPensionist: { nedsaetningOver: number; bortfaldOver: number; pct: number };
   };
   samleverAndelMedRegel: number;
+  /** Aktieudbytte up to this amount a year is left out of the pensionstillæg income. */
+  aktieudbytteFritaget: number;
 }
 
 /**

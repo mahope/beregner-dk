@@ -169,6 +169,8 @@ export const SATSER_2027_DATA: DanskeSatser = {
       samlevendeUdenPensionist: { nedsaetningOver: 201900, bortfaldOver: 373500, pct: 0.32 },
     },
     samleverAndelMedRegel: 0.46,
+    // borger.dk (indkomstgrænser 2027): aktieudbytte op til 5.000 kr. tæller ikke.
+    aktieudbytteFritaget: 5000,
   },
   pensionstillaeg: {
     ...F.pensionstillaeg,
@@ -180,11 +182,9 @@ export const SATSER_2027_DATA: DanskeSatser = {
       samlevende: { fradrag: 70000, kronerPrProcentpoint: 1319 },
       arbejdsindkomstBundfradrag: 122004,
     },
-    // borger.dk, ældrecheck: op til 27.700 kr. før skat (2027). Formuegrænsen
-    // for 2027 er ikke offentliggjort på ældrecheck-siden; 2026-værdien står
-    // til den er (se `foreloebige`).
-    aeldrecheck: { maksBeloeb: 27700, formuegraense: 108000, mindsteUdbetaling: 200 },
-    // borger.dk, personlig tillægsprocent: helbredstillæg kræver formue højst 111.100 kr. (2027).
+    // borger.dk, ældrecheck: op til 27.700 kr. før skat og formue under 111.100 kr. (2027).
+    aeldrecheck: { maksBeloeb: 27700, formuegraense: 111100, mindsteUdbetaling: 200 },
+    // borger.dk, helbredstillæg: formue højst 111.100 kr. (2027).
     helbredstillaeg: { maksDaekning: 0.85, formuegraense: 111100 },
   },
   boerneydelse: {
@@ -259,12 +259,6 @@ export const SATSER_2027_DATA: DanskeSatser = {
     },
   },
   foreloebige: [
-    {
-      sti: "pensionstillaeg.aeldrecheck.formuegraense",
-      art: "ikke-offentliggjort",
-      grund:
-        "Ældrecheck-siden på borger.dk viser endnu kun 2026-grænsen på 108.000 kr. For helbredstillæg er 2027-grænsen 111.100 kr., og de to grænser har hidtil været ens.",
-    },
     { sti: "skat.mellemskatGraense", art: "afventer-lov", grund: REFORM },
     { sti: "skat.aktieProgressionsgraense", art: "afventer-lov", grund: REFORM },
     { sti: "skat.askLoft", art: "afventer-lov", grund: REFORM },

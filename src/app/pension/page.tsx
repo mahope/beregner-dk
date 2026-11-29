@@ -156,6 +156,9 @@ export default async function PensionPage() {
           {" "}<a href="https://www.borger.dk/pension-og-efterloen/folkepension/foer-du-gaar-paa-folkepension" target="_blank" rel="noreferrer noopener">Udbetaling Danmarks folkepensionsside</a>
           {" "}eller se alle dine ordninger samlet på
           {" "}<a href="https://www.pensionsinfo.dk" target="_blank" rel="noreferrer noopener">PensionsInfo.dk</a>.
+          {" "}Vil du kun se folkepensionen med ældrecheck, så brug{" "}
+          <a href="/folkepension">folkepensionsberegneren</a> eller{" "}
+          <a href="/aeldrecheck">ældrecheck-beregneren</a>.
         </p>
         <p className="text-sm text-gray-500">
           Kilde: borger.dk, verificeret {verificeret}. Folkepensionsalderen kan hæves,
