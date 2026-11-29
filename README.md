@@ -127,6 +127,27 @@ beløbet efter skat.
   (Adtraction, `src/lib/adtraction.ts`). Det Faglige Hus er ikke godkendt til denne side.
 - Skærmbilleder (desktop, mobil, mørk): [docs/screenshots/barselsdagpenge/](docs/screenshots/barselsdagpenge/).
 
+## Elpris i dag
+
+`/elpris-i-dag` viser dagens og morgendagens spotpris for DK1 og DK2 pr. time og
+pr. kvarter, prisen med og uden afgifter og de billigste sammenhængende 1, 2 og 3
+timer fra nu. Prisområdet står i URL'en (`?omraade=DK1`), ikke i en cookie.
+
+- Kilde: Energi Data Service, datasættet `DayAheadPrices` (15-minutters priser fra
+  1/10-2025; `Elspotprices` slutter 30/9-2025). `start`/`end` i API'et er dansk
+  dato. Tider regnes på `TimeUTC`, så 23- og 25-timersdøgn ved sommertid/vintertid
+  bliver rigtige.
+- Hentes kun på serveren: [`src/lib/energi/elpris-i-dag-server.ts`](src/lib/energi/elpris-i-dag-server.ts)
+  (`unstable_cache`, 15 min, og 5-minutters nøgler kl. 12:45-15:00). Fejler kilden,
+  vises sidste gode hentning med tidsstempel; uden den en tom tilstand, aldrig 500.
+- Satser med kilde og `verifiedAt`: `ELPRIS_SATSER` i
+  [`src/lib/energi/elpris-satser.ts`](src/lib/energi/elpris-satser.ts) (elafgift, moms,
+  Energinets tariffer og en typisk C-kundes nettarif som fallback). Nettarif og
+  Energinets tariffer hentes live fra `DatahubPricelist`, elafgiften altid fra satsfilen.
+- Logik og tests: `src/lib/energi/elpris-i-dag.ts`, `elpris-i-dag-hent.ts` med fixtures
+  i `src/lib/energi/__fixtures__/`.
+- Skærmbilleder: [docs/screenshots/elpris-i-dag/](docs/screenshots/elpris-i-dag/).
+
 ## Skatteberegning (én fælles motor)
 
 Al indkomstskat regnes af `beregnSkat(input, satser)` i

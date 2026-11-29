@@ -102,8 +102,11 @@ export default function ElprisIDag({ data, fraFallback, nuIso, startOmraade }: P
   const vist = beregnet ? forDato(oploesning === "time" ? beregnet.timer : beregnet.kvarterer, dag) : [];
   const oversigt = dagsOversigt(vist);
   const vinduer = VINDUER.map((w) => ({ ...w, v: beregnet ? billigsteVindue(beregnet.kvarterer, w.minutter, nu) : null }));
-  // Highlight the cheapest 3-hour window in the chart.
-  const fremhaevet = vinduer[2].v;
+  // Highlight the cheapest 3-hour window in the chart, found at the chart's
+  // own resolution so whole bars light up (the list above uses quarters).
+  const fremhaevet = beregnet
+    ? billigsteVindue(oploesning === "time" ? beregnet.timer : beregnet.kvarterer, VINDUER[2].minutter, nu)
+    : null;
 
   const medHvad = !medAfgifter
     ? "Ren spotpris ekskl. moms, uden tariffer og afgifter."
@@ -250,7 +253,7 @@ export default function ElprisIDag({ data, fraFallback, nuIso, startOmraade }: P
             />
           </div>
 
-          <PrisGraf intervaller={vist} nu={dag === idag ? nu : null} fremhaevet={fremhaevet} />
+          <PrisGraf intervaller={vist} nu={dag === idag ? nu : null} fremhaevet={fremhaevet} fremhaevetTekst={oploesning === "time" ? "Billigste 3 hele timer" : "Billigste 3 timer"} />
 
           {oversigt && (
             <dl className="mt-4 grid grid-cols-1 gap-2 text-[0.9375rem] sm:grid-cols-3">
@@ -308,10 +311,12 @@ function PrisGraf({
   intervaller,
   nu,
   fremhaevet,
+  fremhaevetTekst,
 }: {
   intervaller: PrisInterval[];
   nu: string | null;
   fremhaevet: { startUtc: string; slutUtc: string } | null;
+  fremhaevetTekst: string;
 }) {
   if (intervaller.length === 0) return null;
   const totals = intervaller.map((x) => x.pris.total);
@@ -360,7 +365,7 @@ function PrisGraf({
         {harFremhaevet && (
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden="true" className="inline-block size-3 rounded-sm bg-good" />
-            Billigste 3 timer
+            {fremhaevetTekst}
           </span>
         )}
         {nu && intervaller.some((iv) => erNu(iv, nu)) && (
