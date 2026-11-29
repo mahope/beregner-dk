@@ -120,7 +120,7 @@ function isValidOn(row: PricelistRow, date: string): boolean {
   return to === null || date < to;
 }
 
-function findRow(rows: PricelistRow[], gln: string, code: string, date: string, hourly: boolean) {
+export function findRow(rows: PricelistRow[], gln: string, code: string, date: string, hourly: boolean) {
   return rows.find(
     (r) =>
       r.GLN_Number === gln &&
