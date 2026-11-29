@@ -29,7 +29,10 @@ export interface KoerselResultat {
   prTur: number;
   /** A trip paid fully at the high rate (bil) or the bicycle rate. */
   prTurHoejSats: number;
-  /** The month in which the 20.000 km limit is passed (1-based), or null. */
+  /**
+   * The month in which the 20.000 km limit is passed (1-based), 0 when
+   * `alleredeKoert` had already passed it before the first month, or null.
+   */
   graenseMaaned: number | null;
   sats: { hoej: number; lav: number | null };
 }
@@ -86,7 +89,8 @@ export function beregnKoerselsgodtgoerelse(input: KoerselInput): KoerselResultat
   const b = bilGodtgoerelse(kmPrAar, aar, allerede);
   const prAar = b.beloebHoej + b.beloebLav;
   const tilbage = Math.max(0, KOERSELSGODTGOERELSE.kmGraense - allerede);
-  const graenseMaaned = b.kmLav > 0 ? Math.min(maaneder, Math.floor(tilbage / kmPrMaaned) + 1) : null;
+  const graenseMaaned =
+    b.kmLav === 0 ? null : tilbage === 0 ? 0 : Math.min(maaneder, Math.floor(tilbage / kmPrMaaned) + 1);
   return {
     kmPrAar,
     ...b,

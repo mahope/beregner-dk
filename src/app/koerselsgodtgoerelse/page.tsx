@@ -15,6 +15,9 @@ export async function generateMetadata() {
   return generatePageMetadata("koerselsgodtgoerelse");
 }
 
+/** The year `SATSER_2026` (the kørselsfradrag rates quoted below) applies to. */
+const FRADRAG_AAR = 2026;
+
 const kr2 = (v: number) => v.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const kr = (v: number) => Math.round(v).toLocaleString("da-DK");
 const th = "border border-line p-3 text-left font-semibold";
@@ -151,7 +154,7 @@ export default async function KoerselsgodtgoerelsePage() {
                 </table>
               </ScrollTabel>
               <p className="mt-4">
-                I 2026 er kørselsfradraget midlertidigt forhøjet til {kr2(SATSER_2026.koerselSatsLav)} kr. pr. km for {fradragFra}-{SATSER_2026.koerselHoejGraense} km, men forhøjelsen gælder ikke godtgørelsen. Regn dit fradrag ud på{" "}
+                I {FRADRAG_AAR} er kørselsfradraget midlertidigt forhøjet til {kr2(SATSER_2026.koerselSatsLav)} kr. pr. km for {fradragFra}-{SATSER_2026.koerselHoejGraense} km, men forhøjelsen gælder ikke godtgørelsen. Regn dit fradrag ud på{" "}
                 <Link href="/befordringsfradrag" className="font-medium text-accent underline underline-offset-2">
                   befordringsfradrag
                 </Link>

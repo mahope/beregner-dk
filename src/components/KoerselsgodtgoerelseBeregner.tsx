@@ -176,7 +176,11 @@ export default function KoerselsgodtgoerelseBeregner() {
         emptyText="Skriv km pr. tur og antal ture, så står godtgørelsen her."
         explanation={
           resultat ? (
-            resultat.graenseMaaned !== null && resultat.sats.lav !== null ? (
+            resultat.graenseMaaned === 0 && resultat.sats.lav !== null ? (
+              <>
+                Du har allerede kørt over {km(GRAENSE)} km i år, så hele kørslen får den lave sats på {kr2(resultat.sats.lav)} kr. pr. km.
+              </>
+            ) : resultat.graenseMaaned !== null && resultat.sats.lav !== null ? (
               <>
                 Du passerer {km(GRAENSE)} km i måned {resultat.graenseMaaned}. Derefter er satsen {kr2(resultat.sats.lav)} kr. pr. km i stedet for{" "}
                 {kr2(resultat.sats.hoej)} kr.

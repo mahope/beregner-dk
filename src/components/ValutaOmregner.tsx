@@ -22,6 +22,7 @@ import {
   valutaRaekkefoelge,
   type KursData,
 } from "@/lib/valuta";
+import { kildeKort } from "@/lib/valuta-indhold";
 
 /*
  * The Danish currency converter (`/valuta` and the pair pages). The rates
@@ -84,6 +85,8 @@ function ValutaSelect({
   );
 }
 
+const forbogstav = (tekst: string) => tekst.charAt(0).toUpperCase() + tekst.slice(1);
+
 export default function ValutaOmregner({ kursData, startFra = "DKK", startTil = "EUR", startBeloeb = 100 }: ValutaOmregnerProps) {
   const { kurser, dato, kilde } = kursData;
   const [beloeb, setBeloeb] = useState<number | null>(startBeloeb);
@@ -101,8 +104,11 @@ export default function ValutaOmregner({ kursData, startFra = "DKK", startTil = 
     if (urlState?.type !== "valuta") return;
     const { beloeb: b, fraValuta, tilValuta } = urlState.inputs;
     if (typeof b === "number" && Number.isFinite(b) && b >= 0) setBeloeb(b);
-    if (typeof fraValuta === "string" && kursMellem(fraValuta, "DKK", kurser) !== null) setFra(fraValuta);
-    if (typeof tilValuta === "string" && kursMellem(tilValuta, "DKK", kurser) !== null) setTil(tilValuta);
+    // Only codes the pickers list: the Nationalbanken feed also holds codes such as XDR.
+    const gyldig = (kode: unknown): kode is string =>
+      typeof kode === "string" && findValuta(kode) !== undefined && kursMellem(kode, "DKK", kurser) !== null;
+    if (gyldig(fraValuta)) setFra(fraValuta);
+    if (gyldig(tilValuta)) setTil(tilValuta);
     setSyncKey((k) => k + 1);
   }, [kurser]);
 
@@ -193,7 +199,7 @@ export default function ValutaOmregner({ kursData, startFra = "DKK", startTil = 
         }
         breakdown={[
           { label: "Kursdato", value: <time dateTime={dato}>{formatKursDato(dato)}</time> },
-          { label: "Kilde", value: kilde === "nationalbanken" ? "Nationalbanken" : kilde === "ecb" ? "ECB" : "Vejledende" },
+          { label: "Kilde", value: forbogstav(kildeKort(kilde)) },
         ]}
         actions={
           <>

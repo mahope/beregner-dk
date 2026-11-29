@@ -60,6 +60,19 @@ describe("beregnKoerselsgodtgoerelse", () => {
     expect(r.graenseMaaned).toBe(9);
   });
 
+  test("allerede over grænsen før start giver grænsemåned 0, ikke måned 1", () => {
+    const r = beregnKoerselsgodtgoerelse({ aar: 2026, koeretoej: "bil", kmPrTur: 50, turePrMaaned: 8, maaneder: 12, alleredeKoert: 25000 })!;
+    expect(r.kmHoej).toBe(0);
+    expect(r.kmLav).toBe(4800);
+    expect(r.graenseMaaned).toBe(0);
+  });
+
+  test("lige under grænsen før start passeres den i måned 1", () => {
+    const r = beregnKoerselsgodtgoerelse({ aar: 2026, koeretoej: "bil", kmPrTur: 50, turePrMaaned: 8, maaneder: 12, alleredeKoert: 19900 })!;
+    expect(r.kmHoej).toBe(100);
+    expect(r.graenseMaaned).toBe(1);
+  });
+
   test("cykel har én sats uden km-grænse", () => {
     const r = beregnKoerselsgodtgoerelse({ aar: 2027, koeretoej: "cykel", kmPrTur: 10, turePrMaaned: 20, maaneder: 11 })!;
     expect(r.kmPrAar).toBe(2200);
