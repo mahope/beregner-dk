@@ -44,6 +44,18 @@ Browseren bruger `fetch` med `keepalive` og uden cookies. Ved lukning kan
 `NEXT_PUBLIC_FEJLSPOR_COOKIE_FREE_INGEST=1` aktivere `sendBeacon` for ventende
 events, hvis ingest-værten med sikkerhed er cookiefri.
 
+## Statistik (Umami)
+
+Det danske site måles kun med Umami på `stats.mahoje.dk`, uden cookies,
+storage og id'er. Plausible indlæses kun på den frosne svenske locale.
+Alle events går gennem taksonomien i `src/lib/analytics-taxonomy.ts`, som
+smider rå tal og fritekst væk; tal sendes kun som intervaller. Den centrale
+tracker (`src/lib/analytics-tracker.ts`) startes fra
+`src/instrumentation-client.ts` og dækker alle sider. Eventlisten, script-
+opsætningen og de rapporter, der skal oprettes i Umami, står i
+[`docs/analytics.md`](docs/analytics.md). Et nyt event skal erklæres i
+`EVENT_SCHEMA`, ellers bliver det droppet.
+
 ## Designsystem
 
 Farver, typografi og komponenter er beskrevet i `docs/design-system.md` og vist
