@@ -5,17 +5,19 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { OG_IMAGE } from "@/lib/page-helpers";
-import { Calendar, Sun, Lightbulb } from "lucide-react";
+import { Calendar, Sun, Lightbulb, Briefcase } from "lucide-react";
 import { SatsAarNote } from "@/components/SatsAarNote";
+import { AffiliateBox } from "@/components/AffiliateBox";
+import { adtractionLink } from "@/lib/adtraction";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
   const baseUrl = dc.baseUrl;
 
   return {
-    title: { absolute: "Guide: Feriepenge - Hvornår og Hvor Meget?" },
+    title: { absolute: "Feriepenge: hvornår udbetales de, og hvor meget får du?" },
     description:
-      "Komplet guide til feriepenge i 2026: Hvornår får du dem udbetalt? Hvor meget får du? Lær om ferieåret, samtidighedsferie, og beregn dine egne feriepenge.",
+      "Hvornår får du feriepenge udbetalt, og hvor meget? 40.000 kr/md giver 60.000 kr før skat (12,5 %). Ferieår, FerieKonto og fratræden.",
     keywords: [
       "feriepenge",
       "hvornår får man feriepenge",
@@ -30,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ],
     openGraph: {
       images: OG_IMAGE,
-      title: "Guide: Feriepenge - Hvornår og Hvor Meget?",
+      title: "Feriepenge: hvornår udbetales de, og hvor meget får du?",
       description: "Alt du skal vide om feriepenge i 2026: beregning, udbetaling og dine rettigheder.",
       url: `${baseUrl}/blog/guide-feriepenge-hvornaar-og-hvor-meget`,
       type: "article",
@@ -75,8 +77,8 @@ export default function FeriepengeGuidePage() {
     <div className="max-w-3xl mx-auto">
       <BlogArticleSchema
         slug="guide-feriepenge-hvornaar-og-hvor-meget"
-        title="Guide: Feriepenge - Hvornår og Hvor Meget?"
-        description="Komplet guide til feriepenge i 2026: Hvornår får du dem udbetalt? Hvor meget får du? Lær om ferieåret, samtidighedsferie, og beregn dine egne feriepenge."
+        title="Feriepenge: hvornår udbetales de, og hvor meget får du?"
+        description="Hvornår får du feriepenge udbetalt, og hvor meget? 40.000 kr/md giver 60.000 kr før skat (12,5 %). Ferieår, FerieKonto og fratræden."
       />
       <FAQSchema items={faqItems} />
 
@@ -90,7 +92,7 @@ export default function FeriepengeGuidePage() {
         <header className="mb-8 not-prose">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Løn & Ferie</span>
           <h1 className="text-3xl md:text-4xl font-bold mt-2 mb-4 text-gray-900 dark:text-white">
-            Guide: Feriepenge - Hvornår og Hvor Meget?
+            Feriepenge: hvornår udbetales de, og hvor meget får du?
           </h1>
           <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
@@ -223,6 +225,19 @@ export default function FeriepengeGuidePage() {
           <li>Du bliver ledig og skal have dagpenge (særlige regler - se{" "}
             <Link href="/dagpenge">dagpengeberegner</Link>)</li>
         </ul>
+
+        <div className="not-prose my-6">
+          <AffiliateBox
+            placement="akasse"
+            icon={Briefcase}
+            title="Mister du jobbet? Tjek din a-kasse"
+            subtitle="Dagpenge kræver medlemskab af en a-kasse. Sammenlign, inden du melder dig ind."
+            links={[
+              { name: "Ase A-kasse", description: "A-kasse for alle, uanset job, med online tilmelding", url: adtractionLink("1666137874", "https://www.ase.dk"), cta: "Se priser og bliv medlem", highlight: true },
+              { name: "Min A-kasse", description: "Tværfaglig a-kasse med fokus på god service", url: adtractionLink("1667704482", "https://min-a-kasse.dk"), cta: "Bliv medlem" },
+            ]}
+          />
+        </div>
 
         <h3>Uhævede feriepenge</h3>
         <p>
