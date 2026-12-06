@@ -95,7 +95,7 @@ export default function FeriepengeGuidePage() {
             Feriepenge: hvornår udbetales de, og hvor meget får du?
           </h1>
           <SatsAarNote />
-          <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
             <span>13. februar 2026</span>
             <span>•</span>
             <time dateTime="2026-12-06">Opdateret 6. december 2026</time>

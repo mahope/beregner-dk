@@ -1162,7 +1162,7 @@ export default async function ProcentPage() {
               <Link href="/brok">Brøkberegneren</Link>: se en brøk som decimaltal og procent, fx 1/6 = 16,7 %.
             </li>
             <li>
-              <Link href="/kropsfedt">Kropsfedtberegneren</Link>: se din kropsfedtprocent ud fra mål og alder.
+              <Link href="/kropsfedt">Kropsfedtberegneren</Link>: se din kropsfedtprocent ud fra køn, højde og målene for talje, hals og hofte.
             </li>
             <li>
               <Link href="/loenstigning">Lønstigning i procent</Link>: hvor mange procent din lønforhøjelse udgør.
