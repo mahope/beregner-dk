@@ -106,6 +106,10 @@ export default async function AfstandMellemAdresserPage() {
                     gennemsnitsfart.
                   </li>
                   <li>
+                    <Link href="/del-regning">Del regningen</Link> — fordel udgifterne til benzin og
+                    broer mellem dem, der kører med.
+                  </li>
+                  <li>
                     <Link href="/tidsberegner">Tidsberegneren</Link> — regn ud, hvad klokken er ved
                     ankomst, eller hvor lang tid turen tager mellem to klokkeslæt.
                   </li>

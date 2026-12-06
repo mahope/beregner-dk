@@ -5,7 +5,7 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { OG_IMAGE } from "@/lib/page-helpers";
-import { Calendar, Sun, Lightbulb, Briefcase } from "lucide-react";
+import { Calendar, Sun, Lightbulb } from "lucide-react";
 import { SatsAarNote } from "@/components/SatsAarNote";
 import { AffiliateBox } from "@/components/AffiliateBox";
 import { adtractionLink } from "@/lib/adtraction";
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: "Feriepenge: hvornår udbetales de, og hvor meget får du?" },
     description:
-      "Hvornår får du feriepenge udbetalt, og hvor meget? Du får 12,5 % af lønnen. Ferieår, FerieKonto, jobskifte og fratræden med regneeksempel.",
+      "Hvornår får du feriepenge udbetalt, og hvor meget? Ferieår, FerieKonto, jobskifte og fratræden med regneeksempel.",
     keywords: [
       "feriepenge",
       "hvornår får man feriepenge",
@@ -78,7 +78,7 @@ export default function FeriepengeGuidePage() {
       <BlogArticleSchema
         slug="guide-feriepenge-hvornaar-og-hvor-meget"
         title="Feriepenge: hvornår udbetales de, og hvor meget får du?"
-        description="Hvornår får du feriepenge udbetalt, og hvor meget? Du får 12,5 % af lønnen. Ferieår, FerieKonto, jobskifte og fratræden med regneeksempel."
+        description="Hvornår får du feriepenge udbetalt, og hvor meget? Ferieår, FerieKonto, jobskifte og fratræden med regneeksempel."
       />
       <FAQSchema items={faqItems} />
 
@@ -97,6 +97,8 @@ export default function FeriepengeGuidePage() {
           <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
             <span>13. februar 2026</span>
+            <span>•</span>
+            <time dateTime="2026-12-06">Opdateret 6. december 2026</time>
             <span>•</span>
             <span>8 min læsetid</span>
           </div>
@@ -229,7 +231,6 @@ export default function FeriepengeGuidePage() {
         <div className="not-prose my-6">
           <AffiliateBox
             placement="akasse"
-            icon={Briefcase}
             title="Mister du jobbet? Tjek din a-kasse"
             subtitle="Dagpenge kræver medlemskab af en a-kasse. Sammenlign, inden du melder dig ind."
             links={[

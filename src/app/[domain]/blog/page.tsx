@@ -145,7 +145,7 @@ const blogPosts = [
   },
   {
     slug: "guide-feriepenge-hvornaar-og-hvor-meget",
-    title: "Guide: Feriepenge - Hvornår og Hvor Meget?",
+    title: "Feriepenge: hvornår udbetales de, og hvor meget får du?",
     description: "Komplet guide til feriepenge i 2026: Hvornår får du dem udbetalt? Hvor meget får du? Lær om ferieåret og samtidighedsferie.",
     category: "Løn & Ferie",
   },

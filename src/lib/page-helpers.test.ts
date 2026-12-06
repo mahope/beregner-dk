@@ -44,9 +44,9 @@ describe("buildPageMetadata", () => {
   test.each([
     {
       locale: "da" as const,
-      title: "Procentberegner: beregn procent, rabat og stigning",
+      title: "Procentberegner: find procent, rabat og stigning",
       description:
-        "Find procent af et tal, beregn rabatten fra en før- og efterpris, eller se, hvor meget et beløb er steget eller faldet i procent.",
+        "Beregn procent af et tal: 10 % af 100 er 10. Se rabat, og hvor meget et beløb er steget eller faldet i procent. 1 ud af 6 er 16,7 %.",
     },
     {
       locale: "se" as const,
@@ -69,7 +69,7 @@ describe("buildPageMetadata", () => {
       slug: "tidsberegner" as const,
       locale: "da" as const,
       title: "Tidsberegner: tid mellem to klokkeslæt i timer og minutter",
-      description: "Beregn tid mellem to klokkeslæt eller datoer. Træk en pause fra, og se resultatet i timer og minutter eller som decimaltimer til din timeseddel.",
+      description: "Tid mellem to klokkeslæt eller datoer: 08:00-16:30 er 8 timer og 30 min. Træk en pause fra, og få decimaltimer til din timeseddel.",
     },
     {
       slug: "tidsberegner" as const,

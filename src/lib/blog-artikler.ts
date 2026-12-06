@@ -41,7 +41,7 @@ export const BLOG_ARTIKLER: BlogArtikkel[] = [
   { slug: "dagpenge-saadan-finder-du-din-sats", publiceret: "2026-02-17", opdateret: null, laesetidMinutter: 7 },
   { slug: "elpriser-2026-beregn-dit-forbrug", publiceret: "2026-02-17", opdateret: null, laesetidMinutter: 7 },
   { slug: "fradrag-2026-komplet-guide", publiceret: "2026-02-17", opdateret: null, laesetidMinutter: 8 },
-  { slug: "guide-feriepenge-hvornaar-og-hvor-meget", publiceret: "2026-02-13", opdateret: null, laesetidMinutter: 8 },
+  { slug: "guide-feriepenge-hvornaar-og-hvor-meget", publiceret: "2026-02-13", opdateret: "2026-12-06", laesetidMinutter: 8 },
   { slug: "guide-til-laan-og-renter", publiceret: "2026-02-07", opdateret: null, laesetidMinutter: 7 },
   { slug: "hvad-er-klokken-i-usa-naar-den-er-12-i-danmark", publiceret: "2026-09-26", opdateret: null, laesetidMinutter: 8 },
   { slug: "hvordan-beregner-man-moms", publiceret: "2026-02-07", opdateret: null, laesetidMinutter: 5 },

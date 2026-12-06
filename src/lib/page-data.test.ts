@@ -224,7 +224,7 @@ describe("getPageData", () => {
   test.each([
     {
       locale: "da" as const,
-      title: "Procentberegner: beregn procent, rabat og stigning",
+      title: "Procentberegner: find procent, rabat og stigning",
       intent: "10 % af",
       descriptionAnswer: "Hvad er 10 % af",
       metaAnswer: "procent af et tal",

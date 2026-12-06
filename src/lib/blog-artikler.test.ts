@@ -101,12 +101,13 @@ describe("bloggens artikelschema og datoer", () => {
     }
   });
 
-  it("kun de fire indlæg med en 'Opdateret'-byline har en opdateringsdato", () => {
+  it("kun de fem indlæg med en 'Opdateret'-byline har en opdateringsdato", () => {
     // `dateModified` må ikke løbe hvert år automatisk: et indlæg uden
     // opdaterings-byline skal ikke sende en.
     const med = BLOG_ARTIKLER.filter((a) => a.opdateret).map((a) => a.slug).sort();
     expect(med).toEqual([
       "boligstoette-2026-nye-regler",
+      "guide-feriepenge-hvornaar-og-hvor-meget",
       "privatoekonomi-for-unge",
       "skat-2026-alt-du-skal-vide",
       "su-2026-satser-og-regler",
