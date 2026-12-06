@@ -53,10 +53,12 @@ describe("afstand mellem to adresser", () => {
     }
     expect(markup.match(/<details[^>]*open/g) ?? []).toHaveLength(3);
     const { faqItems } = getPageData("afstand-mellem-adresser", "da")!;
-    expect(faqItems).toHaveLength(3);
+    expect(faqItems).toHaveLength(5);
     expect(faqItems.map((f) => f.question)).toEqual([
       "Hvordan beregnes afstanden?",
       "Hvorfor får jeg to afstande, når ruten krydser en færge?",
+      "Er afstanden luftlinje eller kørsel?",
+      "Hvordan finder jeg køretiden?",
       "Kan jeg bruge afstanden til kørselsfradraget?",
     ]);
   });

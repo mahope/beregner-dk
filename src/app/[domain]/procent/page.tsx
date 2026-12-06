@@ -1,4 +1,4 @@
-import { localizedPath } from "@/lib/locale-slugs";
+import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FAQ from "@/components/FAQ";
 import ProcentBeregner from "@/components/ProcentBeregner";
@@ -11,6 +11,7 @@ import {
 } from "@/components/StructuredData";
 import { formatNumber } from "@/lib/format";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
+import { localizedPath } from "@/lib/locale-slugs";
 import { getPageData } from "@/lib/page-data";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import {
@@ -20,17 +21,17 @@ import {
   HVERDAG_MOMS,
   HVERDAG_RABAT,
   HVERDAG_RENTE,
-  PROCENTFALD_EKSEMPEL,
   PROCENT_10_AF_TAL,
   PROCENT_SKILLNAD_EKSEMPEL,
-  RABAT_BELOEB,
-  RABAT_EKSEMPEL,
-  RABAT_SATS,
+  PROCENTFALD_EKSEMPEL,
   procentAf,
   procentBesparelse,
   procentDifferens,
   procentFald,
   procentForskel,
+  RABAT_BELOEB,
+  RABAT_EKSEMPEL,
+  RABAT_SATS,
   rabatProcent,
 } from "@/lib/procent";
 import {
@@ -38,7 +39,6 @@ import {
   procentpointForskel,
   procentpointRelativ,
 } from "@/lib/procentpoint";
-import Link from "next/link";
 
 export async function generateMetadata() {
   return generatePageMetadata("procent");
@@ -1152,6 +1152,26 @@ export default async function ProcentPage() {
           </p>
         </div>
       </div>
+      )}
+
+      {locale === "da" && (
+        <div className="mt-8 prose max-w-none">
+          <h2>Flere procentregnestykker</h2>
+          <ul>
+            <li>
+              <Link href="/brok">Brøkberegneren</Link>: se en brøk som decimaltal og procent, fx 1/6 = 16,7 %.
+            </li>
+            <li>
+              <Link href="/loenstigning">Lønstigning i procent</Link>: hvor mange procent din lønforhøjelse udgør.
+            </li>
+            <li>
+              <Link href="/skatteprocent">Skatteprocent</Link>: hvor mange procent af din løn der går til skat.
+            </li>
+            <li>
+              <Link href="/blog/30-procent-reglen-husleje">30 %-reglen for husleje</Link>: hvor stor en andel af din indkomst huslejen bør fylde.
+            </li>
+          </ul>
+        </div>
       )}
 
       <FAQ items={pageData.faqItems} />

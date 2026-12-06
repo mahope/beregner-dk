@@ -545,7 +545,7 @@ describe("getPageData", () => {
   test.each([
     {
       locale: "da" as const,
-      title: "Kvadratmeterberegner: beregn areal og pris",
+      title: "Kvadratmeter beregner: areal og pris for rum og gulv",
       area: "20 m²",
       heading: "Et rum på 5 x 4 m er 20 m²",
       price: "3.000 kr.",
@@ -828,7 +828,7 @@ describe("getPageData", () => {
   test.each([
     {
       locale: "da" as const,
-      title: "Tidsberegner: timer og minutter mellem to klokkeslæt",
+      title: "Tidsberegner: tid mellem to klokkeslæt i timer og minutter",
       intent: "mellem to klokkeslæt",
       example: "decimaltimer til din timeseddel",
       schema: "Gratis tidsberegner. Beregn tidsrum mellem to klokkeslæt eller mellem to datoer, og se resultatet i timer, minutter, dage, arbejdsdage og decimaltimer.",

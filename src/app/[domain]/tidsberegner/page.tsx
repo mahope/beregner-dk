@@ -673,6 +673,14 @@ export default async function TidsberegnerPage() {
           <li>Brug <strong>decimal timer</strong> når din virksomhed kræver det til timeregistrering</li>
         </ul>
             </ContentSection>
+            <ContentSection title="Flere værktøjer til tid og timer">
+              <ul>
+                <li><a href="/pace">Tempo- og løbetidsberegneren</a>: find minutter pr. kilometer ud fra distance og tid.</li>
+                <li><a href="/fart">Fartberegneren</a>: find tid, distance eller fart, når to af dem er kendt.</li>
+                <li><a href="/afstand-mellem-adresser">Afstand mellem to adresser</a>: kørselsafstanden i km, som du kan dele med din fart for at få køretiden.</li>
+                <li><a href="/blog/saadan-beregner-du-din-reelle-timeloen">Sådan beregner du din reelle timeløn</a>: hvad dine timer er værdt, når pauser og transport tælles med.</li>
+              </ul>
+            </ContentSection>
             <div className="mt-8">
               <DageTilLinks locale={locale} vaerktoej="datoberegner" />
             </div>

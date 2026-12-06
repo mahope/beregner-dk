@@ -101,6 +101,14 @@ export default async function AfstandMellemAdresserPage() {
                     <Link href="/rejsebudget">Rejsebudgettet</Link> — planlæg turen efter hvor langt der
                     faktisk er.
                   </li>
+                  <li>
+                    <Link href="/fart">Fartberegneren</Link> — find køretiden ud fra afstanden og din
+                    gennemsnitsfart.
+                  </li>
+                  <li>
+                    <Link href="/tidsberegner">Tidsberegneren</Link> — regn ud, hvad klokken er ved
+                    ankomst, eller hvor lang tid turen tager mellem to klokkeslæt.
+                  </li>
                 </ul>
               </ContentSection>
 

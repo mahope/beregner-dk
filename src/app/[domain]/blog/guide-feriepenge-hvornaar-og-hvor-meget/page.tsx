@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: "Feriepenge: hvornår udbetales de, og hvor meget får du?" },
     description:
-      "Hvornår får du feriepenge udbetalt, og hvor meget? 40.000 kr/md giver 60.000 kr før skat (12,5 %). Ferieår, FerieKonto og fratræden.",
+      "Hvornår får du feriepenge udbetalt, og hvor meget? Du får 12,5 % af lønnen. Ferieår, FerieKonto, jobskifte og fratræden med regneeksempel.",
     keywords: [
       "feriepenge",
       "hvornår får man feriepenge",
@@ -78,7 +78,7 @@ export default function FeriepengeGuidePage() {
       <BlogArticleSchema
         slug="guide-feriepenge-hvornaar-og-hvor-meget"
         title="Feriepenge: hvornår udbetales de, og hvor meget får du?"
-        description="Hvornår får du feriepenge udbetalt, og hvor meget? 40.000 kr/md giver 60.000 kr før skat (12,5 %). Ferieår, FerieKonto og fratræden."
+        description="Hvornår får du feriepenge udbetalt, og hvor meget? Du får 12,5 % af lønnen. Ferieår, FerieKonto, jobskifte og fratræden med regneeksempel."
       />
       <FAQSchema items={faqItems} />
 
