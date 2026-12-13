@@ -140,6 +140,7 @@ describe("regnMedBroker", () => {
     // 1/3 has no exact decimal form, so it is refused rather than rounded.
     expect(decimalTilBrok(0.333333)).toBeNull();
     expect(decimalTilBrok(Number.NaN)).toBeNull();
+    expect(decimalTilBrok(9007199254740993)).toBeNull();
   });
 
   test("dividing by zero is rejected even when it would reduce to zero", () => {

@@ -55,6 +55,7 @@ export function decimalTilBrok(decimal: number): BrokResultat | null {
   if (!Number.isFinite(decimal)) return null;
   const tusindedele = Math.round(decimal * 1000);
   if (Math.abs(decimal * 1000 - tusindedele) > 1e-9) return null;
+  if (!Number.isSafeInteger(tusindedele)) return null;
   return forkortBrok(tusindedele, 1000);
 }
 

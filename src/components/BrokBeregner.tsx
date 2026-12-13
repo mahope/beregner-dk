@@ -87,7 +87,7 @@ export default function BrokBeregner() {
   const [decimalTekst, setDecimalTekst] = useState<string>("0,125");
   const decimalVaerdi = useMemo(() => {
     const t = decimalTekst.trim().replace(",", ".");
-    return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+    return /^-?\d{1,9}(\.\d{1,3})?$/.test(t) ? Number(t) : null;
   }, [decimalTekst]);
   const decimalBrok = decimalVaerdi === null ? null : decimalTilBrok(decimalVaerdi);
 

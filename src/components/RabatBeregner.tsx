@@ -23,6 +23,8 @@ const labels = {
     tilbudspris: "Tilbudspris",
     besparelse: "Du sparer",
     prisEfter: "Pris efter rabat",
+    betaler: "Du betaler",
+    afOriginalpris: "af originalprisen",
     resultHeading: "Resultat",
     calcName: "Rabatberegner",
   },
@@ -37,6 +39,8 @@ const labels = {
     tilbudspris: "Reapris",
     besparelse: "Du sparar",
     prisEfter: "Pris efter rabatt",
+    betaler: "Du betalar",
+    afOriginalpris: "av originalpriset",
     resultHeading: "Resultat",
     calcName: "Rabattkalkylator",
   },
@@ -127,7 +131,7 @@ export default function RabatBeregner() {
           </label>
           <div className="relative">
             <input id="rabat-originalpris"
-              type="number" min="0" step="0.01" value={originalPris}
+              type="number" inputMode="decimal" min="0" step="0.01" value={originalPris}
               onChange={(e) => setOriginalPris(Number(e.target.value))}
               className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
             />
@@ -142,7 +146,7 @@ export default function RabatBeregner() {
             </label>
             <div className="relative">
               <input id="rabat-procent"
-                type="number" min="0" max="100" step="0.1" value={rabatProcent}
+                type="number" inputMode="decimal" min="0" max="100" step="0.1" value={rabatProcent}
                 onChange={(e) => setRabatProcent(Number(e.target.value))}
                 className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
               />
@@ -158,7 +162,7 @@ export default function RabatBeregner() {
             </label>
             <div className="relative">
               <input id="rabat-tilbudspris"
-                type="number" min="0" step="0.01" value={tilbudspris}
+                type="number" inputMode="decimal" min="0" step="0.01" value={tilbudspris}
                 onChange={(e) => setTilbudspris(Number(e.target.value))}
                 className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
               />
@@ -191,6 +195,9 @@ export default function RabatBeregner() {
           </div>
           <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-4">
             {l.besparelse}: {fmt(resultat.besparelseProcent)} %
+          </p>
+          <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-1">
+            {l.betaler} {fmt(100 - resultat.besparelseProcent)} % {l.afOriginalpris}
           </p>
 
           <div className="flex justify-center mt-4 gap-3">

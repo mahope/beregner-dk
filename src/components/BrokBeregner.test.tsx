@@ -122,6 +122,10 @@ describe("/brok decimaltal til brøk", () => {
     expect((c.textContent ?? "")).toContain("1/8");
     fireEvent.change(felt, { target: { value: "0,25" } });
     expect((c.textContent ?? "")).toContain("1/4");
+    fireEvent.change(felt, { target: { value: "0,1250000000001" } });
+    expect((c.textContent ?? "")).toContain("højst tre decimaler");
+    fireEvent.change(felt, { target: { value: "9007199254740993" } });
+    expect((c.textContent ?? "")).toContain("højst tre decimaler");
     fireEvent.change(felt, { target: { value: "0,12345" } });
     expect((c.textContent ?? "")).toContain("højst tre decimaler");
   });

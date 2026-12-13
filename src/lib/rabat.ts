@@ -29,7 +29,7 @@ export function findRabatProcent(originalPris: number, prisEfter: number): Rabat
   };
 }
 
-/** Typical school-style discount problems (round numbers made up for the examples; no external source). */
+/** Typical school-style discount problems (figures taken from the wording of real search queries for this page; no external price source). */
 export const RABAT_OPGAVER_PRIS: { vare: string; pris: number; procent: number }[] = [
   { vare: "Tablet", pris: 4250, procent: 65 },
   { vare: "Computer", pris: 8900, procent: 40 },
@@ -41,22 +41,17 @@ export const RABAT_OPGAVER_PRIS: { vare: string; pris: number; procent: number }
 
 /** Problems where both prices are known and the discount percent is the answer. */
 export const RABAT_OPGAVER_PROCENT: { vare: string; pris: number; efter: number }[] = [
-  { vare: "Jakke", pris: 2000, efter: 2000 - 440 },
   { vare: "To glas tomatsauce (tilbud)", pris: 40, efter: 35 },
 ];
 
 /** Figures quoted in the FAQ and meta description, all computed from the two functions above. */
 export const RABAT_FAQ = (() => {
   const tablet = prisEfterRabat(4250, 65)!;
-  const jakke = findRabatProcent(2000, 2000 - 440)!;
   const glas = findRabatProcent(40, 35)!;
   return {
     tabletPris: 4250,
     tabletEfter: tablet.prisEfterRabat,
     tabletSpar: tablet.besparelse,
-    jakkePris: 2000,
-    jakkeNed: jakke.besparelse,
-    jakkeProcent: jakke.besparelseProcent,
     glasSpar: glas.besparelse,
     glasProcent: glas.besparelseProcent,
     glasStykpris: 35 / 2,
