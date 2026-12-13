@@ -125,8 +125,8 @@ const metadataCopy = {
   da: {
     title: (question: string) =>
       `${question.replace("Hvor mange dage er der til ", "Dage til ")} Nedtælling og uger`,
-    description: (headline: string, target: string) =>
-      `${headline.replace(" — ", ", ")}. ${target}. Se nedtællingen i dage og uger.`,
+    description: (headline: string, target: string, tail = "Se nedtællingen i dage og uger.") =>
+      `${headline.replace(" — ", ", ")}. ${target}. ${tail}`,
   },
 };
 
@@ -164,7 +164,7 @@ export async function buildDageTilMetadata(
   }
   languages["x-default"] = languages.da;
 
-  const { question, metaTitle } = dageTilArm(event, dageLocale).copy;
+  const { question, metaTitle, metaDescriptionTail } = dageTilArm(event, dageLocale).copy;
   const targetYear = getDageTilAnswer(event, dageLocale, today).targetDate.getUTCFullYear();
   const titleText = dageLocale === "da"
     ? metaTitle
@@ -176,7 +176,7 @@ export async function buildDageTilMetadata(
     title: { absolute: titleText },
     description:
       dageLocale === "da"
-        ? metadataCopy.da.description(headline, target)
+        ? metadataCopy.da.description(headline, target, metaDescriptionTail)
         : `${headline}. ${target}. ${equivalent} Gratis nedräkning som uppdateras varje dag.`,
     openGraph: {
       title: titleText,

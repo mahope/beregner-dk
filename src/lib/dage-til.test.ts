@@ -746,7 +746,15 @@ describe("slug-opløsning", () => {
         expect(slugs.has(href.slice("/dage-til/".length)), href).toBe(true);
       }
     }
-    expect(copy.links?.length).toBeGreaterThan(3);
+    expect((copy.links ?? []).map((l) => l.href)).toEqual([
+      "/dage-til/1-advent",
+      "/dage-til/24-december",
+      "/dage-til/2-juledag",
+      "/dage-til/31-december",
+      "/dage-til",
+      "/dato",
+    ]);
+    expect(copy.facts.join(" ")).toContain("kan ligge både før, på og efter 1. december");
     const fra = iso("2026-12-01");
     const tilDec = (id: string) => getDageTilAnswer(eventById(id), "da", fra).days;
     expect(tilDec("juledag-2")).toBe(25);

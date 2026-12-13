@@ -115,6 +115,18 @@ describe("/brok regner på det tal der står i feltet", () => {
   });
 });
 
+describe("/brok decimaltal til brøk", () => {
+  test("0,125 giver 1/8, og mere end tre decimaler afvises", () => {
+    const c = renderIn("da");
+    const felt = c.querySelector<HTMLInputElement>("#brok-decimal") as HTMLInputElement;
+    expect((c.textContent ?? "")).toContain("1/8");
+    fireEvent.change(felt, { target: { value: "0,25" } });
+    expect((c.textContent ?? "")).toContain("1/4");
+    fireEvent.change(felt, { target: { value: "0,12345" } });
+    expect((c.textContent ?? "")).toContain("højst tre decimaler");
+  });
+});
+
 describe("/brok skriver «fællesnævner» i ét ord", () => {
   test("dansk", () => {
     const c = renderIn("da");

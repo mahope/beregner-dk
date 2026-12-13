@@ -6,7 +6,7 @@ import { CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from "@/components/LocaleProvider";
-import { forkortBrok, regnMedBroker, type BrokOperation } from "@/lib/brok";
+import { decimalTilBrok, forkortBrok, regnMedBroker, type BrokOperation } from "@/lib/brok";
 
 const labels = {
   da: {
@@ -33,6 +33,9 @@ const labels = {
     commonDenominator: "Fællesnævner",
     resultProcent: "Resultat i procent",
     equalised: "Nævnerne blev gjort ens",
+    decimalTitle: "Decimaltal til brøk",
+    decimalLabel: "Decimaltal (op til tre decimaler, fx 0,125)",
+    decimalInvalid: "Skriv et decimaltal med højst tre decimaler.",
   },
   se: {
     numerator: "Täljare (överst)",
@@ -57,6 +60,9 @@ const labels = {
     commonDenominator: "Gemensam nämnare",
     resultProcent: "Resultat i procent",
     equalised: "Nämnarna gjordes lika",
+    decimalTitle: "Decimaltal till bråk",
+    decimalLabel: "Decimaltal (upp till tre decimaler, t.ex. 0,125)",
+    decimalInvalid: "Skriv ett decimaltal med högst tre decimaler.",
   },
 } as const;
 
@@ -77,6 +83,13 @@ export default function BrokBeregner() {
   const [taeller2, setTaeller2] = useState<number>(1);
   const [naevner2, setNaevner2] = useState<number>(3);
   const [operation, setOperation] = useState<BrokOperation>("plus");
+
+  const [decimalTekst, setDecimalTekst] = useState<string>("0,125");
+  const decimalVaerdi = useMemo(() => {
+    const t = decimalTekst.trim().replace(",", ".");
+    return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+  }, [decimalTekst]);
+  const decimalBrok = decimalVaerdi === null ? null : decimalTilBrok(decimalVaerdi);
 
   const hasLoadedUrl = useRef(false);
   const hasTracked = useRef(false);
@@ -179,6 +192,29 @@ export default function BrokBeregner() {
         <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.name}
           resultSummary={r ? `${r.taeller}/${r.naevner}` : l.invalid} />
       </div>
+
+      <section aria-labelledby="brok-decimal-title" className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
+        <h2 id="brok-decimal-title" className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+          {l.decimalTitle}
+        </h2>
+        <label htmlFor="brok-decimal" className="block text-xs text-gray-600 dark:text-gray-400 mb-1">
+          {l.decimalLabel}
+        </label>
+        <div className="grid md:grid-cols-2 gap-6 items-start">
+          <input id="brok-decimal" type="text" inputMode="decimal" autoComplete="off" value={decimalTekst}
+            onChange={(e) => setDecimalTekst(e.target.value)}
+            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white text-center text-lg" />
+          <div aria-live="polite" className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 text-center">
+            {decimalBrok ? (
+              <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                {fmt(decimalVaerdi as number)} = {decimalBrok.taeller}/{decimalBrok.naevner}
+              </span>
+            ) : (
+              <span className="text-sm text-gray-600 dark:text-gray-400">{l.decimalInvalid}</span>
+            )}
+          </div>
+        </div>
+      </section>
 
       <section aria-labelledby="brok-regn-title" className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
         <h2 id="brok-regn-title" className="text-xl font-bold text-gray-900 dark:text-white mb-2">

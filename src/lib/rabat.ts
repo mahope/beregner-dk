@@ -41,22 +41,22 @@ export const RABAT_OPGAVER_PRIS: { vare: string; pris: number; procent: number }
 
 /** Problems where both prices are known and the discount percent is the answer. */
 export const RABAT_OPGAVER_PROCENT: { vare: string; pris: number; efter: number }[] = [
-  { vare: "Telefon", pris: 9000, efter: 9000 - 1125 },
+  { vare: "Jakke", pris: 2000, efter: 2000 - 440 },
   { vare: "To glas tomatsauce (tilbud)", pris: 40, efter: 35 },
 ];
 
 /** Figures quoted in the FAQ and meta description, all computed from the two functions above. */
 export const RABAT_FAQ = (() => {
   const tablet = prisEfterRabat(4250, 65)!;
-  const telefon = findRabatProcent(9000, 9000 - 1125)!;
+  const jakke = findRabatProcent(2000, 2000 - 440)!;
   const glas = findRabatProcent(40, 35)!;
   return {
     tabletPris: 4250,
     tabletEfter: tablet.prisEfterRabat,
     tabletSpar: tablet.besparelse,
-    telefonPris: 9000,
-    telefonNed: telefon.besparelse,
-    telefonProcent: telefon.besparelseProcent,
+    jakkePris: 2000,
+    jakkeNed: jakke.besparelse,
+    jakkeProcent: jakke.besparelseProcent,
     glasSpar: glas.besparelse,
     glasProcent: glas.besparelseProcent,
     glasStykpris: 35 / 2,

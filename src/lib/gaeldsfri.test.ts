@@ -23,12 +23,6 @@ describe("simulerAfvikling", () => {
     expect(r.totalRente).toBe(120);
   });
 
-  test("lavine og snebold sætter ekstra på hver sin gæld", () => {
-    const { lavine, snebold } = GAELDSFRI_EKSEMPEL;
-    expect(lavine.totalRente).toBeLessThan(snebold.totalRente);
-    expect(lavine.maaneder).toBeLessThanOrEqual(snebold.maaneder);
-  });
-
   test("eksemplets tal er kontrolregnet uafhængigt af koden", () => {
     // Regnet separat i et Python-script med samme månedsregler.
     const { lavine, snebold, udenEkstra } = GAELDSFRI_EKSEMPEL;

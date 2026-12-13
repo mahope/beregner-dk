@@ -64,6 +64,8 @@ export interface DageTilCopy {
    * A title never carries the day count: it must stay stable from day to day.
    */
   metaTitle?: string;
+  /** Replaces the closing sentence of the shared meta description (the day count stays first). */
+  metaDescriptionTail?: string;
   /**
    * Hand-picked internal links shown under the facts ("Se også"), for pages
    * that are the hub of a topic. Hrefs are Danish paths; Swedish arms leave
@@ -472,13 +474,14 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
         short: "1. december",
         question: "Hvor mange dage er der til 1. december?",
         metaTitle: "Hvor mange dage er der til 1. december? Dagens tal",
+        metaDescriptionTail: "Se også uger, ugedag og dagene videre til juleaften, 2. juledag og nytårsaften.",
         facts: [
           "December har 31 dage, så 1. december er månedens første dag.",
           "1. december er ikke en dansk helligdag, men datoen er fast og flytter sig aldrig.",
           "Fra 1. december er der præcis 23 dage til juleaftensdagen den 24. december.",
           "Der er 25 dage fra 1. december til 2. juledag og 30 dage til nytårsaften den 31. december.",
           "Ugedagen for 1. december rykker én dag frem pr. år, og to dage hvis 29. februar ligger imellem, fordi 365 dage er 52 uger og 1 dag. Den kommende dato og dens ugedag står i boksen øverst.",
-          "1. søndag i advent falder altid mellem 27. november og 3. december, så den ligger enten lige før eller på selve 1. december.",
+          "1. søndag i advent falder altid mellem 27. november og 3. december, så den kan ligge både før, på og efter 1. december.",
         ],
         links: [
           { href: "/dage-til/1-advent", label: "Dage til 1. advent" },

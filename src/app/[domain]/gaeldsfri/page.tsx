@@ -58,7 +58,9 @@ export default async function GaeldsfriPage() {
           <p>
             Antag to gældsposter: et kreditkort og et forbrugslån. Du kan lægge{" "}
             <strong>{formatBelob(GAELDSFRI_EKSEMPEL.ekstra, "da")} kr. ekstra</strong> oveni
-            minimumsafdragene hver måned. Tallene er et eksempel, ikke en tilbudsrente.
+            minimumsafdragene hver måned. Gælden, renterne og afdragene er valgte regneeksempler, ikke
+            markedsrenter eller et tilbud, og de har ingen ekstern kilde. Indtast dine egne tal i
+            beregneren ovenfor.
           </p>
           <div className="overflow-x-auto">
             <table>

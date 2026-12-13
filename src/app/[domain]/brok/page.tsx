@@ -189,8 +189,8 @@ export default async function BrokPage() {
               </table>
             </div>
             <p>
-              En brøk, hvor nævneren har andre primfaktorer end 2 og 5, kan ikke skrives som et
-              afsluttet decimaltal: 1/3 bliver ved med at give 0,333…, så beregneren viser den
+              En brøk, hvor nævneren efter forkortning har andre primfaktorer end 2 og 5, kan ikke
+              skrives som et afsluttet decimaltal (3/6 forkortes til 1/2 og er 0,5). 1/3 bliver ved med at give 0,333…, så beregneren viser den
               afrundet.
             </p>
             <h3>Sådan regner du en brøkdel af et tal</h3>

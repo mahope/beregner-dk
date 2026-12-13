@@ -72,8 +72,9 @@ export default async function RabatPage() {
             <h2>Eksempler: pris efter rabat</h2>
             <p>
               Prisen efter rabat er originalprisen gange (100 − rabatprocenten) ÷ 100. En rabat på
-              65 % betyder altså, at du betaler 35 % af prisen. Alle tal i tabellen er regnet med
-              samme funktion som beregneren.
+              65 % betyder altså, at du betaler 35 % af prisen. Priserne i tabellerne er valgte
+              regneeksempler, ikke aktuelle butikspriser, og de har ingen ekstern kilde. Rabat og
+              slutpris er regnet med samme funktion som beregneren.
             </p>
             <div className="overflow-x-auto">
               <table>
