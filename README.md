@@ -347,6 +347,13 @@ Undtagelse: påske, påskeferie, vinterferie, sommerferie og efterårsferie har
 nedtællingen går til («Påske 2027: …»). Siderne viser også en årstabel for
 2026-2028 fra `dageTilAarsTabel()` i `src/lib/kalender.ts`.
 
+`/dage-til/1-december` har en fast titel uden dagtal («Hvor mange dage er der til
+1. december? Dagens tal») og et valgfrit `links`-felt i `DageTilCopy`, som
+`DageTilPage` viser som «Se også». `/gaeldsfri` regner sit eksempel med
+`simulerAfvikling()` i `src/lib/gaeldsfri.ts`, samme kode som beregneren, og
+`/rabat`, `/aegloesning` og `/brok` regner deres eksempeltabeller med deres egne
+lib-funktioner (`rabat.ts`, `aegloesning.ts`, `decimalTilBrok()` i `brok.ts`).
+
 ## Kalender og helligdage (28/11-2026)
 
 - `/kalender/[aar]` viser 2026, 2027 og 2028 (`KALENDER_AAR` i
