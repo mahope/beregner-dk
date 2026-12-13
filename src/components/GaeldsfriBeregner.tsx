@@ -4,6 +4,7 @@ import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { ShareCalculation } from '@/components/ShareCalculation';
 import { CopyResultButton, ResetButton } from '@/components/ui';
 import { generateShareableLink, getStateFromUrl, CalculationState } from '@/lib/calculation-state';
+import { simulerAfvikling, lavineRaekkefoelge, sneboldRaekkefoelge, type AfviklingPost } from '@/lib/gaeldsfri';
 import { trackCalculation, initScrollDepthTracking } from '@/lib/analytics';
 import { useLocale } from "@/components/LocaleProvider";
 
@@ -210,45 +211,11 @@ export default function GaeldsfriBeregner() {
     const samletMinAfdrag = aktive.reduce((s, p) => s + p.minAfdrag, 0);
     const ekstra = parseFloat(ekstraAfdrag) || 0;
 
-    function simuler(sortFn: (a: typeof aktive[0], b: typeof aktive[0]) => number) {
-      const balancer = aktive.map(p => ({ ...p, balance: p.gaeld }));
-      let totalRente = 0;
-      let maaneder = 0;
-      const maxMaaneder = 600;
+    const simuler = (sortFn: (a: AfviklingPost, b: AfviklingPost) => number) =>
+      simulerAfvikling(aktive, ekstra, sortFn);
 
-      while (balancer.some(b => b.balance > 0) && maaneder < maxMaaneder) {
-        maaneder++;
-
-        for (const b of balancer) {
-          if (b.balance > 0) {
-            const renteBeloeb = b.balance * b.rente;
-            b.balance += renteBeloeb;
-            totalRente += renteBeloeb;
-          }
-        }
-
-        for (const b of balancer) {
-          if (b.balance > 0) {
-            const betaling = Math.min(b.balance, b.minAfdrag);
-            b.balance -= betaling;
-          }
-        }
-
-        let restEkstra = ekstra;
-        const sorteret = [...balancer].filter(b => b.balance > 0).sort(sortFn);
-        for (const b of sorteret) {
-          if (restEkstra <= 0 || b.balance <= 0) continue;
-          const betaling = Math.min(b.balance, restEkstra);
-          b.balance -= betaling;
-          restEkstra -= betaling;
-        }
-      }
-
-      return { maaneder, totalRente: Math.round(totalRente), samletBetalt: Math.round(samletGaeld + totalRente) };
-    }
-
-    const lavine = simuler((a, b) => b.rente - a.rente);
-    const snebold = simuler((a, b) => a.gaeld - b.gaeld);
+    const lavine = simuler(lavineRaekkefoelge);
+    const snebold = simuler(sneboldRaekkefoelge);
 
     const valgt = metode === 'lavine' ? lavine : snebold;
     const aar = Math.floor(valgt.maaneder / 12);

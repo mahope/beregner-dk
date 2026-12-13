@@ -47,9 +47,9 @@ describe("titler målrettet GSC-søgninger (da)", () => {
 });
 
 describe("sider uden ændring bevarer deres titel", () => {
+  // /brok fik ny titel 13/12-26 (CTR 0,2 % mod 1,2 % forventet): se page-data.test.ts.
   test.each([
-    ["brok", "Brøkberegner: forkort 6/8 til 3/4 = 0,75 = 75 %"],
-    ["braendstof", "Brændstofberegner: 500 km benzin koster 450 kr."],
+        ["braendstof", "Brændstofberegner: 500 km benzin koster 450 kr."],
   ])("%s", (slug, titel) => {
     expect(getPageData(slug, "da")!.metaTitle).toBe(titel);
   });

@@ -1,7 +1,7 @@
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
-import { forkortBrok } from "@/lib/brok";
+import { decimalTilBrok, forkortBrok } from "@/lib/brok";
 import { formatNumber } from "@/lib/format";
 import BrokBeregner from "@/components/BrokBeregner";
 import FAQ from "@/components/FAQ";
@@ -25,6 +25,15 @@ const OMREGNINGEKSEMPLER: [number, number][] = [
   [5, 6],
   [7, 10],
 ];
+
+// Decimals and percentages to fractions; every cell comes from the same
+// functions as the calculator.
+const DECIMAL_TIL_BROK = [0.25, 0.5, 0.75, 0.125, 0.2, 0.6];
+const PROCENT_TIL_BROK = [10, 25, 40, 60, 80];
+
+function brokTekst(r: { taeller: number; naevner: number }): string {
+  return `${r.taeller}/${r.naevner}`;
+}
 
 function decimaltal(taeller: number, naevner: number): string {
   return formatNumber(forkortBrok(taeller, naevner)!.decimal, "da", { maximumFractionDigits: 3 });
@@ -143,6 +152,47 @@ export default async function BrokPage() {
                 </tbody>
               </table>
             </div>
+            <h3>Sådan laver du et decimaltal eller procent til en brøk</h3>
+            <p>
+              Den anden vej er lige så enkel. Skriv decimaltallet som en brøk med 10, 100 eller
+              1000 i nævneren, og forkort. <strong>0,25 i brøk</strong> er 25/100, som forkortes
+              med 25 til <strong>1/4</strong>. <strong>0,125 i brøk</strong> er 125/1000, som
+              forkortes med 125 til <strong>1/8</strong>. En procent er allerede en brøk med 100
+              i nævneren, så 60 % er 60/100 = <strong>3/5</strong>. Tast tallene ind som tæller og
+              nævner i beregneren ovenfor, så forkorter den for dig.
+            </p>
+            <div className="overflow-x-auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Decimaltal</th>
+                    <th>Som brøk</th>
+                    <th>Procent</th>
+                    <th>Som brøk</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {DECIMAL_TIL_BROK.map((d, i) => {
+                    const fraDecimal = decimalTilBrok(d)!;
+                    const p = PROCENT_TIL_BROK[i];
+                    const fraProcent = p === undefined ? null : forkortBrok(p, 100)!;
+                    return (
+                      <tr key={d}>
+                        <td>{formatNumber(d, "da", { maximumFractionDigits: 3 })}</td>
+                        <td>{brokTekst(fraDecimal)}</td>
+                        <td>{fraProcent ? `${p} %` : ""}</td>
+                        <td>{fraProcent ? brokTekst(fraProcent) : ""}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p>
+              En brøk, hvor nævneren har andre primfaktorer end 2 og 5, kan ikke skrives som et
+              afsluttet decimaltal: 1/3 bliver ved med at give 0,333…, så beregneren viser den
+              afrundet.
+            </p>
             <h3>Sådan regner du en brøkdel af et tal</h3>
             <p>
               Det er det, de fleste egentlig bruger brøker til. <strong>3/4 af 200 kr.</strong> betyder
@@ -155,7 +205,12 @@ export default async function BrokPage() {
               <a href="/procent" className="underline hover:no-underline">
                 Procentberegneren
               </a>{" "}
-              tager den anden vej: den regner procent af et beløb, som er det samme tal.
+              tager den anden vej: den regner procent af et beløb, som er det samme tal. Skal du
+              bruge en brøk til at finde en rabat, kan du prøve{" "}
+              <a href="/rabat" className="underline hover:no-underline">
+                rabatberegneren
+              </a>
+              .
             </p>
           </div>
         )}

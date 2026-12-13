@@ -1,4 +1,7 @@
+import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
+import { findRabatProcent, prisEfterRabat, RABAT_OPGAVER_PRIS, RABAT_OPGAVER_PROCENT } from "@/lib/rabat";
+import { formatBelob } from "@/lib/format";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import RabatBeregner from "@/components/RabatBeregner";
@@ -65,6 +68,85 @@ export default async function RabatPage() {
               Rabat betyder, at du får et afslag i prisen — oftest angivet som en procentdel af
               den oprindelige pris. I Danmark er det almindeligt at se tilbud som "25% rabat" eller
               "Køb 3, betal for 2". Beregneren hjælper dig med at gennemskue, hvad du reelt sparer.
+            </p>
+            <h2>Eksempler: pris efter rabat</h2>
+            <p>
+              Prisen efter rabat er originalprisen gange (100 − rabatprocenten) ÷ 100. En rabat på
+              65 % betyder altså, at du betaler 35 % af prisen. Alle tal i tabellen er regnet med
+              samme funktion som beregneren.
+            </p>
+            <div className="overflow-x-auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Vare</th>
+                    <th>Normalpris</th>
+                    <th>Rabat</th>
+                    <th>Du sparer</th>
+                    <th>Du betaler</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {RABAT_OPGAVER_PRIS.map((o) => {
+                    const r = prisEfterRabat(o.pris, o.procent)!;
+                    return (
+                      <tr key={o.vare}>
+                        <td>{o.vare}</td>
+                        <td>{formatBelob(o.pris, "da", 2)} kr.</td>
+                        <td>{o.procent} %</td>
+                        <td>{formatBelob(r.besparelse, "da", 2)} kr.</td>
+                        <td>{formatBelob(r.prisEfterRabat, "da", 2)} kr.</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <h2>Eksempler: find rabatprocenten</h2>
+            <p>
+              Kender du begge priser, er rabatprocenten besparelsen delt med normalprisen, ganget med
+              100. Det bruges, når en vare er sat ned med et beløb, eller når et tilbud skal
+              sammenlignes med normalprisen.
+            </p>
+            <div className="overflow-x-auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Vare</th>
+                    <th>Normalpris</th>
+                    <th>Tilbudspris</th>
+                    <th>Rabat i kr.</th>
+                    <th>Rabat i %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {RABAT_OPGAVER_PROCENT.map((o) => {
+                    const r = findRabatProcent(o.pris, o.efter)!;
+                    return (
+                      <tr key={o.vare}>
+                        <td>{o.vare}</td>
+                        <td>{formatBelob(o.pris, "da", 2)} kr.</td>
+                        <td>{formatBelob(o.efter, "da", 2)} kr.</td>
+                        <td>{formatBelob(r.besparelse, "da", 2)} kr.</td>
+                        <td>{formatBelob(r.besparelseProcent, "da", 1)} %</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <h2>Tilbud med flere varer</h2>
+            <p>
+              Ved &quot;to for&quot; eller &quot;billigste gratis&quot; skal du først finde, hvad varerne koster
+              hver for sig, og så sammenligne. Regn tilbuddet om til en pris pr. stk. i{" "}
+              <Link href="/enhedspris">enhedsprisberegneren</Link>, og find derefter rabatten her. Er
+              der moms i prisen, kan du trække den ud i <Link href="/moms">momsberegneren</Link>.
+              Andre procentstykker, som &quot;hvad er 25 % af 400&quot;, regner du i{" "}
+              <Link href="/procent">procentberegneren</Link>.
+            </p>
+            <p>
+              Gælder et tilbud kun i et par timer, kan <Link href="/tidsberegner">tidsberegneren</Link>{" "}
+              hurtigt vise, hvor lang tid der er tilbage, til det udløber.
             </p>
           </div>
         )}

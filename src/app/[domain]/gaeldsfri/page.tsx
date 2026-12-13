@@ -1,4 +1,7 @@
+import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
+import { GAELDSFRI_EKSEMPEL } from "@/lib/gaeldsfri";
+import { formatBelob } from "@/lib/format";
 import GaeldsfriBeregner from "@/components/GaeldsfriBeregner";
 import FAQ from "@/components/FAQ";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
@@ -49,6 +52,84 @@ export default async function GaeldsfriPage() {
           </p>
           <p>
             <strong>Snebold-metoden</strong> retter ekstra afdrag mod den mindste gæld. Når den er betalt ud, går alle penge videre til den næstmindste. De hyppige &quot;sejre&quot; kan motivere dig til at holde fast — og den bedste metode er den du faktisk følger.
+          </p>
+
+          <h2>Regneeksempel: lavine mod snebold</h2>
+          <p>
+            Antag to gældsposter: et kreditkort og et forbrugslån. Du kan lægge{" "}
+            <strong>{formatBelob(GAELDSFRI_EKSEMPEL.ekstra, "da")} kr. ekstra</strong> oveni
+            minimumsafdragene hver måned. Tallene er et eksempel, ikke en tilbudsrente.
+          </p>
+          <div className="overflow-x-auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Gæld</th>
+                  <th>Restgæld</th>
+                  <th>Rente pr. år</th>
+                  <th>Minimumsafdrag</th>
+                </tr>
+              </thead>
+              <tbody>
+                {GAELDSFRI_EKSEMPEL.poster.map((p) => (
+                  <tr key={p.navn}>
+                    <td>{p.navn}</td>
+                    <td>{formatBelob(p.gaeld, "da")} kr.</td>
+                    <td>{p.aarsrente} %</td>
+                    <td>{formatBelob(p.minAfdrag, "da")} kr.</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="overflow-x-auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Metode</th>
+                  <th>Gældsfri efter</th>
+                  <th>Renter i alt</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  ["Kun minimumsafdrag", GAELDSFRI_EKSEMPEL.udenEkstra],
+                  ["Snebold (mindste gæld først)", GAELDSFRI_EKSEMPEL.snebold],
+                  ["Lavine (højeste rente først)", GAELDSFRI_EKSEMPEL.lavine],
+                ].map(([navn, r]) => {
+                  const res = r as typeof GAELDSFRI_EKSEMPEL.lavine;
+                  return (
+                    <tr key={navn as string}>
+                      <td>{navn as string}</td>
+                      <td>{res.maaneder} måneder</td>
+                      <td>{formatBelob(res.totalRente, "da")} kr.</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Lavine lægger de {formatBelob(GAELDSFRI_EKSEMPEL.ekstra, "da")} kr. på kreditkortet
+            med {GAELDSFRI_EKSEMPEL.poster[0].aarsrente} % i rente og er{" "}
+            {GAELDSFRI_EKSEMPEL.snebold.maaneder - GAELDSFRI_EKSEMPEL.lavine.maaneder} måneder
+            hurtigere og{" "}
+            {formatBelob(GAELDSFRI_EKSEMPEL.snebold.totalRente - GAELDSFRI_EKSEMPEL.lavine.totalRente, "da")}{" "}
+            kr. billigere end snebold, som først tager det mindre lån. Uden ekstra afdrag varer det{" "}
+            {GAELDSFRI_EKSEMPEL.udenEkstra.maaneder} måneder. Tallene er regnet med samme kode som
+            beregneren ovenfor: hver måned lægges årsrenten delt med 12 til restgælden, derefter
+            trækkes minimumsafdraget, og resten af det ekstra beløb går efter den valgte metode.
+          </p>
+
+          <h2>Næste skridt, når planen er lagt</h2>
+          <p>
+            Har du flere lån, kan du se, hvad hvert enkelt koster i{" "}
+            <Link href="/laaneberegner">låneberegneren</Link> og{" "}
+            <Link href="/renteberegner">renteberegneren</Link>. Er det et{" "}
+            <Link href="/forbrugslaan">forbrugslån</Link> eller et <Link href="/billaan">billån</Link>,
+            der trækker, kan du sammenligne ydelsen dér. Brug <Link href="/budget">budgetberegneren</Link>{" "}
+            til at finde det beløb, du kan afsætte ekstra, og <Link href="/opsparing">opsparingsberegneren</Link>{" "}
+            til nødfonden, når gælden er væk.
           </p>
 
           <h2>Tips til gældsafvikling</h2>

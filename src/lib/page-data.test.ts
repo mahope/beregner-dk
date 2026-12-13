@@ -586,7 +586,7 @@ describe("getPageData", () => {
   test.each([
     {
       locale: "da" as const,
-      title: "Brøkberegner: forkort 6/8 til 3/4 = 0,75 = 75 %", answer: "6/8 forkortet = 3/4 = 0,75 = 75 %" },
+      title: "Brøkberegner: forkort brøk, brøk til decimaltal", answer: "6/8 forkortet = 3/4 = 0,75 = 75 %" },
     { locale: "se" as const, title: "Bråkkalkylator: förkorta 6/8 till 3/4 = 0,75 = 75 %", answer: "6/8 förkortat = 3/4 = 0,75 = 75 %" },
   ])("has answer-first fraction metadata for $locale", ({ locale, title, answer }) => {
     const data = getPageData("brok", locale)!;

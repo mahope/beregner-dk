@@ -1,5 +1,5 @@
 import { describe, test, expect } from "vitest";
-import { BROK_OPERATIONER, forkortBrok, regnMedBroker } from "./brok";
+import { BROK_OPERATIONER, decimalTilBrok, forkortBrok, regnMedBroker } from "./brok";
 
 describe("forkortBrok", () => {
   test("returns null for zero denominator or non-integers", () => {
@@ -130,6 +130,16 @@ describe("regnMedBroker", () => {
   test("rejects non-integers", () => {
     expect(regnMedBroker(1.5, 2, 1, 3, "plus")).toBeNull();
     expect(regnMedBroker(1, 2, 1, 2.5, "gange")).toBeNull();
+  });
+
+  test("decimalTilBrok reduces decimals to the simplest fraction", () => {
+    expect(decimalTilBrok(0.25)).toMatchObject({ taeller: 1, naevner: 4 });
+    expect(decimalTilBrok(0.125)).toMatchObject({ taeller: 1, naevner: 8 });
+    expect(decimalTilBrok(0.6)).toMatchObject({ taeller: 3, naevner: 5 });
+    expect(decimalTilBrok(1.5)).toMatchObject({ taeller: 3, naevner: 2 });
+    // 1/3 has no exact decimal form, so it is refused rather than rounded.
+    expect(decimalTilBrok(0.333333)).toBeNull();
+    expect(decimalTilBrok(Number.NaN)).toBeNull();
   });
 
   test("dividing by zero is rejected even when it would reduce to zero", () => {

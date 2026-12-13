@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { beregnAegloesning } from "@/lib/aegloesning";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -7,6 +9,22 @@ import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import Sidebar from "@/components/Sidebar";
+
+// Example start date and cycle lengths for the table; every date is computed
+// by the same function as the calculator, so text and tool cannot disagree.
+const EKSEMPEL_START = "2026-12-01";
+const EKSEMPEL_RAEKKER = [26, 28, 30, 32].map((laengde) => ({
+  laengde,
+  res: beregnAegloesning(EKSEMPEL_START, laengde)!,
+}));
+
+function dagMaaned(iso: string): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("da-DK", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+}
 
 export async function generateMetadata() {
   return generatePageMetadata("aegloesning");
@@ -58,6 +76,53 @@ export default async function AegloesningPage() {
               overleve op til <strong>5 dage</strong>, så det frugtbare vindue dækker cirka fem dage
               før ægløsning plus selve dagen. Bemærk, at dette kun er et <strong>estimat</strong> —
               cyklusser varierer fra måned til måned, og beregneren er ikke en sikker prævention.
+            </p>
+            <h2>Regneeksempel: første menstruationsdag {dagMaaned(EKSEMPEL_START)}</h2>
+            <p>
+              Din første dag med blødning er <strong>{dagMaaned(EKSEMPEL_START)}</strong>. Beregneren
+              lægger cykluslængden til for at finde næste menstruation, trækker 14 dage fra for at
+              finde ægløsningen og tæller fem dage tilbage for det frugtbare vindue. Tabellen viser,
+              hvordan resultatet flytter sig med cykluslængden:
+            </p>
+            <div className="overflow-x-auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cykluslængde</th>
+                    <th>Ægløsning</th>
+                    <th>Frugtbart vindue</th>
+                    <th>Næste menstruation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {EKSEMPEL_RAEKKER.map((r) => (
+                    <tr key={r.laengde}>
+                      <td>{r.laengde} dage</td>
+                      <td>
+                        {dagMaaned(r.res.aegloesning)} (dag {r.laengde - 14 + 1})
+                      </td>
+                      <td>
+                        {dagMaaned(r.res.frugtbarStart)} til {dagMaaned(r.res.frugtbarSlut)}
+                      </td>
+                      <td>{dagMaaned(r.res.naesteMenstruation)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Dagtallet i parentes er cyklusdagen, hvor dag 1 er første blødningsdag. En kortere
+              cyklus flytter ægløsningen tidligere, en længere flytter den senere, fordi tiden
+              efter ægløsningen regnes som fast.
+            </p>
+            <h2>Sådan bruger du datoerne</h2>
+            <p>
+              Skal du bruge datoerne til at planlægge, kan du se, hvor mange dage der er til dem
+              i <Link href="/nedtaelling">nedtællingen</Link> eller regne dage mellem to datoer i{" "}
+              <Link href="/dato">datoberegneren</Link>. Hvor mange dage der er tilbage af året,
+              står på <Link href="/dage-tilbage-i-aaret">dage tilbage i året</Link>. Er du gravid,
+              finder du terminsdatoen i <Link href="/termin">terminsberegneren</Link> og ugen i{" "}
+              <Link href="/graviditetsuge">graviditetsugeberegneren</Link>.
             </p>
           </div>
         )}
