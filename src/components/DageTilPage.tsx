@@ -333,6 +333,18 @@ export async function DageTilRoute({
             <li key={fact}>{renderInlineMarkdown(fact)}</li>
           ))}
         </ul>
+        {eventCopy.links && eventCopy.links.length > 0 && (
+          <>
+            <h2>{dageLocale === "da" ? "Se også" : "Se även"}</h2>
+            <ul>
+              {eventCopy.links.map((link) => (
+                <li key={link.href}>
+                  <Link href={localizedPath(link.href, locale)}>{link.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
 
       <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-8 not-prose">

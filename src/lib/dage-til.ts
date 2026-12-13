@@ -61,8 +61,15 @@ export interface DageTilCopy {
    * Title with the target year, for dates that are searched with the year
    * ("påske 2027", "vinterferie 2027"). `{aar}` is replaced by the year of the
    * date the page counts down to, so the title follows the countdown.
+   * A title never carries the day count: it must stay stable from day to day.
    */
   metaTitle?: string;
+  /**
+   * Hand-picked internal links shown under the facts ("Se også"), for pages
+   * that are the hub of a topic. Hrefs are Danish paths; Swedish arms leave
+   * this out.
+   */
+  links?: { href: string; label: string }[];
 }
 
 export interface DageTilLocaleArm {
@@ -464,21 +471,48 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
       copy: {
         short: "1. december",
         question: "Hvor mange dage er der til 1. december?",
+        metaTitle: "Hvor mange dage er der til 1. december? Dagens tal",
         facts: [
           "December har 31 dage, så 1. december er månedens første dag.",
           "1. december er ikke en dansk helligdag, men datoen er fast og flytter sig aldrig.",
           "Fra 1. december er der præcis 23 dage til juleaftensdagen den 24. december.",
+          "Der er 25 dage fra 1. december til 2. juledag og 30 dage til nytårsaften den 31. december.",
+          "Ugedagen for 1. december rykker én dag frem pr. år, og to dage hvis 29. februar ligger imellem, fordi 365 dage er 52 uger og 1 dag. Den kommende dato og dens ugedag står i boksen øverst.",
+          "1. søndag i advent falder altid mellem 27. november og 3. december, så den ligger enten lige før eller på selve 1. december.",
+        ],
+        links: [
+          { href: "/dage-til/1-advent", label: "Dage til 1. advent" },
+          { href: "/dage-til/24-december", label: "Dage til juleaften 24. december" },
+          { href: "/dage-til/2-juledag", label: "Dage til 2. juledag" },
+          { href: "/dage-til/31-december", label: "Dage til nytårsaften" },
+          { href: "/dage-til", label: "Alle datoer med dagens tal" },
+          { href: "/dato", label: "Dage mellem to datoer" },
         ],
         faq: [
           {
-            question: "Hvorfor søger så mange på netop denne dato?",
+            question: "Hvor mange dage er der til 1. december?",
             answer:
-              "Fordi december er den måned, hvor planlægning, juleafslutning og sidste frister falder. Derfor er 1. december en af de mest søgte datoer på dansk.",
+              "Tallet står øverst på siden og opdateres hver dag. Dagen i dag tælles ikke med, så der er 1 dag tilbage den 30. november. Boksen viser også antal uger og dage, og hvilken ugedag 1. december falder på.",
           },
           {
-            question: "Er der regelmæssigt forskud på løn i december?",
+            question: "Hvor mange dage er der fra 1. december til jul?",
             answer:
-              "Nej. Løn udbetales for den måned, den er forfalden i — en rente på 1. december forfalder i januar.",
+              "Der er 23 dage fra 1. december til juleaften den 24. december, 24 dage til juledag og 25 dage til 2. juledag. Tæl 31. december med, er der 30 dage fra 1. december til nytårsaften.",
+          },
+          {
+            question: "Hvilken ugedag er 1. december?",
+            answer:
+              "Det skifter fra år til år. Et almindeligt år har 365 dage, som er 52 uger og 1 dag, så datoen rykker én ugedag frem hvert år, og to ugedage hvis 29. februar ligger imellem. Ugedagen for den kommende 1. december står i boksen øverst på siden.",
+          },
+          {
+            question: "Er 1. december en helligdag eller fridag?",
+            answer:
+              "Nej. 1. december er ikke en dansk helligdag, så der er ikke fri alene på grund af datoen. Datoen er fast og flytter sig aldrig.",
+          },
+          {
+            question: "Hvornår er 1. søndag i advent i forhold til 1. december?",
+            answer:
+              "1. søndag i advent falder altid mellem 27. november og 3. december. Den er altså enten lige før, på eller få dage efter 1. december. Se den præcise dato under dage til 1. advent.",
           },
           {
             question: "Kan jeg finde ud af, hvor mange dage der er mellem to andre datoer?",
