@@ -176,7 +176,9 @@ export async function buildDageTilMetadata(
     title: { absolute: titleText },
     description:
       dageLocale === "da"
-        ? metadataCopy.da.description(headline, target)
+        ? event.id === "paaskeferien"
+          ? `Se nedtællingen til skolens påskeferie. ${target}. Tæl weekenderne med, og find første skoledag efter påske.`
+          : metadataCopy.da.description(headline, target)
         : `${headline}. ${target}. ${equivalent} Gratis nedräkning som uppdateras varje dag.`,
     openGraph: {
       title: titleText,
@@ -333,6 +335,24 @@ export async function DageTilRoute({
             <li key={fact}>{renderInlineMarkdown(fact)}</li>
           ))}
         </ul>
+        {event.id === "paaskeferien" && dageLocale === "da" && (
+          <>
+            <h2>Påskeferie i København med weekender</h2>
+            <p>
+              I Københavns Kommunes vejledende plan går ferien fra mandag den 22. marts til
+              og med mandag den 29. marts 2027. Med weekenden inden er det ti fridage fra
+              lørdag den 20. marts. Første skoledag er så tirsdag den 30. marts.
+            </p>
+            <p>
+              I 2028 er perioden 10. til 17. april. Brug <Link href="/dato">datoberegneren</Link>{" "}
+              fra første fridag til første skoledag for at tælle fridagene på din skole.
+              Se også <Link href="/dage-til/paskedag">datoen for påskedag</Link>.
+            </p>
+            <p className="text-sm">
+              <a href="https://www.kk.dk/borger/dagtilbud-og-skole/skole-og-fritid/vejledende-ferieplan-for-skoleaaret-i-koebenhavns-kommune">Københavns Kommunes vejledende ferieplan</a>, hentet 20. december 2026.
+            </p>
+          </>
+        )}
       </div>
 
       <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-8 not-prose">

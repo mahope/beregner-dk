@@ -1976,28 +1976,24 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
       slug: "paaskeferien",
       copy: {
         short: "påskeferien",
-        metaTitle: "Påskeferie {aar}: dage til påskeferien og datoer",
+        metaTitle: "Påskeferie i skolen: datoer og dage til feriestart",
         question: "Hvor mange dage er der til påskeferie?",
         facts: [
-          "Påskeferien ligger typisk i ugen før påskedag, men datoen er ikke fastlagt i loven. Hver kommune fastsætter den selv.",
-          "De fleste kommuner giver fri i hele ugen før påskedag (mandag til fredag), mens andre vælger kun at give fri på skærtorsdag og langfredag.",
-          "Tjek altid din egen kommunes ferieplan, for datoen kan variere fra kommune til kommune.",
+          "Nedtællingen går til **mandagen før påskedag**. Holder skolen fri hele den uge, kan familien allerede tage af sted efter sidste time om fredagen.",
+          "Tjek skolens egen ferieplan, før du bestiller rejsen. En vejledende plan fra din kommune kan afvige fra skolens.",
         ],
         faq: [
           {
-            question: "Hvornår er påskeferien?",
-            answer:
-              "Påskeferien ligger typisk i ugen før påskedag, men det er ikke en fast dato i loven. Hver kommune fastsætter selv, hvilke dage der er fri, så tjek din egen kommunes ferieplan.",
+            question: "Hvornår begynder påskeferien?",
+            answer: "Her tæller vi til mandagen før påskedag. Vil du tælle fra første fridag i weekenden, skal du i stedet bruge lørdagen før den mandag.",
           },
           {
-            question: "Er påskeferien den samme dato i alle kommuner?",
-            answer:
-              "Nej. Påskeferien er ikke fastlagt i loven, så hver kommune fastsætter selv. De fleste giver fri i hele ugen før påskedag, men nogle vælger kun at give fri på skærtorsdag og langfredag.",
+            question: "Hvordan finder jeg første skoledag efter påske?",
+            answer: "Se efter sidste feriedag i skolens kalender. Slutter ferien med anden påskedag, og har skolen ingen ekstra fridage, møder børnene igen om tirsdagen.",
           },
           {
-            question: "Hvor lang er påskeferien?",
-            answer:
-              "Det afhænger af kommunen. De fleste giver fri i hele ugen før påskedag (mandag til fredag), altså 5 dage, mens andre kun giver fri på skærtorsdag og langfredag (2 dage).",
+            question: "Hvor lang er påskeferien med weekender?",
+            answer: "Har skolen fri fra mandagen før påske til og med anden påskedag, har børnene ti sammenhængende fridage, når du tæller fra lørdagen før ferien.",
           },
         ],
       },

@@ -365,3 +365,5 @@ nedtællingen går til («Påske 2027: …»). Siderne viser også en årstabel 
   1. oktober (`helligdagePrimaertAar`) og det andet år som egen sektion. Den
   svenske `/helgdagar` er uændret.
 - Skærmbilleder: `docs/audit-2026-11/kalender-shots/`.
+
+The Danish school Easter countdown targets the Monday before Easter Sunday. The Copenhagen example on `/dage-til/paaskeferien` uses the [municipal school calendars](https://www.kk.dk/borger/dagtilbud-og-skole/skole-og-fritid/vejledende-ferieplan-for-skoleaaret-i-koebenhavns-kommune) for 2026/27 and 2027/28. Refresh the example when the next calendar is published.
