@@ -13,8 +13,13 @@ test("årgang 1966 når syvårsgrænsen i 2027, uanset dags dato", () => {
     </LocaleProvider>,
   );
   fireEvent.change(screen.getByLabelText("Dit fødselsår"), { target: { value: "1966" } });
+  expect(screen.getByText("PAL-skat, 15,3 % af afkastet")).toBeTruthy();
   const graense = () => screen.getByText("Din beløbsgrænse").parentElement?.textContent;
   expect(graense()).toContain("9.900");
+  expect(screen.getByText("Året det høje beløb slår til").parentElement?.textContent).toContain("66.000");
+  fireEvent.change(screen.getByLabelText("Årlig indbetaling"), { target: { value: "20000" } });
+  fireEvent.change(screen.getByLabelText("Antal år du indbetaler"), { target: { value: "2" } });
+  expect(screen.getByText("Samlet afgift via årsopgørelsen").parentElement?.textContent).toContain("2.020");
   fireEvent.click(screen.getByLabelText("2027"));
   expect(graense()).toContain("66.000");
   fireEvent.click(screen.getByLabelText("2026"));

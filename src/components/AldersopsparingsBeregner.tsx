@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Info, TriangleAlert, Wallet } from 'lucide-react';
 import { AarVaelger, CopyResultButton, ResetButton } from '@/components/ui';
-import { erSatsAar, satserFor } from '@/lib/satser';
+import { erSatsAar, SATS_AAR, satserFor } from '@/lib/satser';
 import { ShareCalculation } from '@/components/ShareCalculation';
 import { generateShareableLink, getStateFromUrl, CalculationState } from '@/lib/calculation-state';
 import { trackCalculation, initScrollDepthTracking } from '@/lib/analytics';
@@ -17,9 +17,10 @@ import {
 } from '@/lib/aldersopsparing';
 import type { AldersopsparingResultat } from '@/lib/aldersopsparing';
 
+const senesteAar = SATS_AAR[SATS_AAR.length - 1];
 const DA = "da" as const;
 const kr = (vaerdi: number) => `${formatBelob(vaerdi, DA)} kr.`;
-const pct = (vaerdi: number) => `${formatBelob(vaerdi * 100, DA)} %`;
+const pct = (vaerdi: number) => `${formatBelob(vaerdi * 100, DA, 1)} %`;
 
 /** Antal år indbetalingen kan løbe, hvis den bare kører til folkepensionen. */
 const STANDARD_AAR = 30;
@@ -317,10 +318,14 @@ export default function AldersopsparingsBeregner({
                 vaerdi={
                   resultat.hoejtBeloeb
                     ? 'Du er allerede inden for de sidste 7 år'
-                    : `Om ${resultat.aarTilHoejtBeloeb} år — så bliver det ${kr(satserFor(satsAar).aldersopsparing.hoejtBeloeb)} pr. år`
+                    : `Fra ${satsAar + resultat.aarTilHoejtBeloeb} (${kr(satserFor(satsAar + resultat.aarTilHoejtBeloeb).aldersopsparing.hoejtBeloeb)})`
                 }
               />
             </dl>
+            <p className="mt-3 text-sm text-gray-700">
+              Vi bruger hvert års <a className="underline" href={satserFor(senesteAar).aldersopsparing.source}>beløbsgrænser</a> til
+              og med {senesteAar}. Derefter regner vi med uændrede grænser.
+            </p>
           </div>
 
           <div className="rounded-lg border border-green-200 bg-green-50 p-4 sm:p-6">
@@ -328,7 +333,10 @@ export default function AldersopsparingsBeregner({
               Hvad du får ud efter {resultat.perioder} {resultat.perioder === 1 ? 'år' : 'år'}
             </h3>
             <dl className="space-y-2 text-gray-900">
-              <Rad label="Du har selv indbetalt" vaerdi={kr(resultat.samletIndbetaling)} />
+              <Rad label="Samlet indbetaling" vaerdi={kr(resultat.samletIndbetaling)} />
+              {resultat.samletAfgift > 0 && (
+                <Rad label="Samlet afgift via årsopgørelsen" vaerdi={kr(resultat.samletAfgift)} advarsel />
+              )}
               <Rad label="Afkast før PAL-skat" vaerdi={kr(resultat.samletAfkastFoerSkat)} />
               <Rad label={`PAL-skat, ${pct(ALDERSOPSPARING_2026.palSats)} af afkastet`} vaerdi={`- ${kr(resultat.samletPalSkat)}`} />
               <Rad label="Afkast efter skat" vaerdi={kr(resultat.samletAfkastEfterSkat)} />
@@ -378,8 +386,8 @@ export default function AldersopsparingsBeregner({
             <p className="flex items-start gap-2 text-sm text-red-900 bg-red-50 border border-red-200 rounded-lg p-3">
               <TriangleAlert className="h-4 w-4 mt-0.5 shrink-0" aria-hidden="true" />
               <span>
-                Skattestyrelsen opkræver afgift af indbetalingen over din beløbsgrænse. Sænk beløbet til{' '}
-                {kr(resultat.beloebsGraense)} om året for at undgå afgiften.
+                Vi regner med, at hele indbetalingen bliver stående og giver afkast.
+                Du betaler afgiften separat via årsopgørelsen.
               </span>
             </p>
           )}
@@ -420,7 +428,8 @@ function resultatTekst(resultat: AldersopsparingResultat & { perioder: number },
     `Skattefri udbetaling: ${kr(resultat.udbetalingSkattefri)}`,
   ];
   if (resultat.overGraense > 0) {
-    linjer.splice(2, 0, `Afgift af indbetaling over grænsen: ${kr(resultat.afgift)}`);
+    linjer.splice(2, 0, `Afgift i ${satsAar}: ${kr(resultat.afgift)}`);
   }
+  linjer.push(`Samlet afgift via årsopgørelsen: ${kr(resultat.samletAfgift)}`);
   return linjer.join('\n');
 }

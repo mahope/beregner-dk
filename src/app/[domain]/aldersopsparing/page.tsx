@@ -128,12 +128,14 @@ export default async function AldersopsparingPage() {
               <div className="prose max-w-none text-gray-700 space-y-3">
                 <ul className="list-disc pl-6 space-y-2">
                   <li>
-                    <strong>Indbetaling:</strong> intet fradrag. Det eneste, der koster dig noget, er
-                    indbetalingen over din beløbsgrænse — der opkræver Skattestyrelsen 20 % i afgift, når du har
-                    mere end 7 år til folkepensionsalderen, og 40 %, når du har 7 år eller mindre.
+                    <strong>Indbetaling:</strong> Du får ikke fradrag. Indbetaler du mere end din
+                    grænse, betaler du normalt 20 % af det overskydende beløb. Har du mistet retten
+                    til den høje grænse på grund af <a href="#ti-aars-reglen" className="underline">10-års-reglen</a>,
+                    betaler du i stedet 40 % af beløbet over grundbeløbet. Skattestyrelsen opkræver
+                    afgiften via årsopgørelsen.
                   </li>
                   <li>
-                    <strong>Afkast:</strong> beskattes med {formatBelob(ALDERSOPSPARING_2026.palSats * 100, "da")} % i
+                    <strong>Afkast:</strong> beskattes med {formatBelob(ALDERSOPSPARING_2026.palSats * 100, "da", 1)} % i
                     pensionsafkastskat (PAL). Skatten beregner og indbetaler dit pensionsselskab, så du
                     skal ikke foretage dig noget.
                   </li>
@@ -201,8 +203,8 @@ export default async function AldersopsparingPage() {
               <ul className="text-sm text-gray-600 space-y-1">
                 {Object.entries(ALDERSOPSPARING_KILDER).map(([noegle, kilde]) => (
                   <li key={noegle} className="break-words">
-                    <a className="underline" href={kilde.split(" ")[0]}>{kilde.split(" ")[0].split("/")[2]}</a>{" "}
-                    {kilde.slice(kilde.indexOf(" ") + 1)}
+                    <a className="underline" href={kilde.url}>{new URL(kilde.url).hostname}</a>{" "}
+                    {kilde.beskrivelse}
                   </li>
                 ))}
               </ul>

@@ -45,7 +45,7 @@ describe("beregnAldersopsparing", () => {
     expect(resultat.hoejtBeloeb).toBe(false);
     expect(resultat.overGraense).toBe(0);
     expect(resultat.afgift).toBe(0);
-    expect(resultat.indbetalingEfterAfgift).toBe(GRUNDBELOEB);
+    expect(resultat.samletIndbetaling).toBe(GRUNDBELOEB);
     expect(resultat.saldo).toBe(GRUNDBELOEB);
   });
 
@@ -59,8 +59,8 @@ describe("beregnAldersopsparing", () => {
 
     expect(resultat.overGraense).toBe(1000);
     expect(resultat.afgift).toBe(200);
-    expect(resultat.indbetalingEfterAfgift).toBe(10700);
-    expect(resultat.saldo).toBe(10700);
+    expect(resultat.samletIndbetaling).toBe(10900);
+    expect(resultat.saldo).toBe(10900);
   });
 
   it("opkræver 20 % af beløbet over det høje beløb", () => {
@@ -74,7 +74,18 @@ describe("beregnAldersopsparing", () => {
     expect(resultat.hoejtBeloeb).toBe(true);
     expect(resultat.overGraense).toBe(10000);
     expect(resultat.afgift).toBe(2000);
-    expect(resultat.indbetalingEfterAfgift).toBe(HOEJT_BELOEB + 8000);
+    expect(resultat.samletIndbetaling).toBe(74200);
+    expect(resultat.udbetalingSkattefri).toBe(74200);
+  });
+
+  it("beregner afkast af hele indskuddet og afgift efter hvert års grænse", () => {
+    const input = { aar: 2026, aarTilFolkepension: 8, aarligIndbetaling: 20000, antalAar: 2, afkastPct: 10 };
+    const resultat = beregnAldersopsparing(input);
+    expect(resultat.samletAfkastFoerSkat).toBeCloseTo(2000 + 4169.4);
+    expect(resultat.samletAfgift).toBe(2020);
+    // Fortsat grundbeløb i 2027 og 2028, med seneste kendte sats i 2028.
+    expect(beregnAldersopsparing({ ...input, aarTilFolkepension: 10, antalAar: 3 }).samletAfgift)
+      .toBe(2020 + 1960 + 1960);
   });
 
   it("tæller afkastet præcist og først det år det er optjent", () => {
@@ -173,15 +184,22 @@ describe("sammenlignFriOpsparing", () => {
 
 describe("referencetabeller", () => {
   it("lister pensionsudbetalingsalderen fra 60 til 67 år uden huller", () => {
-    expect(PENSIONSUDBETALINGSALDER).toHaveLength(8);
-    expect(PENSIONSUDBETALINGSALDER[0].alderTekst).toBe("60 år");
-    expect(PENSIONSUDBETALINGSALDER[6].alderTekst).toContain("66 år");
-    expect(PENSIONSUDBETALINGSALDER[7].alderTekst).toContain("67 år");
+    const dato = (aar: number, maaned: number, dag: number) =>
+      new Date(Date.UTC(aar, maaned - 1, dag)).toLocaleDateString("da-DK", { dateStyle: "long", timeZone: "UTC" });
+    const skift = [[1959, 1], [1959, 7], [1960, 1], [1960, 7], [1963, 1], [1967, 1], [1971, 1]];
+    expect(PENSIONSUDBETALINGSALDER).toHaveLength(skift.length + 1);
+    expect(PENSIONSUDBETALINGSALDER[0]).toEqual({ fra: "Før 1. januar 1959", til: null, alderTekst: "60 år" });
+    skift.forEach(([aar, maaned], i) => {
+      if (i > 0) expect(PENSIONSUDBETALINGSALDER[i].til).toBe(dato(aar, maaned, 0));
+      expect(PENSIONSUDBETALINGSALDER[i + 1].fra).toBe(dato(aar, maaned, 1));
+    });
+    expect(PENSIONSUDBETALINGSALDER[6].alderTekst).toBe("66 år");
+    expect(PENSIONSUDBETALINGSALDER[7]).toMatchObject({ til: null, alderTekst: "67 år (kan ændres)" });
   });
 
   it("henviser til skat.dk's egne sider for hver sats", () => {
     for (const [noegle, kilde] of Object.entries(ALDERSOPSPARING_KILDER)) {
-      expect(kilde, `${noegle} mangler kilde`).toMatch(/^https:\/\/(www\.)?(skat|info\.skat)\.dk/);
+      expect(kilde.url, `${noegle} mangler kilde`).toMatch(/^https:\/\/(www\.)?(skat|info\.skat)\.dk/);
     }
   });
 
