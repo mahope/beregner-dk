@@ -172,10 +172,11 @@ describe("sammenlignFriOpsparing", () => {
 });
 
 describe("referencetabeller", () => {
-  it("lister pensionsudbetalingsalderen fra 60 til 65 år uden huller", () => {
-    expect(PENSIONSUDBETALINGSALDER).toHaveLength(7);
+  it("lister pensionsudbetalingsalderen fra 60 til 67 år uden huller", () => {
+    expect(PENSIONSUDBETALINGSALDER).toHaveLength(8);
     expect(PENSIONSUDBETALINGSALDER[0].alderTekst).toBe("60 år");
-    expect(PENSIONSUDBETALINGSALDER[6].alderTekst).toContain("65 år");
+    expect(PENSIONSUDBETALINGSALDER[6].alderTekst).toContain("66 år");
+    expect(PENSIONSUDBETALINGSALDER[7].alderTekst).toContain("67 år");
   });
 
   it("henviser til skat.dk's egne sider for hver sats", () => {

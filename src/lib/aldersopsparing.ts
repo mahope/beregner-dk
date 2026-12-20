@@ -33,7 +33,7 @@ export const ALDERSOPSPARING_KILDER = {
   udbetaling:
     "https://info.skat.dk/data.aspx?oid=2090377 (C.A.10.2.6.1.3) — aldersopsparing kan aftales udbetalt som engangsydelse, delvise udbetalinger eller rater; udbetalingen skal være påbegyndt senest første policedag 20 år efter pensionsudbetalingsalderen",
   pensionsudbetalingsalder:
-    "https://skat.dk/borger/pension-og-efterloen/aldersopsparing-og-aldersforsikring — pensionsudbetalingsalderen stiger fra 60 år ved fødsel før 1. januar 1959 til 65 år ved fødsel fra 1. januar 1967",
+    "https://info.skat.dk/data.aspx?oid=2048232 — PBL § 1 a, pensionsudbetalingsalder og overgangsregler, hentet 20. december 2026",
 } as const;
 
 export const ALDERSOPSPARING_2026 = {
@@ -81,7 +81,8 @@ export const PENSIONSUDBETALINGSALDER: readonly PensionsudbetalingsalderKohort[]
   { fra: "1. januar 1960", til: "30. juni 1960", alderTekst: "61 ½ år" },
   { fra: "1. juli 1960", til: "31. december 1962", alderTekst: "64 år" },
   { fra: "1. januar 1963", til: "31. december 1966", alderTekst: "65 år" },
-  { fra: "1. januar 1967", til: null, alderTekst: "65 år (kan ændres)" },
+  { fra: "1. januar 1967", til: "31. december 1970", alderTekst: "66 år" },
+  { fra: "1. januar 1971", til: null, alderTekst: "67 år (kan ændres)" },
 ] as const;
 
 export interface AldersopsparingInput {

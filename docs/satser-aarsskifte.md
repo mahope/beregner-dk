@@ -89,3 +89,5 @@ is passed. Use current law and mark the field `art: "afventer-lov"`.
 - Rebuild again on 1 January and after the first Monday in January.
 
 The Danish aldersopsparing calculator models ordinary excess contributions under [PBL § 25 A(5)](https://info.skat.dk/data.aspx?oid=2090385). It assumes eligibility for the age-based limit. The result links to the exception for earlier pension payments.
+
+The selected income year determines both the contribution cap and how many years remain until state pension age. The 1966 cohort reaches the seven-year threshold in 2027. See [borger.dk](https://www.borger.dk/pension-og-efterloen/folkepension-oversigt/foer-du-gaar-paa-folkepension) and [PBL § 1 a](https://info.skat.dk/data.aspx?oid=2048232) for the payout table.

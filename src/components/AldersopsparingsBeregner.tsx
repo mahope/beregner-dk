@@ -21,9 +21,6 @@ const DA = "da" as const;
 const kr = (vaerdi: number) => `${formatBelob(vaerdi, DA)} kr.`;
 const pct = (vaerdi: number) => `${formatBelob(vaerdi * 100, DA)} %`;
 
-/** Året beregneren står på. Alt her regnes i indkomstår, ikke på fødselsdage. */
-const I_DAG = () => new Date();
-
 /** Antal år indbetalingen kan løbe, hvis den bare kører til folkepensionen. */
 const STANDARD_AAR = 30;
 /** Forventet årligt afkast før skat. En vejledende normal markedsafkast. */
@@ -93,8 +90,9 @@ export default function AldersopsparingsBeregner({
     if (!Number.isFinite(aar) || aar < 1900 || aar > 2100) return null;
 
     // Fødselsdatoen sættes til 15. juni, så årstallet er det eneste der spiller.
-    const folkepension = beregnPensionsalder(new Date(aar, 5, 15), I_DAG());
-    const aarTil = aarTilFolkepensionFraDato(folkepension.alderFyldesDato, I_DAG());
+    const indkomstaar = new Date(satsAar, 0, 1);
+    const folkepension = beregnPensionsalder(new Date(aar, 5, 15), indkomstaar);
+    const aarTil = aarTilFolkepensionFraDato(folkepension.alderFyldesDato, indkomstaar);
 
     const indbetaling = Number.parseInt(aarligIndbetaling, 10);
     const aarLobende = Number.parseInt(antalAar, 10);
@@ -335,7 +333,7 @@ export default function AldersopsparingsBeregner({
               <Rad label={`PAL-skat, ${pct(ALDERSOPSPARING_2026.palSats)} af afkastet`} vaerdi={`- ${kr(resultat.samletPalSkat)}`} />
               <Rad label="Afkast efter skat" vaerdi={kr(resultat.samletAfkastEfterSkat)} />
               <Rad
-                label="Hvad Skattestyrelsen udbetaler til dig"
+                label="Din skattefrie udbetaling"
                 vaerdi={kr(resultat.udbetalingSkattefri)}
                 fremhaevet
               />

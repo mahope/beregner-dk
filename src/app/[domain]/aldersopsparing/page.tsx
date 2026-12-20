@@ -155,22 +155,22 @@ export default async function AldersopsparingPage() {
                 Hvornår kan du få pengene ud?
               </h2>
               <p className="text-gray-700 mb-4">
-                Aldersopsparingen udbetales ikke, før du når din
-                pensionsudbetalingsalder. For en ordning oprettet 1. januar 2018 eller senere gælder
-                denne alder:
+                For en ordning oprettet fra 1. januar 2018 er udgangspunktet tre år før
+                folkepensionsalderen. Har du bevaret en tidligere udbetalingsret, kan din aftale
+                give adgang til pengene før. Tjek den konkrete dato hos dit pensionsselskab.
               </p>
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="bg-gray-100">
                     <th className="border p-3 text-left">Fødselsdag</th>
-                    <th className="border p-3 text-left">Pensionsudbetalingsalder</th>
+                    <th className="border p-3 text-left">Tidligste alder</th>
                   </tr>
                 </thead>
                 <tbody>
                   {PENSIONSUDBETALINGSALDER.map((kohort) => (
                     <tr key={kohort.fra}>
                       <td className="border p-3">
-                        {kohort.til ? `${kohort.fra} – ${kohort.til}` : `${kohort.fra} og senere`}
+                        {kohort.til ? `${kohort.fra} – ${kohort.til}` : kohort.fra.startsWith("Før") ? kohort.fra : `${kohort.fra} og senere`}
                       </td>
                       <td className="border p-3">{kohort.alderTekst}</td>
                     </tr>
@@ -178,6 +178,8 @@ export default async function AldersopsparingPage() {
                 </tbody>
               </table>
               <p className="text-sm text-gray-600 mt-2">
+                Tabellen bygger på <a className="underline" href="https://info.skat.dk/data.aspx?oid=2048232">Skattestyrelsens overgangsregler</a> og{" "}
+                <a className="underline" href="https://www.borger.dk/pension-og-efterloen/folkepension-oversigt/foer-du-gaar-paa-folkepension">folkepensionsaldrene på borger.dk</a>, hentet 20. december 2026.
                 Udbetalingen skal være påbegyndt senest første policedag{" "}
                 {ALDERSOPSPARING_2026.senesteUdbetalingEfterAlderAar} år efter din
                 pensionsudbetalingsalder.
