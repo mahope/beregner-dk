@@ -11,19 +11,33 @@ vi.mock("next/script", () => ({
 const render = (host: string) => renderToStaticMarkup(<AnalyticsScripts domainConfig={getDomainConfig(host)} />);
 
 describe("AnalyticsScripts", () => {
-  it("leaves the frozen Swedish site exactly as before (Plausible plus Umami)", () => {
-    expect(render("beraknare.se")).toBe(
-      '<script defer="" data-domain="beraknare.se" src="https://analytics.holstjensen.eu/js/script.js"></script>' +
-        '<script data-next-script="" src="https://stats.mahoje.dk/s.js" data-website-id="d10e4474-6a54-4206-a5d0-5211a3249693"' +
-        ' data-exclude-search="true" data-exclude-hash="true" strategy="afterInteractive"></script>',
-    );
+  it("loads Umami on the Swedish site, with its own website id, the production hostnames and the scrub hook", () => {
+    const html = render("beraknare.se");
+    expect(html).toContain('src="https://stats.mahoje.dk/s.js"');
+    expect(html).toContain('data-website-id="d10e4474-6a54-4206-a5d0-5211a3249693"');
+    expect(html).toContain('data-domains="beraknare.se,www.beraknare.se"');
+    expect(html).toContain('data-before-send="umamiBeforeSend"');
+    expect(html).toContain('strategy="afterInteractive"');
+    // The hook is defined by an inline script that comes before the tracker.
+    expect(html.indexOf("window.umamiBeforeSend")).toBeGreaterThan(-1);
+    expect(html.indexOf("window.umamiBeforeSend")).toBeLessThan(html.indexOf("stats.mahoje.dk/s.js"));
+    expect(html).not.toMatch(/data-(distinct-id|errors|fetch-credentials|performance)/);
   });
 
-  it("loads no Plausible on the Danish site", () => {
-    const html = render("minberegner.dk");
-    expect(html).not.toContain("holstjensen");
-    expect(html).not.toContain("plausible");
-    expect(html.match(/<script/g)).toHaveLength(1);
+  it("loads only the Umami tracker, no other analytics host, on every locale", () => {
+    for (const host of ["minberegner.dk", "beraknare.se", "beregner.no"]) {
+      const html = render(host);
+      expect(html).not.toContain("holstjensen");
+      expect(html).not.toContain("data-domain=");
+      expect(html).not.toMatch(/plausible/i);
+      expect(html.match(/src="https:\/\/[^"]+"/g) ?? []).toEqual(
+        host === "beregner.no" ? [] : ['src="https://stats.mahoje.dk/s.js"'],
+      );
+    }
+  });
+
+  it("does not measure the hidden Norwegian domain, which has no Umami website yet", () => {
+    expect(render("beregner.no")).toBe("");
   });
 
   it("loads Umami afterInteractive with the cookieless, filtered setup", () => {

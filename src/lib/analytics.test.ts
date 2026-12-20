@@ -21,24 +21,21 @@ function sent(track: { mock: { calls: unknown[][] } }) {
   return track.mock.calls.map(([event, data]) => ({ event: event as string, data: (data ?? {}) as Record<string, unknown> }));
 }
 
-describe('analytics helper on a frozen locale (Plausible and Umami)', () => {
+describe('analytics helper on the other locales (Umami only)', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     setLang('sv');
   });
   afterEach(() => {
     vi.useRealTimers();
-    window.plausible = undefined;
     window.umami = undefined;
     setLang('');
   });
 
-  it('calls both Plausible and Umami', () => {
-    window.plausible = vi.fn();
+  it('sends the event to Umami with its name and props unchanged', () => {
     window.umami = { track: vi.fn() };
     trackEvent('test', { calculator: 'bmi' });
-    expect(window.plausible).toHaveBeenCalledWith('test', { props: { calculator: 'bmi' } });
-    expect(window.umami.track).toHaveBeenCalledWith('test', { calculator: 'bmi' });
+    expect(window.umami.track).toHaveBeenCalledExactlyOnceWith('test', { calculator: 'bmi' });
   });
 
   it('sends the calculation event at once, as before', () => {
@@ -49,12 +46,10 @@ describe('analytics helper on a frozen locale (Plausible and Umami)', () => {
   });
 
   it('sends the affiliate click with the full destination, as before', () => {
-    window.plausible = vi.fn();
     const track = vi.fn();
     window.umami = { track };
     const link = 'https://track.adtraction.com/t/t?a=1&epi=bmi';
     trackAffiliateClick('Billån', link, { partner: 'Lendo', placering: 'billaan' });
-    expect(window.plausible).toHaveBeenCalledWith('ad_clicked', { props: { calculator: 'Billån', destination: link } });
     expect(track).toHaveBeenCalledWith('ad_clicked', { calculator: 'Billån', destination: link });
   });
 
@@ -89,23 +84,14 @@ describe('analytics helper on a frozen locale (Plausible and Umami)', () => {
     expect(track).not.toHaveBeenCalled();
   });
 
-  it('isolates failures between the two trackers', () => {
-    window.plausible = vi.fn(() => {
-      throw new Error('plausible down');
-    });
-    const track = vi.fn();
-    window.umami = { track };
-    expect(() => trackEvent('x')).not.toThrow();
-    expect(track).toHaveBeenCalledTimes(1);
-
-    window.plausible = vi.fn();
+  it('never throws when Umami fails', () => {
     window.umami = {
       track: vi.fn(() => {
         throw new Error('umami down');
       }),
     };
     expect(() => trackEvent('y')).not.toThrow();
-    expect(window.plausible).toHaveBeenCalledTimes(1);
+    expect(window.umami.track).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -132,17 +118,14 @@ describe('analytics helper on the Danish site (Umami only)', () => {
     deep.leavePage();
     vi.runAllTimers();
     vi.useRealTimers();
-    window.plausible = undefined;
     window.umami = undefined;
     setLang('');
   });
 
-  it('never calls Plausible, even when its global exists', async () => {
-    window.plausible = vi.fn();
+  it('adds the page path to an event it sends', async () => {
     trackEvent('resultat_kopieret', { calculator: 'bmi' });
     await settle();
     vi.runAllTimers();
-    expect(window.plausible).not.toHaveBeenCalled();
     expect(track).toHaveBeenCalledWith('resultat_kopieret', { calculator: 'bmi', side: '/loen-efter-skat' });
   });
 
