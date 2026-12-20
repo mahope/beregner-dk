@@ -1,3 +1,4 @@
+import Link from "next/link";
 import BilBeregner from "@/components/BilBeregner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import FAQ from "@/components/FAQ";
@@ -62,8 +63,9 @@ export default async function BilPage() {
       <div className="mt-12 prose max-w-none">
         <h2>De reelle omkostninger ved at eje bil</h2>
         <p>
-          Mange bilister fokuserer kun på benzinprisen, men de <strong>samlede omkostninger</strong> ved at eje bil
-          er meget højere. Denne beregner hjælper dig med at se det <strong>fulde billede</strong>.
+          Vil du sammenligne dit resultat med en ny bil? Se{" "}
+          <Link href="/blog/biloekonomi-2026-hvad-koster-det-at-eje-bil">månedspriser for el- og benzinbiler</Link>{" "}
+          i tre prisklasser, og se, hvordan du undgår at tælle både afdrag og værditab med.
         </p>
 
         <h2>Hvad koster en bil at eje?</h2>

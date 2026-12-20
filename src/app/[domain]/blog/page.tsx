@@ -193,8 +193,8 @@ const blogPosts = [
   },
   {
     slug: "biloekonomi-2026-hvad-koster-det-at-eje-bil",
-    title: "Biløkonomi 2026: Hvad koster det at eje bil?",
-    description: "Komplet guide til biløkonomi: Registreringsafgift, grøn ejerafgift, forsikring, brændstof, værditab og finansiering. Få det fulde overblik.",
+    title: "Biløkonomi 2026: Hvad koster en bil om måneden?",
+    description: "Se, hvad det koster at eje bil i 2026. Sammenlign biløkonomi for el og benzin i tre prisklasser, og læg dit eget budget med værditab og renter.",
     category: "Transport & Økonomi",
   },
   {
