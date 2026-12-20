@@ -87,3 +87,5 @@ is passed. Use current law and mark the field `art: "afventer-lov"`.
 - Check `/befordringsfradrag`, `/loen-efter-skat` and `/su` show the new year
   in the title and the year selector.
 - Rebuild again on 1 January and after the first Monday in January.
+
+The Danish aldersopsparing calculator models ordinary excess contributions under [PBL § 25 A(5)](https://info.skat.dk/data.aspx?oid=2090385). It assumes eligibility for the age-based limit. The result links to the exception for earlier pension payments.

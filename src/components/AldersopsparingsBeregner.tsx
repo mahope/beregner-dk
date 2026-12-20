@@ -293,8 +293,14 @@ export default function AldersopsparingsBeregner({
         <div className="space-y-6">
           <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 sm:p-6">
             <h3 className="text-base font-semibold text-gray-900 mb-3">
-              Hvad du må indbetale i år
+              Hvad du må indbetale i {satsAar}
             </h3>
+            {resultat.hoejtBeloeb && (
+              <p className="mb-3 text-sm text-gray-900">
+                Den høje grænse forudsætter, at du ikke er omfattet af{" "}
+                <a className="underline" href="#ti-aars-reglen">10-års-reglen</a>. Tjek det, hvis du allerede får pension.
+              </p>
+            )}
             <dl className="space-y-2 text-gray-900">
               <Rad label="Din beløbsgrænse" vaerdi={`${kr(resultat.beloebsGraense)} pr. år`} fremhaevet />
               <Rad
@@ -304,7 +310,7 @@ export default function AldersopsparingsBeregner({
               {resultat.overGraense > 0 && (
                 <Rad
                   label={`Afgift af indbetalingen over grænsen`}
-                  vaerdi={`${kr(resultat.afgift)} (${pct(resultat.hoejtBeloeb ? ALDERSOPSPARING_2026.afgiftOverHoejtBeloeb : ALDERSOPSPARING_2026.afgiftOverGrundbeloeb)} af ${kr(resultat.overGraense)})`}
+                  vaerdi={`${kr(resultat.afgift)} (${pct(ALDERSOPSPARING_2026.afgiftOverGraense)} af ${kr(resultat.overGraense)})`}
                   advarsel
                 />
               )}

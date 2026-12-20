@@ -165,6 +165,9 @@ export default async function OpsparingPage() {
         </ul>
 
         <p>
+          Sparer du op til pension, kan du <Link href="/aldersopsparing" className="text-blue-600 hover:underline">beregne din grænse for aldersopsparing</Link>, før du vælger, hvor meget du vil sætte ind hver måned.
+        </p>
+        <p>
           Et budget er første skridt til at finde penge til opsparing. Se vores <Link href="/blog/maanedsbudget-2026-komplet-guide" className="text-blue-600 hover:underline">komplette guide til månedsbudget 2026</Link>.
         </p>
 

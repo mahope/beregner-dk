@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -65,11 +66,11 @@ export default async function AldersopsparingPage() {
                 <p>
                   Der er to beløbsgrænser i {AKTIVT_AAR}: <strong>{kr(AKTIV.grundbeloeb)}</strong>{" "}
                   er grundbeløbet, alle kan indbetale uden at betale afgift. Fra det syvende indkomstår
-                  før det indkomstår, hvor du når din folkepensionsalder, stiger beløbet til{" "}
+                  før det indkomstår, hvor du når din folkepensionsalder, kan beløbet normalt stige til{" "}
                   <strong>{kr(AKTIV.hoejtBeloeb)}</strong> pr. år.
                 </p>
                 <p>
-                  Grænsen aftales af dig og din arbejdsgiver tilsammen. Indbetaler arbejdsgiveren
+                  Grænsen gælder for dine og din arbejdsgivers indbetalinger tilsammen. Indbetaler arbejdsgiveren
                   allerede til din aldersopsparing, trækkes det fra, før du selv kan indbetale
                   restbeløbet.
                 </p>
@@ -93,13 +94,28 @@ export default async function AldersopsparingPage() {
                     <td className="border p-3">{kr(AKTIV.grundbeloeb)}</td>
                   </tr>
                   <tr>
-                    <td className="border p-3">7 år eller mindre</td>
+                    <td className="border p-3">7 år eller mindre, uden diskvalifikation</td>
                     <td className="border p-3">{kr(AKTIV.hoejtBeloeb)}</td>
                   </tr>
                 </tbody>
               </table>
               <p className="text-sm text-gray-600 mt-2">
-                Beløbsgrænserne er de fastsatte beløb for {AKTIVT_AAR}.
+                <a className="underline" href={AKTIV.source}>Beløbsgrænser for {AKTIVT_AAR}</a>, kontrolleret 20. december 2026.
+              </p>
+              <h3 id="ti-aars-reglen" className="mt-6 text-xl font-semibold">Hvornår gælder 10-års-reglen?</h3>
+              <p className="mt-2">
+                Er du begyndt at få fx ratepension efter 1. april 2018 og højst ti år før din
+                folkepensionsalder, kan du miste retten til den høje grænse fra året efter første
+                udbetaling. Brug i så fald grundbeløbet, også når du har syv år eller mindre tilbage.
+              </p>
+              <p className="mt-2">
+                Find årets indbetalinger i din pensionsoversigt, og træk dem fra den grænse, der
+                gælder for dig. Husk aftalte indbetalinger resten af året. Vil du spare mere op,
+                kan du <Link className="underline" href="/opsparing">beregne væksten i en almindelig opsparing</Link>.
+              </p>
+              <p className="mt-2 text-sm text-gray-600">
+                <a className="underline" href="https://skat.dk/borger/pension-og-efterloen/aldersopsparing-og-aldersforsikring">Skattestyrelsens eksempler</a> og{" "}
+                <a className="underline" href="https://info.skat.dk/data.aspx?oid=2090385">Den juridiske vejledning om afgift</a>, hentet 20. december 2026.
               </p>
             </section>
           )}
@@ -182,7 +198,10 @@ export default async function AldersopsparingPage() {
               <h2 className="text-lg font-semibold text-gray-900 mb-2">Kilder</h2>
               <ul className="text-sm text-gray-600 space-y-1">
                 {Object.entries(ALDERSOPSPARING_KILDER).map(([noegle, kilde]) => (
-                  <li key={noegle}>{kilde}</li>
+                  <li key={noegle} className="break-words">
+                    <a className="underline" href={kilde.split(" ")[0]}>{kilde.split(" ")[0].split("/")[2]}</a>{" "}
+                    {kilde.slice(kilde.indexOf(" ") + 1)}
+                  </li>
                 ))}
               </ul>
             </section>

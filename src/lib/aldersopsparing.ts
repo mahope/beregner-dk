@@ -27,7 +27,7 @@ export const ALDERSOPSPARING_KILDER = {
   beloebsgraenserDrift:
     "https://info.skat.dk/data.aspx?oid=2090384 (C.A.10.2.6.3.3.1) — «Beløbsgrænsen på 9.900 kr.» (PBL § 16, stk. 1) og «Beløbsgrænsen på 64.200 kr. (2025: 61.200 kr.)» (PBL § 16, stk. 2)",
   afgift:
-    "https://skat.dk/borger/pension-og-efterloen/aldersopsparing-og-aldersforsikring — «Afgiften er på 20 %, når du har mere end 7 år til folkepensionsalderen. Afgiften er på 40 %, når du har mindre end 7 år til folkepensionsalderen eller modtager udbetalinger fra visse pensionsordninger (10 års-reglen)»",
+    "https://info.skat.dk/data.aspx?oid=2090385 — Den juridiske vejledning, C.A.10.2.6.3.3.2, hentet 20. december 2026. Almindelig overindbetaling og diskvalifikation.",
   afkast:
     "https://info.skat.dk/data.aspx?oid=2090375 (C.A.10.2.6.1.1) — «Afkastet af aldersforsikring og -opsparing beskattes efter PAL med 15,3 pct.», og skat.dk: «Du betaler hvert år 15,3 % i skat af renterne (afkastet) af din aldersopsparing»",
   udbetaling:
@@ -49,8 +49,7 @@ export const ALDERSOPSPARING_2026 = {
   /** PAL-skat på afkastet. Pensionsselskabet beregner og indbetaler den. */
   palSats: 0.153,
   /** Afgift af indbetaling over den grænse, du er omfattet af. */
-  afgiftOverGrundbeloeb: 0.2,
-  afgiftOverHoejtBeloeb: 0.4,
+  afgiftOverGraense: 0.2,
 
   /** År efter pensionsudbetalingsalderen, hvor udbetaling senest skal begynde. */
   senesteUdbetalingEfterAlderAar: 20,
@@ -164,10 +163,8 @@ export function aarTilFolkepension(folkepensionsalderDato: Date, iDag: Date): nu
  * pensionsselskabet selv bruger, når det beregner og indbetaler skatten for
  * kunden.
  *
- * Afgiftssatsen vælges ud fra den grænse, du er omfattet af i år. Det er med
- * vilje én sats pr. beregning og ikke én pr. år i perioden: at grænsen skifter
- * midt i en opsparing kræver en fødselsdatoberegning for hvert enkelt år, og
- * skat.dk fastsætter beløbsgrænserne pr. indkomstår.
+ * Begge almindelige beløbsgrænser følger PBL § 25 A, stk. 5.
+ * Beregningen forudsætter, at 10-års-reglen ikke gælder.
  */
 export function beregnAldersopsparing(
   input: AldersopsparingInput
@@ -178,13 +175,9 @@ export function beregnAldersopsparing(
   const afkastPct = Math.max(0, input.afkastPct);
 
   const { beloeb, hoejt } = beloebsGraenseFor(aarTilFolkepension, input.aar ?? 2026);
-  const afgiftSats = hoejt
-    ? ALDERSOPSPARING_2026.afgiftOverHoejtBeloeb
-    : ALDERSOPSPARING_2026.afgiftOverGrundbeloeb;
-
   const indenforGraense = Math.min(aarligIndbetaling, beloeb);
   const overGraense = Math.max(0, aarligIndbetaling - beloeb);
-  const afgift = overGraense * afgiftSats;
+  const afgift = overGraense * ALDERSOPSPARING_2026.afgiftOverGraense;
   const indbetalingEfterAfgift = aarligIndbetaling - afgift;
 
   let saldo = 0;

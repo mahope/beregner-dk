@@ -63,7 +63,7 @@ describe("beregnAldersopsparing", () => {
     expect(resultat.saldo).toBe(10700);
   });
 
-  it("opkræver 40 % af beløbet over det høje beløb", () => {
+  it("opkræver 20 % af beløbet over det høje beløb", () => {
     const resultat = beregnAldersopsparing({
       aarTilFolkepension: 3,
       aarligIndbetaling: HOEJT_BELOEB + 10000,
@@ -73,8 +73,8 @@ describe("beregnAldersopsparing", () => {
 
     expect(resultat.hoejtBeloeb).toBe(true);
     expect(resultat.overGraense).toBe(10000);
-    expect(resultat.afgift).toBe(4000);
-    expect(resultat.indbetalingEfterAfgift).toBe(HOEJT_BELOEB + 6000);
+    expect(resultat.afgift).toBe(2000);
+    expect(resultat.indbetalingEfterAfgift).toBe(HOEJT_BELOEB + 8000);
   });
 
   it("tæller afkastet præcist og først det år det er optjent", () => {
