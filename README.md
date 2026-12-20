@@ -112,8 +112,11 @@ events, hvis ingest-værten med sikkerhed er cookiefri.
 ## Statistik (Umami)
 
 Det danske site måles kun med Umami på `stats.mahoje.dk`, uden cookies,
-storage og id'er. Plausible indlæses kun på den frosne svenske locale.
-Alle events går gennem taksonomien i `src/lib/analytics-taxonomy.ts`, som
+storage og id'er. Det svenske site bruger samme Umami-script, men med den lille
+before-send-hook i `src/lib/umami-scrub.ts` (kun sti plus utm_* og ref, gentagne
+sidevisninger droppes). Plausible er helt væk. `beregner.no` har endnu intet
+Umami-website-id og måles derfor ikke.
+På det danske site går alle events gennem taksonomien i `src/lib/analytics-taxonomy.ts`, som
 smider rå tal og fritekst væk; tal sendes kun som intervaller. Den centrale
 tracker (`src/lib/analytics-tracker.ts`) startes fra
 `src/instrumentation-client.ts` som en lazy chunk, når browseren er ledig, og

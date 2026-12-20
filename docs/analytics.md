@@ -2,9 +2,14 @@
 
 Since 29/11-2026 the Danish site (minberegner.dk, `<html lang="da">`) is
 measured with **Umami only**, self-hosted at `https://stats.mahoje.dk`
-(Umami 3.5.0). Plausible is gone from the Danish site. The frozen Swedish
-locale keeps Plausible plus Umami exactly as before
-(`AnalyticsScripts.test.tsx` locks its markup).
+(Umami 3.5.0). Plausible is gone from every site. The Swedish site
+(beraknare.se) loads the same Umami script with its own website id, without
+the taxonomy: its payloads pass the small inline hook in
+`src/lib/umami-scrub.ts` instead (path plus `utm_*` and `ref` only, referrer
+without query, a pageview that repeats the previous URL is dropped), and its
+events keep the names and props they always had. The hidden Norwegian domain
+(beregner.no) has no Umami website id yet, so it is not measured until one is
+added to `domain-config.ts`. `AnalyticsScripts.test.tsx` locks the markup.
 
 Principles:
 

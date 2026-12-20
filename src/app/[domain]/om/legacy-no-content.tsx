@@ -135,7 +135,7 @@ export function LegacyNoContent({ locale }: { locale: Locale }) {
           <li>Next.js 15 med React 19</li>
           <li>TypeScript for bedre kodekvalitet</li>
           <li>Tailwind CSS for responsivt design</li>
-          <li>Privacy-fokuseret analytics (Plausible og Umami — ingen persondata, ingen cookies)</li>
+          <li>Privacy-fokuseret analytics med Umami (selvhostet på vores egen server i EU, ingen cookies, ingen persondata)</li>
           <li>Alle beregninger sker lokalt i din browser</li>
         </ul>
       </div>
