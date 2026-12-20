@@ -53,7 +53,7 @@ const saetninger = (slug: string): string[] => {
 };
 
 test("the guard has provisional amounts to look for", () => {
-  // barsel.maxWeeklyRate 5.085 kr., sygedagpenge.maxTimeSats 137,43 kr. and more.
+  // sygedagpenge.maxUgeSats 5.085 kr., sygedagpenge.maxTimeSats 137,43 kr. and more.
   expect(FORELOEBIGE.map((f) => f.tekst)).toEqual(expect.arrayContaining(["5.085", "137,43"]));
 });
 

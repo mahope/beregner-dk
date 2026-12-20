@@ -288,10 +288,10 @@ describe("fordelBarselsUger", () => {
 
 describe("beregnBarselsdagpenge: skatten følger satsåret", () => {
   test("2027 trækker skat efter 2027-reglerne, ikke 2026", () => {
-    const input = { monthlyIncome: 50000, weeklyHours: 37, weeks: 24 };
+    const input = { monthlyIncome: 20000, weeklyHours: 37, weeks: 24 };
     const r2026 = beregnBarselsdagpenge({ ...input, aar: 2026 })!;
     const r2027 = beregnBarselsdagpenge({ ...input, aar: 2027 })!;
-    // Same weekly maximum in both years (provisional), so only the tax differs.
+    // Below both weekly caps, so only the tax differs.
     expect(r2027.monthlyAmount).toBe(r2026.monthlyAmount);
     expect(r2027.monthlyAfterTax).toBe(
       estimerNettoMaaned({ loen: 0, ydelse: r2027.monthlyAmount, aar: 2027 }).netto,

@@ -75,6 +75,13 @@ describe("sats-filernes form", () => {
 });
 
 describe("foreløbige satser", () => {
+  test("barsel har de offentliggjorte satser fra 4. januar 2027", () => {
+    expect(satserFor(2027).barsel).toMatchObject({
+      maxWeeklyRate: 5195, maxHourlyRate: 140.41, selfEmployedProfitForMaxRate: 270140,
+    });
+    expect(foreloebigMarkering(2027, "barsel.maxWeeklyRate", "barsel.maxHourlyRate", "barsel.selfEmployedProfitForMaxRate")).toBe("");
+  });
+
   test("hver markering peger på et felt, der findes", () => {
     for (const aar of SATS_AAR) {
       for (const f of satserFor(aar).foreloebige) {
@@ -87,7 +94,6 @@ describe("foreløbige satser", () => {
     const ikke = SATSER_2027_DATA.foreloebige.filter((f) => f.art === "ikke-offentliggjort");
     expect(ikke.map((f) => f.sti)).toEqual(
       expect.arrayContaining([
-        "barsel.maxWeeklyRate",
         "sygedagpenge.maxUgeSats",
         "su.loan.afterGraduationRate",
         "boernebidrag.indkomstniveauer",
@@ -172,7 +178,7 @@ describe("foreløbige satser", () => {
       const navne = brugere.map((b) => b.fil);
       expect(navne).toEqual(
         expect.arrayContaining([
-          "components/BarselBeregner.tsx",
+          "components/SUBeregner.tsx",
           "components/SygedagpengeBeregner.tsx",
           "components/LoenBeregner.tsx",
           "components/TopskatBeregner.tsx",
@@ -245,7 +251,7 @@ describe("hvilket år gælder", () => {
   });
 
   test("foreloebigMarkering følger året og feltet", () => {
-    expect(foreloebigMarkering(2027, "barsel.maxWeeklyRate")).toBe(" (foreløbig sats)");
+    expect(foreloebigMarkering(2027, "sygedagpenge.maxUgeSats")).toBe(" (foreløbig sats)");
     expect(foreloebigMarkering(2027, "skat.personfradrag", "skat.mellemskatGraense")).toBe(" (foreløbig sats)");
     expect(foreloebigMarkering(2027, "skat.personfradrag")).toBe("");
     expect(foreloebigMarkering(2026, "barsel.maxWeeklyRate")).toBe("");

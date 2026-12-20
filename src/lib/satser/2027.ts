@@ -66,7 +66,14 @@ export const SATSER_2027_DATA: DanskeSatser = {
   },
   // Barsels- og sygedagpengenes højeste sats reguleres første mandag i januar,
   // og 2027-satsen var ikke offentliggjort 28/11-2026 (borger.dk viser 2026).
-  barsel: { ...F.barsel, verifiedAt: VERIFICERET },
+  // https://www.bm.dk/satser/satser-for-2027/barselsdagpenge (fra 4. januar)
+  barsel: {
+    ...F.barsel,
+    verifiedAt: "2026-12-20",
+    maxWeeklyRate: 5195,
+    maxHourlyRate: 140.41,
+    selfEmployedProfitForMaxRate: 270140,
+  },
   su: {
     ...F.su,
     verifiedAt: VERIFICERET,
@@ -245,21 +252,6 @@ export const SATSER_2027_DATA: DanskeSatser = {
     { sti: "skat.mellemskatGraense", art: "afventer-lov", grund: REFORM },
     { sti: "skat.aktieProgressionsgraense", art: "afventer-lov", grund: REFORM },
     { sti: "skat.askLoft", art: "afventer-lov", grund: REFORM },
-    {
-      sti: "barsel.maxWeeklyRate",
-      art: "ikke-offentliggjort",
-      grund: "Beskæftigelsesministeriet offentliggør 2027-satsen i december 2026. Den gælder fra 4/1-2027.",
-    },
-    {
-      sti: "barsel.maxHourlyRate",
-      art: "ikke-offentliggjort",
-      grund: "Beskæftigelsesministeriet offentliggør 2027-satsen i december 2026. Den gælder fra 4/1-2027.",
-    },
-    {
-      sti: "barsel.selfEmployedProfitForMaxRate",
-      art: "ikke-offentliggjort",
-      grund: "Følger den højeste ugesats, som offentliggøres i december 2026.",
-    },
     {
       sti: "sygedagpenge.maxUgeSats",
       art: "ikke-offentliggjort",
