@@ -85,7 +85,7 @@ export default async function KalorierIAlkoholPage() {
           <p>
             Vil du vide, hvor meget du har drukket, og ikke blot hvad du har spist, så
             regner <Link href="/alkoholenheder">alkoholenhedsberegneren</Link> om til
-            genstande, og <Link href="/promille">promilleberegneren</Link> siger, hvornår du
+            genstande, og <Link href="/promille">promille beregner</Link> siger, hvornår du
             er over grænsen. Sammenlignet med{" "}
             <Link href="/kalorier">kalorierne i madvarer</Link> kan du se, hvad en aften
             svarer til i fødevarer.

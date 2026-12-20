@@ -16,9 +16,10 @@ describe("titler målrettet GSC-søgninger (da)", () => {
     expect(d.metaDescription.length).toBeLessThanOrEqual(160);
   });
 
-  test("/dato: titlen dækker 'dage mellem to datoer', H1 'antal dage mellem to datoer'", () => {
+  test("/dato: titlen dækker 'dage mellem datoer' og 'dage til jul', H1 'antal dage mellem to datoer'", () => {
     const d = getPageData("dato", "da")!;
-    expect(d.metaTitle.toLowerCase()).toContain("dage mellem to datoer");
+    expect(d.metaTitle.toLowerCase()).toContain("dage mellem datoer");
+    expect(d.metaTitle.toLowerCase()).toContain("dage til jul");
     expect(d.ogTitle).toBe(d.metaTitle);
     expect(d.metaTitle).not.toMatch(/1\. december/);
     expect(d.title.toLowerCase()).toContain("antal dage mellem to datoer");
