@@ -21,6 +21,7 @@
  * the same pair of examples all along, so the FAQ contradicted its own page.
  */
 
+import { AARSTAL_OVERGANG } from "./aarstal-overgang";
 import { AKTIVT_AAR } from "./aktivt-aar";
 import { formatBelob } from "./format";
 import { beregnRentefradrag } from "./rentefradrag";
@@ -59,7 +60,7 @@ const enligLoft = beregnRentefradrag(RENTEFRADRAG_LOFT_EKSEMPEL, "single", AKTIV
 const parLoft = beregnRentefradrag(RENTEFRADRAG_LOFT_EKSEMPEL, "couple", AKTIVT_AAR);
 
 export function rentefradragDescription(): string {
-  return `Hvad sparer du i skat? Fradragsværdi ${AKTIVT_AAR}: ${pct(HOEJ)} på de første ${krDot(ENLIG_GRÆNSE)} renter. Eksempel: ${krBare(ENLIG_GRÆNSE)} renter = ${krBare(vedGrænsen.besparelse)} i skattebesparelse. Beregn dit rentefradrag på boliglån og andre lån.`;
+  return `Hvad sparer du i skat? Fradragsværdi ${AKTIVT_AAR}: ${pct(HOEJ)} på de første ${krDot(ENLIG_GRÆNSE)} renter. Eksempel: ${krBare(ENLIG_GRÆNSE)} renter = ${krBare(vedGrænsen.besparelse)} i skattebesparelse. Beregn dit rentefradrag i ${AARSTAL_OVERGANG} på boliglån og andre lån.`;
 }
 
 export function rentefradragMetaDescription(): string {

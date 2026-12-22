@@ -1,6 +1,19 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { aarstalOvergang } from "./aarstal-overgang";
 import { getPageData } from "./page-data";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.resetModules();
+});
+
+/** The Danish texts as they come out of a build on `byggedato`. */
+async function sideBygget(slug: string, byggedato: string) {
+  vi.stubEnv("SATS_DATO", byggedato);
+  vi.resetModules();
+  const { getPageData: hent } = await import("./page-data");
+  return hent(slug, "da")!;
+}
 
 describe("årstal i titler i overgangen (issue #92)", () => {
   test("begge år nævnes frem til 15. januar, derefter kun det viste år", () => {
@@ -27,10 +40,19 @@ describe("metatitler og -beskrivelser på de SEO-justerede sider (issue #92)", (
     expect(getPageData("tidsberegner", "da")!.metaTitle).toBe("Tidsberegner: timer og minutter mellem klokkeslæt");
   });
 
-  test("årstalstitlerne bruger overgangsåret", () => {
-    const aar = aarstalOvergang();
-    expect(getPageData("su", "da")!.metaTitle).toContain(aar);
-    expect(getPageData("barselsdagpenge", "da")!.metaTitle).toContain(aar);
-    expect(getPageData("rentefradrag", "da")!.metaTitle).toContain(aar);
+  test.each([
+    ["su", "SU-beregner"],
+    ["barselsdagpenge", "Barselsdagpenge"],
+    ["rentefradrag", "Rentefradrag"],
+  ])("/%s: begge år i titlen til og med 15. januar, derefter kun det nye", async (slug, navn) => {
+    for (const dato of ["2026-12-20", "2027-01-15"]) {
+      expect((await sideBygget(slug, dato)).metaTitle).toContain(`${navn} 2026 og 2027:`);
+    }
+    expect((await sideBygget(slug, "2027-01-16")).metaTitle).toContain(`${navn} 2027:`);
+  });
+
+  test("/rentefradrag: beskrivelsen, som er sidens første afsnit, følger samme år", async () => {
+    expect((await sideBygget("rentefradrag", "2026-12-20")).description).toContain("rentefradrag i 2026 og 2027");
+    expect((await sideBygget("rentefradrag", "2027-01-16")).description).toContain("rentefradrag i 2027");
   });
 });

@@ -4,6 +4,7 @@ import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getPageData } from "@/lib/page-data";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { estimerNettoMaaned } from "@/lib/barsel/netto";
+import { AARSTAL_OVERGANG } from "@/lib/aarstal-overgang";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { satserFor } from "@/lib/satser";
 import BarselPage from "./page";
@@ -108,4 +109,10 @@ describe("barselsdagpenge: svar på 'barselsdagpenge sats 2026 efter skat'", () 
       expect(html).not.toContain("AM-bidragspligtig");
     }
   });
+});
+
+test("/barselsdagpenge: første afsnit nævner samme årstal som titlen", async () => {
+  vi.mocked(getLocale).mockResolvedValue("da");
+  const foersteAfsnit = (await render("da")).match(/<p[^>]*>(.*?)<\/p>/)?.[1];
+  expect(foersteAfsnit).toContain(`i ${AARSTAL_OVERGANG}`);
 });

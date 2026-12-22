@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
+import { AARSTAL_OVERGANG } from "@/lib/aarstal-overgang";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { satserFor } from "@/lib/satser";
 import { SU_2026 } from "@/lib/satser-2026";
@@ -119,4 +120,10 @@ describe("SU-siden", () => {
     expect(fribeloeb).toBeGreaterThan(-1);
     expect(foraeldre).toBeLessThan(fribeloeb);
   });
+});
+
+test("/su: første afsnit nævner samme årstal som titlen", async () => {
+  vi.mocked(getLocale).mockResolvedValue("da");
+  const foersteAfsnit = (await renderSide("da")).match(/<p[^>]*>(.*?)<\/p>/)?.[1];
+  expect(foersteAfsnit).toContain(`i ${AARSTAL_OVERGANG}`);
 });
