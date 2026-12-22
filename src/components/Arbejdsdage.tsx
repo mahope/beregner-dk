@@ -112,9 +112,11 @@ export async function ArbejdsdageRoute({ prefix }: { prefix: string }) {
       <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">{c.lead}</p>
 
       <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-2xl p-6 mb-8 not-prose">
-        <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
-          {c.eksempel}
-        </p>
+        {!naesteAar && (
+          <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
+            {c.eksempel}
+          </p>
+        )}
         <p className="text-lg text-blue-900 dark:text-blue-100">
           {da
             ? `${o.aar} har ${o.arbejdsdage} arbejdsdage.`
@@ -123,7 +125,7 @@ export async function ArbejdsdageRoute({ prefix }: { prefix: string }) {
         <p className="text-blue-800 dark:text-blue-200 mt-2">
           {da
             ? naesteAar
-              ? `${iAar.aar} har ${iAar.arbejdsdage} arbejdsdage, og der er ${iAar.arbejdsdageTilbage} tilbage.`
+              ? `${iAar.aar} har ${iAar.arbejdsdage} arbejdsdage. Regnet fra i dag er der ${iAar.arbejdsdageTilbage} tilbage.`
               : `Der er ${iAar.arbejdsdageTilbage} arbejdsdage tilbage af året.`
             : `Det är ${iAar.arbejdsdageTilbage} arbetsdagar kvar av året.`}
         </p>

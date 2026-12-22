@@ -221,5 +221,5 @@ export const MAANEDSOPSPARING_EKSEMPEL = {
   maanedlig: MAANEDSOPSPARING.maanedlig,
   aar: 30,
   rente: 5,
-  slutSaldo: simulerOpsparing(0, MAANEDSOPSPARING.maanedlig, 5, 30, "aarlig").slutSaldo,
+  slutSaldo: maanedsopsparingTabel().find((r) => r.aar === 30)!.saldi[MAANEDSOPSPARING.renter.indexOf(5)],
 };

@@ -23,7 +23,7 @@ export const REGN_VIDERE: Record<string, RegnVidereValg> = {
     links: [
       { href: "/termin", title: "Terminsdato", description: "Beregn hvornår barnet har termin" },
       { href: "/flyttebudget", title: "Flyttebudget", description: "Kender du flyttedatoen? Læg budgettet for flytningen" },
-      { href: "/timepris", title: "Timepris", description: "Beregn din timepris ud fra løn, arbejdstid og ferie" },
+      { href: "/timepris", title: "Timepris", description: "Er du freelancer? Beregn din timepris med skat, ferie og drift" },
     ],
   },
   "/tidsberegner": {

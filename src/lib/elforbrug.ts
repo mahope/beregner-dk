@@ -48,10 +48,14 @@ export function apparatForbrug(watt: number, timerPerDag: number, elpris: number
   };
 }
 
-/** Apparatlisten med årligt forbrug og pris ved eksempelprisen, dyrest først. */
+/**
+ * Apparatlisten med årligt forbrug og pris ved eksempelprisen, dyrest først.
+ * Tallene gælder et helt år, så "(per vask)" hører ikke med i navnet her.
+ */
 export function apparatTabel() {
   return STANDARD_APPARATER.map((a) => ({
     ...a,
+    navn: a.navn.replace(" (per vask)", ""),
     ...apparatForbrug(a.watt, a.timerPerDag, STANDARD_ELPRIS),
   })).sort((a, b) => b.aarligPris - a.aarligPris);
 }

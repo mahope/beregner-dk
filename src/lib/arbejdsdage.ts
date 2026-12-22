@@ -178,9 +178,9 @@ export function arbejdsdageVist(locale: ArbejdsdageLocale, today: Date): Arbejds
     : arbejdsdageOversigt(locale, today);
 }
 
-/** Title with the year's answer in Danish; the Swedish title is fixed copy. */
+/** The title matches the search verbatim. Danish adds the year's answer; Swedish is fixed copy. */
 export function arbejdsdageTitel(locale: ArbejdsdageLocale, today: Date): string {
-  if (locale !== "da") return arbejdsdageCopy[locale].title;
+  if (locale !== "da") return `${arbejdsdageCopy[locale].h1} Se alla 12 månader`;
   const { aar, arbejdsdage } = arbejdsdageVist(locale, today);
   return `${arbejdsdageCopy.da.h1} ${arbejdsdage} i ${aar}`;
 }
@@ -279,8 +279,6 @@ export function arbejdsdageFaq(
 
 export interface ArbejdsdageCopy {
   h1: string;
-  /** Titlen skal ramme søgningen ordret — det er hele pointen med siden. */
-  title: string;
   description: string;
   /** Uden årstal, fordi det følger dagens dato og derfor ikke må stå her. */
   lead: string;
@@ -307,8 +305,6 @@ export interface ArbejdsdageCopy {
 export const arbejdsdageCopy: Record<ArbejdsdageLocale, ArbejdsdageCopy> = {
   da: {
     h1: "Hvor mange arbejdsdage er der på et år?",
-    // The Danish page uses `arbejdsdageTitel`, which adds the year's answer.
-    title: "Hvor mange arbejdsdage er der på et år?",
     description:
       "Se hvor mange arbejdsdage året har, hvor mange der er tilbage, og hvor mange arbejdsdage hver måned har, når weekender og helligdage er trukket fra.",
     lead:
@@ -335,7 +331,6 @@ export const arbejdsdageCopy: Record<ArbejdsdageLocale, ArbejdsdageCopy> = {
   },
   se: {
     h1: "Hur många arbetsdagar är det på ett år?",
-    title: "Hur många arbetsdagar är det på ett år? Se alla 12 månader",
     description:
       "Se hur många arbetsdagar året har, hur många som är kvar, och hur många arbetsdagar varje månad har, när helger och helgdagar är borträknade.",
     lead:

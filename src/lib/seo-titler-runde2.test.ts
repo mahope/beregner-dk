@@ -23,7 +23,6 @@ describe("striking distance runde 2: titler og beskrivelser (da)", () => {
   });
 
   test("/elberegner: eksemplet er 100 W i 4 timer om dagen til 2,5 kr./kWh", () => {
-    expect((100 * 4 * 365) / 1000 * 2.5).toBe(365);
     expect(STANDARD_ELPRIS).toBe(2.5);
     expect(getPageData("elberegner", "da")!.metaDescription).toContain(
       "et tv på 100 W, der er tændt 4 timer om dagen, koster 365 kr. om året ved 2,50 kr./kWh",
@@ -94,6 +93,7 @@ describe("tabellerne regnes af sidernes egen logik", () => {
     for (const a of tabel) {
       expect(a.aarligPris).toBeCloseTo((a.watt * a.timerPerDag * 365 * 2.5) / 1000, 6);
     }
+    expect(tabel.map((a) => a.navn)).toContain("Vaskemaskine");
     const priser = tabel.map((a) => a.aarligPris);
     expect(priser).toEqual([...priser].sort((a, b) => b - a));
     expect(apparatForbrug(1000, 1, 2.5).dagligKwh).toBe(1);
