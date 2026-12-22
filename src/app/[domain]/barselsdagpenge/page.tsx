@@ -1,6 +1,7 @@
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
+import { AARSTAL_OVERGANG } from "@/lib/aarstal-overgang";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { foreloebigMarkering, satserFor, valgbareAar } from "@/lib/satser";
 import { ForeloebigSats } from "@/components/ui";
@@ -69,7 +70,7 @@ export default async function BarselPage() {
         <CalculatorShell
           breadcrumbs={<Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/barselsdagpenge" }]} />}
           title={pageData.title}
-          intro={<>Skriv din løn, så får du din ugesats. Højeste sats i {AKTIVT_AAR} er {kr(BARSEL_VIST.maxWeeklyRate)}{foreloebigMarkering(AKTIVT_AAR, "barsel.maxWeeklyRate")} om ugen før skat.</>}
+          intro={<>Skriv din løn, så får du din ugesats i {AARSTAL_OVERGANG}. Højeste sats i {AKTIVT_AAR} er {kr(BARSEL_VIST.maxWeeklyRate)}{foreloebigMarkering(AKTIVT_AAR, "barsel.maxWeeklyRate")} om ugen før skat.</>}
           next={[
             { href: "/barselsplanlaegger", title: "Barselsplanlægger", description: "Fordel ugerne mellem jer og se økonomien uge for uge" },
             { href: "/boernepenge", title: "Børnepenge", description: "Se børne- og ungeydelsen for jeres barn" },

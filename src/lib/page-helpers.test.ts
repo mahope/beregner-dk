@@ -68,8 +68,8 @@ describe("buildPageMetadata", () => {
     {
       slug: "tidsberegner" as const,
       locale: "da" as const,
-      title: "Tidsberegner: timer og minutter mellem to klokkeslæt",
-      description: "Beregn tid mellem to klokkeslæt eller datoer. Træk en pause fra, og se resultatet i timer og minutter eller som decimaltimer til din timeseddel.",
+      title: "Tidsberegner: timer og minutter mellem klokkeslæt",
+      description: "Beregn tiden mellem to klokkeslæt, træk pausen fra og få svaret i timer, minutter og decimaltimer til timesedlen. Gratis og uden login.",
     },
     {
       slug: "tidsberegner" as const,

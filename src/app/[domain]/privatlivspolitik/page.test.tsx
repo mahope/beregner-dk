@@ -128,9 +128,11 @@ test.each([
 test.each([
   ["Integritetspolicy", PrivacyPolicy],
   ["Cookiepolicy", CookiePolicy],
-] as const)("den frosne svenske %s beskriver stadig Plausible og Umami", async (_name, Page) => {
+] as const)("den svenske %s nævner kun Umami", async (_name, Page) => {
   vi.mocked(getLocale).mockResolvedValue("se");
   vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("se"));
   const { container } = render(await Page());
-  expect(container.textContent).toMatch(/Vi använder Plausible Analytics och Umami/);
+  const text = container.textContent ?? "";
+  expect(text).toMatch(/Vi använder Umami/);
+  expect(text).not.toMatch(/plausible/i);
 });

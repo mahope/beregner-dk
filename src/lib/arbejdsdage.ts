@@ -166,6 +166,25 @@ export function arbejdsdageOversigt(
   };
 }
 
+/**
+ * The year the Danish page answers for: from 1 December it is the next year,
+ * like `AKTIVT_AAR`, because searches for "arbejdsdage 2027" start then.
+ * The Swedish page keeps the current year.
+ */
+export function arbejdsdageVist(locale: ArbejdsdageLocale, today: Date): ArbejdsdageOversigt {
+  const { iDag, aar } = aarOgDag(locale, today);
+  return locale === "da" && iDag?.getMonth() === 11
+    ? arbejdsdageOversigt(locale, new Date(Date.UTC(aar + 1, 0, 1, 12)))
+    : arbejdsdageOversigt(locale, today);
+}
+
+/** The title matches the search verbatim. Danish adds the year's answer; Swedish is fixed copy. */
+export function arbejdsdageTitel(locale: ArbejdsdageLocale, today: Date): string {
+  if (locale !== "da") return `${arbejdsdageCopy[locale].h1} Se alla 12 månader`;
+  const { aar, arbejdsdage } = arbejdsdageVist(locale, today);
+  return `${arbejdsdageCopy.da.h1} ${arbejdsdage} i ${aar}`;
+}
+
 /** Tal formateret med sitets egen `getIntlLocale` — dansk med punktum. */
 function tal(n: number, locale: ArbejdsdageLocale): string {
   return n.toLocaleString(getIntlLocale(locale));
@@ -196,7 +215,8 @@ export function arbejdsdageFaq(
   locale: ArbejdsdageLocale,
   today: Date
 ): ArbejdsdageFaq[] {
-  const o = arbejdsdageOversigt(locale, today);
+  const iAar = arbejdsdageOversigt(locale, today);
+  const o = arbejdsdageVist(locale, today);
   const da = locale === "da";
   const ferie = o.ferie[0];
   if (da) {
@@ -216,7 +236,7 @@ export function arbejdsdageFaq(
       },
       {
         question: "Hvor mange arbejdsdage er der tilbage i år?",
-        answer: `Fra i dag til og med 31. december er der ${dagetal(o.arbejdsdageTilbage, locale, "arbejdsdag", "arbejdsdage")} tilbage af ${o.aar}. Tallet tæller helligdage og weekender fra, men tæller i dag med, hvis i dag er en arbejdsdag.`,
+        answer: `Fra i dag til og med 31. december er der ${dagetal(iAar.arbejdsdageTilbage, locale, "arbejdsdag", "arbejdsdage")} tilbage af ${iAar.aar}. Tallet tæller helligdage og weekender fra, men tæller i dag med, hvis i dag er en arbejdsdag.`,
       },
       {
         question: "Hvor mange arbejdsdage er der på en måned?",
@@ -259,8 +279,6 @@ export function arbejdsdageFaq(
 
 export interface ArbejdsdageCopy {
   h1: string;
-  /** Titlen skal ramme søgningen ordret — det er hele pointen med siden. */
-  title: string;
   description: string;
   /** Uden årstal, fordi det følger dagens dato og derfor ikke må stå her. */
   lead: string;
@@ -287,7 +305,6 @@ export interface ArbejdsdageCopy {
 export const arbejdsdageCopy: Record<ArbejdsdageLocale, ArbejdsdageCopy> = {
   da: {
     h1: "Hvor mange arbejdsdage er der på et år?",
-    title: "Hvor mange arbejdsdage er der på et år? Se alle 12 måneder",
     description:
       "Se hvor mange arbejdsdage året har, hvor mange der er tilbage, og hvor mange arbejdsdage hver måned har, når weekender og helligdage er trukket fra.",
     lead:
@@ -314,7 +331,6 @@ export const arbejdsdageCopy: Record<ArbejdsdageLocale, ArbejdsdageCopy> = {
   },
   se: {
     h1: "Hur många arbetsdagar är det på ett år?",
-    title: "Hur många arbetsdagar är det på ett år? Se alla 12 månader",
     description:
       "Se hur många arbetsdagar året har, hur många som är kvar, och hur många arbetsdagar varje månad har, när helger och helgdagar är borträknade.",
     lead:

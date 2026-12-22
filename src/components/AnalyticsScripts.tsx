@@ -1,6 +1,7 @@
 import Script from "next/script";
 import type { DomainConfig } from "@/lib/domain-config";
 import { UMAMI_BEFORE_SEND } from "@/lib/umami-before-send-name";
+import { UMAMI_BEFORE_SEND_SCRIPT } from "@/lib/umami-scrub";
 
 const UMAMI_SRC = "https://stats.mahoje.dk/s.js";
 
@@ -11,24 +12,27 @@ export function umamiTag(release = process.env.NEXT_PUBLIC_FEJLSPOR_RELEASE): st
 }
 
 /**
- * Analytics scripts for <head>.
+ * Analytics scripts for <head>. Umami only (self-hosted on stats.mahoje.dk,
+ * Umami 3.5), cookieless, loaded afterInteractive. A locale without a Umami
+ * website id (the hidden Norwegian domain) is not measured.
  *
- * Danish site: Umami only (self-hosted on stats.mahoje.dk, Umami 3.5),
- * cookieless, Web Vitals on, every payload through the before-send filter in
- * src/lib/umami-before-send.ts. Loaded afterInteractive.
+ * Danish site: Web Vitals on, every payload through the before-send filter in
+ * src/lib/umami-before-send.ts.
  *
- * Every other locale is frozen: Plausible plus Umami, byte for byte as before
- * (analytics-scripts.test.tsx locks it).
+ * Other locales: every payload through the small inline before-send hook in
+ * src/lib/umami-scrub.ts (path plus utm_* and ref only).
  */
 export function AnalyticsScripts({ domainConfig }: { domainConfig: DomainConfig }) {
+  if (!domainConfig.umamiWebsiteId) return null;
+  const host = new URL(domainConfig.baseUrl).hostname;
+  const domains = `${host},www.${host}`;
+
   if (domainConfig.locale === "da") {
-    if (!domainConfig.umamiWebsiteId) return null;
-    const host = new URL(domainConfig.baseUrl).hostname;
     return (
       <Script
         src={UMAMI_SRC}
         data-website-id={domainConfig.umamiWebsiteId}
-        data-domains={`${host},www.${host}`}
+        data-domains={domains}
         data-exclude-search="true"
         data-exclude-hash="true"
         data-before-send={UMAMI_BEFORE_SEND}
@@ -41,23 +45,15 @@ export function AnalyticsScripts({ domainConfig }: { domainConfig: DomainConfig 
 
   return (
     <>
-      {/* Plausible Analytics - Self-hosted */}
-      <script
-        defer
-        data-domain={domainConfig.analyticsDataDomain}
-        src="https://analytics.holstjensen.eu/js/script.js"
+      {/* Defines window.umamiBeforeSend before the tracker can send anything. */}
+      <script dangerouslySetInnerHTML={{ __html: UMAMI_BEFORE_SEND_SCRIPT }} />
+      <Script
+        src={UMAMI_SRC}
+        data-website-id={domainConfig.umamiWebsiteId}
+        data-domains={domains}
+        data-before-send={UMAMI_BEFORE_SEND}
+        strategy="afterInteractive"
       />
-
-      {/* Umami Analytics - Self-hosted, runs alongside Plausible */}
-      {domainConfig.umamiWebsiteId && (
-        <Script
-          src={UMAMI_SRC}
-          data-website-id={domainConfig.umamiWebsiteId}
-          data-exclude-search="true"
-          data-exclude-hash="true"
-          strategy="afterInteractive"
-        />
-      )}
     </>
   );
 }

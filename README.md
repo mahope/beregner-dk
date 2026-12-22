@@ -112,8 +112,11 @@ events, hvis ingest-værten med sikkerhed er cookiefri.
 ## Statistik (Umami)
 
 Det danske site måles kun med Umami på `stats.mahoje.dk`, uden cookies,
-storage og id'er. Plausible indlæses kun på den frosne svenske locale.
-Alle events går gennem taksonomien i `src/lib/analytics-taxonomy.ts`, som
+storage og id'er. Det svenske site bruger samme Umami-script, men med den lille
+before-send-hook i `src/lib/umami-scrub.ts` (kun sti plus utm_* og ref, gentagne
+sidevisninger droppes). Plausible er helt væk. `beregner.no` har endnu intet
+Umami-website-id og måles derfor ikke.
+På det danske site går alle events gennem taksonomien i `src/lib/analytics-taxonomy.ts`, som
 smider rå tal og fritekst væk; tal sendes kun som intervaller. Den centrale
 tracker (`src/lib/analytics-tracker.ts`) startes fra
 `src/instrumentation-client.ts` som en lazy chunk, når browseren er ledig, og
@@ -304,7 +307,7 @@ har `satserFor(aar)` og vælger året ud fra datoen:
   CI kører desuden hele suiten med `SATS_DATO=2026-12-01` og `2027-01-04`
   (jobbet `test_dates`). Lokalt: `SATS_DATO=2027-01-04 pnpm test`.
 - `/api/health` viser `satser.foraeldet: true`, når bygget er ældre end et
-  årsskifte (1/12, 1/1 og første mandag i januar), så overvågningen kan bede
+  årsskifte (1/12, 1/1 og 16/1, hvor titlerne slipper det gamle år), så overvågningen kan bede
   om et nyt deploy. Se `docs/satser-aarsskifte.md`.
 
 Satser, som ministeriet ikke har offentliggjort endnu, står med sidste års værdi
@@ -327,11 +330,27 @@ direkte svar øverst (kun minberegner.dk; beraknare.se er urørt):
 
 - `/tidszone`: titel og svarblok "Hvilken tidszone er Danmark i?" (CET/CEST).
 - `/dato`: titel dækker "dage mellem to datoer"; sæsonlinket til 1. december står i brødteksten.
-- `/ugenummer`: titel "Hvilken uge er vi i?" og dagens ugenummer øverst (regnet pr. kald).
+- `/ugenummer`: dagens ugenummer øverst og, fra 22/12-2026, i titel og metabeskrivelse ("Uge 52: hvilken uge er vi i? Ugenummer 2026", med ISO-året ved årsskiftet). Begge følger sidens `revalidate` på 300 s.
 - `/boligstoette` ("uden login") og `/promille` ("promille beregner"): kun titel/beskrivelse.
 - `/dage-til/1-advent`: fik oprindeligt en titel med år, ugedag og dato. Se CTR-opdateringen nedenfor.
 
 Tests: `src/lib/gsc-titler.test.ts`, `src/app/[domain]/ugenummer/page.test.tsx`, `src/app/[domain]/tidszone/page.test.tsx`.
+
+## Årstal i titler i overgangen (issue #92)
+
+Titlerne på `/su`, `/barselsdagpenge` og `/rentefradrag` nævner både det gamle og det nye år ("2026 og 2027") til og med 15. januar, derefter kun det nye. Logikken ligger i `src/lib/aarstal-overgang.ts` og afgøres ved byggetidspunktet: sitet skal bygges om efter 15. januar, ellers står begge år til næste deploy. Første afsnit på de tre sider bruger samme årstal. `/api/health` viser `satser.foraeldet: true`, når bygget stadig har begge år efter 15. januar.
+
+## Titler og interne links, runde 2 (22/12-2026)
+
+Kun minberegner.dk. Tallene i titler, beskrivelser og tabeller regnes af sidens egen logik:
+
+- `/elberegner`: apparatliste, formel og eksempelpris ligger i `src/lib/elforbrug.ts` og bruges af både beregneren og teksten.
+- `/opsparing`: tabellen «1.000 kr. om måneden» kommer fra `maanedsopsparingTabel()` i `src/lib/opsparing.ts`.
+- `/arbejdsdage`: titlen har årets antal arbejdsdage. Fra 1. december svarer siden for næste år (`arbejdsdageVist()`).
+- `/boernepenge`: `Boernepenge2027` viser udbetalingsdatoer og ændringer fra 2026. Den vises kun, når `AKTIVT_AAR` er 2027. Ret eller fjern den ved næste årsskifte.
+- `RegnVidere` på `/afstand-mellem-adresser`, `/dato`, `/tidsberegner` og `/bmi`: links i `src/lib/regn-videre.ts`, målt som `intern_link` med zonen `regn-videre`.
+
+Tests: `src/lib/seo-titler-runde2.test.ts`, `src/components/RegnVidere.test.tsx`, `src/components/Boernepenge2027.test.tsx`.
 
 ## Danske CTR-titler (28/11-2026)
 

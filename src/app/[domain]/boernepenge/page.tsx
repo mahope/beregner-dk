@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -5,6 +6,7 @@ import BoernepengBeregner from "@/components/BoernepengBeregner";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { satserFor, valgbareAar } from "@/lib/satser";
 import NaesteUdbetalingsdato from "@/components/NaesteUdbetalingsdato";
+import Boernepenge2027 from "@/components/Boernepenge2027";
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
@@ -69,11 +71,14 @@ export default async function BoernepengePage() {
       </p>
 
       <BoernepengBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
+      <AdSlot />
 
       <NaesteUdbetalingsdato iDag={iDag} />
 
       {locale === "da" && (
       <div className="mt-12 prose max-w-none dark:prose-invert">
+        {AKTIVT_AAR === 2027 && <Boernepenge2027 />}
+
         <h2>Om børne- og ungeydelse</h2>
         <p>
           Børne- og ungeydelsen (ofte kaldet &quot;børnepenge&quot; eller
@@ -111,7 +116,7 @@ export default async function BoernepengePage() {
         </div>
         <p className="text-sm">
           <strong>Børneydelsen</strong> (under 15 år) udbetales <strong>kvartalsvis</strong> forud den 20. i januar, april, juli og oktober.
-          <strong>Ungeydelsen</strong> (15-17 år) udbetales <strong>månedligt</strong> den 20. direkte til den unge.
+          <strong>Ungeydelsen</strong> (15-17 år) udbetales <strong>månedligt</strong> den 20., som udgangspunkt til forældrene.
         </p>
         <p>
           Læs vores <Link href="/blog/boernepenge-2026-satser-og-regler" className="text-blue-600 hover:underline">komplette guide til børnepenge 2026</Link> for en dybdegående gennemgang af satser, delingsregler og ekstra tilskud til enlige forsørgere.
@@ -216,6 +221,8 @@ export default async function BoernepengePage() {
       )}
 
       <FAQ items={pageData.faqItems} />
+
+      <AdSlot position="bottom" />
 
       <RelatedCalculators current="/boernepenge" />
     </div>

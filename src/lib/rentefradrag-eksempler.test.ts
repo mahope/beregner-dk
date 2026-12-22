@@ -59,7 +59,10 @@ describe("rentefradrag-eksempler", () => {
     expect(data.metaDescription).toBe(rentefradragMetaDescription());
     // De fem svar med tal ligger i rækkefølge i listen, så et spørgsmål der
     // flytter sig ikke kan få det forkerte svar.
-    const medTal = data.faqItems.filter((faq) => belobI(faq.answer).length > 0).map((f) => f.answer);
+    // Forrige års svar (issue #92) har egne tal og hører ikke til de fem.
+    const medTal = data.faqItems
+      .filter((faq) => belobI(faq.answer).length > 0 && !faq.question.startsWith("Hvad var rentefradraget"))
+      .map((f) => f.answer);
     expect(medTal).toEqual(
       rentefradragFaqSvar("fradragsvaerdi", "falder", "loft", "effektiv", "par"),
     );

@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
@@ -43,6 +44,7 @@ export default async function AlkoholenhederPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 md:p-8 mb-8">
           <AlkoholenhederBeregner />
         </div>
+        <AdSlot />
 
         <div className="prose dark:prose-invert max-w-none mb-8">
           <h2>Sådan beregner du alkoholenheder</h2>
@@ -84,7 +86,7 @@ export default async function AlkoholenhederPage() {
           </p>
 
           <p>
-            Se også vores <Link href="/promille">promilleberegner</Link> for at vurdere din
+            Se også vores <Link href="/promille">promille beregner</Link> for at vurdere din
             aktuelle alkoholpromille, eller <Link href="/kalorier">kalorieberegneren</Link> for
             at se, hvor mange kalorier alkoholen indeholder.
           </p>

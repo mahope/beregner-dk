@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -185,6 +186,7 @@ export default async function PromillePage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 md:p-8 mb-8">
           <KoerIgenBeregner />
         </div>
+        <AdSlot />
 
         {/* Det er to forskellige tal, og den almindeligste fejl er at svare
             på det forker: du må køre bil, når du er UNDER grænsen, ikke når
@@ -302,7 +304,7 @@ export default async function PromillePage() {
 
         {locale === "da" && (
           <div className="prose dark:prose-invert max-w-none mb-8">
-            <h2>Sådan beregnes promille</h2>
+            <h2>Promille beregner: sådan beregnes promille</h2>
             <p>
               Beregneren bruger <strong>Widmark-formlen</strong>, som er den anerkendte metode til at
               anslå alkoholpromille i blodet:{" "}
@@ -557,6 +559,8 @@ export default async function PromillePage() {
         <div className="mb-8">
           <FAQ items={pageData.faqItems} />
         </div>
+
+        <AdSlot position="bottom" />
 
         <RelatedCalculators current="/promille" />
       </div>

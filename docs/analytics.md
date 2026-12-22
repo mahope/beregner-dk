@@ -2,9 +2,14 @@
 
 Since 29/11-2026 the Danish site (minberegner.dk, `<html lang="da">`) is
 measured with **Umami only**, self-hosted at `https://stats.mahoje.dk`
-(Umami 3.5.0). Plausible is gone from the Danish site. The frozen Swedish
-locale keeps Plausible plus Umami exactly as before
-(`AnalyticsScripts.test.tsx` locks its markup).
+(Umami 3.5.0). Plausible is gone from every site. The Swedish site
+(beraknare.se) loads the same Umami script with its own website id, without
+the taxonomy: its payloads pass the small inline hook in
+`src/lib/umami-scrub.ts` instead (path plus `utm_*` and `ref` only, referrer
+without query, a pageview that repeats the previous URL is dropped), and its
+events keep the names and props they always had. The hidden Norwegian domain
+(beregner.no) has no Umami website id yet, so it is not measured until one is
+added to `domain-config.ts`. `AnalyticsScripts.test.tsx` locks the markup.
 
 Principles:
 
@@ -76,7 +81,7 @@ only, *bucket* = interval string, *count* = 0..20 or `"20+"`.
 | `resultat_kopieret` | `calculator` (id, optional) | `CopyResultButton`, once the clipboard write succeeded. Until 29/11-2026 it also counted the share dialog's link copy; on the Danish site that is now only `del_klikket` with `platform: link` (the frozen locale still sends both). | Whether people take the number with them. |
 | `del_klikket` | `calculator` (id), `platform`: `open`, `link`, `qr`, `twitter`, `facebook`, `email` | `ShareCalculation`. | Share channel. |
 | `naeste_beregning` | `fra`, `til` (path) | Click on a "Næste beregning" link (`data-next-calculation`). | The calculator-to-calculator funnel. |
-| `intern_link` | `fra`, `til` (path), `zone` (id) | Any other internal link to another page. `zone` is the labelled nav/section/aside (`populaere-beregnere`, `relaterede-beregnere`, `guides-om-emnet` …) or the landmark (`header`, `footer`, `main`). | Which related and popular links work. |
+| `intern_link` | `fra`, `til` (path), `zone` (id) | Any other internal link to another page. `zone` is the labelled nav/section/aside (`populaere-beregnere`, `relaterede-beregnere`, `regn-videre`, `guides-om-emnet` …) or the landmark (`header`, `footer`, `main`). | Which related and popular links work. |
 | `ad_clicked` | `calculator` (box title), `destination` (host), `partner` (id), `placering` (id) | `AffiliateBox` link click. Never the link itself (it carries the sub-id). The frozen locale still sends `{ calculator, destination }` with the full link, as before. | Partner, placement and page. |
 | `udgaaende_link` | `domaene` (host), `zone` (id) | Click on a link to another site (not sponsored links, not share links). | Where people leave to. |
 | `fold_ud` | `afsnit` (details `id` or summary text slug, digits removed) | Opening a `<details>` (content sections, FAQ). Closing is not counted. | Which sections people need. |

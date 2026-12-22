@@ -17,12 +17,18 @@ The Danish parental benefit rates for 2027 were checked on 20 December 2026 agai
   year selector follow it.
 - The date is `SATS_DATO`, set to the build date in `next.config.ts`. Static
   pages change year only when the site is rebuilt. **Deploy on or just after
-  1 December and 1 January** (and after the first Monday in January for barsel).
+  1 December and 1 January** (and after the first Monday in January for barsel),
+  **and again on or after 16 January**, when the titles and first paragraphs on
+  `/su`, `/barselsdagpenge` and `/rentefradrag` drop the old year
+  (`src/lib/aarstal-overgang.ts`).
 - `/api/health` reports `satser.foraeldet: true` when the running build is
-  older than one of those switches (`satser.byggedato`, `vistAar`,
-  `aktivtAar` show what it was built with). Point a Kuma keyword monitor at
+  older than 1 December, 1 January or 16 January (`satser.byggedato`,
+  `vistAar`, `aktivtAar` show what it was built with). **It does not cover the
+  first Monday in January**: a build from 1-3 January 2027 keeps showing
+  "gælder fra 4. januar 2027" while health says `false`, so schedule or
+  remember that rebuild. Point a Kuma keyword monitor at
   `"foraeldet":false`, or add a Dokploy schedule that redeploys on
-  1 December, 1 January and the first Monday in January. The status stays
+  1 December, 1 January, the first Monday in January and 16 January. The status stays
   "ok", so deploy verification is unaffected.
 - Barsels- and sygedagpengeberegneren show "Satserne for 2027 gælder fra
   4. januar 2027" (`SatsGaelderFra`, `satsStarterSenere`) while the selected
@@ -86,7 +92,8 @@ is passed. Use current law and mark the field `art: "afventer-lov"`.
 
 - Check `/befordringsfradrag`, `/loen-efter-skat` and `/su` show the new year
   in the title and the year selector.
-- Rebuild again on 1 January and after the first Monday in January.
+- Rebuild again on 1 January, after the first Monday in January and on
+  16 January.
 
 The Danish aldersopsparing calculator models ordinary excess contributions under [PBL § 25 A(5)](https://info.skat.dk/data.aspx?oid=2090385). It applies the age-based limit for each income year and holds the last published rates constant thereafter. Excess charges are paid separately through the annual tax assessment. The full contribution earns returns. It assumes eligibility for the age-based limit. The result links to the exception for earlier pension payments.
 

@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import Elberegner from "@/components/Elberegner";
 import FAQ from "@/components/FAQ";
@@ -11,10 +12,19 @@ import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import { getElprisData } from "@/lib/energi/server";
 import { dkNu } from "@/lib/energi/elpriser";
+import { STANDARD_ELPRIS, apparatForbrug, apparatTabel } from "@/lib/elforbrug";
+import { formatBelob, formatNumber } from "@/lib/format";
 
 // Spot prices change by the hour and are cached for 15 minutes in
 // `energi/server.ts`; the page is rebuilt on the same cadence (ISR).
 export const revalidate = 900;
+
+const tal = (n: number) => formatBelob(n, "da");
+const kr = (n: number) => `${formatBelob(n, "da")} kr.`;
+const krOere = (n: number) => `${formatNumber(n, "da", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr.`;
+const enTime = apparatForbrug(1000, 1, STANDARD_ELPRIS);
+const doegnet = apparatForbrug(100, 24, STANDARD_ELPRIS);
+const standby = apparatForbrug(10, 24, STANDARD_ELPRIS);
 
 export async function generateMetadata() {
   return generatePageMetadata("elberegner");
@@ -44,6 +54,7 @@ export default async function ElberegnerPage() {
       </p>
 
       <Elberegner elprisData={elprisData} nu={dkNu()} />
+      <AdSlot />
 
       {locale === "da" && (
       <div className="mt-12 prose max-w-none">
@@ -71,57 +82,56 @@ export default async function ElberegnerPage() {
           </li>
         </ol>
 
-        <h2>Typiske apparaters elforbrug</h2>
+        <h2>Hvor meget strøm bruger et apparat?</h2>
+        <p>
+          Gang apparatets watt med antal timer, og del med {tal(1000)}. Så har du forbruget i kWh. Gang
+          det med din elpris, og du har prisen. Eksemplerne her er regnet med {krOere(STANDARD_ELPRIS)} pr.
+          kWh. Det er en eksempelpris, ikke dagens pris.
+        </p>
+        <ul>
+          <li>
+            <strong>{tal(1000)} watt i én time</strong> er {tal(enTime.dagligKwh)} kWh og koster{" "}
+            {krOere(enTime.dagligKwh * STANDARD_ELPRIS)}
+          </li>
+          <li>
+            <strong>100 watt døgnet rundt i et år</strong> er {tal(doegnet.aarligKwh)} kWh og koster{" "}
+            {kr(doegnet.aarligPris)}
+          </li>
+          <li>
+            <strong>10 watt på standby hele året</strong> er {tal(standby.aarligKwh)} kWh og koster{" "}
+            {kr(standby.aarligPris)}
+          </li>
+        </ul>
+
+        <h2>Typiske apparaters strømforbrug</h2>
         <div className="overflow-x-auto">
           <table>
             <thead>
               <tr>
                 <th>Apparat</th>
-                <th>Typisk watt</th>
-                <th>Årlig pris*</th>
+                <th>Pris pr. år*</th>
+                <th>kWh pr. år</th>
+                <th>Watt</th>
+                <th>Timer pr. dag</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>Køleskab</td>
-                <td>40W (kører 24/7)</td>
-                <td>~875 kr</td>
-              </tr>
-              <tr>
-                <td>Computer</td>
-                <td>150W</td>
-                <td>~550 kr (4t/dag)</td>
-              </tr>
-              <tr>
-                <td>TV</td>
-                <td>100W</td>
-                <td>~365 kr (4t/dag)</td>
-              </tr>
-              <tr>
-                <td>Tørretumbler</td>
-                <td>3000W</td>
-                <td>~10.950 kr (4t/dag)</td>
-              </tr>
-              <tr>
-                <td>Gaming PC</td>
-                <td>500W</td>
-                <td>~1825 kr (4t/dag)</td>
-              </tr>
-              <tr>
-                <td>LED lampe</td>
-                <td>10W</td>
-                <td>~45 kr (5t/dag)</td>
-              </tr>
-              <tr>
-                <td>Glødepære</td>
-                <td>60W</td>
-                <td>~275 kr (5t/dag)</td>
-              </tr>
+              {apparatTabel().map((a) => (
+                <tr key={a.id}>
+                  <td>{a.navn}</td>
+                  <td>{kr(a.aarligPris)}</td>
+                  <td>{tal(a.aarligKwh)}</td>
+                  <td>{tal(a.watt)}</td>
+                  <td>{formatBelob(a.timerPerDag, "da", 2)}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
         <p className="text-sm text-gray-500">
-          *Beregnet med en elpris på 2,5 kr/kWh
+          *Regnet med samme formel og de samme watt og timer, som beregneren foreslår, og en
+          eksempelpris på {krOere(STANDARD_ELPRIS)} pr. kWh. Dit eget forbrug afhænger af apparatet, og
+          hvor meget du bruger det, så ret tallene i beregneren.
         </p>
 
         <h2>Tips til at spare på strømmen</h2>
@@ -336,6 +346,8 @@ export default async function ElberegnerPage() {
       )}
 
       <FAQ items={pageData.faqItems} />
+
+      <AdSlot position="bottom" />
 
       <RelatedCalculators current="/elberegner" />
     </div>

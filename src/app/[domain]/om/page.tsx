@@ -436,7 +436,7 @@ function SeContent() {
           <li>Next.js 15 med React 19</li>
           <li>TypeScript för bättre kodkvalitet</li>
           <li>Tailwind CSS för responsiv design</li>
-          <li>Integritetsanpassad analys (Plausible och Umami — inga personuppgifter, inga cookies)</li>
+          <li>Integritetsanpassad analys med Umami (självhostad på vår egen server i EU, inga cookies, inga personuppgifter)</li>
           <li>Beräkningar sker lokalt i din webbläsare; uppgifter sparas inte i vår databas. Query-baserade dellänkar kan skickas när de öppnas och externa delningstjänster mottar länken när du väljer dem</li>
         </ul>
       </div>

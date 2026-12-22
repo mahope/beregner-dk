@@ -32,9 +32,21 @@ v2.3). Vi har ikke længere vores eget annoncesamtykke. Baggrunden står i
   Sider, der flyttes ind i skallen, får dermed annoncer automatisk.
 - I dag (29/11-2026) bruger kun seks danske beregnere skallen: `/bmi`, `/su`,
   `/barselsdagpenge`, `/dato`, `/tidsberegner` og `/afstand-mellem-adresser`.
-  De øvrige cirka 150 beregnere (fx `/boliglaan`) har endnu ingen plads og
-  får annoncer, når de flyttes ind i skallen.
-- `/kvadratmeter` er endnu ikke i skallen og har én plads efter sidste værktøj.
+- Disse danske sider er endnu ikke i skallen, men har `AdSlot` sat direkte i
+  siden (22/12-2026):
+  - Én plads efter værktøj og resultat: `/kvadratmeter`, `/alkoholenheder`,
+    `/loen-konverter`, `/rabat`, `/dage-til/*`, `/porto`, `/omkreds`,
+    `/rumfang`, `/budget`, `/arbejdsdage`, `/gennemsnit` og `/ugenummer`.
+  - To pladser, den anden (`position="bottom"`) efter FAQ: `/rentefradrag`,
+    `/boligstoette`, `/promille`, `/elberegner`, `/brok`, `/procent`,
+    `/braendstof`, `/opsparing`, `/fart`, `/tidszone`, `/renteberegner`,
+    `/alder`, `/boernepenge` og `/tv-storrelse`.
+  - Når en side flyttes ind i skallen, skal dens egne `AdSlot` fjernes.
+- De øvrige beregnere (fx `/boliglaan`) har ingen plads endnu.
+- En annonceplads står aldrig lige op ad en affiliate-boks. Derfor ligger den
+  første plads på `/boligstoette` efter det første tekstafsnit, for beregneren
+  slutter med en affiliate-boks. `src/components/ads/pladser.test.tsx` dækker
+  listen, begge locales og afstanden.
 - Aldrig mellem indtastningsfelter og resultat, ingen sticky-, anker- eller
   vignetannoncer. Indholdssider og blog må højst have tre pladser. I dag har
   de ingen. Grænsen på to pr. beregnerside er `MAX_ADS_PER_CALCULATOR_PAGE`

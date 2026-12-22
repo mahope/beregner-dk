@@ -123,7 +123,7 @@ export function buildKlokkenMetadata(
       title,
       description: `${svar.tid} i ${svar.by}`,
       url: `${domainConfig.baseUrl}${KLOKKEN_PREFIX[sprog]}${slug}`,
-      ...OG_IMAGE,
+      images: OG_IMAGE,
     },
   }));
 }

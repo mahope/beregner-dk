@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 const BraendstofBeregner = dynamic(() => import("@/components/BraendstofBeregner"));
@@ -125,6 +126,7 @@ export default async function BraendstofPage() {
       </div>
 
       <Forbrugsomregner />
+      <AdSlot />
 
       {/* Informativ tekst - SEO */}
       {locale === "da" && (
@@ -526,6 +528,8 @@ export default async function BraendstofPage() {
       <div className="mb-8">
         <FAQ items={pageData.faqItems} />
       </div>
+
+      <AdSlot position="bottom" />
 
       {/* Related Calculators */}
       <RelatedCalculators current="/braendstof" />

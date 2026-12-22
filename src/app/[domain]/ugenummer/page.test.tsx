@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
-import UgenummerPage from "./page";
+import UgenummerPage, { generateMetadata } from "./page";
 
 vi.mock("@/components/UgenummerBeregner", () => ({
   default: () => <div>Ugeværktøj</div>,
@@ -52,5 +52,30 @@ describe("ugenummer page", () => {
     // svarblokken er kun for da-domænet.
     const html = renderToStaticMarkup(await UgenummerPage());
     expect(html).not.toContain("Vi er i uge");
+  });
+
+  test.each([
+    ["2026-12-22T10:00:00Z", 52, 2026],
+    ["2027-01-01T10:00:00Z", 53, 2026], // Friday: the ISO year is still 2026
+    ["2027-01-03T22:59:00Z", 53, 2026], // Sunday 23:59 in Copenhagen
+    ["2027-01-03T23:30:00Z", 1, 2027], // Monday 00:30 in Copenhagen
+    ["2029-12-31T10:00:00Z", 1, 2030], // Monday: already ISO year 2030
+  ])("titel og beskrivelse svarer med ISO-ugen den %s", async (now, uge, isoAar) => {
+    vi.setSystemTime(new Date(now));
+    const metadata = await generateMetadata();
+    const title = `Uge ${uge}: hvilken uge er vi i? Ugenummer ${isoAar}`;
+    expect(metadata.title).toEqual({ absolute: title });
+    expect(metadata.openGraph?.title).toBe(title);
+    expect(metadata.twitter?.title).toBe(title);
+    expect(title.length).toBeLessThanOrEqual(60);
+    expect(metadata.description).toMatch(new RegExp(`^Vi er i uge ${uge} i ${isoAar}\\.`));
+    expect(metadata.description?.length).toBeLessThanOrEqual(160);
+    expect(metadata.alternates?.canonical).toBe("https://minberegner.dk/ugenummer");
+    expect(metadata.openGraph?.images).toBeDefined();
+  });
+
+  test("svensk domæne får ikke den danske ugetitel", async () => {
+    vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("se"));
+    expect(JSON.stringify(await generateMetadata())).not.toContain("hvilken uge er vi i");
   });
 });

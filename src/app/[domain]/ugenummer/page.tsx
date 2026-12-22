@@ -1,5 +1,7 @@
+import { AdSlot } from "@/components/ads/AdBanner";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { generatePageMetadata } from "@/lib/page-helpers";
+import { generatePageMetadata, OG_IMAGE } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import UgenummerBeregner from "@/components/UgenummerBeregner";
@@ -15,8 +17,22 @@ import { isoUge } from "@/lib/ugenummer";
 // minutes after it goes stale (ISR) instead of rendered per request.
 export const revalidate = 300;
 
-export async function generateMetadata() {
-  return generatePageMetadata("ugenummer");
+/** The title and description answer "hvilken uge er vi i" with today's ISO week (Danish site only). */
+export async function generateMetadata(): Promise<Metadata> {
+  const metadata = await generatePageMetadata("ugenummer");
+  const { locale } = await getCurrentDomainConfig();
+  const uge = locale === "da" ? isoUge(iDagPaSiden(new Date(), "da")) : null;
+  if (!uge) return metadata;
+
+  const title = `Uge ${uge.uge}: hvilken uge er vi i? Ugenummer ${uge.isoAar}`;
+  const description = `Vi er i uge ${uge.uge} i ${uge.isoAar}. Find ugenummeret for enhver dato, også ved årsskiftet, og se ugedagen og antal uger i året.`;
+  return {
+    ...metadata,
+    title: { absolute: title },
+    description,
+    openGraph: { ...metadata.openGraph, title, description, images: OG_IMAGE },
+    twitter: { ...metadata.twitter, title, description },
+  };
 }
 
 export default async function UgenummerPage() {
@@ -74,6 +90,7 @@ export default async function UgenummerPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 md:p-8 mb-8">
           <UgenummerBeregner />
         </div>
+        <AdSlot />
 
         {locale === "da" && (
           <div className="prose dark:prose-invert max-w-none mb-8">

@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { localizedPath } from "@/lib/locale-slugs";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
@@ -121,6 +122,7 @@ export default async function FartPage() {
             «omregn km/t til m/s», «km i timen til mph» og «omregner knop til
             km» var umulige at løse på sitet. */}
         <FartOmregner />
+        <AdSlot />
 
         {locale === "da" && (
           <div className="prose dark:prose-invert max-w-none mb-8">
@@ -275,6 +277,8 @@ export default async function FartPage() {
         <div className="mb-8">
           <FAQ items={pageData.faqItems} />
         </div>
+
+        <AdSlot position="bottom" />
 
         <RelatedCalculators current="/fart" />
       </div>

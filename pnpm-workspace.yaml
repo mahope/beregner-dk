@@ -4,3 +4,4 @@ nodeLinker: hoisted
 overrides:
   postcss: ^8.5.26
   vite: ~8.1.7
+  undici@^8: ^8.14.1

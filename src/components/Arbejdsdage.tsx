@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { localizedPath } from "@/lib/locale-slugs";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -10,6 +11,8 @@ import {
   arbejdsdageCopy,
   arbejdsdageFaq,
   arbejdsdageOversigt,
+  arbejdsdageTitel,
+  arbejdsdageVist,
   getArbejdsdagePath,
   isArbejdsdageLocale,
   type ArbejdsdageLocale,
@@ -48,6 +51,7 @@ export async function buildArbejdsdageMetadata(
     return { robots: { index: false, follow: false } };
   }
   const c = arbejdsdageCopy[locale];
+  const title = arbejdsdageTitel(locale, today);
   const canonical = `${baseUrl}${ARBEJDSDAGE_PATH[locale]}`;
   const languages: Record<string, string> = {
     [getDomainConfigByLocale("da").hreflangCode]: `${getDomainConfigByLocale("da").baseUrl}${ARBEJDSDAGE_PATH.da}`,
@@ -56,10 +60,10 @@ export async function buildArbejdsdageMetadata(
   };
 
   return {
-    title: { absolute: c.title },
+    title: { absolute: title },
     description: c.description,
     openGraph: {
-      title: c.title,
+      title,
       description: c.description,
       url: canonical,
       type: "website",
@@ -69,7 +73,7 @@ export async function buildArbejdsdageMetadata(
     },
     twitter: {
       card: "summary_large_image",
-      title: c.title,
+      title,
       description: c.description,
       images: OG_IMAGE,
     },
@@ -81,7 +85,10 @@ export async function ArbejdsdageRoute({ prefix }: { prefix: string }) {
   const { locale } = await sideLocale(prefix);
   const today = new Date();
   const c = arbejdsdageCopy[locale];
-  const o = arbejdsdageOversigt(locale, today);
+  const iAar = arbejdsdageOversigt(locale, today);
+  const o = arbejdsdageVist(locale, today);
+  // From 1 December the Danish page answers for next year (see arbejdsdageVist).
+  const naesteAar = o.aar !== iAar.aar;
   const faq = arbejdsdageFaq(locale, today);
   const sti = ARBEJDSDAGE_PATH[locale];
   const dageIAaretSti = getDageIAaretPath(locale);
@@ -106,9 +113,11 @@ export async function ArbejdsdageRoute({ prefix }: { prefix: string }) {
       <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">{c.lead}</p>
 
       <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-2xl p-6 mb-8 not-prose">
-        <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
-          {c.eksempel}
-        </p>
+        {!naesteAar && (
+          <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
+            {c.eksempel}
+          </p>
+        )}
         <p className="text-lg text-blue-900 dark:text-blue-100">
           {da
             ? `${o.aar} har ${o.arbejdsdage} arbejdsdage.`
@@ -116,13 +125,15 @@ export async function ArbejdsdageRoute({ prefix }: { prefix: string }) {
         </p>
         <p className="text-blue-800 dark:text-blue-200 mt-2">
           {da
-            ? `Der er ${o.arbejdsdageTilbage} arbejdsdage tilbage af året.`
-            : `Det är ${o.arbejdsdageTilbage} arbetsdagar kvar av året.`}
+            ? naesteAar
+              ? `${iAar.aar} har ${iAar.arbejdsdage} arbejdsdage. Regnet fra i dag er der ${iAar.arbejdsdageTilbage} tilbage.`
+              : `Der er ${iAar.arbejdsdageTilbage} arbejdsdage tilbage af året.`
+            : `Det är ${iAar.arbejdsdageTilbage} arbetsdagar kvar av året.`}
         </p>
       </div>
 
       <div className="mb-8 not-prose overflow-x-auto">
-        <h2 className="text-2xl font-semibold mb-3">{c.tabelOverskrift}</h2>
+        <h2 className="text-2xl font-semibold mb-3">{c.tabelOverskrift}{da && ` i ${o.aar}`}</h2>
         <table className="w-full text-sm border-collapse">
           <thead>
             <tr className="border-b border-gray-300 dark:border-gray-600">
@@ -181,8 +192,12 @@ export async function ArbejdsdageRoute({ prefix }: { prefix: string }) {
         </p>
       </div>
 
+      <div className="mb-8">
+        <AdSlot />
+      </div>
+
       <div className="mb-8 not-prose overflow-x-auto">
-        <h2 className="text-2xl font-semibold mb-3">{c.ferieOverskrift}</h2>
+        <h2 className="text-2xl font-semibold mb-3">{c.ferieOverskrift}{da && ` i ${o.aar}`}</h2>
         <table className="w-full text-sm border-collapse">
           <thead>
             <tr className="border-b border-gray-300 dark:border-gray-600">

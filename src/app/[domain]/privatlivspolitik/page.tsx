@@ -437,16 +437,16 @@ function SeContent() {
 
         <h2>Analys</h2>
         <p>
-          Vi använder <strong>Plausible Analytics</strong> och <strong>Umami</strong>{" "}
-          (båda self-hosted på våra egna servrar i EU) för att
+          Vi använder <strong>Umami</strong>{" "}
+          (självhostad på vår egen server i EU, inga cookies, inga personuppgifter) för att
           förstå vilka beräkningsverktyg som är populära och hur vi kan förbättra
-          webbplatsen. Vi har valt dem eftersom de:
+          webbplatsen. Vi har valt det eftersom det:
         </p>
         <ul>
           <li><strong>Inte använder cookies</strong> — ingen cookie-banner krävs för analys</li>
           <li><strong>Inte spårar enskilda användare</strong> — inga personprofiler</li>
           <li><strong>Inte samlar in persondata</strong> — inga IP-adresser, fingeravtryck eller enhets-ID:n</li>
-          <li><strong>Är GDPR-kompatibla</strong> utan samtycke, eftersom de inte är personidentifierbara</li>
+          <li><strong>Är GDPR-kompatibelt</strong> utan samtycke, eftersom det inte är personidentifierbart</li>
           <li><strong>Är self-hosted</strong> — data lämnar inte våra egna servrar</li>
         </ul>
         <p>

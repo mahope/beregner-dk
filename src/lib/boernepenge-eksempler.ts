@@ -234,7 +234,7 @@ export function boernepengeFaqItems(): { question: string; answer: string }[] {
       answer:
         "Børneydelsen (0-14 år) udbetales kvartalsvis forud den 20. i januar, " +
         "april, juli og oktober. Ungeydelsen (15-17 år) udbetales månedligt " +
-        "den 20. i hver måned direkte til den unge.",
+        "den 20. i hver måned, som udgangspunkt til forældrene.",
     },
     {
       question: "Bliver børnepenge modregnet ved høj indkomst?",

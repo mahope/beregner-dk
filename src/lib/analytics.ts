@@ -1,14 +1,15 @@
 /**
  * Analytics event tracking.
  *
- * Danish site (`<html lang="da">`): Umami only (stats.mahoje.dk), cookieless.
- * The calls below forward to analytics-deep.ts (inside the lazily loaded
- * analytics-tracker chunk), which cleans every event against the taxonomy (no
- * raw numbers, no free text) and sends it from an idle callback. See
- * docs/analytics.md.
+ * Umami only (stats.mahoje.dk), cookieless.
  *
- * Other locales are frozen: Plausible and Umami side by side, exactly as
- * before.
+ * Danish site (`<html lang="da">`): the calls below forward to
+ * analytics-deep.ts (inside the lazily loaded analytics-tracker chunk), which
+ * cleans every event against the taxonomy (no raw numbers, no free text) and
+ * sends it from an idle callback. See docs/analytics.md.
+ *
+ * Other locales send the event straight to Umami, with the event names and
+ * props they always had.
  */
 import { withDeep } from "./analytics-da";
 
@@ -21,14 +22,8 @@ export const ANALYTICS_EVENTS = {
   BBR_LOOKUP: 'bbr_opslag',
 } as const;
 
-type PlausibleArgs = {
-  props?: Record<string, string | number | boolean>;
-  callback?: () => void;
-};
-
 declare global {
   interface Window {
-    plausible?: (event: string, args?: PlausibleArgs) => void;
     umami?: { track: (event: string, data?: Record<string, unknown>) => void };
   }
 }
@@ -60,7 +55,7 @@ export function umamiTrack(
   }
 }
 
-/** The Danish site tracks in depth with Umami only; other locales are frozen. */
+/** The Danish site tracks in depth (taxonomy, input bursts); other locales send plain events. */
 export function isDeepTracking(): boolean {
   return typeof document !== 'undefined' && document.documentElement.lang === 'da';
 }
@@ -78,13 +73,6 @@ export function trackEvent(
   if (isDeepTracking()) {
     withDeep((m) => m.send(event, props));
     return;
-  }
-  if (window.plausible) {
-    try {
-      window.plausible(event, { props });
-    } catch {
-      // A Plausible failure must not block Umami
-    }
   }
   umamiTrack(event, props);
 }
