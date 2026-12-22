@@ -307,7 +307,7 @@ har `satserFor(aar)` og vælger året ud fra datoen:
   CI kører desuden hele suiten med `SATS_DATO=2026-12-01` og `2027-01-04`
   (jobbet `test_dates`). Lokalt: `SATS_DATO=2027-01-04 pnpm test`.
 - `/api/health` viser `satser.foraeldet: true`, når bygget er ældre end et
-  årsskifte (1/12, 1/1 og første mandag i januar), så overvågningen kan bede
+  årsskifte (1/12, 1/1 og 16/1, hvor titlerne slipper det gamle år), så overvågningen kan bede
   om et nyt deploy. Se `docs/satser-aarsskifte.md`.
 
 Satser, som ministeriet ikke har offentliggjort endnu, står med sidste års værdi
@@ -338,7 +338,7 @@ Tests: `src/lib/gsc-titler.test.ts`, `src/app/[domain]/ugenummer/page.test.tsx`,
 
 ## Årstal i titler i overgangen (issue #92)
 
-Titlerne på `/su`, `/barselsdagpenge` og `/rentefradrag` nævner både det gamle og det nye år ("2026 og 2027") til og med 15. januar, derefter kun det nye. Logikken ligger i `src/lib/aarstal-overgang.ts` og afgøres ved byggetidspunktet: sitet skal bygges om efter 15. januar, ellers står begge år til næste deploy.
+Titlerne på `/su`, `/barselsdagpenge` og `/rentefradrag` nævner både det gamle og det nye år ("2026 og 2027") til og med 15. januar, derefter kun det nye. Logikken ligger i `src/lib/aarstal-overgang.ts` og afgøres ved byggetidspunktet: sitet skal bygges om efter 15. januar, ellers står begge år til næste deploy. Første afsnit på de tre sider bruger samme årstal. `/api/health` viser `satser.foraeldet: true`, når bygget stadig har begge år efter 15. januar.
 
 ## Titler og interne links, runde 2 (22/12-2026)
 

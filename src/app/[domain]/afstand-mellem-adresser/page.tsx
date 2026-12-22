@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { generatePageMetadata } from "@/lib/page-helpers";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { beregnBefordringsfradrag } from "@/lib/befordringsfradrag";
+import { formatNumber } from "@/lib/format";
 import { getPageData } from "@/lib/page-data";
 import { BilforsikringAffiliate } from "@/components/AffiliateBox";
+import { satserFor } from "@/lib/satser";
 import AfstandsBeregner from "@/components/AfstandsBeregner";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -13,6 +17,29 @@ import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/
 import { ruteCacheSætning } from "@/lib/rute-cache";
 
 const SLUG = "afstand-mellem-adresser";
+
+/** Working days in the table; the start value in the calculator on /befordringsfradrag. */
+const ARBEJDSDAGE = 225;
+
+const heltal = (n: number) => formatNumber(n, "da", { maximumFractionDigits: 0 });
+
+/** One-way distances as yearly driving and ordinary deduction, without bridge, outlying-area or low-income extras. */
+const AFSTANDE = [10, 20, 30, 50, 75, 100].map((km) => ({
+  km,
+  turRetur: km * 2,
+  kmPrAar: km * 2 * ARBEJDSDAGE,
+  fradrag:
+    beregnBefordringsfradrag({
+      kmPerDag: km * 2,
+      arbejdsdagePerAar: ARBEJDSDAGE,
+      yderkommune: false,
+      broStorebaeltTureAar: 0,
+      broOeresundTureAar: 0,
+      broOffentlig: false,
+      indkomstFørAms: 0,
+      aar: AKTIVT_AAR,
+    })?.almFradragPerAar ?? 0,
+}));
 
 export async function generateMetadata() {
   return generatePageMetadata(SLUG);
@@ -105,6 +132,36 @@ export default async function AfstandMellemAdresserPage() {
                     faktisk er.
                   </li>
                 </ul>
+                <h3>Fra afstand til årlig kørsel og fradrag i {AKTIVT_AAR}</h3>
+                {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
+                <div className="mb-scroll-x" role="region" aria-label="Tabel" tabIndex={0}>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Én vej</th>
+                        <th>Tur/retur</th>
+                        <th>Kørsel pr. år</th>
+                        <th>Fradrag pr. år</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {AFSTANDE.map((r) => (
+                        <tr key={r.km}>
+                          <td>{`${r.km} km`}</td>
+                          <td>{`${r.turRetur} km`}</td>
+                          <td>{`${heltal(r.kmPrAar)} km`}</td>
+                          <td>{`${heltal(r.fradrag)} kr.`}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p>
+                  Tabellen regner med {ARBEJDSDAGE} arbejdsdage og de almindelige satser. De første{" "}
+                  {satserFor(AKTIVT_AAR).skat.koerselBundgraense} km om dagen giver ikke fradrag. Brofradrag, yderkommunesats og ekstra fradrag ved lav
+                  indkomst er ikke med. Fradraget er det beløb, du trækker fra i indkomsten, ikke det
+                  du sparer i skat.
+                </p>
               </ContentSection>
 
               <BilforsikringAffiliate className="my-8" />

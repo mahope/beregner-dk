@@ -109,3 +109,24 @@ describe("barselsdagpenge: svar på 'barselsdagpenge sats 2026 efter skat'", () 
     }
   });
 });
+
+test.each([
+  ["2026-12-20", "i 2026 og 2027"],
+  ["2027-01-15", "i 2026 og 2027"],
+  ["2027-01-16", "i 2027"],
+])("/barselsdagpenge: første afsnit i et byg fra %s siger '%s'", async (byggedato, aarstal) => {
+  vi.stubEnv("SATS_DATO", byggedato);
+  vi.resetModules();
+  try {
+    const laes = await import("@/lib/get-locale");
+    const domainConfig = getDomainConfigByLocale("da");
+    vi.mocked(laes.getLocale).mockResolvedValue("da");
+    vi.mocked(laes.getCurrentDomainConfig).mockResolvedValue(domainConfig);
+    const { default: Side } = await import("./page");
+    const html = renderToStaticMarkup(await Side());
+    expect(html.match(/<p[^>]*>(.*?)<\/p>/)?.[1]).toContain(aarstal);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
+});

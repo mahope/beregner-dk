@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { beregnBefordringsfradrag } from "@/lib/befordringsfradrag";
 import { getPageData } from "@/lib/page-data";
 import { RUTE_CACHE_DAGE, ruteCacheSætning } from "@/lib/rute-cache";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
@@ -60,6 +62,31 @@ describe("afstand mellem to adresser", () => {
       "Hvorfor får jeg to afstande, når ruten krydser en færge?",
       "Kan jeg bruge afstanden til kørselsfradraget?",
     ]);
+  });
+
+  test("tabellen regner afstanden om til årlig kørsel og kørselsfradrag", async () => {
+    const markup = await html();
+    const raekker = [...markup.matchAll(/<tr><td[^>]*>(.*?)<\/tr>/g)].map((m) =>
+      m[1].split(/<\/td>(?:<td[^>]*>)?/).filter(Boolean),
+    );
+    const fradrag = (kmPerDag: number) =>
+      Math.round(
+        beregnBefordringsfradrag({
+          kmPerDag,
+          arbejdsdagePerAar: 225,
+          yderkommune: false,
+          broStorebaeltTureAar: 0,
+          broOeresundTureAar: 0,
+          broOffentlig: false,
+          indkomstFørAms: 1_000_000,
+          aar: AKTIVT_AAR,
+        })!.fradraegPerAar,
+      ).toLocaleString("da-DK");
+
+    expect(raekker).toHaveLength(6);
+    expect(raekker[0]).toEqual(["10 km", "20 km", "4.500 km", "0 kr."]);
+    expect(raekker[2]).toEqual(["30 km", "60 km", "13.500 km", `${fradrag(60)} kr.`]);
+    expect(raekker[5]).toEqual(["100 km", "200 km", "45.000 km", `${fradrag(200)} kr.`]);
   });
 
   test("er dansk og skriver ikke om sit eget værktøj i ukendte byer", async () => {
