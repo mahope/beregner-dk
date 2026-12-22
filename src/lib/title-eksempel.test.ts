@@ -52,9 +52,8 @@ describe("tallene i titlerne er rigtige", () => {
     });
     expect(overDatoer).toMatchObject({ timer: 56, minutter: 15 });
     const page = getPageData("tidsberegner", "da")!;
-    for (const streng of [page.metaDescription, page.ogDescription, page.schemaDescription]) {
-      expect(streng).toMatch(/datoer/i);
-    }
+    // Metabeskrivelsen lover klokkeslæt (issue #92), så datoerne lover kun schema-teksten.
+    expect(page.schemaDescription).toMatch(/datoer/i);
     // Den svenske titel er aldrig blevet lovet datoer, og 8/11 fik den i stedet
     // løftet om at dra av rast, som værktøjet faktisk kan.
     expect(getPageData("tidsberegner", "se")!.metaTitle).not.toMatch(/datoer/i);

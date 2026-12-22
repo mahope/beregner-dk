@@ -336,6 +336,10 @@ direkte svar øverst (kun minberegner.dk; beraknare.se er urørt):
 
 Tests: `src/lib/gsc-titler.test.ts`, `src/app/[domain]/ugenummer/page.test.tsx`, `src/app/[domain]/tidszone/page.test.tsx`.
 
+## Årstal i titler i overgangen (issue #92)
+
+Titlerne på `/su`, `/barselsdagpenge` og `/rentefradrag` nævner både det gamle og det nye år ("2026 og 2027") til og med 15. januar, derefter kun det nye. Logikken ligger i `src/lib/aarstal-overgang.ts` og afgøres ved byggetidspunktet: sitet skal bygges om efter 15. januar, ellers står begge år til næste deploy.
+
 ## Danske CTR-titler (28/11-2026)
 
 20 prioriterede beregnersider har nye sidetitler og metabeskrivelser. Titlerne

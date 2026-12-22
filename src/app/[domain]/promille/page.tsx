@@ -302,7 +302,7 @@ export default async function PromillePage() {
 
         {locale === "da" && (
           <div className="prose dark:prose-invert max-w-none mb-8">
-            <h2>Sådan beregnes promille</h2>
+            <h2>Promille beregner: sådan beregnes promille</h2>
             <p>
               Beregneren bruger <strong>Widmark-formlen</strong>, som er den anerkendte metode til at
               anslå alkoholpromille i blodet:{" "}

@@ -84,7 +84,7 @@ export default async function AlkoholenhederPage() {
           </p>
 
           <p>
-            Se også vores <Link href="/promille">promilleberegner</Link> for at vurdere din
+            Se også vores <Link href="/promille">promille beregner</Link> for at vurdere din
             aktuelle alkoholpromille, eller <Link href="/kalorier">kalorieberegneren</Link> for
             at se, hvor mange kalorier alkoholen indeholder.
           </p>
