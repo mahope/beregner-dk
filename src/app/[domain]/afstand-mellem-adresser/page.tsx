@@ -96,7 +96,8 @@ export default async function AfstandMellemAdresserPage() {
                 </ol>
                 <p>
                   Adresserne slås op hos <strong>Adressevælger fra Klimadatastyrelsen</strong>, og ruten
-                  hentes fra en OpenStreetMap-baseret ruteberegner. Vi gemmer hverken dine adresser.
+                  hentes fra en OpenStreetMap-baseret ruteberegner. Vi gemmer ikke dine adresser.
+                  {" "}
                   {ruteCacheSætning()} Der skal ikke logges ind for at bruge værktøjet.
                 </p>
               </ContentSection>

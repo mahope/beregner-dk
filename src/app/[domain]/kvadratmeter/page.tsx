@@ -5,6 +5,7 @@ import BoligOpslag from "@/components/BoligOpslag";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FAQ from "@/components/FAQ";
 import KvadratmeterBeregner from "@/components/KvadratmeterBeregner";
+import { CalculatorArea } from "@/components/shell/CalculatorArea";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import RelateredeArtikler from "@/components/RelateredeArtikler";
 import {
@@ -65,8 +66,9 @@ export default async function KvadratmeterPage() {
 
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl md:text-4xl font-bold mb-4">
-          {pageData.title}
+        <h1 className={`${locale === "da" ? "text-2xl leading-tight sm:text-3xl" : "text-3xl"} md:text-4xl font-bold mb-4`}>
+          {/* The one long word may only break between its two parts on narrow phones. */}
+          {locale === "da" ? <>Kvadratmeter<wbr />beregner</> : pageData.title}
         </h1>
         <p className="text-lg text-gray-600">
           {pageData.description}
@@ -74,8 +76,14 @@ export default async function KvadratmeterPage() {
       </div>
 
       {/* Calculator */}
-      <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 mb-8">
-        <KvadratmeterBeregner />
+      <div className={`bg-white rounded-2xl shadow-sm ${locale === "da" ? "p-4 sm:p-6" : "p-6"} md:p-8 mb-8`}>
+        {locale === "da" ? (
+          <CalculatorArea>
+            <KvadratmeterBeregner />
+          </CalculatorArea>
+        ) : (
+          <KvadratmeterBeregner />
+        )}
       </div>
 
       {/* BBR lookup: Danish register, Danish locale only */}

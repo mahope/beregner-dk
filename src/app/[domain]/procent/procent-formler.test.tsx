@@ -179,7 +179,14 @@ describe("procent: notationen på den renderede side", () => {
  * porten den renderede streng, som er der læseren møder den.
  */
 describe("procent: pladsholderen i resultatet", () => {
-  test.each(["da", "se"] as const)(
+  test("det danske spørgsmål er skrevet ud med læserens tal i stedet for en pladsholder", async () => {
+    const html = await render("da");
+
+    expect(html).toContain(">25 er hvor mange procent af 100?<");
+    expect(html).not.toMatch(/>\s*\? %</);
+  });
+
+  test.each(["se"] as const)(
     "der er intet mellemrum foran spørgsmålstegnet (%s)",
     async (locale) => {
       const html = await render(locale);

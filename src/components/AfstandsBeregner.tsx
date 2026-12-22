@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { ResultCard } from "@/components/ui/ResultCard";
 import dynamic from "next/dynamic";
@@ -23,29 +23,54 @@ function km(tal: number): string {
   return formatNumber(tal, "da", { maximumFractionDigits: tal < 10 ? 1 : 0 });
 }
 
+/** Average speed for the driving time: mostly city streets on short trips, main roads on longer ones. */
+function snitfart(kmEnVej: number): number {
+  return kmEnVej < 20 ? 50 : 80;
+}
+
+function koeretid(kmEnVej: number): string {
+  const minutter = Math.max(1, Math.round((kmEnVej / snitfart(kmEnVej)) * 60));
+  const timer = Math.floor(minutter / 60);
+  return timer > 0 ? `${timer} t ${minutter % 60} min` : `${minutter} min`;
+}
+
 /** The page itself, without inputs (no URL state, and no addresses in links). */
 function pageLink() {
   return { fullUrl: typeof window === "undefined" ? "" : `${window.location.origin}${window.location.pathname}` };
 }
 
 export default function AfstandsBeregner() {
-  const [kmEnVej, setKmEnVej] = useState<number | null>(null);
+  const [rute, setRute] = useState<{ km: number; faerge: boolean | null } | null>(null);
+  const kmEnVej = rute?.km ?? null;
+  // Stable, and also run when an address changes, so the card never keeps the old route's km.
+  const ryd = useCallback(() => setRute(null), []);
   const resultatTekst =
     kmEnVej === null ? "" : `Kørselsafstand: ${km(kmEnVej)} km én vej, ${km(kmEnVej * 2)} km tur/retur`;
 
   return (
     <div className="space-y-6">
-      <RuteAfstand onAfstand={setKmEnVej} fraLabel="Fra-adresse" tilLabel="Til-adresse" />
+      <RuteAfstand
+        visning="kort"
+        onAfstand={(km, { faerge }) => setRute({ km, faerge })}
+        onRyddet={ryd}
+        fraLabel="Fra-adresse"
+        tilLabel="Til-adresse"
+      />
       <ResultCard
         label="Kørselsafstand, én vej"
         value={kmEnVej === null ? null : km(kmEnVej)}
         unit="km"
         emptyText="Vælg begge adresser, så står afstanden her."
+        explanation="Den korteste bilrute ad vej mellem de to adresser, ikke luftlinjen."
         breakdown={
           kmEnVej === null
             ? undefined
             : [
                 { label: "Tur/retur", value: `${km(kmEnVej * 2)} km` },
+                // The crossing and the wait are not driving, so a ferry route gets no driving time.
+                ...(rute?.faerge
+                  ? []
+                  : [{ label: `Køretid ved ${snitfart(kmEnVej)} km/t i snit, én vej`, value: koeretid(kmEnVej) }]),
                 {
                   label: `Tur/retur hver arbejdsdag i 2026 (${ARBEJDSDAGE_2026} dage)`,
                   value: `${km(kmEnVej * 2 * ARBEJDSDAGE_2026)} km om året`,

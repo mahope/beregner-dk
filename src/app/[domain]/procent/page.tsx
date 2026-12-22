@@ -3,6 +3,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import FAQ from "@/components/FAQ";
 import ProcentBeregner from "@/components/ProcentBeregner";
 import ProcentpointBeregner from "@/components/ProcentpointBeregner";
+import { CalculatorArea } from "@/components/shell/CalculatorArea";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import Sidebar from "@/components/Sidebar";
 import {
@@ -82,7 +83,13 @@ export default async function ProcentPage() {
         {pageData.description}
       </p>
 
-      <ProcentBeregner />
+      {locale === "da" ? (
+        <CalculatorArea>
+          <ProcentBeregner />
+        </CalculatorArea>
+      ) : (
+        <ProcentBeregner />
+      )}
 
       {locale === "da" && (
       <div className="mt-12 prose max-w-none">
