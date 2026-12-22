@@ -20,8 +20,11 @@ across 1 December and 1 January. Written 28/11-2026 while adding 2027.
   `/su`, `/barselsdagpenge` and `/rentefradrag` drop the old year
   (`src/lib/aarstal-overgang.ts`).
 - `/api/health` reports `satser.foraeldet: true` when the running build is
-  older than one of those switches (`satser.byggedato`, `vistAar`,
-  `aktivtAar` show what it was built with). Point a Kuma keyword monitor at
+  older than 1 December, 1 January or 16 January (`satser.byggedato`,
+  `vistAar`, `aktivtAar` show what it was built with). **It does not cover the
+  first Monday in January**: a build from 1-3 January 2027 keeps showing
+  "gælder fra 4. januar 2027" while health says `false`, so schedule or
+  remember that rebuild. Point a Kuma keyword monitor at
   `"foraeldet":false`, or add a Dokploy schedule that redeploys on
   1 December, 1 January, the first Monday in January and 16 January. The status stays
   "ok", so deploy verification is unaffected.

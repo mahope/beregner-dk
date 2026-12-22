@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
-import { AARSTAL_OVERGANG } from "@/lib/aarstal-overgang";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { satserFor } from "@/lib/satser";
 import { SU_2026 } from "@/lib/satser-2026";
@@ -122,8 +121,28 @@ describe("SU-siden", () => {
   });
 });
 
-test("/su: første afsnit nævner samme årstal som titlen", async () => {
-  vi.mocked(getLocale).mockResolvedValue("da");
-  const foersteAfsnit = (await renderSide("da")).match(/<p[^>]*>(.*?)<\/p>/)?.[1];
-  expect(foersteAfsnit).toContain(`i ${AARSTAL_OVERGANG}`);
+test.each([
+  ["2026-12-20", "i 2026 og 2027"],
+  ["2027-01-15", "i 2026 og 2027"],
+  ["2027-01-16", "i 2027"],
+])("/su: første afsnit i et byg fra %s siger '%s'", async (byggedato, aarstal) => {
+  vi.stubEnv("SATS_DATO", byggedato);
+  vi.resetModules();
+  try {
+    const laes = await import("@/lib/get-locale");
+    const domainConfig = getDomainConfigByLocale("da");
+    vi.mocked(laes.getLocale).mockResolvedValue("da");
+    vi.mocked(laes.getCurrentDomainConfig).mockResolvedValue(domainConfig);
+    const { default: Side } = await import("./page");
+    const { LocaleProvider: Provider } = await import("@/components/LocaleProvider");
+    const html = renderToStaticMarkup(
+      <Provider locale="da" domainConfig={domainConfig}>
+        {await Side()}
+      </Provider>,
+    );
+    expect(html.match(/<p[^>]*>(.*?)<\/p>/)?.[1]).toContain(aarstal);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
 });

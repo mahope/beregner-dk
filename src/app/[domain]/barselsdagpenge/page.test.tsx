@@ -4,7 +4,6 @@ import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getPageData } from "@/lib/page-data";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { estimerNettoMaaned } from "@/lib/barsel/netto";
-import { AARSTAL_OVERGANG } from "@/lib/aarstal-overgang";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { satserFor } from "@/lib/satser";
 import BarselPage from "./page";
@@ -111,8 +110,23 @@ describe("barselsdagpenge: svar på 'barselsdagpenge sats 2026 efter skat'", () 
   });
 });
 
-test("/barselsdagpenge: første afsnit nævner samme årstal som titlen", async () => {
-  vi.mocked(getLocale).mockResolvedValue("da");
-  const foersteAfsnit = (await render("da")).match(/<p[^>]*>(.*?)<\/p>/)?.[1];
-  expect(foersteAfsnit).toContain(`i ${AARSTAL_OVERGANG}`);
+test.each([
+  ["2026-12-20", "i 2026 og 2027"],
+  ["2027-01-15", "i 2026 og 2027"],
+  ["2027-01-16", "i 2027"],
+])("/barselsdagpenge: første afsnit i et byg fra %s siger '%s'", async (byggedato, aarstal) => {
+  vi.stubEnv("SATS_DATO", byggedato);
+  vi.resetModules();
+  try {
+    const laes = await import("@/lib/get-locale");
+    const domainConfig = getDomainConfigByLocale("da");
+    vi.mocked(laes.getLocale).mockResolvedValue("da");
+    vi.mocked(laes.getCurrentDomainConfig).mockResolvedValue(domainConfig);
+    const { default: Side } = await import("./page");
+    const html = renderToStaticMarkup(await Side());
+    expect(html.match(/<p[^>]*>(.*?)<\/p>/)?.[1]).toContain(aarstal);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
 });

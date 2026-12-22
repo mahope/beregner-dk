@@ -5,6 +5,7 @@ import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { beregnBefordringsfradrag } from "@/lib/befordringsfradrag";
 import { formatNumber } from "@/lib/format";
 import { getPageData } from "@/lib/page-data";
+import { satserFor } from "@/lib/satser";
 import AfstandsBeregner from "@/components/AfstandsBeregner";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -153,8 +154,8 @@ export default async function AfstandMellemAdresserPage() {
                   </table>
                 </div>
                 <p>
-                  Tabellen regner med {ARBEJDSDAGE} arbejdsdage og de almindelige satser. De første 24 km
-                  om dagen giver ikke fradrag. Brofradrag, yderkommunesats og ekstra fradrag ved lav
+                  Tabellen regner med {ARBEJDSDAGE} arbejdsdage og de almindelige satser. De første{" "}
+                  {satserFor(AKTIVT_AAR).skat.koerselBundgraense} km om dagen giver ikke fradrag. Brofradrag, yderkommunesats og ekstra fradrag ved lav
                   indkomst er ikke med. Fradraget er det beløb, du trækker fra i indkomsten, ikke det
                   du sparer i skat.
                 </p>
