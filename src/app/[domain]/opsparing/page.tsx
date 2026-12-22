@@ -103,27 +103,27 @@ export default async function OpsparingPage() {
         <h2>{kr(MAANEDSOPSPARING.maanedlig)} om måneden med renters rente</h2>
         <p>
           Så meget har du, hvis du starter fra nul og sætter {kr(MAANEDSOPSPARING.maanedlig)} ind hver
-          måned. Renten lægges til én gang om året, som i beregnerens standardindstilling.
+          måned. Renten lægges til én gang om året, som i beregnerens standardindstilling. Procenterne er renten om året.
         </p>
         <div className="overflow-x-auto">
           <table>
             <thead>
               <tr>
                 <th>Periode</th>
-                <th>Indbetalt</th>
                 {MAANEDSOPSPARING.renter.map((rente) => (
-                  <th key={rente}>{rente} % om året</th>
+                  <th key={rente}>{rente} %</th>
                 ))}
+                <th>Indbetalt</th>
               </tr>
             </thead>
             <tbody>
               {maanedsopsparingTabel().map((raekke) => (
                 <tr key={raekke.aar}>
                   <td>{raekke.aar} år</td>
-                  <td>{kr(raekke.indskud)}</td>
                   {raekke.saldi.map((saldo, i) => (
                     <td key={MAANEDSOPSPARING.renter[i]}>{kr(saldo)}</td>
                   ))}
+                  <td>{kr(raekke.indskud)}</td>
                 </tr>
               ))}
             </tbody>

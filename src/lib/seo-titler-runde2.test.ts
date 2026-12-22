@@ -26,7 +26,7 @@ describe("striking distance runde 2: titler og beskrivelser (da)", () => {
     expect((100 * 4 * 365) / 1000 * 2.5).toBe(365);
     expect(STANDARD_ELPRIS).toBe(2.5);
     expect(getPageData("elberegner", "da")!.metaDescription).toContain(
-      "et tv på 100 W, der er tændt 4 timer om dagen, koster 365 kr. om året ved 2,5 kr./kWh",
+      "et tv på 100 W, der er tændt 4 timer om dagen, koster 365 kr. om året ved 2,50 kr./kWh",
     );
   });
 

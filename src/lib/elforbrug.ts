@@ -3,7 +3,7 @@
  * metabeskrivelsen på `/elberegner` bruger samme formel og samme apparatliste,
  * så teksten ikke kan vise andre tal end værktøjet.
  */
-import { formatBelob } from "./format";
+import { formatBelob, formatNumber } from "./format";
 
 /** Beregnerens elpris (kr./kWh inkl. afgifter og moms), når dagens pris mangler. Bruges som eksempelpris i teksten. */
 export const STANDARD_ELPRIS = 2.5;
@@ -60,5 +60,5 @@ export function apparatTabel() {
 export function elberegnerMetaBeskrivelse(): string {
   const tv = STANDARD_APPARATER.find((a) => a.id === "tv")!;
   const pris = apparatForbrug(tv.watt, tv.timerPerDag, STANDARD_ELPRIS).aarligPris;
-  return `Beregn dit strømforbrug. Eksempel: et tv på ${tv.watt} W, der er tændt ${tv.timerPerDag} timer om dagen, koster ${formatBelob(pris, "da")} kr. om året ved ${formatBelob(STANDARD_ELPRIS, "da", 2)} kr./kWh.`;
+  return `Beregn dit strømforbrug. Eksempel: et tv på ${tv.watt} W, der er tændt ${tv.timerPerDag} timer om dagen, koster ${formatBelob(pris, "da")} kr. om året ved ${formatNumber(STANDARD_ELPRIS, "da", { minimumFractionDigits: 2 })} kr./kWh.`;
 }
