@@ -14,11 +14,6 @@ vi.mock("@/lib/analytics", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/analytics")>(),
   trackAffiliateClick: vi.fn(),
 }));
-vi.mock("@/lib/adtraction", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/adtraction")>();
-  actual.TRACKING_URLS["1888641530"] = "https://tracking.example/t/t?a=2&as=2056156501&t=2";
-  return actual;
-});
 
 afterEach(() => {
   cleanup();
@@ -51,12 +46,15 @@ test.each(cases)("$name vises efter resultatet med annonce og kliksporing", ({ C
   const epi = `epi=mb.${path.slice(1)}.${name.toLowerCase()}`;
   const basis = name === "Lifesum"
     ? "https://ion.lifesum.com/t/t?a=1951492779&as=2056156501&t=2&tk=1"
-    : "https://tracking.example/t/t?a=2&as=2056156501&t=2";
+    : "https://go.adt212.net/t/t?a=1888641533&as=2056156501&t=2&tk=1";
   const deeplink = name === "Solvari" ? `&url=${encodeURIComponent("https://www.solvari.dk/solceller")}` : "";
   expect(link.href).toBe(`${basis}&${epi}${deeplink}`);
   expect(trackAffiliateClick).not.toHaveBeenCalled();
   fireEvent.click(link);
-  expect(trackAffiliateClick).toHaveBeenCalledExactlyOnceWith(expect.any(String), link.href);
+  expect(trackAffiliateClick).toHaveBeenCalledExactlyOnceWith(expect.any(String), link.href, {
+    partner: name,
+    placering: name.toLowerCase(),
+  });
 });
 
 test.each(cases)("$name vises kun på dansk", ({ Component, path, name }) => {
@@ -88,7 +86,7 @@ test("Solvari forsvinder sammen med et ugyldigt solcelleresultat, og PVGIS er en
 
 test("Lifesum skjules ved en alder under 18 år", () => {
   vis(KalorieBeregner, "/kalorier");
-  fireEvent.change(screen.getByRole("spinbutton", { name: /Alder/i }), { target: { value: "17" } });
+  fireEvent.change(screen.getByRole("textbox", { name: /Alder/i }), { target: { value: "17" } });
   expect(screen.getByText("Dagligt kaloriebehov")).toBeVisible();
   expect(screen.queryByRole("link", { name: /Lifesum/ })).not.toBeInTheDocument();
 });
@@ -112,7 +110,7 @@ test.each([17, 18])("Lifesum afventer delingslinkets alder (%i) efter første HT
   expect(html).not.toContain("Lifesum");
 
   render(calculator);
-  expect(screen.getByRole("spinbutton", { name: /Alder/i })).toHaveValue(alder);
+  expect(screen.getByRole("textbox", { name: /Alder/i })).toHaveValue(String(alder));
   const link = screen.queryByRole("link", { name: /Lifesum/ });
   expect(Boolean(link)).toBe(alder >= 18);
 });
