@@ -1,4 +1,6 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { BoliglaanAffiliate } from "@/components/AffiliateBox";
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import RelateredeArtikler from "@/components/RelateredeArtikler";
@@ -77,6 +79,7 @@ export default async function RentefradragPage() {
 
           <section className="mb-12">
             <RentefradragBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
+            <AdSlot />
           </section>
 
           {locale === "da" && (
@@ -266,8 +269,11 @@ export default async function RentefradragPage() {
           </section>
           )}
 
+          <BoliglaanAffiliate className="mb-12" />
+
           <section className="mb-12">
             <FAQ items={pageData.faqItems} />
+            <AdSlot position="bottom" />
           </section>
 
           <section>

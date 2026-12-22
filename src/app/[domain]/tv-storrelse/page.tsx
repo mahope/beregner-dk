@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { localizedPath } from "@/lib/locale-slugs";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
@@ -57,6 +58,7 @@ export default async function TvStorrelsePage() {
         </div>
 
         <SkaermstorrelseBeregner />
+        <AdSlot />
 
         <div className="mt-12 prose dark:prose-invert max-w-none">
           <h2>Sådan regner du tommer om til centimeter</h2>
@@ -163,6 +165,8 @@ export default async function TvStorrelsePage() {
         <section className="mt-12">
           <FAQ items={pageData.faqItems} title="Ofte stillede spørgsmål om tv-størrelser" />
         </section>
+
+        <AdSlot position="bottom" />
 
         <section className="mt-12">
           <RelatedCalculators current="/tv-storrelse" />

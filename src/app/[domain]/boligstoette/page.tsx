@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import BoligstoetteBeregner from "@/components/BoligstoetteBeregner";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FAQ from "@/components/FAQ";
@@ -86,6 +87,11 @@ export default async function BoligstoettePage() {
             henter vi arealet fra BBR, og du kan rette det, hvis det ikke passer med din
             lejekontrakt.
           </p>
+
+          {/* Below the intro: the calculator ends with an affiliate box, and ads stay clear of those. */}
+          <div className="not-prose mb-8">
+            <AdSlot />
+          </div>
 
            <h2>Standardmaksimumsbeløb i {AKTIVT_AAR}</h2>
            <ForeloebigSats aar={AKTIVT_AAR} felter={["boligstoette.maximumMonthly"]} />
@@ -277,6 +283,8 @@ export default async function BoligstoettePage() {
       <section className="mt-12">
         <FAQ items={pageData.faqItems} title="Ofte stillede spørgsmål om boligstøtte" />
       </section>
+
+      <AdSlot position="bottom" />
 
       <section className="mt-12">
         <RelatedCalculators current="/boligstoette" />

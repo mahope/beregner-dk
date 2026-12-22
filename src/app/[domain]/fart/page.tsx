@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { localizedPath } from "@/lib/locale-slugs";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
@@ -114,6 +115,7 @@ export default async function FartPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 md:p-8 mb-8">
           <FartBeregner />
         </div>
+        <AdSlot />
 
         {/* Omregning mellem enheder. Beregneren ovenfor *regner en fart ud* i
             km/t, men dansk autocomplete (hl=da, 6/10 20:3x) har 10 af 10
@@ -275,6 +277,8 @@ export default async function FartPage() {
         <div className="mb-8">
           <FAQ items={pageData.faqItems} />
         </div>
+
+        <AdSlot position="bottom" />
 
         <RelatedCalculators current="/fart" />
       </div>

@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -69,6 +70,7 @@ export default async function BoernepengePage() {
       </p>
 
       <BoernepengBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
+      <AdSlot />
 
       <NaesteUdbetalingsdato iDag={iDag} />
 
@@ -216,6 +218,8 @@ export default async function BoernepengePage() {
       )}
 
       <FAQ items={pageData.faqItems} />
+
+      <AdSlot position="bottom" />
 
       <RelatedCalculators current="/boernepenge" />
     </div>

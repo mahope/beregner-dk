@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import AlderBeregner from "@/components/AlderBeregner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
@@ -128,6 +129,7 @@ export default async function AlderPage() {
       <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 mb-8">
         <AlderBeregner />
       </div>
+      <AdSlot />
 
       {/* Fødselsårs-tabellen. Google autocomplete (hl=da, gl=dk, hentet
           2026-09-27) giver otte forslag under "hvor gammel er jeg", og fem af
@@ -262,6 +264,10 @@ export default async function AlderPage() {
           {" "}til <strong>sundhedsberegninger</strong>. Vores aldersberegner giver dig et detaljeret overblik over din alder
           i forskellige <strong>tidsenheder</strong>.
         </p>
+        <p>
+          Vil du se frem i stedet for tilbage, kan du få din statistiske restlevetid ud fra alder og køn:{" "}
+          <a href="https://levetidsberegner.dk">Hvor gammel bliver jeg? Se levetidsberegneren</a>.
+        </p>
 
         <h3>Alder i forskellige enheder</h3>
         <p>
@@ -342,6 +348,8 @@ export default async function AlderPage() {
       </div>
 
       {/* Related Calculators */}
+      <AdSlot position="bottom" />
+
       <RelatedCalculators current="/alder" />
 
       <RelateredeArtikler current="/alder" locale={locale} />

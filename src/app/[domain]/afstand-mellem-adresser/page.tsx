@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getPageData } from "@/lib/page-data";
+import { BilforsikringAffiliate } from "@/components/AffiliateBox";
 import AfstandsBeregner from "@/components/AfstandsBeregner";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -103,6 +104,8 @@ export default async function AfstandMellemAdresserPage() {
                   </li>
                 </ul>
               </ContentSection>
+
+              <BilforsikringAffiliate className="my-8" />
 
               <FaqSection items={pageData.faqItems} />
               <RelatedCalculators current={`/${SLUG}`} />
