@@ -120,3 +120,29 @@ describe("SU-siden", () => {
     expect(foraeldre).toBeLessThan(fribeloeb);
   });
 });
+
+test.each([
+  ["2026-12-20", "i 2026 og 2027"],
+  ["2027-01-15", "i 2026 og 2027"],
+  ["2027-01-16", "i 2027"],
+])("/su: første afsnit i et byg fra %s siger '%s'", async (byggedato, aarstal) => {
+  vi.stubEnv("SATS_DATO", byggedato);
+  vi.resetModules();
+  try {
+    const laes = await import("@/lib/get-locale");
+    const domainConfig = getDomainConfigByLocale("da");
+    vi.mocked(laes.getLocale).mockResolvedValue("da");
+    vi.mocked(laes.getCurrentDomainConfig).mockResolvedValue(domainConfig);
+    const { default: Side } = await import("./page");
+    const { LocaleProvider: Provider } = await import("@/components/LocaleProvider");
+    const html = renderToStaticMarkup(
+      <Provider locale="da" domainConfig={domainConfig}>
+        {await Side()}
+      </Provider>,
+    );
+    expect(html.match(/<p[^>]*>(.*?)<\/p>/)?.[1]).toContain(aarstal);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
+});

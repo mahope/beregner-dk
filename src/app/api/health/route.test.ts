@@ -38,4 +38,10 @@ describe("/api/health satser", () => {
     expect(r.satser.aktivtAar).toBe(2026);
     expect(r.satser.foraeldet).toBe(true);
   });
+
+  test("an early January build is stale from 16 January, when titles drop the old year", async () => {
+    expect((await svar("2027-01-04", "2027-01-15T12:00:00Z")).satser.foraeldet).toBe(false);
+    expect((await svar("2027-01-04", "2027-01-16T12:00:00Z")).satser.foraeldet).toBe(true);
+    expect((await svar("2027-01-16", "2027-02-01T12:00:00Z")).satser.foraeldet).toBe(false);
+  });
 });

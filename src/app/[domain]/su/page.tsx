@@ -2,6 +2,7 @@ import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
+import { AARSTAL_OVERGANG } from "@/lib/aarstal-overgang";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { satserFor, valgbareAar } from "@/lib/satser";
 import { ForeloebigSats } from "@/components/ui";
@@ -42,7 +43,7 @@ export default async function SUPage() {
         <CalculatorShell
           breadcrumbs={<Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/su" }]} />}
           title={pageData.title}
-          intro="Vælg uddannelse og boform, så får du din SU før skat."
+          intro={`Vælg uddannelse og boform, så får du din SU i ${AARSTAL_OVERGANG} før skat.`}
           next={[
             { href: "/studielaan", title: "SU-lån", description: "Se hvad et SU-lån koster, når det skal betales tilbage" },
             { href: "/loen-efter-skat", title: "Løn efter skat", description: "Hvad giver dit studiejob efter skat?" },
