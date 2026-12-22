@@ -32,13 +32,22 @@ export function boernebidragSatserFor(aar: number) {
   };
 }
 
+/** Plain URLs for links; the texts in `BOERNEBIDRAG_KILDE` add a description after them. */
+export const BOERNEBIDRAG_KILDE_URL = {
+  indkomstoversigt: "https://www.retsinformation.dk/api/pdf/254319",
+  beregning:
+    "https://familieretshuset.dk/emner/foraeldreansvar/boernebidrag/beregning-af-boernebidragets-stoerrelse/",
+  skat:
+    "https://skat.dk/borger/fradrag/boernebidrag-og-aegtefaellebidrag/fradrag-for-boernebidrag",
+} as const;
+
 export const BOERNEBIDRAG_KILDE = {
   indkomstoversigt:
-    "https://www.retsinformation.dk/api/pdf/254319 — Børnebidrag: vejledende indkomstbeløb for 2026 (Social- og Boligministeriet, 1. januar 2026)",
+    `${BOERNEBIDRAG_KILDE_URL.indkomstoversigt} — Børnebidrag: vejledende indkomstbeløb for 2026 (Social- og Boligministeriet, 1. januar 2026)`,
   beregning:
-    "https://familieretshuset.dk/emner/foraeldreansvar/boernebidrag/beregning-af-boernebidragets-stoerrelse/ — «Når vi fastsætter et bidrag større end normalbidraget, vil bidraget altid udgøre normalbidraget + en procentsats af normalbidragets grundbeløb»",
+    `${BOERNEBIDRAG_KILDE_URL.beregning} — «Når vi fastsætter et bidrag større end normalbidraget, vil bidraget altid udgøre normalbidraget + en procentsats af normalbidragets grundbeløb»`,
   skat:
-    "https://skat.dk/borger/fradrag/boernebidrag-og-aegtefaellebidrag/fradrag-for-boernebidrag — fradrag for normalbidraget (1.483 kr. pr. måned i 2026) og for et aftalt bidrag fratrukket tillægget (192 kr. pr. måned)",
+    `${BOERNEBIDRAG_KILDE_URL.skat} — fradrag for normalbidraget (1.483 kr. pr. måned i 2026) og for et aftalt bidrag fratrukket tillægget (192 kr. pr. måned)`,
   beskrivelse:
     "Normalbidraget er 1.675 kr. pr. måned i 2026: grundbeløb 1.483 kr. + tillæg 192 kr. Procenttillægget ved forhøjet bidrag regnes kun af grundbeløbet på 1.483 kr., så 100 % giver 1.483 + 1.483 + 192 = 3.158 kr. pr. måned.",
   fradrag:

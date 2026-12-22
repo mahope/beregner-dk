@@ -11,6 +11,7 @@ import Sidebar from "@/components/Sidebar";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import {
   BOERNEBIDRAG_KILDE,
+  BOERNEBIDRAG_KILDE_URL,
   FRADRAGSVAERDI_PCT,
   MAX_ANTAL_BOERN,
   boernebidragEksempel,
@@ -161,7 +162,7 @@ export default async function BoernebidragPage() {
           <p className="text-sm text-gray-500 dark:text-gray-400 not-prose">
             Satser og indkomstgrænser: {satsKilde.tekst} (læst {satsKilde.verifiedAt}). Beregning:{" "}
             {BOERNEBIDRAG_KILDE.beregning}. Skat:{" "}
-            https://skat.dk/borger/fradrag/boernebidrag-og-aegtefaellebidrag/fradrag-for-boernebidrag (læst{" "}
+            {BOERNEBIDRAG_KILDE_URL.skat} (læst{" "}
             {BOERNEBIDRAG_KILDE.verifiedAt}).
           </p>
         </div>

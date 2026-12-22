@@ -10,6 +10,7 @@ import {
   niveauForIndomst,
   skattefradragFor,
 } from "./boernebidrag";
+import { satserFor } from "./satser";
 
 describe("satser for 2026", () => {
   test("normalbidraget er grundbeløb plus tillæg", () => {
@@ -202,6 +203,14 @@ describe("2027 (SKR nr. 10378 af 7/12-2026)", () => {
     // 1.522 + 1.522 + 197
     expect(r.bidragPrBarnMaaned).toBe(3241);
     expect(r.naesteGrae).toBe(900_000);
+  });
+
+  test("alle 15 indkomstgrænser er dem i indkomstoversigten, pkt. 2.2", () => {
+    expect(satserFor(2027).boernebidrag.indkomstniveauer).toEqual({
+      100: [610_000, 710_000, 810_000, 930_000, 1_100_000],
+      200: [900_000, 1_000_000, 1_200_000, 1_400_000, 1_500_000],
+      300: [1_600_000, 1_900_000, 2_300_000, 2_500_000, 2_700_000],
+    });
   });
 
   test("grænserne er hævet i forhold til 2026", () => {
