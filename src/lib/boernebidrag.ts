@@ -46,6 +46,18 @@ export const BOERNEBIDRAG_KILDE = {
   verifiedAt: "2026-11-28",
 } as const;
 
+/** Kilden til satser og indkomstgrænser for `aar`, med datoen den er læst. */
+export function boernebidragSatsKilde(aar: number): { tekst: string; verifiedAt: string } {
+  if (aar < 2027) {
+    return { tekst: BOERNEBIDRAG_KILDE.indkomstoversigt, verifiedAt: BOERNEBIDRAG_KILDE.verifiedAt };
+  }
+  return {
+    tekst:
+      "https://www.retsinformation.dk/eli/retsinfo/2026/10378 — Indkomstoversigt for fastsættelse af børne- og ægtefællebidrag i 2027 (Socialministeriet, 7. december 2026)",
+    verifiedAt: "2026-12-22",
+  };
+}
+
 /**
  * Normalbidraget for 2026, i kroner.
  *
@@ -263,16 +275,21 @@ export function indkomstNiveauRækker(aar = BOERNEBIDRAG_AAR): ReadonlyArray<{
 }
 
 /**
- * Eksemplet værktøjet og titlen regner på: én bidragsbetaler på 610.000 kr.
- * med ét barn. Det er Familieretshusets eget regneeksempel på 2026-siden, så
- * formlen kan efterprøves mod kilden.
+ * Eksemplet værktøjet og titlen regner på: én bidragsbetaler med ét barn og
+ * indkomsten fra indkomstoversigtens eget eksempel (610.000 kr. i 2026,
+ * 620.000 kr. i 2027), så formlen kan efterprøves mod kilden.
  */
 export const BOERNEBIDRAG_EKSEMPEL: BoernebidragValg = {
   antalBorn: 1,
   aarligIndomst: 610_000,
 };
+const EKSEMPEL_INDKOMST_2027 = 620_000;
 
 /** Eksemplets resultat, så brødteksten og porten læser samme tal. */
-export function boernebidragEksempel(): BoernebidragResultat {
-  return beregnBoernebidrag(BOERNEBIDRAG_EKSEMPEL);
+export function boernebidragEksempel(aar = BOERNEBIDRAG_AAR): BoernebidragResultat {
+  return beregnBoernebidrag({
+    ...BOERNEBIDRAG_EKSEMPEL,
+    aarligIndomst: aar >= 2027 ? EKSEMPEL_INDKOMST_2027 : BOERNEBIDRAG_EKSEMPEL.aarligIndomst,
+    aar,
+  });
 }

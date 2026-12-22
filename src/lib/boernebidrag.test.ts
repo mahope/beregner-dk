@@ -193,3 +193,22 @@ describe("eksemplet", () => {
     expect(r.bidragPrBarnMaaned).toBe(3158);
   });
 });
+
+describe("2027 (SKR nr. 10378 af 7/12-2026)", () => {
+  test("eksemplet er indkomstoversigtens eget: 620.000 kr. og ét barn", () => {
+    const r = boernebidragEksempel(2027);
+    expect(r.aarligIndomst).toBe(620_000);
+    expect(r.niveauPct).toBe(100);
+    // 1.522 + 1.522 + 197
+    expect(r.bidragPrBarnMaaned).toBe(3241);
+    expect(r.naesteGrae).toBe(900_000);
+  });
+
+  test("grænserne er hævet i forhold til 2026", () => {
+    expect(niveauForIndomst(600_000, 1, 2026)).toBe(100);
+    expect(niveauForIndomst(600_000, 1, 2027)).toBe(0);
+    expect(niveauForIndomst(2_200_000, 3, 2026)).toBe(300);
+    expect(niveauForIndomst(2_200_000, 3, 2027)).toBe(200);
+    expect(niveauForIndomst(2_500_000, 4, 2027)).toBe(300);
+  });
+});

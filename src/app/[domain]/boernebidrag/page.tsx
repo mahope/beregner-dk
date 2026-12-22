@@ -8,13 +8,14 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import RelateredeArtikler from "@/components/RelateredeArtikler";
 import Sidebar from "@/components/Sidebar";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import {
-  BOERNEBIDRAG_2026,
-  BOERNEBIDRAG_AAR,
   BOERNEBIDRAG_KILDE,
   FRADRAGSVAERDI_PCT,
   MAX_ANTAL_BOERN,
   boernebidragEksempel,
+  boernebidragSatserFor,
+  boernebidragSatsKilde,
   formaterGrae,
   indkomstNiveauRækker,
 } from "@/lib/boernebidrag";
@@ -25,14 +26,17 @@ export async function generateMetadata() {
 
 const kr = (n: number) => n.toLocaleString("da-DK");
 
+const SATSER_VIST = boernebidragSatserFor(AKTIVT_AAR);
+const satsKilde = boernebidragSatsKilde(AKTIVT_AAR);
+
 export default async function BoernebidragPage() {
   const locale = await getLocale();
   const domainConfig = await getCurrentDomainConfig();
   const pageData =
     getPageData("boernebidrag", locale) || getPageData("boernebidrag", "da")!;
 
-  const eksempel = boernebidragEksempel();
-  const niveauer = indkomstNiveauRækker();
+  const eksempel = boernebidragEksempel(AKTIVT_AAR);
+  const niveauer = indkomstNiveauRækker(AKTIVT_AAR);
 
   return (
     <div className="flex flex-col lg:flex-row gap-8">
@@ -62,21 +66,21 @@ export default async function BoernebidragPage() {
           <h2>Sådan regnes børnebidraget ud</h2>
           <p>
             Normalbidraget er det beløb, der gælder, når indkomsten ikke udløser et
-            forhøjet bidrag. I {BOERNEBIDRAG_AAR} består det af et grundbeløb og et
+            forhøjet bidrag. I {AKTIVT_AAR} består det af et grundbeløb og et
             tillæg:
           </p>
           <p>
             <strong>
-              {kr(BOERNEBIDRAG_2026.grundbeloebMaaned)} kr. + {kr(BOERNEBIDRAG_2026.tillaegMaaned)} kr. ={" "}
-              {kr(BOERNEBIDRAG_2026.normalbidragMaaned)} kr. pr. måned pr. barn
+              {kr(SATSER_VIST.grundbeloebMaaned)} kr. + {kr(SATSER_VIST.tillaegMaaned)} kr. ={" "}
+              {kr(SATSER_VIST.normalbidragMaaned)} kr. pr. måned pr. barn
             </strong>
           </p>
           <p>
             Et forhøjet bidrag er altid normalbidraget plus en procentsats af{" "}
             <strong>grundbeløbet</strong> — ikke af hele normalbidraget. Ved 100 % bliver
-            regnestykket {kr(BOERNEBIDRAG_2026.grundbeloebMaaned)} +{" "}
-            {kr(BOERNEBIDRAG_2026.grundbeloebMaaned)} + {kr(BOERNEBIDRAG_2026.tillaegMaaned)} ={" "}
-            <strong>{kr(BOERNEBIDRAG_2026.grundbeloebMaaned * 2 + BOERNEBIDRAG_2026.tillaegMaaned)} kr.</strong>{" "}
+            regnestykket {kr(SATSER_VIST.grundbeloebMaaned)} +{" "}
+            {kr(SATSER_VIST.grundbeloebMaaned)} + {kr(SATSER_VIST.tillaegMaaned)} ={" "}
+            <strong>{kr(SATSER_VIST.grundbeloebMaaned * 2 + SATSER_VIST.tillaegMaaned)} kr.</strong>{" "}
             Det er netop den detalje, der gør forskellen mellem at regne af grundbeløbet og
             af hele normalbidraget.
           </p>
@@ -84,7 +88,7 @@ export default async function BoernebidragPage() {
           <h2>Hvilke indkomstgrænser udløser et forhøjet bidrag?</h2>
           <p>
             Grænserne er de vejledende beløb fra indkomstoversigten for{" "}
-            {BOERNEBIDRAG_AAR}. De stiger med antallet af børn, og beregneren har en
+            {AKTIVT_AAR}. De stiger med antallet af børn, og beregneren har en
             kolonne for 1 til {MAX_ANTAL_BOERN} børn:
           </p>
           <div className="overflow-x-auto">
@@ -126,12 +130,12 @@ export default async function BoernebidragPage() {
           </p>
           <p>
             Betaler du normalbidraget, kan du trække grundbeløbet fra:{" "}
-            {kr(BOERNEBIDRAG_2026.grundbeloebMaaned)} kr. pr. måned pr. barn. Er bidraget
+            {kr(SATSER_VIST.grundbeloebMaaned)} kr. pr. måned pr. barn. Er bidraget
             aftalt i stedet, er fradraget beløbet minus tillægget på{" "}
-            {kr(BOERNEBIDRAG_2026.tillaegMaaned)} kr. Ved ca. {FRADRAGSVAERDI_PCT} %
+            {kr(SATSER_VIST.tillaegMaaned)} kr. Ved ca. {FRADRAGSVAERDI_PCT} %
             fradragsværdi svarer det til omkring{" "}
             <strong>
-              {kr(Math.round((BOERNEBIDRAG_2026.grundbeloebMaaned * FRADRAGSVAERDI_PCT) / 100))} kr.
+              {kr(Math.round((SATSER_VIST.grundbeloebMaaned * FRADRAGSVAERDI_PCT) / 100))} kr.
             </strong>{" "}
             pr. måned pr. barn. Et forhøjet bidrag giver større fradrag: du trækker hele
             bidraget fra minus tillægget.
@@ -148,16 +152,17 @@ export default async function BoernebidragPage() {
           <div className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 p-4 my-6 not-prose rounded">
             <p className="font-medium text-blue-800 dark:text-blue-300">Vejledende beregning</p>
             <p className="text-blue-700 dark:text-blue-400">
-              Indkomstgrænserne er de vejledende beløb for {BOERNEBIDRAG_AAR}. De faktiske
+              Indkomstgrænserne er de vejledende beløb for {AKTIVT_AAR}. De faktiske
               tal fastsættes af Familieretshuset eller i en aftale mellem forældrene, så
               brug beregneren til at forstå størrelsen — ikke som dokumentation.
             </p>
           </div>
 
           <p className="text-sm text-gray-500 dark:text-gray-400 not-prose">
-            Satser og indkomstgrænser: {BOERNEBIDRAG_KILDE.indkomstoversigt}. Beregning:{" "}
-            {BOERNEBIDRAG_KILDE.beregning}. Skat: {BOERNEBIDRAG_KILDE.skat}. Verificeret{" "}
-            {BOERNEBIDRAG_KILDE.verifiedAt}.
+            Satser og indkomstgrænser: {satsKilde.tekst} (læst {satsKilde.verifiedAt}). Beregning:{" "}
+            {BOERNEBIDRAG_KILDE.beregning}. Skat:{" "}
+            https://skat.dk/borger/fradrag/boernebidrag-og-aegtefaellebidrag/fradrag-for-boernebidrag (læst{" "}
+            {BOERNEBIDRAG_KILDE.verifiedAt}).
           </p>
         </div>
 

@@ -4,6 +4,7 @@
  * All figures are rough estimates ("vejledende").
  */
 
+import { satsAarFor, satserFor, satsStartDato, type SatsAar } from "../satser";
 import { REGLER } from "./regler";
 import { addDays, monthKey } from "./dato";
 import type { Analyse, ForaelderAnalyse } from "./motor";
@@ -36,7 +37,10 @@ export interface MaanedIndkomst {
 
 export interface ForaelderOekonomi {
   id: Foraelder["id"];
+  /** Weekly barselsdagpenge in the first planned week. */
   ugesats: number;
+  /** Set when a new rate year starts during the plan and changes the weekly amount. */
+  nyUgesats?: { fra: string; ugesats: number };
   normalUge: number;
   maaneder: MaanedIndkomst[];
   bruttoIAlt: number;
@@ -85,7 +89,7 @@ export function ugesats(
       return Math.min(timer * timesats, loft.maksUgesats);
     }
     case "selvstaendig":
-      // Based on the profit; full rate needs ~264.420 kr. a year (borger.dk 2026).
+      // Based on the profit; full rate needs ~264.420 kr. a year in 2026, ~270.140 kr. in 2027 (borger.dk).
       return Math.min((f.maanedsloen * 12) / UGER_PR_AAR, loft.maksUgesats);
     case "ledig":
       // Same rate as unemployment benefits (§ 36), capped at the maximum.
@@ -96,10 +100,23 @@ export function ugesats(
   }
 }
 
-/** Income per leave week for one parent. */
-export function ugeindkomster(f: Foraelder, a: ForaelderAnalyse): Map<number, UgeIndkomst> {
+/** Rate year for barselsdagpenge in the week that starts on `iso`. */
+function satsAarForUge(iso: string): SatsAar {
+  return satsAarFor("barsel", new Date(`${iso}T12:00:00Z`));
+}
+
+/** `ugesats` with the cap of rate year `aar`. */
+function ugesatsIAar(f: Foraelder, aar: SatsAar): number {
+  const { maxWeeklyRate, fullTimeHours } = satserFor(aar).barsel;
+  return ugesats(f, { maksUgesats: maxWeeklyRate, fuldtidTimer: fullTimeHours });
+}
+
+/**
+ * Income per leave week for one parent. `anker` is the date week 0 starts on;
+ * each week uses the cap in force on its first day.
+ */
+export function ugeindkomster(f: Foraelder, a: ForaelderAnalyse, anker: string): Map<number, UgeIndkomst> {
   const normal = normalUgeindkomst(f);
-  const sats = ugesats(f);
   const segmenter = f.beskaeftigelse === "loenmodtager" ? f.loenUnderBarsel.map((s) => ({ ...s })) : [];
   const result = new Map<number, UgeIndkomst>();
   const weeks = [...a.uger.values()].sort((x, y) => x.uge - y.uge);
@@ -136,7 +153,7 @@ export function ugeindkomster(f: Foraelder, a: ForaelderAnalyse): Map<number, Ug
           orlov -= take;
           medRet = Math.max(0, medRet - take);
         }
-        dagpenge = sats * medRet;
+        dagpenge = ugesatsIAar(f, satsAarForUge(addDays(anker, u.uge * 7))) * medRet;
         ydelse += dagpenge;
       }
     }
@@ -152,10 +169,12 @@ export function beregnOekonomi(plan: BarselsPlan, analyse: Analyse): Oekonomi {
   const maanedSet = new Set<string>();
   for (let d = 0; d < (til - fra) * 7; d++) maanedSet.add(monthKey(addDays(anker, fra * 7 + d)));
   const maaneder = [...maanedSet].sort();
+  const foersteAar = satsAarForUge(addDays(anker, fra * 7));
+  const sidsteAar = satsAarForUge(addDays(anker, Math.max(fra, til - 1) * 7));
 
   const foraeldre: ForaelderOekonomi[] = plan.foraeldre.map((f, i) => {
     const a = analyse.foraeldre[i];
-    const ugeInd = ugeindkomster(f, a);
+    const ugeInd = ugeindkomster(f, a, anker);
     const normal = normalUgeindkomst(f);
     const perMaaned = new Map<string, { loen: number; ydelse: number; normalLoen: number; normalYdelse: number }>();
     for (const m of maaneder) perMaaned.set(m, { loen: 0, ydelse: 0, normalLoen: 0, normalYdelse: 0 });
@@ -186,10 +205,17 @@ export function beregnOekonomi(plan: BarselsPlan, analyse: Analyse): Oekonomi {
         normalNetto,
       };
     });
+    const foersteSats = ugesatsIAar(f, foersteAar);
+    const sidsteSats = ugesatsIAar(f, sidsteAar);
+    const start = satsStartDato("barsel", sidsteAar);
     const sum = (k: keyof MaanedIndkomst) => rows.reduce((s, r) => s + (r[k] as number), 0);
     return {
       id: f.id,
-      ugesats: ugesats(f),
+      ugesats: foersteSats,
+      nyUgesats:
+        sidsteSats === foersteSats
+          ? undefined
+          : { fra: `${start.aar}-01-${String(start.dag).padStart(2, "0")}`, ugesats: sidsteSats },
       normalUge: normal.loen + normal.ydelse,
       maaneder: rows,
       bruttoIAlt: sum("brutto"),

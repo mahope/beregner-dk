@@ -164,7 +164,7 @@ export default function PrintOversigt({ plan, analyse, oekonomi, idag }: Props) 
       )}
 
       <p className="border-t border-gray-400 pt-1 text-[9px]">
-        Vejledende plan efter barselsloven (LBK nr. 206 af 22/01/2026) og satser for 2026. Tjek altid med borger.dk, Udbetaling Danmark og din arbejdsgiver.
+        Vejledende plan efter barselsloven (LBK nr. 206 af 22/01/2026) og barselsdagpengesatsen for det år, hver uge ligger i. Skatten er et skøn efter 2026-reglerne. Tjek altid med borger.dk, Udbetaling Danmark og din arbejdsgiver.
       </p>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { monthLabel } from "@/lib/barsel/dato";
+import { formatDato, monthLabel } from "@/lib/barsel/dato";
 import type { Analyse } from "@/lib/barsel/motor";
 import type { Oekonomi } from "@/lib/barsel/oekonomi";
 import type { BarselsPlan } from "@/lib/barsel/types";
@@ -78,6 +78,7 @@ export default function OekonomiVisning({ plan, analyse, oekonomi }: Props) {
               <p className="mt-1 text-sm text-gray-700 dark:text-gray-200">
                 {f.beskaeftigelse === "studerende" ? "SU fortsætter under orloven" : <>
                     Barselsdagpenge: <strong className="tabular-nums">{kr(o.ugesats)}</strong>/uge før skat
+                    {o.nyUgesats && <> (<strong className="tabular-nums">{kr(o.nyUgesats.ugesats)}</strong> fra {formatDato(o.nyUgesats.fra)})</>}
                     <InfoTip begreb="dagpenge" className="-my-1" />
                   </>}
               </p>
