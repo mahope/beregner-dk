@@ -186,14 +186,23 @@ export default function TidsBeregner() {
     ? `${beregning.timer}${l.timerAbbr} ${beregning.minutter}${l.minAbbr} (${f2(beregning.decimalTimer)} ${l.timerWord})`
     : "";
 
+  const spaenderOverDage = Boolean(startDato && slutDato) && startDato !== slutDato;
+  /** "1/12 2026 kl. 08:00" when the dates differ, otherwise just the time. */
+  const tidspunkt = (dato: string, tid: string) => {
+    if (!spaenderOverDage) return tid;
+    const [aar, maaned, dag] = dato.split("-").map(Number);
+    return `${dag}/${maaned} ${aar} kl. ${tid}`;
+  };
+
   const kunEnDato = Boolean(startDato) !== Boolean(slutDato);
 
   const forklaring = (() => {
     const udenPause = beregnTidsinterval({ startTid, slutTid, startDato, slutDato });
     if (!beregning || !udenPause) return undefined;
-    const saetninger = [l.forklarInterval(startTid, slutTid, l.varighed(udenPause.timer, udenPause.minutter))];
-    // With dates on both sides the user has said which day the end is on.
-    if (beregning.overMidnat && (!startDato || !slutDato)) saetninger.push(l.naesteDag);
+    const saetninger = [l.forklarInterval(tidspunkt(startDato, startTid), tidspunkt(slutDato, slutTid), l.varighed(udenPause.timer, udenPause.minutter))];
+    // Two different dates already say which day the end is on. Two equal dates do
+    // not: the calculation adds a day to an earlier end time, so it must say so.
+    if (beregning.overMidnat && !spaenderOverDage) saetninger.push(l.naesteDag);
     if (fratraekPause > udenPause.totalMinutter) saetninger.push(l.pauseForLang);
     else if (fratraekPause > 0) saetninger.push(l.forklarPause(fratraekPause, l.varighed(beregning.timer, beregning.minutter)));
     return saetninger.join(" ");

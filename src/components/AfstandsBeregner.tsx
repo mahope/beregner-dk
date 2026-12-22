@@ -18,18 +18,32 @@ const ShareCalculation = dynamic(() => import("@/components/ShareCalculation").t
  */
 const ARBEJDSDAGE_2026 = aarstal(2026, "da").arbejdsdage;
 
-/** Samme afrunding som RuteAfstand bruger, så de to steder ikke viser 12 og 12,4. */
-function km(tal: number): string {
-  return formatNumber(tal, "da", { maximumFractionDigits: tal < 10 ? 1 : 0 });
+/** Same rounding as RuteAfstand, and done before doubling, so tur/retur is twice the distance shown. */
+function afrundet(kmEnVej: number): number {
+  return kmEnVej < 10 ? Math.round(kmEnVej * 10) / 10 : Math.round(kmEnVej);
 }
 
-/** Average speed for the driving time: mostly city streets on short trips, main roads on longer ones. */
-function snitfart(kmEnVej: number): number {
-  return kmEnVej < 20 ? 50 : 80;
+function km(tal: number): string {
+  return formatNumber(tal, "da", { maximumFractionDigits: tal < 20 ? 1 : 0 });
+}
+
+/**
+ * Average speeds for the driving time: city streets first, main roads after that.
+ * The speed changes for the rest of the trip only, so a longer route never gets a shorter time.
+ */
+const BY_KM = 20;
+const BY_FART = 50;
+const LANDEVEJ_FART = 80;
+
+function koeretidLabel(kmEnVej: number): string {
+  return kmEnVej <= BY_KM
+    ? `Køretid ved ${BY_FART} km/t i snit, én vej`
+    : `Køretid ved ${BY_FART} km/t de første ${BY_KM} km og ${LANDEVEJ_FART} km/t derefter, én vej`;
 }
 
 function koeretid(kmEnVej: number): string {
-  const minutter = Math.max(1, Math.round((kmEnVej / snitfart(kmEnVej)) * 60));
+  const timerIAlt = Math.min(kmEnVej, BY_KM) / BY_FART + Math.max(0, kmEnVej - BY_KM) / LANDEVEJ_FART;
+  const minutter = Math.max(1, Math.round(timerIAlt * 60));
   const timer = Math.floor(minutter / 60);
   return timer > 0 ? `${timer} t ${minutter % 60} min` : `${minutter} min`;
 }
@@ -41,7 +55,7 @@ function pageLink() {
 
 export default function AfstandsBeregner() {
   const [rute, setRute] = useState<{ km: number; faerge: boolean | null } | null>(null);
-  const kmEnVej = rute?.km ?? null;
+  const kmEnVej = rute ? afrundet(rute.km) : null;
   // Stable, and also run when an address changes, so the card never keeps the old route's km.
   const ryd = useCallback(() => setRute(null), []);
   const resultatTekst =
@@ -70,7 +84,7 @@ export default function AfstandsBeregner() {
                 // The crossing and the wait are not driving, so a ferry route gets no driving time.
                 ...(rute?.faerge
                   ? []
-                  : [{ label: `Køretid ved ${snitfart(kmEnVej)} km/t i snit, én vej`, value: koeretid(kmEnVej) }]),
+                  : [{ label: koeretidLabel(kmEnVej), value: koeretid(kmEnVej) }]),
                 {
                   label: `Tur/retur hver arbejdsdag i 2026 (${ARBEJDSDAGE_2026} dage)`,
                   value: `${km(kmEnVej * 2 * ARBEJDSDAGE_2026)} km om året`,

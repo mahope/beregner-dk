@@ -48,10 +48,23 @@ describe("AfstandsBeregner", () => {
     expect(tal()).toBeNull();
   });
 
-  test("shows the driving time at a stated average speed", async () => {
-    start(ok(svar()));
-    await waitFor(() => expect(kort()).toHaveTextContent("Køretid ved 80 km/t i snit"));
-    expect(kort()).toHaveTextContent("1 t 30 min");
+  test.each([
+    [19.9, "Køretid ved 50 km/t i snit, én vej", "24 min"],
+    [20, "Køretid ved 50 km/t i snit, én vej", "24 min"],
+    [21, "Køretid ved 50 km/t de første 20 km og 80 km/t derefter, én vej", "25 min"],
+    [32, "Køretid ved 50 km/t de første 20 km og 80 km/t derefter, én vej", "33 min"],
+    [120, "Køretid ved 50 km/t de første 20 km og 80 km/t derefter, én vej", "1 t 39 min"],
+  ])("a longer route never gets a shorter driving time: %s km", async (km, label, tid) => {
+    start(ok(svar({ km })));
+    await waitFor(() => expect(kort()).toHaveTextContent(label));
+    expect(screen.getByText(label).parentElement).toHaveTextContent(new RegExp(`én vej\\s*${tid}$`));
+  });
+
+  test("the return trip is twice the distance shown one way", async () => {
+    start(ok(svar({ km: 187.3 })));
+    await waitFor(() => expect(tal()).toHaveTextContent("187 km"));
+    expect(kort()).toHaveTextContent("374 km");
+    expect(kort()).not.toHaveTextContent("375 km");
   });
 
   test("gives no driving time for a route with a ferry", async () => {

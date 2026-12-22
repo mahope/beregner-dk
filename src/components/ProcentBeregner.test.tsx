@@ -344,6 +344,14 @@ test("de to felter i forskel-tilstanden har hver sit navn", () => {
     expect(kort()).toHaveTextContent("(125 − 100) ÷ 100 × 100 = 25 %");
   });
 
+  test("the Danish calculation keeps the user's own decimals", () => {
+    const { container } = renderProcent("da");
+    fireEvent.change(screen.getByLabelText("Del-tal (tælleren)"), { target: { value: "0,004" } });
+    fireEvent.change(screen.getByLabelText("Heltal (nævneren)"), { target: { value: "2" } });
+    expect(container).toHaveTextContent("0,004 er hvor mange procent af 2?");
+    expect(screen.getByRole("region", { name: "Resultat" })).toHaveTextContent("0,004 ÷ 2 × 100 = 0,2 %");
+  });
+
   test("the Danish fields have visible labels", () => {
     const { container } = renderProcent("da");
     const labels = [...container.querySelectorAll("label")].map((l) => l.textContent);

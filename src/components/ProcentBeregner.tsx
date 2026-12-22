@@ -464,41 +464,43 @@ export default function ProcentBeregner() {
   }, [resultat]);
 
   const n2 = (value: number) => formatNumber(value, locale as Locale, { maximumFractionDigits: 2 });
+  /** The user's own numbers keep their decimals, so the calculation shown adds up. */
+  const eget = (value: number) => formatNumber(value, locale as Locale, { maximumFractionDigits: 10 });
 
   /** The Danish sentence modes: the question with the user's numbers, and a labelled field for each number. */
   const danskeFelter: Partial<
     Record<BeregningsMode, { spoergsmaal: string; felter: { label: string; value: number; onChange: (v: number) => void; ikkeNul?: boolean }[] }>
   > = {
     "find-procent": {
-      spoergsmaal: `${n2(deltal)} er hvor mange procent af ${n2(heltal)}?`,
+      spoergsmaal: `${eget(deltal)} er hvor mange procent af ${eget(heltal)}?`,
       felter: [
         { label: l.ariaDeltalTael, value: deltal, onChange: setDeltal },
         { label: l.ariaHeltalNaev, value: heltal, onChange: setHeltal, ikkeNul: true },
       ],
     },
     "find-resultat": {
-      spoergsmaal: `Hvad er ${n2(procent)} % af ${n2(baseVal)}?`,
+      spoergsmaal: `Hvad er ${eget(procent)} % af ${eget(baseVal)}?`,
       felter: [
         { label: l.ariaProcent, value: procent, onChange: setProcent },
         { label: l.ariaGrundvaerdi, value: baseVal, onChange: setBaseVal },
       ],
     },
     "find-heltal": {
-      spoergsmaal: `${n2(deltal)} er ${n2(procent)} % af hvilket tal?`,
+      spoergsmaal: `${eget(deltal)} er ${eget(procent)} % af hvilket tal?`,
       felter: [
         { label: l.ariaDelVaerdi, value: deltal, onChange: setDeltal },
         { label: l.ariaProcent, value: procent, onChange: setProcent, ikkeNul: true },
       ],
     },
     stigning: {
-      spoergsmaal: `Hvor mange procent er der fra ${n2(fra)} til ${n2(til)}?`,
+      spoergsmaal: `Hvor mange procent er der fra ${eget(fra)} til ${eget(til)}?`,
       felter: [
         { label: l.ariaStartvaerdi, value: fra, onChange: setFra, ikkeNul: true },
         { label: l.ariaSlutvaerdi, value: til, onChange: setTil },
       ],
     },
     forskel: {
-      spoergsmaal: `Hvor stor er forskellen på ${n2(talA)} og ${n2(talB)}?`,
+      spoergsmaal: `Hvor stor er forskellen på ${eget(talA)} og ${eget(talB)}?`,
       felter: [
         { label: l.ariaFoersteTal, value: talA, onChange: setTalA },
         { label: l.ariaAndetTal, value: talB, onChange: setTalB },
@@ -508,7 +510,7 @@ export default function ProcentBeregner() {
   const danskeFelt = erDansk ? danskeFelter[mode] : undefined;
 
   /** Negative numbers in parentheses, so "100 − (−20)" reads correctly. */
-  const led = (value: number) => (value < 0 ? `(${n2(value)})` : n2(value));
+  const led = (value: number) => (value < 0 ? `(${eget(value)})` : eget(value));
 
   /** The calculation with the user's own numbers, shown under the Danish result. */
   const regnestykke = (() => {
@@ -521,7 +523,7 @@ export default function ProcentBeregner() {
       case "find-heltal":
         return `${led(deltal)} ÷ ${led(procent)} × 100 = ${n2(resultat.resultat)}`;
       case "stigning":
-        return `(${n2(til)} − ${led(fra)}) ÷ ${led(fra)} × 100 = ${n2(resultat.resultat)} %`;
+        return `(${eget(til)} − ${led(fra)}) ÷ ${led(fra)} × 100 = ${n2(resultat.resultat)} %`;
       default:
         return null;
     }

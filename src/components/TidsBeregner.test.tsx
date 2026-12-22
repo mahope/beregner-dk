@@ -125,6 +125,24 @@ describe("TidsBeregner explains the result", () => {
     expect(card()).not.toHaveTextContent("næste dag");
   });
 
+  test("says that the end is the next day when both dates are the same", () => {
+    renderTids("da");
+    set(/Startdato/, "2026-12-01");
+    set(/Slutdato/, "2026-12-01");
+    set(/Starttidspunkt/, "22:00");
+    set(/Sluttidspunkt/, "06:00");
+    expect(card()).toHaveTextContent("Fra 22:00 til 06:00 er der 8 timer. Sluttidspunktet er regnet som næste dag.");
+  });
+
+  test("names the dates when the interval spans several days", () => {
+    renderTids("da");
+    set(/Startdato/, "2026-12-01");
+    set(/Slutdato/, "2026-12-04");
+    set(/Starttidspunkt/, "08:00");
+    set(/Sluttidspunkt/, "16:00");
+    expect(card()).toHaveTextContent("Fra 1/12 2026 kl. 08:00 til 4/12 2026 kl. 16:00 er der 80 timer.");
+  });
+
   test("explains a break that is longer than the interval", () => {
     renderTids("da");
     set(/Starttidspunkt/, "09:00");
