@@ -233,7 +233,7 @@ beløbet efter skat.
 - Beregning og regler: [`src/lib/barselsdagpenge.ts`](src/lib/barselsdagpenge.ts)
   (genbruger `ugesats()` og skatteestimatet fra barselsplanlæggeren).
 - Satser og kilder med dato: `barsel` i `src/lib/satser/<år>.ts` (aliaset
-  `BARSEL_2026` findes stadig). 2027-maksimum er foreløbigt indtil december 2026. Regelgrundlag: [docs/barsel/regler-2026.md](docs/barsel/regler-2026.md).
+  `BARSEL_2026` findes stadig). 2027-maksimum er endeligt (VEJ 10379 af 11/12-2026) og gælder fra 4. januar 2027; barselsplanlæggeren bruger satsen for det år, hver uge begynder i. Regelgrundlag: [docs/barsel/regler-2026.md](docs/barsel/regler-2026.md).
 - Tests: `src/lib/barselsdagpenge.test.ts` (kendte eksempler) og `src/app/[domain]/barselsdagpenge/page.test.tsx`.
 - Annoncer: kun godkendte programmer, mærket "Annonce". A-kasse-boksen bruger ASE
   (Adtraction, `src/lib/adtraction.ts`). Det Faglige Hus er ikke godkendt til denne side.
