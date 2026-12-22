@@ -64,8 +64,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
     befordring: "https://www.retsinformation.dk/eli/lta/2026/1008",
     koerselsfradrag: "https://skat.dk/borger/fradrag/koerselsfradrag/beregn-dit-koerselsfradrag",
   },
-  // Barsels- og sygedagpengenes højeste sats reguleres første mandag i januar,
-  // og 2027-satsen var ikke offentliggjort 28/11-2026 (borger.dk viser 2026).
+  // Barselsdagpengenes højeste sats reguleres første mandag i januar.
   // https://www.bm.dk/satser/satser-for-2027/barselsdagpenge (fra 4. januar)
   barsel: {
     ...F.barsel,

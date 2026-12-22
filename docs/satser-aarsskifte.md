@@ -2,7 +2,7 @@
 
 How to add next year's rates (e.g. `2028.ts`) and keep the Danish site right
 across 1 December and 1 January. Written 28/11-2026 while adding 2027.
-The Danish parental benefit rates for 2027 were checked on 20 December 2026 against [BM](https://www.bm.dk/satser/satser-for-2027/barselsdagpenge) and borger.dk for [employees](https://www.borger.dk/familie-og-boern/barsel-oversigt/barsel-loenmodtagere-ny-orlovsmodel) and [self-employed parents](https://www.borger.dk/familie-og-boern/barsel-oversigt/barsel-selvstaendige-ny-orlovsmodel). The calculator uses the published rates from 4 January 2027. The only ad on the Danish benefits page is Ase (`mb.barselsdagpenge.akasse`).
+The Danish parental benefit rates for 2027 were checked on 20 December 2026 against [BM](https://www.bm.dk/satser/satser-for-2027/barselsdagpenge) and borger.dk for [employees](https://www.borger.dk/familie-og-boern/barsel-oversigt/barsel-loenmodtagere-ny-orlovsmodel) and [self-employed parents](https://www.borger.dk/familie-og-boern/barsel-oversigt/barsel-selvstaendige-ny-orlovsmodel). The calculator uses the published rates from 4 January 2027. The only affiliate box on the Danish benefits page is Ase (`mb.barselsdagpenge.akasse`).
 
 
 ## How the year is chosen

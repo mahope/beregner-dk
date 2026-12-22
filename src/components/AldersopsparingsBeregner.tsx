@@ -430,6 +430,8 @@ function resultatTekst(resultat: AldersopsparingResultat & { perioder: number },
   if (resultat.overGraense > 0) {
     linjer.splice(2, 0, `Afgift i ${satsAar}: ${kr(resultat.afgift)}`);
   }
-  linjer.push(`Samlet afgift via årsopgørelsen: ${kr(resultat.samletAfgift)}`);
+  if (resultat.samletAfgift > 0) {
+    linjer.push(`Samlet afgift via årsopgørelsen: ${kr(resultat.samletAfgift)}`);
+  }
   return linjer.join('\n');
 }

@@ -94,7 +94,7 @@ export default function BiloekonomiPage() {
 
         <p className="lead">
           En ny elbil til {kr(eksempel.pris)} koster i gennemsnit <strong>{kr(eksempel.el / 12)} om måneden</strong>{" "}
-          at eje og køre i. For en benzinbil til samme pris er tallet <strong>{kr(eksempel.benzin / 12)}</strong>.
+          at eje og køre i. For en benzinbil til samme pris er tallet <strong>{kr(eksempel.benzin / 12)}</strong>{" "}
           Det viser FDMs bilbudget for 2026. En del af udgiften mærker du først, når du sælger bilen.
         </p>
 
@@ -130,7 +130,7 @@ export default function BiloekonomiPage() {
         <h2>Hvor meget må det koste ekstra at lade?</h2>
         <p>
           I den midterste prisklasse koster benzinbilen {kr(eksempel.benzin)} om året og elbilen{" "}
-          {kr(eksempel.el)}. Forskellen er <strong>{kr(forskel)} om året</strong>.
+          {kr(eksempel.el)} Forskellen er <strong>{kr(forskel)} om året</strong>.
           Hvis du mest lader ved offentlige standere, kan din strømregning være højere end i FDMs budget.
         </p>
         <p>

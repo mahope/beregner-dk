@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import AldersopsparingsBeregner from "./AldersopsparingsBeregner";
 import { LocaleProvider } from "./LocaleProvider";
 import { getDomainConfig } from "@/lib/domain-config";
@@ -24,4 +24,23 @@ test("årgang 1966 når syvårsgrænsen i 2027, uanset dags dato", () => {
   expect(graense()).toContain("66.000");
   fireEvent.click(screen.getByLabelText("2026"));
   expect(graense()).toContain("9.900");
+});
+
+test("kopiteksten har kun afgiftslinjen, når der er en afgift", () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+  render(
+    <LocaleProvider locale="da" domainConfig={getDomainConfig("localhost")}>
+      <AldersopsparingsBeregner standardAar={2026} valgbareAar={[2026, 2027]} />
+    </LocaleProvider>,
+  );
+  const kopier = (indbetaling: string) => {
+    fireEvent.change(screen.getByLabelText("Årlig indbetaling"), { target: { value: indbetaling } });
+    fireEvent.click(screen.getByRole("button", { name: /kopi/i }));
+    return String(writeText.mock.lastCall?.[0]);
+  };
+  const udenAfgift = kopier("9900");
+  expect(udenAfgift).toContain("Indbetalt:");
+  expect(udenAfgift).not.toContain("Samlet afgift");
+  expect(kopier("20000")).toContain("Samlet afgift via årsopgørelsen:");
 });

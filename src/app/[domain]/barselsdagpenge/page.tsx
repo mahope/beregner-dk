@@ -133,7 +133,7 @@ export default async function BarselPage() {
               <p>
                 Månedstallet er et gennemsnit. Ved fuld orlov på højeste sats giver fire hele uger{" "}
                 <strong>{kr(4 * BARSEL_VIST.maxWeeklyRate)}</strong> før skat og fem hele uger{" "}
-                <strong>{kr(5 * BARSEL_VIST.maxWeeklyRate)}</strong>. Tjek perioden i dit udbetalingsbrev,
+                <strong>{kr(5 * BARSEL_VIST.maxWeeklyRate)}</strong> Tjek perioden i dit udbetalingsbrev,
                 før du sammenligner beløbet med dit budget.
               </p>
               <p className="text-sm">
@@ -195,7 +195,7 @@ export default async function BarselPage() {
               <h3>Selvstændige og ledige</h3>
               <ul className="list-disc pl-6 space-y-2">
                 <li>
-                  <strong>Selvstændig:</strong> Satsen bygger på virksomhedens overskud, og du skal have drevet virksomhed i mindst halvdelen af en normal arbejdsuge i mindst 6 af de seneste 12 måneder. Fuld sats kræver et årligt overskud på ca. {kr(BARSEL_VIST.selfEmployedProfitForMaxRate)}. Øremærkningen af uger gælder ikke selvstændige. Kilde: <a href={BARSEL_VIST.sourceSelfEmployed} className="underline">Borger.dk, selvstændig på barsel</a>.
+                  <strong>Selvstændig:</strong> Satsen bygger på virksomhedens overskud, og du skal have drevet virksomhed i mindst halvdelen af en normal arbejdsuge i mindst 6 af de seneste 12 måneder. Fuld sats kræver et årligt overskud på ca. {kr(BARSEL_VIST.selfEmployedProfitForMaxRate)} Øremærkningen af uger gælder ikke selvstændige. Kilde: <a href={BARSEL_VIST.sourceSelfEmployed} className="underline">Borger.dk, selvstændig på barsel</a>.
                 </li>
                 <li>
                   <strong>Ledig:</strong> Er du medlem af en a-kasse og ville have været berettiget til dagpenge, får du barselsdagpenge med samme sats som dine <Link href="/dagpenge" className="font-medium underline">dagpenge</Link>, dog højst {kr(BARSEL_VIST.maxWeeklyRate)} om ugen. Meld fraværet til din a-kasse. Er du i tvivl om beløbet, så læs <Link href="/blog/dagpenge-saadan-finder-du-din-sats" className="underline">sådan finder du din dagpengesats</Link>. Kilde: <a href={BARSEL_VIST.sourceUnemployed} className="underline">Borger.dk, ledig på barsel</a>.
