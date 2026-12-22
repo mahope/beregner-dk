@@ -529,9 +529,9 @@ export default async function BraendstofPage() {
         <FAQ items={pageData.faqItems} />
       </div>
 
-      {/* Related Calculators */}
       <AdSlot position="bottom" />
 
+      {/* Related Calculators */}
       <RelatedCalculators current="/braendstof" />
 
       <RelateredeArtikler current="/braendstof" locale={locale} />

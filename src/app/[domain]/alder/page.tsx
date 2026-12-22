@@ -347,9 +347,9 @@ export default async function AlderPage() {
         <FAQ items={pageData.faqItems} />
       </div>
 
-      {/* Related Calculators */}
       <AdSlot position="bottom" />
 
+      {/* Related Calculators */}
       <RelatedCalculators current="/alder" />
 
       <RelateredeArtikler current="/alder" locale={locale} />

@@ -735,9 +735,9 @@ export default async function TidszonePage() {
         <FAQ items={pageData.faqItems} />
       </div>
 
-      {/* Related Calculators */}
       <AdSlot position="bottom" />
 
+      {/* Related Calculators */}
       <RelatedCalculators current="/tidszone" />
 
       {/* Returlink til indlægget om emnet (kun danske domæner) */}

@@ -115,7 +115,6 @@ export default async function FartPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 md:p-8 mb-8">
           <FartBeregner />
         </div>
-        <AdSlot />
 
         {/* Omregning mellem enheder. Beregneren ovenfor *regner en fart ud* i
             km/t, men dansk autocomplete (hl=da, 6/10 20:3x) har 10 af 10
@@ -123,6 +122,7 @@ export default async function FartPage() {
             «omregn km/t til m/s», «km i timen til mph» og «omregner knop til
             km» var umulige at løse på sitet. */}
         <FartOmregner />
+        <AdSlot />
 
         {locale === "da" && (
           <div className="prose dark:prose-invert max-w-none mb-8">

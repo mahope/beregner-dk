@@ -143,9 +143,17 @@ describe.each(PAGES)("$path", (page) => {
     expect(found.map((slot) => slot.dataset.adSlotReserved)).toEqual(page.slots);
     expect(found.length).toBeLessThanOrEqual(MAX_ADS_PER_CALCULATOR_PAGE);
 
-    const firstField = doc.querySelector("input, select");
-    if (firstField) {
-      expect(firstField.compareDocumentPosition(found[0]) & FOLLOWING).toBeTruthy();
+    const fields = [...doc.querySelectorAll("input, select, textarea")];
+    if (fields.length > 0) {
+      expect(fields[0].compareDocumentPosition(found[0]) & FOLLOWING).toBeTruthy();
+    }
+    // A second tool may follow further down the article (/procent), never right below an ad.
+    for (const field of fields) {
+      for (const slot of found) {
+        if (slot.compareDocumentPosition(field) & FOLLOWING) {
+          expect(textBetween(slot, field), field.outerHTML).toBeGreaterThan(500);
+        }
+      }
     }
     for (const box of affiliateBoxes(doc)) {
       for (const slot of found) expect(textBetween(box, slot)).toBeGreaterThan(100);

@@ -4479,6 +4479,7 @@ faqItems: kalorierFaqItems("da"),
       slug: "ugenummer",
       title: "Ugenummer - hvilken uge er det?",
       description: "Se hvilket ISO-ugenummer en dato har, ugens dag og hvor mange uger året har. Virker for enhver dato også omkring årsskiftet.",
+      // /ugenummer replaces the meta and og texts below with today's week in its generateMetadata.
       metaTitle: "Hvilken uge er vi i? Ugenummer i dag og for enhver dato",
       metaDescription: "Gratis ugenummer beregner. Se ISO-ugenummeret for enhver dato — også ved årsskifte, hvor uge 1 kan ligge i december. Inkl. ugedag og uger i året.",
       keywords: ["ugenummer", "hvilken uge er det", "uge beregner", "iso ugenummer", "uge i dag", "uge 2026", "datoer i uge", "datoer i uge 42", "ugens datoer"],
