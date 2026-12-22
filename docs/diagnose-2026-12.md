@@ -2,10 +2,12 @@
 
 Dato: 22/12-2026. Kun rapport, ingen kodeændringer.
 
+**Status: ikke færdig.** To af opgavens syv punkter mangler (tidslinje pr. dag samt tab pr. side og søgeord), og spørgsmålet om datahul er kun delvist besvaret. Issue #100 skal blive åben, til trinene i "Sådan lukkes hullerne" er kørt.
+
 ## Konklusion
 
-1. **Der er to forskellige hændelser, og det varige tab ligger i den første.** Visningerne faldt fra ca. 110.000 til 13.253 om ugen (-88 %) i ugen fra 26/10. Der blev ikke merget appkode mellem 11/10 og 1/11. Den mest sandsynlige årsag er, at Google trak eksponeringen på brede datosøgninger tilbage. Hvorfor Google gjorde det, er ikke bevist.
-2. **Slugskiftet udløste ikke hullet 16/11-6/12.** Det blev merget 18/11 kl. 09:57 UTC (`5f944974`), men hele ugen fra 16/11 ligger under 200 visninger, også de to dage før. Bagefter kom visningerne tilbage på mindst samme niveau som før skiftet.
+1. **Der er to forskellige hændelser, og det største kendte fald er det første.** Visningerne faldt fra ca. 110.000 til 13.253 om ugen (-88 %) i ugen fra 26/10. Der blev ikke merget appkode mellem 11/10 og 1/11. Årsagen er ikke fundet. En mulig forklaring er, at Google viste sitet mindre på brede datosøgninger, men det beskriver mest selve faldet og kan først efterprøves med tal pr. søgeord.
+2. **Slugskiftet udløste ikke hullet 16/11-6/12.** Det blev merget 18/11 kl. 09:57 UTC (`5f944974`), men hele ugen fra 16/11 ligger under 200 visninger, også de to dage før. Om skiftet kostede trafik på længere sigt, er uafklaret: ugen fra 7/12 (21.130) lå over ugen fra 26/10 (13.253), men den uge ligger tre uger før skiftet, og tallene for 2/11-15/11 lige før skiftet mangler.
 3. **Side- og søgeordsdelen mangler.** GSC-filerne fandtes ikke på den maskine, jobbet kørte på (se næste afsnit). Konklusionerne bygger på opgavens ugetal, repoets historik, tidligere GSC-tal i repoet og live-tjek.
 
 ## Hvad der mangler
@@ -33,12 +35,13 @@ Hvor der står "opgaven" som kilde, er tallet taget fra issue-teksten og ikke ef
 | Midt i oktober (uge) | ca. 110.000 | 15.714 | Toppen |
 | 11/10-1/11 | - | - | Kun to merges, begge 22/10 og kun CI og test (`bb5da26f`, `b7e544eb`) |
 | Uge fra 26/10 | 13.253 | 1.893 | **Hændelse 1: -88 %** |
+| 2/11-15/11 | ukendt | ukendt | **Mangler. Det er niveauet lige før slugskiftet** |
 | Uger 16/11-6/12 | under 200 pr. uge | under 29 | **Hændelse 2: næsten nul** |
 | 18/11 kl. 09:57 UTC | - | - | Svenske slugs merget (`5f944974`) |
-| Uge fra 7/12 | 21.130 | 3.019 | Tilbage, over niveauet fra 26/10 |
+| Uge fra 7/12 | 21.130 | 3.019 | Over ugen fra 26/10. Niveauet lige før slugskiftet kendes ikke |
 | 14/12-19/12 (6 dage) | 11.572 | 1.929 | Samme niveau som ugen fra 26/10 |
 
-Kilder: opgaven for ugetal, `git log origin/master` for commits og Googles statusside for opdateringer. Tal for 2/11-15/11 var ikke med i opgaven.
+Kilder: opgaven for ugetal, `git log origin/master` for commits og Googles statusside for opdateringer. Tal for 2/11-15/11 var ikke med i opgaven og kan ikke regnes ud: de indgår i en rest på ca. 484.700 visninger, som også dækker 21/9-25/10.
 
 ### Toppen var kort
 
@@ -74,11 +77,12 @@ Det afgøres ved at sammenholde `totals.csv` med `pages_daily.csv` og ved at åb
 
 ## Hvorfor slugskiftet ikke forklarer hullet
 
-1. **Rækkefølgen passer ikke.** Med niveauet fra ugen 26/10 (1.893 om dagen) burde 16/11 og 17/11 alene have givet ca. 3.800 visninger. Hele ugen gav under 200, og opgaven angiver sidste visning på de gamle slugs til ca. 16/11.
-2. **Uændrede URL'er forsvandt også.** `/alder`, `/leasing` og `/dagar-till/*` skiftede ikke adresse (`src/lib/locale-slugs.ts`). `/alder`, `/leasing` og `/dagar-till/halloween` havde 13 % af visningerne over 90 dage. Med samme andel af en uge på 13.253 ville de give ca. 1.700, ikke under 200.
-3. **Trafikken kom tilbage med de nye slugs.** Ugen fra 7/12 lå på 21.130 mod 13.253 før skiftet.
+1. **Rækkefølgen passer ikke.** Var niveauet fra ugen 26/10 (1.893 om dagen) fortsat, burde 16/11 og 17/11 alene have givet ca. 3.800 visninger. Hele ugen gav under 200, og opgaven angiver sidste visning på de gamle slugs til ca. 16/11.
+2. **URL'er uden nyt slug ser også ud til at være ramt (udledt, ikke set).** `/alder`, `/leasing` og `/dagar-till/*` skiftede ikke adresse (`src/lib/locale-slugs.ts`). `/alder`, `/leasing` og `/dagar-till/halloween` havde 13 % af visningerne over 90 dage. Med samme andel af en uge på 13.253 ville de give ca. 1.700, men hele sitet fik under 200.
 
-Punkt 1 forudsætter, at PR'en ikke var i produktion før merge. Punkt 2 er en fordelingsantagelse, fordi dagstal pr. side mangler. Skiftet kan godt have forlænget hullet, da nye URL'er skulle indekseres midt i en core update.
+Punkt 1 forudsætter, at PR'en ikke var i produktion før merge. Begge punkter bruger ugen fra 26/10 som målestok, fordi 2/11-15/11 mangler, og punkt 2 antager desuden samme fordeling som over 90 dage. Skiftet kan godt have forlænget hullet, da nye URL'er skulle indekseres midt i en core update.
+
+**Et varigt tab efter skiftet er hverken påvist eller udelukket.** De nye slugs gav 21.130 visninger i ugen fra 7/12, men de skal sammenlignes med 2/11-15/11. Lå de to uger på fx 40.000, er 21.130 et tab. Lå de på niveau med 13.253, er det ikke.
 
 ## Commits omkring faldene
 
@@ -88,8 +92,11 @@ Punkt 1 forudsætter, at PR'en ikke var i produktion før merge. Punkt 2 er en f
 | 2/10 | `effcbf8d`, `cfaf5b11` | `/klockan-i` og en side pr. land | Skabelonsider |
 | 2/10 | `87df63b2` | Samleside `/dagar-till` | Skabelonsider |
 | 3/10 | `288124c4` | Retter hreflang på `/dato`, der pegede på en redirect | Rettet tre uger før faldet |
-| 22/10 | `bb5da26f`, `b7e544eb` | CI og én test | Afkræftet, ingen appkode |
+| 22/10 | `bb5da26f`, `b7e544eb` | CI og én test | Ingen appkode. `master` har autoDeploy, så de kan have udløst en ny udrulning fire dage før faldet |
 | 1/11 | `16438386`, `869fc78e` | Umami, Next 16.4.1 | Efter hændelse 1 |
+| 8/11 | `53764884` | Kreditlinks på `/forbrugslaan` og `/billaan` | Næppe, få lånesider otte dage før hullet |
+| 8/11 | `0faac5ae` | Fælles sidefod, også på beraknare.se: tre links til egne værktøjer fjernet, link til mahoje.dk tilføjet | Næppe, men rammer alle svenske sider |
+| 8/11 | `1bafd70a` | Links til timetrack.dk | Næppe, vises kun på dansk |
 | 11/11 | `9fe5b790`, `7053b815` | Next 16.4.5, fejlrapportering | Før hændelse 2, ingen SEO-ændring i diffen |
 | 18/11 06:52 | `2e616278` | Annoncer kun med samtykke | Efter hullets start |
 | 18/11 09:57 | `5f944974` (`2cd7667c`, `46b7a70a`) | Svenske slugs, 301, canonical, hreflang og sitemap | Ikke udløsende |
@@ -126,15 +133,15 @@ Der er ikke fundet en commit, der gav beraknare.se canonical til minberegner.dk.
 
 | Hypotese | For | Imod | Sikkerhed |
 |---|---|---|---|
-| Google trak eksponeringen på brede datosøgninger tilbage 26/10 | Trafikken var kort og koncentreret, CTR 0,12 %, ingen deploy i vinduet | Tab pr. søgeord er ikke set | **Sandsynlig** |
-| Mange nye, ens og oversatte sider svækkede sitet | 71 til 125 sider på under to uger, 40 % overlap, dansk tekst på svenske sider | minberegner.dk fik også mange nye sider og voksede | **Mulig** |
+| Google viste sitet mindre på brede datosøgninger fra 26/10 | Trafikken var kort og koncentreret, CTR 0,12 %, ingen appkode merget 11/10-1/11 | Beskriver mest faldet og ikke hvorfor. Tab pr. søgeord er ikke set, og en udrulning efter 22/10 er ikke udelukket | **Mulig** |
+| Mange nye, ens og oversatte sider svækkede sitet | 71 sider 29/9 mod 125 den 22/12 (antallet ved faldet er ikke målt), 40 % overlap, dansk tekst på svenske sider | minberegner.dk fik også mange nye sider og voksede | **Mulig** |
 | Spam-opdatering 24/9-8/10 | Falder sammen med udbygningen | Toppen midt i oktober kom efter, at den var færdig | **Mulig, svag** |
-| Core update 10/11-24/11 gav hullet fra 16/11 | Hullet starter under udrulningen, og uændrede URL'er ramtes også | Næsten nul er usædvanligt voldsomt. minberegner.dk blev ikke ramt | **Mulig** |
+| Core update 10/11-24/11 gav hullet fra 16/11 | Hullet starter under udrulningen, og URL'er uden nyt slug ser også ud til at være ramt (udledt) | Næsten nul er usædvanligt voldsomt. minberegner.dk blev ikke ramt | **Mulig** |
 | Core update 24/11-18/12 gav fremgangen fra 7/12 | Fremgangen kom under udrulningen | Genindeksering af nye slugs kan give samme billede | **Mulig** |
 | Spam-opdatering 8-9/12 | - | Trafikken steg i samme uge | **Afkræftet som årsag til faldene** |
 | Slugskiftet udløste hullet | Samme uge | Hullet begyndte før merge | **Afkræftet som udløser**, mulig forlængelse |
-| Slugskiftet gav et varigt tab | Position 11,5 mod 8,9 | 21.130 visninger i ugen fra 7/12 mod 13.253 før | **Ikke påvist** |
-| Kodeændring gav faldet 26/10 | - | Ingen appkode merget 11/10-1/11 | **Afkræftet**, bortset fra forsinket effekt |
+| Slugskiftet gav et varigt tab | Position 11,5 (28 dage) mod 8,9 (90 dage) | 21.130 visninger i ugen fra 7/12 mod 13.253 i ugen fra 26/10, men det er ikke niveauet lige før skiftet | **Uafklaret**, 2/11-15/11 mangler |
+| Kodeændring gav faldet 26/10 | Udrulninger er ikke set. En udrulning efter 22/10 kan have sat ældre commits i drift | Ingen appkode merget 11/10-1/11 | **Mindre sandsynlig**, ikke afkræftet |
 | Fælles server- eller renderingsfejl | Samme app | minberegner.dk voksede. En fejl kun på det svenske domæne er ikke udelukket | **Usandsynlig** |
 | Sæson | `/dagar-till/halloween` havde 10.124 visninger | Det er 1,9 % af de 90 dage, og ugen fra 26/10 var Halloween-ugen | **Afkræftet som hovedårsag** |
 | Forkert canonical, `noindex` eller sprog | - | 10 af 10 sider er korrekte i dag. Historisk tilstand er ikke set | **Afkræftet for i dag** |
@@ -143,7 +150,14 @@ Opdateringsdatoer: [Google Search Status](https://status.search.google.com/summa
 
 ## Hvad er det værd?
 
-De 62 dage før 22/11 gav 612 klik, altså ca. 276 klik pr. 28 dage. De seneste 28 dage gav 32. **Selv fuld genopretning giver altså ca. 245 ekstra klik om måneden.** minberegner.dk fik 6.163 klik på 28 dage, så beraknare.se svarer på sit bedste til 4-5 % af det.
+De 62 dage før 22/11 gav 612 klik, altså ca. 276 klik pr. 28 dage. De seneste 28 dage gav 32. Gennemsnittet rummer både toppen og de svage uger fra 26/10, så der er to niveauer at måle mod:
+
+| Mål | Klik pr. 28 dage | Ekstra i forhold til nu | Andel af minberegner.dk (6.163 klik) |
+|---|---:|---:|---:|
+| Tilbage til gennemsnittet 21/9-21/11 | ca. 276 | ca. 245 | 4-5 % |
+| Tilbage til toppen midt i oktober | ca. 530 | ca. 500 | 8-9 % |
+
+Toppen er regnet som 4 uger × 110.000 visninger × 0,12 % CTR (644 klik / 530.963 visninger). Klik for selve topugen er ikke set. **Fuld genopretning er altså ca. 500 ekstra klik om måneden**, men toppen var kort, så det er et loft og ikke et forventet niveau.
 
 ## Forslag
 
@@ -152,13 +166,13 @@ Klikeffekterne er regnestykker, ikke prognoser.
 | # | Forslag | Forventet effekt | Indsats | Risiko for minberegner.dk |
 |---|---|---|---|---|
 | 1 | **Behold slugs og redirects, og gør de to manglende dataanalyser færdige**, før der bygges mere | 0 klik i sig selv. Afgør om 2-5 er umagen værd | S | Ingen |
-| 2 | **Merge de færdige svenske titler** (`33a6878f`, 11 sider, retter også "Företagsleasing") | Løftes CTR fra 0,10 % til 0,20 % på alle 32.847 visninger, giver det ca. 33 klik/md. Grenen dækker kun en del, så det er et loft | S. Prøvefletning mod master gav ingen konflikt, tests er ikke kørt | Lav, kun svenske titler |
+| 2 | **Merge de færdige svenske titler** (`33a6878f`, 10 sider, retter også "Företagsleasing" i titlen på `/leasing`, men ikke i brødtekst og keywords) | Løftes CTR fra 0,10 % til 0,20 % på alle 32.847 visninger, giver det ca. 33 klik/md. Grenen dækker kun en del, så det er et loft | S. Prøvefletning mod master gav ingen konflikt, tests er ikke kørt | Lav, kun svenske titler |
 | 3 | **Åbn `/_next/` i robots.txt på beraknare.se**, som på dansk siden `aaf97db8` | Kan ikke beregnes. Fjerner en fejlkilde | S | Ingen, reglen er delt pr. sprog |
-| 4 | **Forbedr `/datum`, `/tidskalkylator` og `/nedrakning`** med unikt svensk indhold | 25 % af det tabte er ca. 60 klik/md, 50 % er ca. 120 | M | Lav, hvis kun den svenske gren ændres |
+| 4 | **Forbedr `/datum`, `/tidskalkylator` og `/nedrakning`** med unikt svensk indhold | 25 % af det tabte er ca. 60-125 klik/md, 50 % er ca. 120-250 (gennemsnit-top) | M | Lav, hvis kun den svenske gren ændres |
 | 5 | **Saml eller `noindex` skabelonsider uden visninger** (`/klockan-i/*`, `/dagar-till/*`) | Ukendt. `/dagar-till/halloween` gav 23 klik på 90 dage og bør blive | M | Lav |
-| 6 | **Lad sitet være frosset** | 0. Koster op til ca. 245 klik/md i mistet potentiale | - | Ingen |
+| 6 | **Lad sitet være frosset** | 0. Koster ca. 245 klik/md i mistet potentiale målt mod gennemsnittet, op til ca. 500 målt mod toppen | - | Ingen |
 
-Anbefaling: 1, 2 og 3. Tag først stilling til 4 og 5, når tabet pr. side og søgeord er kendt. **Rul ikke slugskiftet tilbage:** det gav ikke hullet, og en ny flytning betyder endnu en genindeksering.
+Anbefaling: 1, 2 og 3. Tag først stilling til 4 og 5, når tabet pr. side og søgeord er kendt. **Rul ikke slugskiftet tilbage på det nuværende grundlag:** det udløste ikke hullet, de nye slugs er ifølge opgaven indekseret, og en ny flytning betyder endnu en genindeksering. Viser tallene for 2/11-15/11 et klart højere niveau end 21.130 om ugen, skal rådet vurderes igen.
 
 ## Sådan lukkes hullerne
 
@@ -166,7 +180,9 @@ Køres på agent-worker, hvor filerne ligger:
 
 1. Sammenhold `totals.csv` og `pages_daily.csv` dag for dag for 16/11-6/12 på begge domæner. Næsten nul i begge filer peger på et reelt fald, kun i den ene på et arkivhul.
 2. Find den præcise dag for begge fald. Ligger den første før 26/10, skal oktoberafsnittet læses igen.
-3. Beregn `/alder` og `/leasing` pr. dag 9/11-22/11. Falder de før 18/11, er slugskiftet endeligt afkræftet som udløser.
-4. Fordel tabet i ugen fra 26/10 på sider og søgeord. Ligger det på brede datosøgninger, styrkes hovedhypotesen. Er det jævnt over alle sider, peger det på hele sitet.
-5. Læs Google-valgt canonical og crawldato i `url-inspektion.md`.
-6. Se efter manuelle handlinger, fjernelser af URL'er og crawlfejl omkring 16/11 i Search Console. Det kan ikke ses i CSV-filerne.
+3. Find ugetallene for 2/11-15/11, og sammenlign dem med ugerne fra 7/12. Det afgør, om slugskiftet gav et varigt tab.
+4. Beregn `/alder` og `/leasing` pr. dag 9/11-22/11. Falder de før 18/11, er slugskiftet endeligt afkræftet som udløser.
+5. Fordel tabet i ugen fra 26/10 på sider og søgeord. Ligger det på brede datosøgninger, styrkes hypotesen om datosøgningerne. Er det jævnt over alle sider, peger det på hele sitet.
+6. Læs Google-valgt canonical og crawldato i `url-inspektion.md`.
+7. Se i Dokploys log, om noget blev udrullet 22/10-26/10, og hvilket commit der kørte før.
+8. Se efter manuelle handlinger, fjernelser af URL'er og crawlfejl omkring 16/11 i Search Console. Det kan ikke ses i CSV-filerne.
