@@ -8,7 +8,7 @@
  * og `su` stod som 24. september på indekset mens indlægget siger
  * "Opdateret 26. september 2026".
  *
- * `publiceret` er den dato læseren ser. `opdateret` er kun sat for de fire
+ * `publiceret` er den dato læseren ser. `opdateret` er kun sat for de fem
  * indlæg, der faktisk viser en "Opdateret"-byline — for de andre er den
  * med vilje `null`, så `dateModified` ikke løber hvert år automatisk.
  */
@@ -41,7 +41,7 @@ export const BLOG_ARTIKLER: BlogArtikkel[] = [
   { slug: "dagpenge-saadan-finder-du-din-sats", publiceret: "2026-02-17", opdateret: null, laesetidMinutter: 7 },
   { slug: "elpriser-2026-beregn-dit-forbrug", publiceret: "2026-02-17", opdateret: null, laesetidMinutter: 7 },
   { slug: "fradrag-2026-komplet-guide", publiceret: "2026-02-17", opdateret: null, laesetidMinutter: 8 },
-  { slug: "guide-feriepenge-hvornaar-og-hvor-meget", publiceret: "2026-02-13", opdateret: "2026-12-06", laesetidMinutter: 8 },
+  { slug: "guide-feriepenge-hvornaar-og-hvor-meget", publiceret: "2026-02-13", opdateret: "2026-12-22", laesetidMinutter: 8 },
   { slug: "guide-til-laan-og-renter", publiceret: "2026-02-07", opdateret: null, laesetidMinutter: 7 },
   { slug: "hvad-er-klokken-i-usa-naar-den-er-12-i-danmark", publiceret: "2026-09-26", opdateret: null, laesetidMinutter: 8 },
   { slug: "hvordan-beregner-man-moms", publiceret: "2026-02-07", opdateret: null, laesetidMinutter: 5 },

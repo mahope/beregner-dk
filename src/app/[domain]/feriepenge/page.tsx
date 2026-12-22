@@ -125,12 +125,12 @@ export default async function FeriepengePage() {
           <p className="text-blue-700">
             Log ind på{" "}
             <a
-              href="https://www.feriekonto.dk"
+              href="https://www.borger.dk/feriepenge"
               target="_blank"
               rel="noopener noreferrer"
               className="underline"
             >
-              feriekonto.dk
+              borger.dk/feriepenge
             </a>{" "}
             med MitID for at se din præcise feriepengeopsparing og anmode om
             udbetaling.
@@ -149,7 +149,7 @@ export default async function FeriepengePage() {
           <p className="text-yellow-700">
             Denne beregner giver et estimat. Din faktiske udbetaling afhænger af
             dit skattekort og præcise lønforhold. For eksakt beløb, se
-            feriekonto.dk.
+            borger.dk/feriepenge.
           </p>
         </div>
       </div>

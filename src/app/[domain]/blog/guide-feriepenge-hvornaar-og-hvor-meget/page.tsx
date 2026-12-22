@@ -4,11 +4,27 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
+import { formatNumber } from "@/lib/format";
 import { OG_IMAGE } from "@/lib/page-helpers";
 import { Calendar, Sun, Lightbulb } from "lucide-react";
 import { SatsAarNote } from "@/components/SatsAarNote";
 import { AffiliateBox } from "@/components/AffiliateBox";
 import { adtractionLink } from "@/lib/adtraction";
+
+/** The rules in this guide, read on borger.dk and in the holiday act (LBK 152 of 20/02/2024) on 2026-12-22. */
+const BORGER_FERIE = "https://www.borger.dk/arbejde-dagpenge-ferie/Oversigt-ferie";
+const KILDER = {
+  bestil: "https://www.borger.dk/feriepenge",
+  loenmodtager: `${BORGER_FERIE}/loenmodtager-og-ferie`,
+  ikkeHoldt: `${BORGER_FERIE}/loenmodtager-og-ferie/Ferie-du-ikke-har-holdt`,
+  jobskifte: `${BORGER_FERIE}/jobskifte-og-ferie`,
+  sygdom: `${BORGER_FERIE}/sygdom-og-ferie`,
+  barsel: `${BORGER_FERIE}/barsel--adoption-og-ferie`,
+  feriekonto: `${BORGER_FERIE}/loenmodtager-og-ferie/Feriekonto-kontakt`,
+  ferieloven: "https://www.retsinformation.dk/eli/lta/2024/152",
+};
+/** FerieKonto pays out this much or less (after tax) by itself once the holiday period is over. */
+const AUTOMATISK_GRAENSE = `${formatNumber(3000, "da")} kr.`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -48,11 +64,11 @@ export async function generateMetadata(): Promise<Metadata> {
 const faqItems = [
   {
     question: "Hvornår får jeg mine feriepenge udbetalt?",
-    answer: "Med samtidighedsferie optjener og afvikler du ferie i samme periode (1. sept - 31. aug). Du får feriepengene udbetalt når du holder ferie. Ved fratræden udbetales resterende feriepenge automatisk via FerieKonto eller din arbejdsgiver.",
+    answer: "Du får feriepenge udbetalt, når du holder ferie, og du skal selv bestille dem på borger.dk. FerieKonto udbetaler tidligst en måned før din første feriedag. Er du stoppet i jobbet uden at holde ferien, kan du i mange tilfælde få pengene fra midten af januar, efter at ferieperioden er slut den 31. december.",
   },
   {
     question: "Hvor meget får jeg i feriepenge?",
-    answer: "Feriepenge udgør 12,5% af din ferieberettigede løn. Ved 40.000 kr/måned i bruttoløn får du ca. 60.000 kr i årlige feriepenge før skat, svarende til ca. 35.000 kr netto for 25 feriedage.",
+    answer: "Feriepenge udgør 12,5% af din ferieberettigede løn. Ved 40.000 kr/måned i bruttoløn får du ca. 60.000 kr i årlige feriepenge før skat, svarende til ca. 34.200 kr netto for 25 feriedage ved 38 % skat.",
   },
   {
     question: "Hvad er forskellen på ferie med løn og feriepenge?",
@@ -60,7 +76,7 @@ const faqItems = [
   },
   {
     question: "Kan jeg få udbetalt feriepenge uden at holde ferie?",
-    answer: "Ja, i visse situationer: Ved fratræden, hvis du har uhævede feriepenge efter ferieårets udløb, eller den 5. ferieuge hvis du ikke har kunnet afholde den. Kontakt din arbejdsgiver eller FerieKonto.",
+    answer: "Ja, i visse situationer. Den 5. ferieuge kan udbetales fra 1. september, hvis du og din arbejdsgiver aftaler det skriftligt, og efter 31. december uden aftale. Feriepenge fra et job, du er stoppet i, kan du bestille fra midten af januar til 30. september. Har du fået offentlige ydelser i perioden, kan det begrænse udbetalingen.",
   },
   {
     question: "Hvor mange feriedage har jeg ret til?",
@@ -68,7 +84,7 @@ const faqItems = [
   },
   {
     question: "Hvad sker der med mine feriepenge hvis jeg skifter job?",
-    answer: "Dine optjente feriepenge følger dig. De indbetales til FerieKonto og kan udbetales når du holder ferie hos din nye arbejdsgiver, eller kontant hvis du har en periode uden arbejde.",
+    answer: "Du tager den optjente ferie med dig. Når du holder ferie i det nye job, bestiller du feriepengene fra det gamle job på borger.dk og aftaler ferie uden løn med din nye arbejdsgiver.",
   },
 ];
 
@@ -98,16 +114,66 @@ export default function FeriepengeGuidePage() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
             <span>13. februar 2026</span>
             <span>•</span>
-            <time dateTime="2026-12-06">Opdateret 6. december 2026</time>
+            <time dateTime="2026-12-22">Opdateret 22. december 2026</time>
             <span>•</span>
             <span>8 min læsetid</span>
           </div>
         </header>
 
         <p className="lead">
-          Feriepenge kan være forvirrende: Hvornår optjener du dem? Hvornår udbetales de? 
-          Og hvor meget får du egentlig? I denne guide får du svar på alt om feriepenge 
-          i 2026 - inklusiv hvordan du beregner dine egne.
+          Du får feriepenge udbetalt, når du holder ferie, og beløbet er 12,5 % af din løn før skat.
+          Du skal selv bestille pengene på borger.dk, og FerieKonto udbetaler dem tidligst en måned
+          før din første feriedag. Har du ferie til gode, når ferieperioden slutter 31. december,
+          gælder der særlige frister. Dem finder du i tabellen herunder.
+        </p>
+
+        <h2>Hvornår kan du få pengene?</h2>
+        <div className="not-prose my-6 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b dark:border-gray-700">
+                <th className="text-left py-2 pr-3">Din situation</th>
+                <th className="text-left py-2 pr-3">Hvornår</th>
+                <th className="text-left py-2">Det gør du</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b dark:border-gray-700 align-top">
+                <td className="py-2 pr-3 font-medium">Du skal holde ferie</td>
+                <td className="py-2 pr-3">Tidligst en måned før første feriedag</td>
+                <td className="py-2">Bestil på borger.dk</td>
+              </tr>
+              <tr className="border-b dark:border-gray-700 align-top">
+                <td className="py-2 pr-3 font-medium">5. ferieuge, før årsskiftet</td>
+                <td className="py-2 pr-3">1. september til 31. december</td>
+                <td className="py-2">Lav først en skriftlig aftale med din arbejdsgiver</td>
+              </tr>
+              <tr className="border-b dark:border-gray-700 align-top">
+                <td className="py-2 pr-3 font-medium">5. ferieuge, efter årsskiftet</td>
+                <td className="py-2 pr-3">Efter 31. december</td>
+                <td className="py-2">
+                  Bestil selv, uden aftale. Var du på fuld tid samme sted i hele ferieperioden,
+                  kommer pengene automatisk senest 31. marts
+                </td>
+              </tr>
+              <tr className="border-b dark:border-gray-700 align-top">
+                <td className="py-2 pr-3 font-medium">Ferie fra et job, du er stoppet i</td>
+                <td className="py-2 pr-3">Midten af januar til 30. september</td>
+                <td className="py-2">Bestil på borger.dk, hvis du stoppede senest 31. december</td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">
+            Kilde: <a href={KILDER.ikkeHoldt} className="underline" target="_blank" rel="noopener noreferrer">borger.dk om ferie, du ikke har holdt</a>,{" "}
+            <a href={KILDER.jobskifte} className="underline" target="_blank" rel="noopener noreferrer">jobskifte og ferie</a> og{" "}
+            <a href={KILDER.feriekonto} className="underline" target="_blank" rel="noopener noreferrer">FerieKonto</a>, læst
+            22. december 2026. Har du ferie med løn, er det din arbejdsgiver, der udbetaler den 5. ferieuge.
+          </p>
+        </div>
+        <p>
+          <strong>Eksempel:</strong> Du stoppede i et job i marts 2026 og holdt ikke al den ferie, du
+          havde optjent siden 1. september 2025. Ferieperioden slutter 31. december 2026, og du kan
+          bestille pengene fra midten af januar 2027 til 30. september 2027.
         </p>
 
         <h2>Sådan fungerer feriepenge i Danmark</h2>
@@ -138,7 +204,8 @@ export default function FeriepengeGuidePage() {
         <h2>Hvor meget får du i feriepenge?</h2>
         <p>
           Feriepenge beregnes som <strong>12,5% af din ferieberettigede løn</strong>. 
-          Det inkluderer din bruttoløn, men typisk ikke pension og visse tillæg.
+          Det er løn før AM-bidrag og skat, også faste tillæg, overarbejde, værdien af fri bil og
+          telefon og dit eget pensionsbidrag. Diæter og løn under ferie tæller ikke med.
         </p>
 
         <h3>Eksempel: Beregning af feriepenge</h3>
@@ -190,8 +257,9 @@ export default function FeriepengeGuidePage() {
         <h3>1. Ferie med løn (+ ferietillæg)</h3>
         <p>
           Funktionærer og mange overenskomstansatte får deres normale løn under ferie, 
-          plus et <strong>ferietillæg på 1%</strong> af årslønnen. Ferietillægget udbetales 
-          typisk med april- eller maj-lønnen.
+          plus et <strong>ferietillæg på 1%</strong> af årslønnen. Ferietillægget udbetales enten,
+          når ferien begynder, eller i to dele: med majlønnen for september til maj og med
+          augustlønnen for resten af ferieåret.
         </p>
         <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg not-prose mb-4">
           <p className="text-sm text-gray-600 dark:text-gray-300">
@@ -205,28 +273,41 @@ export default function FeriepengeGuidePage() {
           lønnen, som indbetales til FerieKonto eller udbetales direkte af arbejdsgiver.
         </p>
 
-        <h2>Hvornår udbetales feriepenge?</h2>
+        <h2>Sådan får du feriepengene udbetalt</h2>
         <p>
-          Timing afhænger af din ansættelsesform og om du stadig er i job:
+          Det afhænger af, om du har ferie med løn eller feriepenge, og om du stadig er i jobbet:
         </p>
 
         <h3>Når du er i job</h3>
         <ul>
           <li><strong>Ferie med løn:</strong> Du får din normale løn under ferien</li>
-          <li><strong>Feriepenge via arbejdsgiver:</strong> Udbetales med lønnen når du holder ferie</li>
-          <li><strong>FerieKonto:</strong> Du anmoder om udbetaling inden ferie - pengene kommer inden for få dage</li>
+          <li><strong>FerieKonto:</strong> Du bestiller pengene på borger.dk og får dem tidligst en måned før første feriedag</li>
+          <li><strong>Arbejdsgiver eller feriekasse:</strong> De kan være længere om at udbetale end FerieKonto. Du kan se på borger.dk, hvem der udbetaler dine</li>
+          <li>
+            <strong>Nye feriepenge:</strong> Slutter din lønperiode senest den 15., kan du se dem omkring
+            den 5. i næste måned. Slutter den senere, er det omkring den 20.
+          </li>
         </ul>
 
         <h3>Når du skifter eller stopper job</h3>
         <p>
-          Ved fratræden får du dine optjente, men ikke afholdte feriepenge udbetalt. 
-          De indbetales typisk til FerieKonto, medmindre:
+          Du får ikke automatisk alle pengene med det samme. Ferien følger dig, og du har to muligheder:
         </p>
         <ul>
-          <li>Du starter nyt job inden for 1 måned (arbejdsgiver kan overføre direkte)</li>
-          <li>Du bliver ledig og skal have dagpenge (særlige regler - se{" "}
-            <Link href="/dagpenge">dagpengeberegner</Link>)</li>
+          <li>
+            <strong>Hold ferien i det nye job:</strong> Bestil feriepengene fra det gamle job på
+            borger.dk, og aftal ferie uden løn med din nye arbejdsgiver
+          </li>
+          <li>
+            <strong>Få den udbetalt uden at holde ferie:</strong> Vent, til ferieperioden er slut
+            31. december, og bestil pengene fra midten af januar til 30. september
+          </li>
         </ul>
+        <p>
+          Har du fået dagpenge eller andre offentlige ydelser i ferieperioden, kan det påvirke, om
+          du kan få pengene uden at holde ferie. Se, hvad du kan få som ledig, i{" "}
+          <Link href="/dagpenge">dagpengeberegneren</Link>.
+        </p>
 
         <div className="not-prose my-6">
           <AffiliateBox
@@ -242,9 +323,10 @@ export default function FeriepengeGuidePage() {
 
         <h3>Uhævede feriepenge</h3>
         <p>
-          Har du feriepenge stående, som du ikke har fået udbetalt inden ferieåret slutter 
-          (31. december)? De forfalder <em>ikke</em> automatisk - du kan søge om at få dem 
-          udbetalt efterfølgende.
+          Har du højst {AUTOMATISK_GRAENSE} tilbage efter skat, når ferieperioden slutter 31. december,
+          udbetaler FerieKonto pengene automatisk, hvis du har ret til dem. Er beløbet større, skal
+          du selv bestille dem. Penge, der hverken kan udbetales eller er overført, går til
+          Arbejdsmarkedets Feriefond, så lad dem ikke stå.
         </p>
 
         <div className="bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 p-4 rounded-lg not-prose my-6">
@@ -253,8 +335,8 @@ export default function FeriepengeGuidePage() {
             Husk den 5. ferieuge
           </p>
           <p className="text-sm text-gray-700 dark:text-gray-300 mt-1">
-            Du kan få den 5. ferieuge (de sidste 5 dage) udbetalt kontant, hvis du ikke kan 
-            nå at afholde dem inden ferieårets udløb. Det kræver ansøgning.
+            Du kan få den 5. ferieuge udbetalt eller overført til næste ferieperiode. En overførsel
+            skal du aftale skriftligt med din arbejdsgiver senest 31. december.
           </p>
         </div>
 
@@ -280,16 +362,20 @@ export default function FeriepengeGuidePage() {
                 <td>Nyt ferieår starter - nye feriedage klar til brug</td>
               </tr>
               <tr className="border-b dark:border-gray-700">
-                <td className="py-2 font-medium">April/maj</td>
-                <td>Ferietillæg (1%) udbetales til funktionærer</td>
+                <td className="py-2 font-medium">Maj og august</td>
+                <td>Ferietillæg (1%) udbetales, hvis det ikke følger ferien</td>
               </tr>
               <tr className="border-b dark:border-gray-700">
                 <td className="py-2 font-medium">31. august</td>
-                <td>Optjeningsperioden slutter (for næste ferieår)</td>
+                <td>Ferieåret slutter, og du optjener ikke mere til den ferieperiode</td>
               </tr>
               <tr className="border-b dark:border-gray-700">
                 <td className="py-2 font-medium">31. december</td>
-                <td>Deadline for at afholde/overføre ferie fra forrige ferieår</td>
+                <td>Sidste dag at holde eller overføre ferie fra forrige ferieår</td>
+              </tr>
+              <tr className="border-b dark:border-gray-700">
+                <td className="py-2 font-medium">30. september</td>
+                <td>Sidste dag at bestille feriepenge på borger.dk fra et job, du er stoppet i</td>
               </tr>
             </tbody>
           </table>
@@ -299,8 +385,9 @@ export default function FeriepengeGuidePage() {
 
         <h3>Barsel og feriepenge</h3>
         <p>
-          Under barsel med løn optjener du ferie som normalt. Under barselsdagpenge 
-          optjener du <em>ikke</em> ferie. Brug vores{" "}
+          Under barsel med løn optjener du ferie som normalt. Får du kun barselsdagpenge,
+          optjener du <em>ikke</em> ferie med løn eller feriepenge, men du kan have ret til
+          feriedagpenge eller ferieydelse bagefter. Brug vores{" "}
           <Link href="/barselsdagpenge">barselsdagpenge-beregner</Link> for at se 
           hvad du får under barsel.
         </p>
@@ -308,7 +395,8 @@ export default function FeriepengeGuidePage() {
         <h3>Sygdom og ferie</h3>
         <p>
           Bliver du syg før ferien, kan du udskyde ferien. Bliver du syg under ferien, 
-          har du ret til erstatningsferie fra dag 6 af sygdommen.
+          har du ret til erstatningsferie efter 5 sygedage, hvis du har været ansat hele ferieåret.
+          Du skal melde dig syg med det samme og selv betale for en lægeerklæring.
         </p>
 
         <h3>Deltid og feriepenge</h3>
@@ -355,15 +443,15 @@ export default function FeriepengeGuidePage() {
           </li>
           <li>
             <strong>Tjek FerieKonto:</strong> Log ind på{" "}
-            <a href="https://www.borger.dk/arbejde-dagpenge-ferie/Ferie-og-fridage/Feriekonto" 
+            <a href={KILDER.bestil}
                target="_blank" 
                rel="noopener noreferrer">
               borger.dk
             </a> for at se dine feriepenge.
           </li>
           <li>
-            <strong>Husk den 5. ferieuge:</strong> Får du ikke brugt alle dage, kan du søge 
-            om kontant udbetaling.
+            <strong>Husk den 5. ferieuge:</strong> Får du ikke brugt alle dage, kan du få
+            den udbetalt eller overført.
           </li>
           <li>
             <strong>Kombiner med helligdage:</strong> Hold ferie omkring påske, pinse eller 
@@ -390,6 +478,17 @@ export default function FeriepengeGuidePage() {
             Løn efter skat →
           </Link>
         </div>
+
+        <h2>Kilder</h2>
+        <p>Reglerne er læst 22. december 2026:</p>
+        <ul>
+          <li><a href={KILDER.loenmodtager} target="_blank" rel="noopener noreferrer">Lønmodtager og ferie, borger.dk</a> (12,5 %, 2,08 dage, ferietillæg)</li>
+          <li><a href={KILDER.ikkeHoldt} target="_blank" rel="noopener noreferrer">Ferie, du ikke har holdt, borger.dk</a> (5. ferieuge og små beløb)</li>
+          <li><a href={KILDER.jobskifte} target="_blank" rel="noopener noreferrer">Jobskifte og ferie, borger.dk</a></li>
+          <li><a href={KILDER.sygdom} target="_blank" rel="noopener noreferrer">Sygdom og ferie, borger.dk</a></li>
+          <li><a href={KILDER.barsel} target="_blank" rel="noopener noreferrer">Barsel, adoption og ferie, borger.dk</a></li>
+          <li><a href={KILDER.ferieloven} target="_blank" rel="noopener noreferrer">Ferieloven, retsinformation.dk</a> (§ 34 om Arbejdsmarkedets Feriefond)</li>
+        </ul>
 
         <h2>Ofte stillede spørgsmål</h2>
         {faqItems.map((item, index) => (
