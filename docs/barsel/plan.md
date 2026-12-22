@@ -45,7 +45,7 @@ Lagring: `{ v: 1, gemt: ISO-tid, plan }` under nøglen `minberegner:barselsplan`
 | `regler.ts` | Konstanter med kilde (fra regler-2026.md) + `rettigheder(plan)` pr. forælder og konstellation |
 | `motor.ts` | `analyserPlan(plan)`: uge-for-uge-klassifikation, forbrug pr. kategori, overførsler, valideringsbeskeder (fejl/advarsel/info) og varslingsfrister |
 | `oekonomi.ts` | Indkomst pr. uge → pr. måned pr. forælder (løn / løn under barsel / barselsdagpenge / ydelse), normal løn, tab |
-| `netto.ts` | Vejledende netto (AM-bidrag på løn, gennemsnitlig kommuneskat, bundskat, mellem-/topskat) |
+| `netto.ts` | Vejledende netto via den fælles skattemotor `beregnSkat` (`src/lib/skattefordeling.ts`): AM-bidrag på løn, gennemsnitlig kommuneskat, bundskat, mellem-/topskat |
 | `skabeloner.ts` | Standardplaner: Klassisk, Lige deling, Maksimal tid sammen, Solo-standard |
 | `arbejdsgiver.ts` | Høflig besked pr. forælder med præcise datoer og typer + varslingsnote |
 | `ics.ts` | RFC 5545-eksport (heldagsbegivenheder, foldning, escaping) |
@@ -79,7 +79,7 @@ Lagring: `{ v: 1, gemt: ISO-tid, plan }` under nøglen `minberegner:barselsplan`
    arbejdsgiver, ics, storage, del-link (commit pr. delkomponent).
 3. UI-komponenter + side `/barselsplanlaegger` + page-data + registreringer (commit).
 4. Links fra `/barselsdagpenge` og blogindlæg (commit).
-5. Gate: `npm test`, `npm run lint`, `npm run build`, `next start` + browsertjek ved 360/1280 px,
+5. Gate: `pnpm test`, `pnpm run lint`, `pnpm run build`, `next start` + browsertjek ved 360/1280 px,
    print-emulering, screenshots, egen kritik → rettelser (commit), push.
 
 ## Tests (vitest)

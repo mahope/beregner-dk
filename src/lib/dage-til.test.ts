@@ -768,6 +768,7 @@ describe("slug-opløsning", () => {
     expect(kunDansk.map((e) => e.da.slug)).toEqual([
       "sommerferien",
       "efteraarsferien",
+      "vinterferien",
       "skolestart",
       "paaskeferien",
     ]);

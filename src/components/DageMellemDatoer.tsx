@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import DatoBeregner from "@/components/DatoBeregner";
+import { LegacyDatoBeregner } from "@/components/legacy/lazy";
 import FAQ from "@/components/FAQ";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import { getDageTilHubPath } from "@/lib/dage-til";
@@ -116,7 +117,8 @@ export async function DageMellemDatoerRoute({ prefix }: { prefix: string }) {
       <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">{c.lead}</p>
 
       <div className="mb-8">
-        <DatoBeregner />
+        {locale === "da" && <DatoBeregner />}
+        {locale !== "da" && <LegacyDatoBeregner />}
       </div>
 
       <div className="prose dark:prose-invert max-w-none mb-8">

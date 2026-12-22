@@ -2,10 +2,14 @@
 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
+import { setCalculationContext } from "@/lib/analytics-da";
+import { bucketAge } from "@/lib/analytics-buckets";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { PrintResult } from "@/components/PrintResult";
 import { CopyResultButton, ResetButton } from "@/components/ui";
 import { InputField } from "@/components/InputField";
+import { ResultCard } from "@/components/ui/ResultCard";
+import { Segmented } from "@/components/ui/controls";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { formatNumber } from "@/lib/format";
 import { AffiliateBox } from "./AffiliateBox";
@@ -301,7 +305,11 @@ function BMISkala({ bmi, formattedBmi }: { bmi: number; formattedBmi: string }) 
   );
 }
 
-export default function BMIBeregner() {
+/**
+ * `shell`: rendered inside CalculatorShell, where the page owns the static
+ * category table, the WHO note and the partner boxes (in its content area).
+ */
+export default function BMIBeregner({ shell = false }: { shell?: boolean } = {}) {
   const { locale } = useLocale();
   const l = labels[locale as keyof typeof labels] || labels.da;
   const [vaegt, setVaegt] = useState<number>(75);
@@ -525,6 +533,11 @@ export default function BMIBeregner() {
     }
   }, [resultat]);
 
+  // Analytics: age in 10-year intervals, never the age itself.
+  useEffect(() => {
+    setCalculationContext({ alder_spand: bucketAge(alder) });
+  }, [alder]);
+
   // Håndter enhedsskift med konvertering af værdier
   const handleEnhedSkift = (nyEnhed: Enhed) => {
     if (nyEnhed === enhed) return;
@@ -559,40 +572,17 @@ export default function BMIBeregner() {
   return (
     <div className="space-y-8 print-area">
       {/* Enhedsvalg */}
-      <div className="flex justify-end">
-        <div
-          role="group"
-          aria-label={l.unitLabel}
-          className="inline-flex rounded-lg border border-gray-200 dark:border-gray-600 overflow-hidden"
-        >
-          <button type="button"
-            aria-pressed={enhed === "metrisk"}
-            onClick={() => handleEnhedSkift("metrisk")}
-            className={`px-4 py-2 text-sm font-medium transition-colors ${
-              enhed === "metrisk"
-                ? "bg-blue-600 text-white"
-                : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-            }`}
-          >
-            {l.unitMetric}
-          </button>
-          <button type="button"
-            aria-pressed={enhed === "imperial"}
-            onClick={() => handleEnhedSkift("imperial")}
-            className={`px-4 py-2 text-sm font-medium transition-colors ${
-              enhed === "imperial"
-                ? "bg-blue-600 text-white"
-                : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-            }`}
-          >
-            {l.unitImperial}
-          </button>
-        </div>
-      </div>
-
-      <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-100">
-        {l.adultNotice}
-      </div>
+      <Segmented
+        label={l.unitLabel}
+        hideLabel
+        value={enhed}
+        onChange={(v) => handleEnhedSkift(v)}
+        options={[
+          { value: "metrisk" as const, label: l.unitMetric },
+          { value: "imperial" as const, label: l.unitImperial },
+        ]}
+        className="sm:max-w-sm"
+      />
 
       {/* Input */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -632,60 +622,60 @@ export default function BMIBeregner() {
         />
       </div>
 
+      <div className="rounded-md bg-accent-soft px-4 py-3 text-[0.9375rem] text-accent-ink">
+        {l.adultNotice}
+      </div>
+
       {urlStateKontrolleret && inputErUgyldigt && (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-100">
           {harBarnestate ? l.childInput : l.invalidInput}
         </p>
       )}
 
-      <div className="flex justify-end">
-        <ResetButton onReset={handleReset} />
-      </div>
-
       {/* Resultat */}
       {resultat && (
-        <div className="p-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm border dark:border-gray-700 animate-fade-in">
-          <div className="text-center mb-4">
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">{l.yourBmi}</p>
-            <p className={`text-5xl font-bold ${resultat.farve}`}>
-              {resultat.bmiFormatted}
-            </p>
-            <p className={`text-xl font-medium mt-2 ${resultat.farve}`}>
-              {resultat.kategori}
-            </p>
-          </div>
-
+        <ResultCard
+          label={l.yourBmi}
+          value={resultat.bmiFormatted}
+          status={resultat.kategori}
+          statusTone={resultat.bmi >= 18.5 && resultat.bmi < 25 ? "good" : resultat.bmi >= 30 ? "bad" : "warn"}
+          summary={`BMI ${resultat.bmiFormatted}, ${resultat.kategori}`}
+          explanation={resultat.beskrivelse}
+          breakdown={[{ label: l.idealWeightLabel, value: `${resultat.idealVaegtMin} - ${resultat.idealVaegtMax} kg` }]}
+          actions={
+            <>
+              <CopyResultButton text={`BMI ${resultat.bmiFormatted} - ${resultat.kategori}`} />
+              <ShareCalculation
+                getShareableLink={getShareableLink}
+                calculatorName={l.calcName}
+                resultSummary={`BMI ${resultat.bmiFormatted} - ${resultat.kategori}`}
+              />
+              <PrintResult
+                calculatorName={l.calcName}
+                resultSummary={`BMI ${resultat.bmiFormatted} - ${resultat.kategori}`}
+              />
+              <ResetButton onReset={handleReset} className="ml-auto" />
+            </>
+          }
+        >
           {/* Grafisk BMI skala */}
-          <BMISkala bmi={resultat.bmi} formattedBmi={resultat.bmiFormatted} />
-
-          <p className="text-gray-600 dark:text-gray-300 text-center mt-6 mb-6">{resultat.beskrivelse}</p>
-
-          <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-300 text-center">
-              {l.idealWeightLabel} <strong className="dark:text-white">{resultat.idealVaegtMin} - {resultat.idealVaegtMax} kg</strong>
-            </p>
+          <div className="mt-5">
+            <BMISkala bmi={resultat.bmi} formattedBmi={resultat.bmiFormatted} />
           </div>
-
-          {/* Share and Print buttons */}
-          <div className="mt-4 flex justify-center gap-3">
-            <CopyResultButton text={`BMI ${resultat.bmiFormatted} - ${resultat.kategori}`} />
-            <ShareCalculation
-              getShareableLink={getShareableLink}
-              calculatorName={l.calcName}
-              resultSummary={`BMI ${resultat.bmiFormatted} - ${resultat.kategori}`}
-            />
-            <PrintResult
-              calculatorName={l.calcName}
-              resultSummary={`BMI ${resultat.bmiFormatted} - ${resultat.kategori}`}
-            />
-          </div>
+        </ResultCard>
+      )}
+      {/* Without a result the card and its actions are gone; Nulstil must
+          stay, since it is how a cleared or invalid field gets its defaults back. */}
+      {!resultat && (
+        <div className="flex justify-end">
+          <ResetButton onReset={handleReset} />
         </div>
       )}
 
       {/* Talje-hofte ratio */}
-      <div className="p-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm border dark:border-gray-700">
-        <h2 className="font-semibold text-lg mb-1 dark:text-white">{l.whrTitle}</h2>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+      <div className="rounded-lg border border-line bg-surface p-5 sm:p-6">
+        <h2 className="mb-1 text-lg font-semibold text-ink">{l.whrTitle}</h2>
+        <p className="mb-4 text-[0.9375rem] text-ink-3">
           {l.whrDesc}
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -714,14 +704,14 @@ export default function BMIBeregner() {
         </div>
 
         {taljeHofteResultat && (
-          <div className="mt-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-            <div className="flex items-center justify-between">
+          <div aria-live="polite" className="mt-4 rounded-md bg-surface-2 p-4">
+            <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">{l.whrResultLabel}</p>
-                <p className="text-2xl font-bold dark:text-white">{taljeHofteResultat.ratio}</p>
+                <p className="text-sm text-ink-3">{l.whrResultLabel}</p>
+                <p className="text-2xl font-bold tabular-nums text-ink">{taljeHofteResultat.ratio}</p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-sm text-ink-3">
                   {l.whrGuide}
                 </p>
               </div>
@@ -730,6 +720,8 @@ export default function BMIBeregner() {
         )}
       </div>
 
+      {!shell && (
+        <>
       {/* BMI kategorier tabel */}
       <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
         <h2 className="font-medium mb-3 dark:text-white">{l.catTableTitle}</h2>
@@ -782,6 +774,8 @@ export default function BMIBeregner() {
         links={[{ name: "Findforsikring.dk", description: "Sammenlign sundhedsforsikringer og få hurtig adgang til behandling, fysioterapi og speciallæge uden lange ventelister.", url: partnerAdsLink("60068"), cta: "Sammenlign sundhedsforsikring", highlight: true }]}
         className="mt-6"
       />
+        </>
+      )}
     </div>
   );
 }

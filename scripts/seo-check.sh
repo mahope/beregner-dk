@@ -4,10 +4,10 @@ URL=${1:-http://localhost:3000}
 echo "Starting dev server to run simple SEO checks on $URL..."
 if [ -f package.json ]; then
   if jq -e '.scripts["build"]' package.json >/dev/null 2>&1; then
-    npm run build --silent || true
+    pnpm --silent run build || true
   fi
   if jq -e '.scripts["start"]' package.json >/dev/null 2>&1; then
-    (npm run start --silent & echo $! > .seo-dev.pid) || true
+    (pnpm --silent run start & echo $! > .seo-dev.pid) || true
     # wait for server
     for i in {1..60}; do
       if curl -sSf "$URL" >/dev/null; then break; fi; sleep 1; done

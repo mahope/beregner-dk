@@ -56,14 +56,18 @@ describe("breadcrumbs", () => {
         position: 1,
         item: locale === "da" ? "https://minberegner.dk" : "https://beraknare.se",
       });
-      expect(items[2]).toMatchObject({ position: 3, name: "Datokalkylator" });
-      expect(items[2].item).toBeUndefined();
+      const currentPage = items.at(-1)!;
+      expect(currentPage).toMatchObject({
+        position: locale === "da" ? 3 : 2,
+        name: "Datokalkylator",
+      });
+      expect(currentPage.item).toBeUndefined();
       expect(markup).toContain('href="/"');
       expect(markup).not.toContain('href="/dato"');
     }
   });
 
-  test("a crumb whose section does not exist on the domain is plain text, also in JSON-LD", async () => {
+  test("a crumb whose section does not exist stays visible but is omitted from JSON-LD", async () => {
     const markup = await render("se", [
       { name: "Vardag", href: "/kategori/hverdag" },
       { name: "Beräkna antal dagar mellan två datum", href: "/dato" },
@@ -71,10 +75,19 @@ describe("breadcrumbs", () => {
 
     expect(markup).not.toContain("/kategori/");
     expect(markup).toContain("Vardag");
-    const items = jsonLd(markup).itemListElement;
-    expect(items).toHaveLength(3);
-    expect(items[1]).toMatchObject({ position: 2, name: "Vardag" });
-    expect(items[1].item).toBeUndefined();
+    expect(jsonLd(markup).itemListElement).toEqual([
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Startsida",
+        item: "https://beraknare.se",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Beräkna antal dagar mellan två datum",
+      },
+    ]);
   });
 
   test("no Swedish or Norwegian page links to a section that 404s there", async () => {
@@ -90,6 +103,16 @@ describe("breadcrumbs", () => {
           markup.includes(`href="${data.breadcrumbCategoryHref}"`),
           `${locale}/${slug} links ${data.breadcrumbCategoryHref}`
         ).toBe(false);
+
+        const schemaItems = jsonLd(markup).itemListElement;
+        for (const [index, item] of schemaItems.entries()) {
+          if (index < schemaItems.length - 1) {
+            expect(
+              item.item,
+              `${locale}/${slug} has a non-final breadcrumb without item`
+            ).toBeDefined();
+          }
+        }
       }
     }
   });

@@ -51,7 +51,7 @@ const TOLADT: { fil: string; nøjagtig: number; hvorfor: string }[] = [
       "pointen med filen.",
   },
   {
-    fil: "src/app/alder/page.test.tsx",
+    fil: "src/app/[domain]/alder/page.test.tsx",
     nøjagtig: 1,
     hvorfor:
       "Testen har ét kald, og det er et *bevis mod* serverens ur: når de to ure " +

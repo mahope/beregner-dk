@@ -1,5 +1,5 @@
 import { describe, test, expect } from "vitest";
-import { beregnBoligsalg, DEFAULT_VALUES } from "./boligsalg";
+import { beregnBoligsalg, DEFAULT_VALUES, oprundTil100 } from "./boligsalg";
 
 describe("beregnBoligsalg", () => {
   test("returns null for invalid (zero) salgspris", () => {
@@ -40,6 +40,31 @@ describe("beregnBoligsalg", () => {
     const result = beregnBoligsalg({ ...DEFAULT_VALUES, salgspris: 3000000, nyBoligPris: 3500000, tinglysningInkluderet: true });
     expect(result!.poster.find((p) => p.navn.startsWith("Tinglysning"))).toBeDefined();
     expect(result!.samledeOmkostninger).toBeGreaterThan(0);
+  });
+
+  test("uses the 2026 pant rate of 1,25 % (down from 1,45 %)", () => {
+    // 3.500.000 kr: skøde 0,6 % + 1.850 = 22.850; pant 1,25 % af 80 % + 1.825 = 36.825.
+    // With the old 1,45 % the pant part would have been 42.425.
+    const result = beregnBoligsalg({ ...DEFAULT_VALUES, salgspris: 3000000, nyBoligPris: 3500000, tinglysningInkluderet: true });
+    const post = result!.poster.find((p) => p.navn.startsWith("Tinglysning"))!;
+    expect(post.beloeb).toBeCloseTo(22_850 + 36_825, 6);
+  });
+
+  test("rounds the percentage part up to the nearest 100 kr.", () => {
+    // 2.505.000 kr: skøde 0,6 % = 15.030 → 15.100 + 1.850 = 16.950;
+    // pant 1,25 % af 2.004.000 = 25.050 → 25.100 + 1.825 = 26.925 (not 26.875).
+    const result = beregnBoligsalg({ ...DEFAULT_VALUES, salgspris: 3000000, nyBoligPris: 2_505_000, tinglysningInkluderet: true });
+    const post = result!.poster.find((p) => p.navn.startsWith("Tinglysning"))!;
+    expect(post.beloeb).toBe(16_950 + 26_925);
+  });
+
+  test("does not round an exact hundred up", () => {
+    expect(oprundTil100(20_000.000000004)).toBe(20_000);
+    expect(oprundTil100(25_050)).toBe(25_100);
+    // 0,6 % af 1.666.667 kr. = 10.000,002 kr.: en reel brøkdel runder op.
+    expect(oprundTil100(0.006 * 1_666_667)).toBe(10_100);
+    expect(oprundTil100(10_000.01)).toBe(10_100);
+    expect(oprundTil100(0)).toBe(0);
   });
 
   test("does not include tinglysning when nyBoligPris is 0", () => {

@@ -23,7 +23,7 @@
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import ts from "typescript";
+import ts from "@typescript/typescript6";
 import { describe, expect, test } from "vitest";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { getDomainConfigByLocale } from "@/lib/domain-config";

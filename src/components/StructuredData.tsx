@@ -205,6 +205,70 @@ export function ArticleSchema({
   );
 }
 
+interface AboutPageSchemaProps {
+  /** Canonical URL of the about page. */
+  url: string;
+  name: string;
+  description: string;
+  organization: {
+    legalName: string;
+    founder: string;
+    taxID: string;
+    email: string;
+  };
+}
+
+/**
+ * AboutPage plus the Organization behind the site (legal name, CVR, the person
+ * responsible, contact). Domain, language and logo come from the page URL, as
+ * in `CalculatorSchema`.
+ */
+export function AboutPageSchema({ url, name, description, organization }: AboutPageSchemaProps) {
+  const domainConfig = getDomainConfig(new URL(url).hostname);
+  const base = domainConfig.baseUrl;
+  const orgId = `${base}/#organisation`;
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": `${url}#side`,
+        url,
+        name,
+        description,
+        inLanguage: domainConfig.hreflangCode,
+        isPartOf: { "@type": "WebSite", name: domainConfig.siteName, url: base },
+        about: { "@id": orgId },
+        publisher: { "@id": orgId },
+      },
+      {
+        "@type": "Organization",
+        "@id": orgId,
+        name: domainConfig.siteName,
+        legalName: organization.legalName,
+        url: base,
+        logo: `${base}/icon.svg`,
+        taxID: organization.taxID,
+        email: organization.email,
+        founder: { "@type": "Person", name: organization.founder },
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          email: organization.email,
+          availableLanguage: domainConfig.hreflangCode,
+        },
+      },
+    ],
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}
+
 export function OrganizationSchema({
   name = "MinBeregner.dk",
   url = "https://minberegner.dk",
@@ -217,6 +281,8 @@ export function OrganizationSchema({
   const schema = {
     "@context": "https://schema.org",
     "@type": "Organization",
+    // Same @id as AboutPageSchema, so search engines merge the two into one entity.
+    "@id": `${url}/#organisation`,
     name,
     url,
     logo: `${url}/icon.svg`,

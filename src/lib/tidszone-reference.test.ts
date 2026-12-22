@@ -227,7 +227,7 @@ expect(find("Nuuk")).toEqual({ by: "Nuuk", vinter: "09:00", sommer: "09:00" });
 
 /**
  * Tidsforskellene i "Populære tidsforskelle fra Danmark". Før dette var de
- * håndskrevet i `src/app/tidszone/page.tsx`, og Sydney stod som "9-10 timer
+ * håndskrevet i `src/app/[domain]/tidszone/page.tsx`, og Sydney stod som "9-10 timer
  * foran" — de to midterste kombinationer frem for det interval, kalenderen
  * faktisk har. `sommertid.test.ts` regnede allerede 8 og 10, så brødteksten
  * modsatte repoets egen test.

@@ -7,7 +7,7 @@ import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from "@/components/LocaleProvider";
 import { formatNumber, getCurrencySuffix } from "@/lib/format";
-import { gennemsnitsPris, type PriceArea } from "@/lib/energi/elpriser";
+import { STANDARD_TARIFFER, gennemsnitsPris, type PriceArea } from "@/lib/energi/elpriser";
 import type { ElprisData } from "@/lib/energi/server";
 import ElprisGraf, { kr2 } from "@/components/energi/ElprisGraf";
 import EnergiKilde from "@/components/energi/EnergiKilde";
@@ -300,10 +300,18 @@ export default function Elberegner({ elprisData = null, nu }: Props = {}) {
     const gennemsnitKwh = GENNNEMSNIT_KWH[husstandType];
     const forskelPct = gennemsnitKwh > 0 ? ((aarligtKwh - gennemsnitKwh) / gennemsnitKwh) * 100 : 0;
 
-    const elspotAndel = ELPRIS_KOMPONENTER.elspot / elpris * 100;
-    const transportAndel = ELPRIS_KOMPONENTER.transport / elpris * 100;
-    const afgiftAndel = ELPRIS_KOMPONENTER.elafgift / elpris * 100;
-    const momsAndel = 100 - elspotAndel - transportAndel - afgiftAndel;
+    // Dansk: elafgiften er 0,8 øre/kWh i 2026-2027 (STANDARD_TARIFFER), og
+    // momsen er 20 % af en pris inkl. moms. Spotprisen er resten, fordi den er
+    // den del, der svinger. Den gamle elafgift på 76,1 øre lå langt for højt.
+    const da = locale === "da";
+    const transportAndel = (da
+      ? STANDARD_TARIFFER.nettarif + STANDARD_TARIFFER.transmission + STANDARD_TARIFFER.system
+      : ELPRIS_KOMPONENTER.transport) / elpris * 100;
+    const afgiftAndel = (da ? STANDARD_TARIFFER.elafgift : ELPRIS_KOMPONENTER.elafgift) / elpris * 100;
+    const momsAndel = da ? 20 : 100 - (ELPRIS_KOMPONENTER.elspot + ELPRIS_KOMPONENTER.transport + ELPRIS_KOMPONENTER.elafgift) / elpris * 100;
+    const elspotAndel = da
+      ? Math.max(0, 100 - transportAndel - afgiftAndel - momsAndel)
+      : ELPRIS_KOMPONENTER.elspot / elpris * 100;
 
     return {
       dagligtKwh: formatNumber(dagligtKwh, locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),

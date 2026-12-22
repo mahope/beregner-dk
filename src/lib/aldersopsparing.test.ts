@@ -228,3 +228,22 @@ describe("mutation-kontrol", () => {
     expect(med.saldo).toBeLessThan(med.samletIndbetaling + med.samletAfkastFoerSkat);
   });
 });
+
+describe("aldersopsparing efter satsår", () => {
+  it("bruger grænserne for det valgte år", () => {
+    expect(beloebsGraenseFor(20, 2026)).toEqual({ beloeb: 9900, hoejt: false });
+    expect(beloebsGraenseFor(20, 2027)).toEqual({ beloeb: 10200, hoejt: false });
+    expect(beloebsGraenseFor(5, 2026)).toEqual({ beloeb: 64200, hoejt: true });
+    expect(beloebsGraenseFor(5, 2027)).toEqual({ beloeb: 66000, hoejt: true });
+  });
+
+  it("beregner afgiften af 12.000 kr. forskelligt i 2026 og 2027", () => {
+    const base = { aarTilFolkepension: 20, aarligIndbetaling: 12000, antalAar: 1, afkastPct: 0 };
+    const r2026 = beregnAldersopsparing({ ...base, aar: 2026 });
+    const r2027 = beregnAldersopsparing({ ...base, aar: 2027 });
+    expect(r2026.overGraense).toBe(2100);
+    expect(r2026.afgift).toBeCloseTo(420, 6);
+    expect(r2027.overGraense).toBe(1800);
+    expect(r2027.afgift).toBeCloseTo(360, 6);
+  });
+});

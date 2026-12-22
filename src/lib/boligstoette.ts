@@ -1,4 +1,6 @@
-import { BOLIGSTOETTE_2026 } from "./satser-2026";
+import { satserFor } from "./satser";
+
+type BoligstoetteSatser = ReturnType<typeof satserFor>["boligstoette"];
 
 export type BoligstoettePensionStatus =
   | "ingen"
@@ -136,37 +138,39 @@ export function normaliserBoligstoetteInputs(value: unknown): BoligstoetteInput 
 function officialMaximumMonthly(
   pensionStatus: BoligstoettePensionStatus,
   children: number,
+  BOLIGSTOETTE: BoligstoetteSatser,
 ): number {
   if (pensionStatus === "folkepension") {
     if (children === 0) {
-      return BOLIGSTOETTE_2026.maximumMonthly.oldPension.noChildren;
+      return BOLIGSTOETTE.maximumMonthly.oldPension.noChildren;
     }
     return children < 4
-      ? BOLIGSTOETTE_2026.maximumMonthly.oldPension.oneToThreeChildren
-      : BOLIGSTOETTE_2026.maximumMonthly.oldPension.fourPlusChildren;
+      ? BOLIGSTOETTE.maximumMonthly.oldPension.oneToThreeChildren
+      : BOLIGSTOETTE.maximumMonthly.oldPension.fourPlusChildren;
   }
 
   if (pensionStatus === "foertidspension") {
     if (children === 0) {
-      return BOLIGSTOETTE_2026.maximumMonthly.newDisabilityPension.noChildren;
+      return BOLIGSTOETTE.maximumMonthly.newDisabilityPension.noChildren;
     }
     return children < 4
-      ? BOLIGSTOETTE_2026.maximumMonthly.newDisabilityPension.oneToThreeChildren
-      : BOLIGSTOETTE_2026.maximumMonthly.newDisabilityPension.fourPlusChildren;
+      ? BOLIGSTOETTE.maximumMonthly.newDisabilityPension.oneToThreeChildren
+      : BOLIGSTOETTE.maximumMonthly.newDisabilityPension.fourPlusChildren;
   }
 
   if (children === 0) {
-    return BOLIGSTOETTE_2026.maximumMonthly.nonPensioner.noChildren;
+    return BOLIGSTOETTE.maximumMonthly.nonPensioner.noChildren;
   }
 
   return children < 4
-    ? BOLIGSTOETTE_2026.maximumMonthly.nonPensioner.oneToThreeChildren
-    : BOLIGSTOETTE_2026.maximumMonthly.nonPensioner.fourPlusChildren;
+    ? BOLIGSTOETTE.maximumMonthly.nonPensioner.oneToThreeChildren
+    : BOLIGSTOETTE.maximumMonthly.nonPensioner.fourPlusChildren;
 }
 
 function wealthConsideration(
   pensionStatus: BoligstoettePensionStatus,
   wealth: number | null,
+  BOLIGSTOETTE: BoligstoetteSatser,
 ): {
   rate: BoligstoetteWealthConsideration | null;
   equivalent: number | null;
@@ -177,9 +181,9 @@ function wealthConsideration(
 
   const thresholds =
     pensionStatus === "folkepension"
-      ? BOLIGSTOETTE_2026.wealth.pensioner
-      : BOLIGSTOETTE_2026.wealth.nonPensioner;
-  const considerationRates = BOLIGSTOETTE_2026.wealth.considerationRates;
+      ? BOLIGSTOETTE.wealth.pensioner
+      : BOLIGSTOETTE.wealth.nonPensioner;
+  const considerationRates = BOLIGSTOETTE.wealth.considerationRates;
 
   if (wealth <= thresholds.noEffect) {
     return { rate: "ingen", equivalent: 0 };
@@ -204,6 +208,7 @@ function wealthConsideration(
 
 export function beregnBoligstoette(
   input: BoligstoetteInput | null | undefined,
+  aar = 2026,
 ): BoligstoetteResult | null {
   if (
     !input ||
@@ -227,8 +232,16 @@ export function beregnBoligstoette(
     return null;
   }
 
-  const maximumMonthly = officialMaximumMonthly(input.pensionStatus, input.children);
-  const wealthResult = wealthConsideration(input.pensionStatus, input.wealth);
+  const maximumMonthly = officialMaximumMonthly(
+    input.pensionStatus,
+    input.children,
+    satserFor(aar).boligstoette,
+  );
+  const wealthResult = wealthConsideration(
+    input.pensionStatus,
+    input.wealth,
+    satserFor(aar).boligstoette,
+  );
   const wealthAdjustedIncome =
     wealthResult.equivalent === null ? null : input.annualIncome + wealthResult.equivalent;
   if (wealthAdjustedIncome !== null && !Number.isFinite(wealthAdjustedIncome)) {

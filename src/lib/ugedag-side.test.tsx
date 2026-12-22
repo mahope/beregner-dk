@@ -44,7 +44,7 @@ vi.mock("@/components/StructuredData", () => ({
 }));
 
 async function markup(): Promise<string> {
-  const UgedagPage = (await import("@/app/ugedag/page")).default;
+  const UgedagPage = (await import("@/app/[domain]/ugedag/page")).default;
   return renderToStaticMarkup(await UgedagPage());
 }
 

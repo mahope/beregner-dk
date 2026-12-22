@@ -48,14 +48,24 @@ export interface BilDriftsomkostninger {
  * Uverificerede estimater uden officiel kilde. De er **ikke** beregnerens
  * egne tal, og de bruges kun i brødteksten, med et navn der siger det.
  *
- * `vaegtafgiftEl` stod i den danske tekst som «0 kr (til 2026)» — en påstand om
- * en afgiftsperiode, som ingen kilde i repoet underbygger (skat.dk svarer
- * HTTP 500). Derfor står der kun, hvad beregneren faktisk regner med, og
- * teksten siger det samme. Se ❓ i `IMPLEMENTATION_PLAN.md`.
+ * Elbilens ejerafgift er ikke længere et estimat; den står med kilde i
+ * `ELBIL_EJERAFGIFT_2026`.
  */
 export const BIL_ESTIMATER = {
   daekHoldelighedKm: { fra: 30000, til: 50000 },
-  vaegtafgiftEl: 0,
+} as const;
+
+/**
+ * Periodisk afgift for en almindelig elbil i 2026: laveste sats, 460 kr. pr.
+ * halvår, altså 920 kr. om året. Gælder både grøn ejerafgift (før 1/7-2021) og
+ * CO2-ejerafgift for 0 g CO₂/km (brændstofforbrugsafgiftsloven § 3, stk. 1 A).
+ */
+export const ELBIL_EJERAFGIFT_2026 = {
+  halvaar: 460,
+  aar: 920,
+  source: "https://motorst.dk/borger/motorafgifter/periodiske-afgifter",
+  lawSource: "https://www.retsinformation.dk/eli/lta/2025/1050",
+  verifiedAt: "2026-11-28",
 } as const;
 
 const STANDARD: BilStandardindgange = {
@@ -69,7 +79,7 @@ const STANDARD: BilStandardindgange = {
 
 const DRIFT: Record<"da" | "se" | "no", BilDriftsomkostninger> = {
   da: {
-    vaegt: { benzin: 4000, diesel: 5500, hybrid: 3000, el: 0 },
+    vaegt: { benzin: 4000, diesel: 5500, hybrid: 3000, el: ELBIL_EJERAFGIFT_2026.aar },
     serviceProcent: 3,
     daek: 3000,
   },

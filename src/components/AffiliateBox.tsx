@@ -3,6 +3,7 @@
 import { trackAffiliateClick } from "@/lib/analytics";
 import { adtractionLink } from "@/lib/adtraction";
 import { withSubid } from "@/lib/affiliate";
+import { fromDomainSegmentPath } from "@/lib/domain-segment";
 import { partnerAdsLink } from "@/lib/partner-ads";
 import { usePathname } from "next/navigation";
 import { useLocale } from "@/components/LocaleProvider";
@@ -59,7 +60,8 @@ export const KREDIT_ADVARSEL = `Det koster penge at låne penge. Eksempel: Et l�
  */
 export function AffiliateBox({ title, subtitle, icon: Icon, links, placement, credit = false, className = "" }: AffiliateBoxProps) {
   const { locale } = useLocale();
-  const pathname = usePathname() ?? "/";
+  // Without the domain segment, so the prerendered HTML carries the same sub-id as the client.
+  const pathname = fromDomainSegmentPath(usePathname() ?? "/");
   // Every affiliate partner is Danish (.dk links, "Annonce" disclosure per
   // dansk markedsføringslov), so only show these on the Danish site.
   if (locale !== "da") return null;
@@ -94,15 +96,15 @@ export function AffiliateBox({ title, subtitle, icon: Icon, links, placement, cr
             href={href}
             target="_blank"
             rel="sponsored nofollow noopener noreferrer"
-            onClick={() => trackAffiliateClick(title, href)}
+            onClick={() => trackAffiliateClick(title, href, { partner: link.name, placering: placement })}
             className={`block p-4 transition-colors ${
               link.highlight 
                 ? "bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 hover:from-green-100 hover:to-blue-100 dark:hover:from-green-900/30 dark:hover:to-blue-900/30" 
                 : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
             }`}
           >
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex-1 min-w-0">
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <div className="min-w-0 sm:flex-1">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-gray-900 dark:text-gray-100">{link.name}</span>
                   {link.highlight && (

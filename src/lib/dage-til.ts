@@ -1,5 +1,6 @@
 import type { Locale } from "./i18n";
 import { getIntlLocale } from "./format";
+import { SKOLEFERIE_SATS } from "./skoleferie-sats";
 
 const MS_PER_DAY = 86_400_000;
 const MS_PER_HOUR = 3_600_000;
@@ -13,6 +14,7 @@ export type DageTilKind =
   | "advent"
   | "summerferie"
   | "efteraarsferie"
+  | "isoUge"
   | "skoleaar"
   | "blackfriday"
   | "weekdayNth";
@@ -31,8 +33,9 @@ export interface DageTilAnchor {
    */
   adventOffsetDays?: number;
   /**
-   * ISO-uge, kun relevant for kind "efteraarsferie". Efterårsferien ligger
-   * fast i uge 42, så `week: 42` peger på den mandag.
+   * ISO-uge, kun relevant for kind "efteraarsferie" og "isoUge".
+   * Efterårsferien ligger i uge 42, så `week: 42` peger på den mandag;
+   * vinterferien bruger "isoUge" med den typiske uge 7.
    */
   week?: number;
   /**
@@ -54,6 +57,12 @@ export interface DageTilCopy {
   question: string;
   facts: string[];
   faq: { question: string; answer: string }[];
+  /**
+   * Title with the target year, for dates that are searched with the year
+   * ("påske 2027", "vinterferie 2027"). `{aar}` is replaced by the year of the
+   * date the page counts down to, so the title follows the countdown.
+   */
+  metaTitle?: string;
 }
 
 export interface DageTilLocaleArm {
@@ -794,6 +803,7 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
       slug: "paskedag",
       copy: {
         short: "påskedag",
+        metaTitle: "Påske {aar}: dage til påskedag og påskens datoer",
         question: "Hvor mange dage er der til påskedag?",
         facts: [
           "Påskedagen er altid den første søndag efter det fulde måne på eller efter 21. marts. Derfor falder den mellem 22. marts og 25. april.",
@@ -927,8 +937,8 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
         question: "Hvor mange dage er der til grundlovsdag?",
         facts: [
           "Grundlovsdag er 5. juni, og datoen er fast — den flytter sig ikke, uanset hvilken ugedag den falder på.",
-          "Der er halv fridag for alle, der har grundlovsdag på en hverdag. Falder den på en weekend, udløber den halve fridag ikke automatisk.",
-          "Grundlovsdagen er ikke en helligdag, men den er lovens fridag ved grundlovsfejret.",
+          "Grundlovsdagen er ikke en officiel helligdag, og der er ingen lovfæstet ret til fri.",
+          "Mange har fri hele dagen eller fra middag efter deres overenskomst eller kontrakt.",
         ],
         faq: [
           {
@@ -937,14 +947,14 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
               "Grundlovsdag er altid 5. juni. Den ligger mellem påske og sankthans, så den kan både være en mandag og en søndag.",
           },
           {
-            question: "Er grundlovsdagen altid en halv fridag?",
+            question: "Har man fri på grundlovsdag?",
             answer:
-              "I Danmark er der halv fridag, når grundlovsdagen holdes på en hverdag. Kalenderen markerer den derfor ikke automatisk som en rød dag.",
+              "Det afhænger af din overenskomst eller kontrakt. Grundlovsdagen er ikke en officiel helligdag, så der er ingen lovfæstet ret til fri, men mange har fri hele dagen eller fra middag.",
           },
           {
             question: "Hvornår ligger grundlovsdagen?",
             answer:
-              "Den ligger 5. juni hvert år — det er datoen, der tæller, ikke ugedagen. 5. juni 2026 var en fredag, så den blev holdt som halv fridag.",
+              "Den ligger 5. juni hvert år — det er datoen, der tæller, ikke ugedagen. 5. juni 2026 var en fredag.",
           },
         ],
       },
@@ -1189,7 +1199,7 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
         question: "Hvor mange dage er der til langfredag?",
         facts: [
           "Langfredag er 2 dage før påskedag og altid en fredag, så datoen flytter sig med påsken.",
-          "Langfredag, påskedag og 2. påskedag er alle danske helligdage — det gør langfredag til den eneste helligdag i påskeugen, der ikke er en søndag.",
+          "Skærtorsdag, langfredag, påskedag og 2. påskedag er alle danske helligdage. Langfredag er altid dagen efter skærtorsdag, så de to giver fri torsdag og fredag før påskedag.",
           "I 2026 er langfredag 3. april, i 2027 26. marts og i 2028 14. april.",
         ],
         faq: [
@@ -1206,7 +1216,7 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
           {
             question: "Hvad er skærtorsdag?",
             answer:
-              "Skærtorsdag er torsdagen før påsken — altså dagen før langfredag. Den er ikke en helligdag i Danmark, men mange har fri eller lukker tidligt. I 2026 falder skærtorsdag 2. april, i 2027 25. marts og i 2028 13. april.",
+              "Skærtorsdag er torsdagen før påsken — altså dagen før langfredag. Den er en officiel helligdag i Danmark, så de fleste har fri. I 2026 falder skærtorsdag 2. april, i 2027 25. marts og i 2028 13. april.",
           },
         ],
       },
@@ -1792,6 +1802,7 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
       slug: "sommerferien",
       copy: {
         short: "sommerferien",
+        metaTitle: "Sommerferie {aar}: dage til sommerferien og startdato",
         question: "Hvor mange dage er der til sommerferie?",
         facts: [
           "Sommerferien begynder altid den sidste lørdag i juni. I 2026 er det 27. juni, i 2027 26. juni og i 2028 24. juni.",
@@ -1836,6 +1847,7 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
       slug: "efteraarsferien",
       copy: {
         short: "efterårsferien",
+        metaTitle: `Efterårsferie {aar}: uge ${SKOLEFERIE_SATS.efteraarsferieUge}, datoer og dage til`,
         question: "Hvor mange dage er der til efterårsferien?",
         facts: [
           "Efterårsferien starter altid i **uge 42**, altså en mandag i oktober. I 2026 er det 12. oktober, i 2027 18. oktober og i 2028 16. oktober.",
@@ -1868,6 +1880,42 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
             question: "Er efterårsferien fastsat i loven?",
             answer:
               "Skoleåret begynder 1. august og sommerferien starter den sidste lørdag i juni — det står i folkeskoleloven. Efterårsferien er derimod fastsat til uge 42 for hele landet af undervisningsministeriet, og derfor er den samme dato overalt, selv om den ikke står i selve loven.",
+          },
+        ],
+      },
+    },
+  },
+  {
+    // «vinterferie 2027» (2.900 søgninger, top dec-jan). Ugen er den typiske,
+    // ikke en national dato, så teksten siger det i første fakta-linje. Ingen
+    // svensk arm: sportlovet ligger i uge 7-10 efter län og har ingen fælles uge.
+    id: "vinterferien",
+    anchor: {
+      da: { kind: "isoUge", month: 2, day: 0, offsetDays: 0, week: SKOLEFERIE_SATS.vinterferieUge },
+    },
+    da: {
+      slug: "vinterferien",
+      copy: {
+        short: "vinterferien",
+        metaTitle: `Vinterferie {aar}: uge ${SKOLEFERIE_SATS.vinterferieUge}, datoer og dage til`,
+        question: "Hvor mange dage er der til vinterferien?",
+        facts: [
+          `Vinterferien ligger i **uge ${SKOLEFERIE_SATS.vinterferieUge}** i de fleste kommuner, men nogle holder den i uge ${SKOLEFERIE_SATS.vinterferieAlternativUge}. Datoen er ikke fastsat i loven, så tjek din egen kommunes ferieplan.`,
+          `Nedtællingen her går til mandagen i uge ${SKOLEFERIE_SATS.vinterferieUge}, den første skoledag uden undervisning. Med weekenderne løber ferien fra lørdag til søndag ni dage senere.`,
+          "Vinterferien kaldes også skiferien, fordi mange familier tager på skiferie i den uge.",
+        ],
+        faq: [
+          {
+            question: "Hvornår er vinterferien?",
+            answer: `I de fleste kommuner i uge ${SKOLEFERIE_SATS.vinterferieUge}, men nogle kommuner holder vinterferie i uge ${SKOLEFERIE_SATS.vinterferieAlternativUge}. Tabellen ovenfor viser datoerne for uge ${SKOLEFERIE_SATS.vinterferieUge} de næste år.`,
+          },
+          {
+            question: "Er vinterferien den samme uge i hele landet?",
+            answer: `Nej. Hver kommune fastsætter selv skoleferierne. Uge ${SKOLEFERIE_SATS.vinterferieUge} er den mest udbredte, men er dit barns skole i en kommune med vinterferie i uge ${SKOLEFERIE_SATS.vinterferieAlternativUge}, kommer ferien en uge senere.`,
+          },
+          {
+            question: "Hvor lang er vinterferien?",
+            answer: "Én uge med fem skoledage, mandag til fredag. Med weekenden før og efter er det ni dage i træk uden skole.",
           },
         ],
       },
@@ -1928,9 +1976,10 @@ export const DAGE_TIL_EVENTS: DageTilEvent[] = [
       slug: "paaskeferien",
       copy: {
         short: "påskeferien",
+        metaTitle: "Påskeferie {aar}: dage til påskeferien og datoer",
         question: "Hvor mange dage er der til påskeferie?",
         facts: [
-          "Påskeferien ligger typisk i ugen før påskedag, men datoen er ikke fastlagt i loven — hver kommune fastsætter den selv.",
+          "Påskeferien ligger typisk i ugen før påskedag, men datoen er ikke fastlagt i loven. Hver kommune fastsætter den selv.",
           "De fleste kommuner giver fri i hele ugen før påskedag (mandag til fredag), mens andre vælger kun at give fri på skærtorsdag og langfredag.",
           "Tjek altid din egen kommunes ferieplan, for datoen kan variere fra kommune til kommune.",
         ],
@@ -2200,7 +2249,7 @@ function anchorInYear(anchor: DageTilAnchor, year: number): Date {
   if (anchor.kind === "summerferie") {
     return sommerferieStart(year);
   }
-  if (anchor.kind === "efteraarsferie") {
+  if (anchor.kind === "efteraarsferie" || anchor.kind === "isoUge") {
     return isoUgeMandag(year, anchor.week ?? 42);
   }
   if (anchor.kind === "advent") {

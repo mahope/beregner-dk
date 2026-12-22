@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale } from "@/components/LocaleProvider";
-import { t } from "@/lib/i18n";
+import { showsCookieConsent } from "@/lib/ads";
+import { t, type Locale } from "@/lib/i18n";
 
 import {
   CONSENT_SETTINGS_EVENT,
@@ -16,7 +17,7 @@ export function CookieSettingsButton({ label }: { label: string }) {
   return (
     <button
       type="button"
-      className="text-left underline underline-offset-2 hover:text-white transition-colors"
+      className="min-h-8 text-left underline underline-offset-2 transition-colors hover:text-ink"
       onClick={(event) => window.dispatchEvent(
         new CustomEvent(CONSENT_SETTINGS_EVENT, { detail: event.currentTarget }),
       )}
@@ -28,6 +29,10 @@ export function CookieSettingsButton({ label }: { label: string }) {
 
 export default function CookieConsent() {
   const { locale } = useLocale();
+  return showsCookieConsent(locale) ? <ConsentBanner locale={locale} /> : null;
+}
+
+function ConsentBanner({ locale }: { locale: Locale }) {
   const [visible, setVisible] = useState(false);
   const [settingsTrigger, setSettingsTrigger] = useState<HTMLButtonElement | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);

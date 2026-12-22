@@ -10,10 +10,10 @@
  * Renteindtægter og renteudgifter nettinges først, så inputtet er den
  * negative kapitalindkomst (udgifter minus indtægter) som et positivt tal.
  *
- * Kilde og verificeringsdato: RENTEFRADRAG_2026 i satser-2026.ts.
+ * Kilde og verificeringsdato: `rentefradrag` i `src/lib/satser/<år>.ts`.
  * Se IMPLEMENTATION_PLAN.md (opgave R1).
  */
-import { RENTEFRADRAG_2026 } from "./satser-2026";
+import { satserFor } from "./satser";
 
 export type CivilStatus = "single" | "couple";
 
@@ -30,10 +30,9 @@ export interface RentefradragResultat {
   effektivSats: number;
 }
 
-export function hojFradragsgraense(civilStatus: CivilStatus): number {
-  return civilStatus === "couple"
-    ? RENTEFRADRAG_2026.highRateLimitCouple
-    : RENTEFRADRAG_2026.highRateLimitSingle;
+export function hojFradragsgraense(civilStatus: CivilStatus, aar = 2026): number {
+  const satser = satserFor(aar).rentefradrag;
+  return civilStatus === "couple" ? satser.highRateLimitCouple : satser.highRateLimitSingle;
 }
 
 /**
@@ -43,14 +42,16 @@ export function hojFradragsgraense(civilStatus: CivilStatus): number {
 export function beregnRentefradrag(
   negativKapitalindkomst: number,
   civilStatus: CivilStatus,
+  aar = 2026,
 ): RentefradragResultat {
-  const graense = hojFradragsgraense(civilStatus);
+  const satser = satserFor(aar).rentefradrag;
+  const graense = hojFradragsgraense(civilStatus, aar);
   const belob = Math.max(0, negativKapitalindkomst);
 
   const hoejAndel = Math.min(belob, graense);
   const lavAndel = Math.max(0, belob - graense);
   const besparelse =
-    hoejAndel * RENTEFRADRAG_2026.highRate + lavAndel * RENTEFRADRAG_2026.lowRate;
+    hoejAndel * satser.highRate + lavAndel * satser.lowRate;
 
   return {
     graense,

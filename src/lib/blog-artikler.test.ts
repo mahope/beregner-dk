@@ -9,7 +9,7 @@ import {
   formatBlogDato,
 } from "@/lib/blog-artikler";
 
-const BLOG_DIR = path.join(process.cwd(), "src/app/blog");
+const BLOG_DIR = path.join(process.cwd(), "src/app/[domain]/blog");
 const ARTIKLER = readdirSync(BLOG_DIR, { withFileTypes: true })
   .filter((e) => e.isDirectory() && existsSync(path.join(BLOG_DIR, e.name, "page.tsx")))
   .map((e) => e.name)

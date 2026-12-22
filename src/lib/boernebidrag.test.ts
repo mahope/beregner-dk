@@ -149,11 +149,18 @@ describe("skattefradrag", () => {
     expect(skattefradragFor(0)).toBe(0);
   });
 
-  test("et forhøjet bidrag ikke giver mere fradrag end grundbeløbet", () => {
-    // SKATs regel er skrevet for normalbidraget; et højere beløb giver ikke
-    // større fradrag, fordi grundbeløbet ikke er skattepligtigt.
-    expect(skattefradragFor(3158)).toBe(1483);
-    expect(skattefradragFor(6124)).toBe(1483);
+  test("et forhøjet bidrag giver fradrag for hele bidraget minus tillægget", () => {
+    // Den juridiske vejledning: intet loft ved grundbeløbet (LL § 10, stk. 1).
+    // 100 %: 3.158 − 192 = 2.966 kr.; det gamle loft gav kun 1.483 kr.
+    expect(skattefradragFor(3158)).toBe(2966);
+    expect(skattefradragFor(6124)).toBe(5932);
+  });
+
+  test("resultatet regner fradrag af det forhøjede bidrag", () => {
+    const r = beregnBoernebidrag({ antalBorn: 1, aarligIndomst: 10_000_000 });
+    expect(r.niveauPct).toBe(300);
+    expect(r.bidragPrBarnMaaned).toBe(6124);
+    expect(r.skattefradragMaaned).toBe(5932);
   });
 
   test("fradragsværdien i resultatet følger de 27 %", () => {

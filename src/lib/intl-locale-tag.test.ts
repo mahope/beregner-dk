@@ -210,7 +210,7 @@ describe("Intl-sprogvalg dækker alle tre sprog", () => {
   });
 
   it("et '/*' i en //-kommentar spiser ikke den kode der følger", () => {
-    // Målt 1/10 i `src/app/dato/page.tsx:30`: `// … \`/dage-til/*\`-siderne …`.
+    // Målt 1/10 i `src/app/[domain]/dato/page.tsx:30`: `// … \`/dage-til/*\`-siderne …`.
     // Tømmer man blokkommentarer FØR linjekommentarer, åbner det `/*` en
     // "blokkommentar" helt til næste `*/` og tømmer 13 linjer rigtig kode —
     // og porten bliver blind for præcis den slags fejl den skal fange.

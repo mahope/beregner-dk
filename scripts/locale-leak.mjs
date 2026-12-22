@@ -82,6 +82,24 @@ const NON_COPY_ATTRS = [
  */
 const REVIEWED = [
   {
+    file: "src/components/shell/CalculatorShell.tsx",
+    verdict: "DØD",
+    reason:
+      "Redesign 2026-11: CalculatorShell (og dens danske overskrifter «Næste beregning», «Ofte stillede spørgsmål», «Kilder og senest kontrolleret») monteres kun under {locale === \"da\" && …} i /bmi, /dato og /tidsberegner; de svenske sider renderer det gamle layout uændret. /afstand-mellem-adresser, /barselsdagpenge og /su er daOnly.",
+  },
+  {
+    file: "src/components/ValutaOmregner.tsx",
+    verdict: "DØD",
+    reason:
+      "Ny dansk valutaomregner (11/2026). Monteres kun under {locale === \"da\" && kursData && …} i src/app/[domain]/valuta/page.tsx og i /valuta/[par], der kalder notFound() uden for da. Den svenske /valuta renderer stadig ValutaBeregner.",
+  },
+  {
+    file: "src/components/valuta/ValutaTabeller.tsx",
+    verdict: "DØD",
+    reason:
+      "Server-tabeller til valutasiderne. Bruges kun i den danske gren af /valuta og på /valuta/[par], som giver 404 uden for da.",
+  },
+  {
     file: "src/components/ForbrugslaanBeregner.tsx",
     verdict: "DØD",
     reason:
@@ -177,12 +195,26 @@ const VERDICT_ORDER = ["KRÆVER ØJNE", "DØD"];
 
 // ---------------------------------------------------------------- helpers
 
+let sourceFiles = new Map();
+const strippedFiles = new Map();
+
 function read(file) {
-  try {
-    return readFileSync(file, "utf8");
-  } catch {
-    return null;
+  if (!sourceFiles.has(file)) {
+    try {
+      sourceFiles.set(file, readFileSync(file, "utf8"));
+    } catch {
+      sourceFiles.set(file, null);
+    }
   }
+  return sourceFiles.get(file);
+}
+
+// Findings from one file share the same length-preserving view of its source.
+function strippedFile(file) {
+  if (!strippedFiles.has(file)) {
+    strippedFiles.set(file, stripNoise(read(file) || ""));
+  }
+  return strippedFiles.get(file);
 }
 
 function lineOf(text, offset) {
@@ -635,7 +667,7 @@ let dispatchCache = null;
 function dispatchFor(file) {
   if (!dispatchCache) dispatchCache = new Map();
   if (!dispatchCache.has(file)) {
-    dispatchCache.set(file, localeDispatch(stripNoise(read(file) || "")));
+    dispatchCache.set(file, localeDispatch(strippedFile(file)));
   }
   return dispatchCache.get(file);
 }
@@ -676,7 +708,7 @@ function readCalculatorDefs() {
 }
 
 function pageFileForHref(href) {
-  const cand = join(SRC, "app", href.slice(1), "page.tsx");
+  const cand = join(SRC, "app", "[domain]", href.slice(1), "page.tsx");
   try {
     if (statSync(cand).isFile()) return cand;
   } catch {
@@ -714,7 +746,7 @@ function buildMountGraph() {
   }
 
   // The homepage is not in calculator-list.ts.
-  const home = join(SRC, "app", "page.tsx");
+  const home = join(SRC, "app", "[domain]", "page.tsx");
   try {
     statSync(home);
     const set = new Set();
@@ -748,7 +780,7 @@ function buildMountGraph() {
 function scanStrings(file, weak = false) {
   const raw = read(file);
   if (raw === null) return [];
-  const src = stripNoise(raw);
+  const src = strippedFile(file);
   const localeRanges = localeObjectRanges(src);
   const found = [];
 
@@ -827,7 +859,7 @@ function verdict(finding, file) {
   // values blanked, which is what the copy rules want; `raw` has its braces
   // intact, which is what the port analysis needs. Offsets are identical
   // because every `stripNoise` replacement is length-preserving.
-  const src = stripNoise(read(file) || "");
+  const src = strippedFile(file);
   const raw = structural(file);
   const { key, table, jsx } = finding;
 
@@ -985,7 +1017,7 @@ function dageTilHrefs() {
   const src = read(join(SRC, "lib", "dage-til.ts")) || "";
   const hrefs = [];
   for (const [, prefix] of src.matchAll(/_PREFIX\s*=\s*"([^"]*)"/g)) {
-    const dir = join(SRC, "app", prefix);
+    const dir = join(SRC, "app", "[domain]", prefix);
     let segments = [];
     try {
       segments = readdirSync(dir, { withFileTypes: true })
@@ -1440,7 +1472,7 @@ function isSeMounted(file) {
 function mountGuardFor(file) {
   for (const [page, info] of graph) {
     if (!info.components.has(file)) continue;
-    const src = stripNoise(read(page) || "");
+    const src = strippedFile(page);
     const name = file
       .split("/")
       .pop()
@@ -1481,7 +1513,26 @@ function rel(file) {
   return file.replace(`${ROOT}/`, "");
 }
 
-function run() {
+/**
+ * Scan the checkout, optionally replacing source text at absolute paths.
+ * A focused scan still resolves reachability from the full mount graph.
+ * @param {Map<string, string>} overrides
+ * @param {Set<string> | undefined} onlyFiles
+ */
+export function scanLocaleLeaks(overrides = new Map(), onlyFiles = undefined) {
+  sourceFiles = new Map(overrides);
+  try {
+    return collectFindings(onlyFiles);
+  } finally {
+    sourceFiles.clear();
+    strippedFiles.clear();
+    dispatchCache = null;
+    mountCache = null;
+    graph = null;
+  }
+}
+
+function collectFindings(onlyFiles) {
   graph = buildMountGraph();
   const seFiles = [...seMountedFiles()].sort();
   const sePages = seMountedPageFiles();
@@ -1493,6 +1544,7 @@ function run() {
 
   const all = [];
   for (const file of seFiles) {
+    if (onlyFiles && !onlyFiles.has(file)) continue;
     const raw = read(file) || "";
     for (const f of scanStrings(file, WEAK)) {
       const v = verdict(f, file);
@@ -1515,7 +1567,7 @@ function run() {
     }
     // R4 — Danish copy inside the `se:` block. Verdict is fixed: there is no
     // port, dispatcher or dead table that makes `æ` correct in Swedish text.
-    for (const f of seBlockDanishStrings(stripNoise(raw))) {
+    for (const f of seBlockDanishStrings(strippedFile(file))) {
       if (sePages.has(file)) candidatesFromPages++;
       const reviewed = REVIEWED.find(
         (r) =>
@@ -1565,29 +1617,30 @@ function run() {
     (f) => f.verdict !== "DØD" && (f.reviewed || f.verdict === "KRÆVER ØJNE")
   );
 
+  return {
+    seMountedComponents: seFiles.length,
+    scannedPages: sePages.size,
+    candidatesFromPages,
+    candidates: all.length,
+    needsEyes: needsEyes.length,
+    dead: dead.length,
+    unreviewed,
+    reviewed: all.filter((f) => f.reviewed),
+    deadDetail: dead,
+    byFile,
+  };
+}
+
+function run() {
+  const { byFile, ...result } = scanLocaleLeaks();
+  const { seMountedComponents, scannedPages, candidates, needsEyes, dead, unreviewed, deadDetail } = result;
   if (JSON_OUT) {
-    console.log(
-      JSON.stringify(
-        {
-          seMountedComponents: seFiles.length,
-          scannedPages: sePages.size,
-          candidatesFromPages,
-          candidates: all.length,
-          needsEyes: needsEyes.length,
-          dead: dead.length,
-          unreviewed,
-          reviewed: all.filter((f) => f.reviewed),
-          deadDetail: dead,
-        },
-        null,
-        2
-      )
-    );
+    console.log(JSON.stringify(result, null, 2));
   } else {
     console.log(
-      `Locale-leak: ${seFiles.length} filer monteres på beraknare.se/beregner.no ` +
-        `(${sePages.size} kalkulatorsider, resten komponenter)\n` +
-        `${all.length} kandidater — ${dead.length} døde, ${needsEyes.length} kræver øjne ` +
+      `Locale-leak: ${seMountedComponents} filer monteres på beraknare.se/beregner.no ` +
+        `(${scannedPages} kalkulatorsider, resten komponenter)\n` +
+        `${candidates} kandidater — ${dead} døde, ${needsEyes} kræver øjne ` +
         `(${unreviewed.length} ureviewet)\n`
     );
     for (const [file, finds] of [...byFile].sort((a, b) => b[1].length - a[1].length)) {
@@ -1602,7 +1655,7 @@ function run() {
       console.log("");
     }
     const deadByFile = new Map();
-    for (const f of dead) {
+    for (const f of deadDetail) {
       deadByFile.set(f.file, (deadByFile.get(f.file) || 0) + 1);
     }
     if (deadByFile.size > 0) {
@@ -1628,8 +1681,6 @@ function run() {
     // which flushes stdout first. Same exit status, no truncation.
     process.exitCode = 1;
   }
-
-  return { all, unreviewed, seFiles };
 }
 
 function truncate(s) {

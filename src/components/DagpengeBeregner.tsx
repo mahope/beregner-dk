@@ -3,28 +3,29 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { CalculationLoading, useCalculationLoading } from "./LoadingSpinner";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { AarVaelger, CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from "@/components/LocaleProvider";
 import { getCurrencySuffix } from "@/lib/format";
 import { AffiliateBox } from "./AffiliateBox";
 import { adtractionLink } from "@/lib/adtraction";
-import { DAGPENGE_2026, SATSER_2026 as SKATTESATSER } from "@/lib/satser-2026";
-import { BESKAEFTIGELSESTILLAEG_2026, dagpengePeriodeTekst } from "@/lib/dagpenge-satser";
+import { erSatsAar, satserFor } from "@/lib/satser";
+import { dagpengePeriodeTekst } from "@/lib/dagpenge-satser";
 
-// Officielle 2026 dagpenge-satser
-// Kilde: bm.dk/satser/satser-for-2026 (Beskæftigelsesministeriet), verificeret
-// 2026-09-26. Se `DAGPENGE_2026` i src/lib/satser-2026.ts for dimittend- og
-// G-dag-satserne, som /dagpenge og blogguiden læser fra samme modul.
-const SATSER_2026 = {
-  maxDagpenge: DAGPENGE_2026.fuldtid, // Max dagpengesats kr/måned (2026)
-  beskaeftigelsesTillaeg: BESKAEFTIGELSESTILLAEG_2026, // Med beskæftigelsestillæg, de første 3 mdr
-  dagpengeProcent: DAGPENGE_2026.dagpengeProcent * 100, // % af beregningsgrundlag
-  amBidragProcent: SKATTESATSER.amBidrag * 100, // AM-bidrag fratrækkes først
-  dimittendsats: DAGPENGE_2026.dimittendFuldtidUdenForsorgerpligt, // Dimittend uden forsørgelsespligt
-  dimittendsatsForsorger: DAGPENGE_2026.dimittendFuldtidMedForsorgerpligt, // Dimittend med forsørgelsespligt
-};
+// Officielle dagpenge-satser pr. år. Kilde: Beskæftigelsesministeriets
+// satsvejledninger (retsinformation.dk), se `dagpenge` i src/lib/satser/<år>.ts.
+function dagpengeSatserFor(aar: number) {
+  const { dagpenge, skat } = satserFor(aar);
+  return {
+    maxDagpenge: dagpenge.fuldtid, // Max dagpengesats kr/måned
+    beskaeftigelsesTillaeg: dagpenge.beskaeftigelsestillaeg, // Med beskæftigelsestillæg, de første 3 mdr
+    dagpengeProcent: dagpenge.dagpengeProcent * 100, // % af beregningsgrundlag
+    amBidragProcent: skat.amBidrag * 100, // AM-bidrag fratrækkes først
+    dimittendsats: dagpenge.dimittendFuldtidUdenForsorgerpligt, // Dimittend uden forsørgelsespligt
+    dimittendsatsForsorger: dagpenge.dimittendFuldtidMedForsorgerpligt, // Dimittend med forsørgelsespligt
+  };
+}
 
 interface DagpengeResultat {
   maanedligDagpenge: number;
@@ -36,8 +37,19 @@ interface DagpengeResultat {
   beregningsgrundlag: number;
 }
 
-export default function DagpengeBeregner() {
+export interface DagpengeBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function DagpengeBeregner({ standardAar = 2026, valgbareAar = [] }: DagpengeBeregnerProps = {}) {
   const { locale } = useLocale();
+  const [valgtAar, setValgtAar] = useState(standardAar);
+  // Kun den danske side har årsvælger; de andre locales regner som før med 2026.
+  const aar = locale === "da" ? valgtAar : 2026;
+  const SATSER = useMemo(() => dagpengeSatserFor(aar), [aar]);
 
   const labels = {
     da: {
@@ -66,13 +78,13 @@ export default function DagpengeBeregner() {
       ofGross: "af din bruttoløn.",
       calcExplain: "Beregning:",
       salaryAfterAM: "(løn efter AM-bidrag) × 90 % =",
-      infoTitle: "Officielle dagpenge-satser 2026",
+      infoTitle: "Officielle dagpenge-satser",
       info1: "Dagpenge = 90 % af løn efter AM-bidrag (8 %)",
       info2: "Max dagpengesats:",
       info3: "Med beskæftigelsestillæg (første 3 mdr): op til",
       info4: dagpengePeriodeTekst("da"),
       info5: "Du skal være medlem af en A-kasse og opfylde indkomstkravet",
-      source: "Kilde: bm.dk/satser/satser-for-2026 — Kontakt din A-kasse for præcis beregning.",
+      source: "Kilde: Beskæftigelsesministeriets satsvejledning (retsinformation.dk). Kontakt din A-kasse for præcis beregning.",
     },
     se: {
       monthlyPreTax: "Månadslön före skatt",
@@ -159,6 +171,7 @@ export default function DagpengeBeregner() {
       const inputs = urlState.inputs;
       if (inputs.maanedsloen !== undefined) setMaanedsloen(String(inputs.maanedsloen));
       if (inputs.arbejdstimer !== undefined) setArbejdstimer(String(inputs.arbejdstimer));
+      if (inputs.aar !== undefined && erSatsAar(Number(inputs.aar))) setValgtAar(Number(inputs.aar));
     }
   }, []);
 
@@ -175,16 +188,17 @@ export default function DagpengeBeregner() {
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: 'dagpenge',
-      inputs: { maanedsloen, arbejdstimer },
+      inputs: { maanedsloen, arbejdstimer, aar },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [maanedsloen, arbejdstimer]);
+  }, [maanedsloen, arbejdstimer, aar]);
 
   const handleReset = useCallback(() => {
     setMaanedsloen("");
     setArbejdstimer("37");
-  }, []);
+    setValgtAar(standardAar);
+  }, [standardAar]);
 
   const isLoading = useCalculationLoading([maanedsloen, arbejdstimer]);
 
@@ -194,11 +208,11 @@ export default function DagpengeBeregner() {
 
     if (!loen || loen <= 0 || !timer || timer <= 0) return null;
 
-    const beregningsgrundlag = loen * (1 - SATSER_2026.amBidragProcent / 100);
-    const beregnetDagpenge = beregningsgrundlag * (SATSER_2026.dagpengeProcent / 100);
+    const beregningsgrundlag = loen * (1 - SATSER.amBidragProcent / 100);
+    const beregnetDagpenge = beregningsgrundlag * (SATSER.dagpengeProcent / 100);
     const deltidsFaktor = timer / 37;
-    const maxDagpengeJusteret = SATSER_2026.maxDagpenge * deltidsFaktor;
-    const maxMedTillaeg = SATSER_2026.beskaeftigelsesTillaeg * deltidsFaktor;
+    const maxDagpengeJusteret = SATSER.maxDagpenge * deltidsFaktor;
+    const maxMedTillaeg = SATSER.beskaeftigelsesTillaeg * deltidsFaktor;
     const erMaxSats = beregnetDagpenge >= maxDagpengeJusteret;
     const maanedligDagpenge = erMaxSats ? maxDagpengeJusteret : beregnetDagpenge;
     const medBeskaeftigelsesTillaeg = erMaxSats ? maxMedTillaeg : beregnetDagpenge;
@@ -212,12 +226,13 @@ export default function DagpengeBeregner() {
       erMaxSats,
       beregningsgrundlag: Math.round(beregningsgrundlag),
     };
-  }, [maanedsloen, arbejdstimer]);
+  }, [maanedsloen, arbejdstimer, SATSER]);
 
   const fmtNum = (n: number) => n.toLocaleString(locale === "se" ? "sv-SE" : locale === "no" ? "nb-NO" : "da-DK");
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 md:p-8">
+      {locale === "da" && <AarVaelger aar={valgtAar} valg={valgbareAar} onChange={setValgtAar} />}
       <div className="space-y-6">
         {/* Input: Månedlig løn */}
         <div>
@@ -317,7 +332,7 @@ export default function DagpengeBeregner() {
             {resultat.erMaxSats && (
               <div className="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
                 <p className="text-sm text-yellow-800 dark:text-yellow-300">
-                  {l.maxRateHit} {fmtNum(SATSER_2026.maxDagpenge)} kr/md. {l.calcBasis} {fmtNum(resultat.beregningsgrundlag)} kr {l.afterAM}
+                  {l.maxRateHit} {fmtNum(SATSER.maxDagpenge)} kr/md. {l.calcBasis} {fmtNum(resultat.beregningsgrundlag)} kr {l.afterAM}
                 </p>
               </div>
             )}
@@ -345,11 +360,11 @@ export default function DagpengeBeregner() {
 
         {/* Info boks */}
         <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm text-gray-600 dark:text-gray-300">
-          <h2 className="font-semibold text-gray-800 dark:text-white mb-2">{l.infoTitle}</h2>
+          <h2 className="font-semibold text-gray-800 dark:text-white mb-2">{l.infoTitle}{locale === "da" ? ` ${aar}` : ""}</h2>
           <ul className="space-y-1 list-disc list-inside">
             <li>{l.info1}</li>
-            <li>{l.info2} {fmtNum(SATSER_2026.maxDagpenge)} kr/md</li>
-            <li>{l.info3} {fmtNum(SATSER_2026.beskaeftigelsesTillaeg)} kr/md</li>
+            <li>{l.info2} {fmtNum(SATSER.maxDagpenge)} kr/md</li>
+            <li>{l.info3} {fmtNum(SATSER.beskaeftigelsesTillaeg)} kr/md</li>
             <li>{l.info4}</li>
             <li>{l.info5}</li>
           </ul>

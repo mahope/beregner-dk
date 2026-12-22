@@ -72,7 +72,7 @@ describe("lagrings-påstand om ruten", () => {
 
   test("siden og dens FAQ-svar bruger den delte sætning, så de ikke kan glide fra hinanden", () => {
     const sætning = ruteCacheSætning();
-    const side = readFileSync(join(SRC, "app", "afstand-mellem-adresser", "page.tsx"), "utf8");
+    const side = readFileSync(join(SRC, "app", "[domain]", "afstand-mellem-adresser", "page.tsx"), "utf8");
     const svar = getPageData("afstand-mellem-adresser", "da")?.faqItems[0].answer ?? "";
 
     expect(side).toContain("ruteCacheSætning()");
@@ -81,7 +81,7 @@ describe("lagrings-påstand om ruten", () => {
   });
 
   test("privatlivspolitikken og siden taler samme sag om lagringen", () => {
-    const politik = readFileSync(join(SRC, "app", "privatlivspolitik", "page.tsx"), "utf8");
+    const politik = readFileSync(join(SRC, "app", "[domain]", "privatlivspolitik", "page.tsx"), "utf8");
     // Politikken skrev «kortvarigt», altså uden et tal den kunne blive forkert
     // på, og den lovede «hverken ... koordinater», hvilket aldrig har været
     // sandt: nøglen i cachen *er* de to koordinater. Nu bruger den samme

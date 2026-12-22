@@ -12,11 +12,6 @@ export function readCookieConsent() {
   }
 }
 
-export function hasAdConsent() {
-  const consent = readCookieConsent();
-  return consent?.accepted === true && consent.version === CONSENT_VERSION;
-}
-
 export function saveCookieConsent(accepted: boolean) {
   const choice = { accepted, version: CONSENT_VERSION };
   try {

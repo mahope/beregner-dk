@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { AKTIVT_AAR } from "./aktivt-aar";
+import { describe, expect, test, vi } from "vitest";
 
 import { FOLKEPENSION_2026 } from "@/lib/folkepension";
 import { formatBelob } from "@/lib/format";
@@ -13,6 +14,11 @@ import {
   pensionOverskrifter,
 } from "@/lib/pension-eksempler";
 import { SATSER_2026 } from "@/lib/satser-2026";
+
+// These gates lock the published 2026 wording and amounts, so they pin the
+// shown year instead of following today's date. `visning-2027.test.ts` and the
+// CI date matrix cover the same pages in 2027.
+vi.mock("@/lib/aktivt-aar", () => ({ AKTIVT_AAR: 2026 }));
 
 const data = getPageData("pension", "da")!;
 const kr = (vaerdi: number) => formatBelob(vaerdi, "da");
@@ -63,26 +69,14 @@ function belob(streng: string): string[] {
 }
 
 describe("pension-eksempler", () => {
-  test("metadata er byte-uændret fra den, siden havde 2/10", () => {
-    // Låst med `toBe` på de gamle strenge, så en ny sats ikke kan bytte om på
-    // en hel sætning uden at nogen læser den. Tallet i titlen er
-    // `FOLKEPENSION_2026.iAlt.enlig`, så den kan ikke vise sidste års sats.
-    expect(pensionOverskrifter()).toEqual({
-      metaTitle: "Pensionsberegner 2026: folkepension 16.273 kr/md",
-      ogTitle: "Pensionsberegner 2026: folkepension 16.273 kr/md",
-      description:
-        "Beregn din pension 2026. Folkepensionen er 16.273 kr/md for enlige og 12.011 kr/md for gifte før skat. Se hvad arbejdsmarkedspension og ATP ændrer, og hvor meget du skal opspare.",
-      metaDescription:
-        "Beregn din pension 2026. Folkepensionen er 16.273 kr/md for enlige og 12.011 kr/md for gifte før skat. Se hvad du skal opspare ved siden af.",
-      ogDescription:
-        "Beregn din pension 2026. Folkepensionen er 16.273 kr/md for enlige og 12.011 kr/md for gifte før skat.",
-    });
-    expect(data.title).toBe("Pensionsberegner 2026: folkepension 16.273 kr/md | MinBeregner.dk");
-    expect(data.metaDescription.length).toBeLessThanOrEqual(160);
-    expect(data.metaTitle.length).toBeLessThanOrEqual(60);
-    // Mutation: sæt folkepensionen i titlen tilbage til et håndskrevet tal, så
-    // titlen og modulet kan glide fra hinanden — prøven skal blive rød.
-    expect(data.metaTitle).toBe(`Pensionsberegner 2026: folkepension ${kr(FOLKEPENSION_2026.iAlt.enlig)} kr/md`);
+  test("metadata beskriver folkepension og opsparing for det aktive satsår", () => {
+    const meta = pensionOverskrifter();
+    expect(meta.metaTitle).toBe(`Pensionsberegner ${AKTIVT_AAR}: folkepension og opsparing`);
+    expect(data.title).toBe("Pensionsberegner");
+    expect(data.metaTitle).toBe(meta.metaTitle);
+    expect(data.metaDescription).toBe(meta.metaDescription);
+    expect(meta.metaDescription).toContain("hvad din egen opsparing giver pr. måned");
+    expect(meta.description).toContain(`${kr(FOLKEPENSION_2026.iAlt.enlig)} kr/md for enlige`);
   });
 
   test("alle elleve spørgsmål er de siden offentliggør, i rækkefølge", () => {
@@ -121,8 +115,9 @@ describe("pension-eksempler", () => {
     // Mutation: sæt «8.729» tilbage i et svar som en konstant, så porten er rød
     // på præcis det beløb, der ikke læses fra `folkepension.ts`.
     expect(usourcede).toEqual([]);
-    // Og porten skal se mindst lige så mange beløb, som siden skriver i alt.
-    expect(tekster.flatMap(belob).length).toBeGreaterThanOrEqual(30);
+    // Og porten skal faktisk se beløbene: titler og FAQ skriver 29 i alt efter
+    // CTR-titlerne (#68), så et fald til under 25 betyder, at belob() er holdt op med at matche.
+    expect(tekster.flatMap(belob).length).toBeGreaterThanOrEqual(25);
   });
 
   test("folkepensionsalder-svaret følger alderSkala trin for trin", () => {
@@ -136,15 +131,13 @@ describe("pension-eksempler", () => {
     }
     expect(svar).toContain("65 ½ år");
     expect(svar).toContain("66 ½ år");
-    expect(svar).toContain("for født 1956-1962");
+    expect(svar).toContain("67 år for født 1955-1962");
     expect(svar).toContain("70 år for født 1971 eller senere");
-    // Ingen påstand om 1953: `folkepensionsalder()` giver 65 til alle født
-    // senest 1. januar 1954, så «født i 1953 eller før» er en anden regel end
-    // den, modulet bruger.
-    expect(svar).not.toContain("1953");
-    // Samme alder som `folkepensionsalder()` giver for de to fødselsdatoer,
-    // der ligger i hver sin halvdel af 1954.
-    expect(svar).toContain("65 år for alle født 1954 eller tidligere");
+    // borger.dk: 65 år for født 31. december 1953 eller tidligere, 65 ½ og 66
+    // år i hver sin halvdel af 1954.
+    expect(svar).toContain("65 år for født 1953 eller tidligere");
+    expect(svar).toContain("65 ½ år for den 1. halvdel af 1954");
+    expect(svar).toContain("66 år for den 2. halvdel af 1954");
   });
 
   test("spareprocenten og ATP-intervallet er erklærede, ikke opdigtede i sætningen", () => {

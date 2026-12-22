@@ -27,7 +27,7 @@ vi.mock("@/components/StructuredData", () => ({
 }));
 
 async function markup(): Promise<string> {
-  const KalorierPage = (await import("@/app/kalorier/page")).default;
+  const KalorierPage = (await import("@/app/[domain]/kalorier/page")).default;
   return renderToStaticMarkup(await KalorierPage());
 }
 

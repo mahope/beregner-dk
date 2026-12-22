@@ -14,7 +14,7 @@
  * beløb i metadata og svar mod de tal modulerne må skrive, så et håndskrevet
  * beløb er rødt uden at nogen skal huske at tælle.
  */
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import {
   EFTERLOEN_ALDER_2026,
@@ -33,6 +33,11 @@ import {
 import { formatBelob } from "@/lib/format";
 import { getPageData } from "@/lib/page-data";
 import { DAGPENGE_2026 } from "@/lib/satser-2026";
+
+// These gates lock the published 2026 wording and amounts, so they pin the
+// shown year instead of following today's date. `visning-2027.test.ts` and the
+// CI date matrix cover the same pages in 2027.
+vi.mock("@/lib/aktivt-aar", () => ({ AKTIVT_AAR: 2026 }));
 
 const data = getPageData("efterloen", "da")!;
 const kr = (vaerdi: number) => formatBelob(vaerdi, "da");

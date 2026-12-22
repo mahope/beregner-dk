@@ -35,8 +35,8 @@ describe("LaaneplanBeregner", () => {
 
   test("forbrugslån starter på 100.000 kr., 9 % og 5 år med stiftelsesgebyr", () => {
     renderDa("forbrugslaan");
-    expect((screen.getByLabelText(/Lånebeløb/) as HTMLInputElement).value).toBe("100000");
-    expect((screen.getByLabelText(/Stiftelsesgebyr/) as HTMLInputElement).value).toBe("1500");
+    expect((screen.getByLabelText(/Lånebeløb/) as HTMLInputElement).value).toBe("100.000");
+    expect((screen.getByLabelText(/Stiftelsesgebyr/) as HTMLInputElement).value).toBe("1.500");
   });
 
   test("viser sammenligning, graf og amortiseringsplan", () => {
@@ -50,7 +50,7 @@ describe("LaaneplanBeregner", () => {
   test("læser et del-link og skriver ændringer tilbage i adressen", () => {
     window.history.replaceState(null, "", "/forbrugslaan?beloeb=250000&rente=7.5&aar=10&type=serielaan");
     renderDa("forbrugslaan");
-    expect((screen.getByLabelText(/Lånebeløb/) as HTMLInputElement).value).toBe("250000");
+    expect((screen.getByLabelText(/Lånebeløb/) as HTMLInputElement).value).toBe("250.000");
     expect(screen.getByRole("button", { name: "Serielån" }).getAttribute("aria-pressed")).toBe("true");
 
     fireEvent.change(screen.getByLabelText(/Lånebeløb/), { target: { value: "300000" } });
@@ -87,7 +87,7 @@ describe("LaaneplanBeregner", () => {
     window.history.replaceState(null, "", "/renteberegner?beloeb=500000&rente=4&aar=20&stiftelse=5000");
     renderDa("annuitet", { foldGebyrer: true });
     expect((screen.getByText("Gebyrer og ÅOP").closest("details") as HTMLDetailsElement).open).toBe(true);
-    expect((screen.getByLabelText(/Stiftelsesgebyr/) as HTMLInputElement).value).toBe("5000");
+    expect((screen.getByLabelText(/Stiftelsesgebyr/) as HTMLInputElement).value).toBe("5.000");
   });
 
   test("gammelt del-link (?s=…) fra den tidligere renteberegner genskaber tallene", () => {
@@ -100,8 +100,8 @@ describe("LaaneplanBeregner", () => {
     const kodet = btoa(JSON.stringify(gammel)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
     window.history.replaceState(null, "", `/renteberegner?s=${kodet}`);
     renderDa("annuitet", { foldGebyrer: true });
-    expect((screen.getByLabelText(/Lånebeløb/) as HTMLInputElement).value).toBe("750000");
-    expect((screen.getByLabelText(/^Rente \(debitorrente/) as HTMLInputElement).value).toBe("3.5");
+    expect((screen.getByLabelText(/Lånebeløb/) as HTMLInputElement).value).toBe("750.000");
+    expect((screen.getByLabelText(/^Rente \(debitorrente/) as HTMLInputElement).value).toBe("3,5");
     expect((screen.getByLabelText(/Løbetid/) as HTMLInputElement).value).toBe("25");
     expect(screen.getByRole("button", { name: "Serielån" }).getAttribute("aria-pressed")).toBe("true");
   });

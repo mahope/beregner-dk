@@ -180,6 +180,21 @@ describe("hreflang på /klokken-i peger på samme land i begge sprog", () => {
     return buildKlokkenMetadata(sprog, slug, new Date());
   }
 
+  test("hvert land i hvert sprog har og:title og og:image (issue #92)", async () => {
+    for (const sprog of ["da", "se"] as const) {
+      for (const slug of getKlokkenSlugs(sprog)) {
+        const og = (await metadata(sprog, slug)).openGraph;
+        expect(og?.title, `${sprog}/${slug}`).toBeTruthy();
+        // `images` skal være en liste; en spredt liste giver nøglen «0» og
+        // ingen og:image i `<head>`.
+        const images = og?.images as { url: string }[] | undefined;
+        expect(Array.isArray(images), `${sprog}/${slug}`).toBe(true);
+        expect(images?.[0]?.url, `${sprog}/${slug}`).toBe("/opengraph-image");
+        expect(Object.keys(og ?? {})).not.toContain("0");
+      }
+    }
+  });
+
   test("hvert land i hvert sprog erklærer da, sv og x-default", async () => {
     for (const sprog of ["da", "se"] as const) {
       const slugs = getKlokkenSlugs(sprog);

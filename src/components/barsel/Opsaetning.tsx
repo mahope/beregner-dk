@@ -8,6 +8,9 @@ import type { Beskaeftigelse, BarselsPlan, Foraelder } from "@/lib/barsel/types"
 import { PERSON_DOT, harEksempelLoen, kr } from "./farver";
 import { Segment, TalFelt, inputKlasse, labelKlasse } from "./Felter";
 import InfoTip from "./InfoTip";
+import { BARSEL_2026, SU_2026 } from "@/lib/satser-2026";
+
+const daKr = (n: number) => n.toLocaleString("da-DK");
 
 interface Props {
   plan: BarselsPlan;
@@ -300,7 +303,7 @@ function ForaelderKort({
                   ? "Eksempel. Skriv din egen løn for at se jeres økonomi."
                   : erLoenmodtager
                     ? undefined
-                    : "Fuld sats kræver ca. 22.035 kr. om måneden (264.420 kr. om året)."
+                    : `Fuld sats kræver ca. ${daKr(Math.round(BARSEL_2026.selfEmployedProfitForMaxRate / 12))} kr. om måneden (${daKr(BARSEL_2026.selfEmployedProfitForMaxRate)} kr. om året).`
               }
             />
           )}
@@ -328,8 +331,8 @@ function ForaelderKort({
               onChange={(v) => opdater((x) => ({ ...x, ydelseMaaned: v }))}
               hjaelp={
                 f.beskaeftigelse === "ledig"
-                  ? "Barselsdagpenge svarer til din a-dagpengesats (højst 5.085 kr. om ugen)."
-                  : "Udeboende SU 2026: 7.426 kr. Forsørgertillæg kommer oveni."
+                  ? `Barselsdagpenge svarer til din a-dagpengesats (højst ${daKr(BARSEL_2026.maxWeeklyRate)} kr. om ugen).`
+                  : `Udeboende SU 2026: ${daKr(SU_2026.udeboende)} kr. Forsørgertillæg kommer oveni.`
               }
             />
           )}

@@ -1,7 +1,17 @@
 /**
- * Analytics event tracking: Plausible (analytics.holstjensen.eu) and
- * Umami (stats.mahoje.dk) run side by side during a transition period.
+ * Analytics event tracking.
+ *
+ * Umami only (stats.mahoje.dk), cookieless.
+ *
+ * Danish site (`<html lang="da">`): the calls below forward to
+ * analytics-deep.ts (inside the lazily loaded analytics-tracker chunk), which
+ * cleans every event against the taxonomy (no raw numbers, no free text) and
+ * sends it from an idle callback. See docs/analytics.md.
+ *
+ * Other locales send the event straight to Umami, with the event names and
+ * props they always had.
  */
+import { withDeep } from "./analytics-da";
 
 // Event names as defined in backlog
 export const ANALYTICS_EVENTS = {
@@ -12,14 +22,8 @@ export const ANALYTICS_EVENTS = {
   BBR_LOOKUP: 'bbr_opslag',
 } as const;
 
-type PlausibleArgs = {
-  props?: Record<string, string | number | boolean>;
-  callback?: () => void;
-};
-
 declare global {
   interface Window {
-    plausible?: (event: string, args?: PlausibleArgs) => void;
     umami?: { track: (event: string, data?: Record<string, unknown>) => void };
   }
 }
@@ -51,8 +55,13 @@ export function umamiTrack(
   }
 }
 
+/** The Danish site tracks in depth (taxonomy, input bursts); other locales send plain events. */
+export function isDeepTracking(): boolean {
+  return typeof document !== 'undefined' && document.documentElement.lang === 'da';
+}
+
 /**
- * Track a custom event with Plausible and Umami
+ * Track a custom event
  * @param event - Event name
  * @param props - Optional event properties
  */
@@ -61,22 +70,21 @@ export function trackEvent(
   props?: Record<string, string | number | boolean>
 ): void {
   if (typeof window === 'undefined') return;
-  if (window.plausible) {
-    try {
-      window.plausible(event, { props });
-    } catch {
-      // A Plausible failure must not block Umami
-    }
+  if (isDeepTracking()) {
+    withDeep((m) => m.send(event, props));
+    return;
   }
   umamiTrack(event, props);
 }
 
 /**
- * Track a calculation completion
+ * Track a calculation completion. On the Danish site it counts once the
+ * visitor has typed in the calculator (analytics-deep.ts).
  * @param calculator - Name of the calculator (e.g., "bmi", "loen-efter-skat")
  */
 export function trackCalculation(calculator: string): void {
-  trackEvent(ANALYTICS_EVENTS.CALCULATION_DONE, { calculator });
+  if (isDeepTracking()) withDeep((m) => m.trackCalculation(calculator));
+  else trackEvent(ANALYTICS_EVENTS.CALCULATION_DONE, { calculator });
 }
 
 /**
@@ -97,12 +105,28 @@ export function trackShare(calculator: string, platform: string): void {
 }
 
 /**
- * Track affiliate link clicks
- * @param calculator - Name of the calculator
- * @param destination - Affiliate destination URL or name
+ * Track affiliate link clicks. On the Danish site only the partner's host
+ * name is sent, never the full link with its sub-id, plus partner and
+ * placement. Other locales are frozen and send the payload as before.
+ * @param calculator - Name of the calculator (or the box title)
+ * @param destination - Affiliate destination URL
  */
-export function trackAffiliateClick(calculator: string, destination: string): void {
-  trackEvent(ANALYTICS_EVENTS.AD_CLICKED, { calculator, destination });
+export function trackAffiliateClick(
+  calculator: string,
+  destination: string,
+  context?: { partner: string; placering: string }
+): void {
+  if (!isDeepTracking()) {
+    trackEvent(ANALYTICS_EVENTS.AD_CLICKED, { calculator, destination });
+    return;
+  }
+  let host = destination;
+  try {
+    host = new URL(destination).hostname;
+  } catch {
+    // Not a URL: send as is (already a name)
+  }
+  trackEvent(ANALYTICS_EVENTS.AD_CLICKED, { calculator, destination: host, ...context });
 }
 
 /**
@@ -117,10 +141,11 @@ export function trackBbrLookup(calculator: string, result: string): void {
 /**
  * Initialize scroll-depth tracking for a page.
  * Tracks when user scrolls past 25%, 50%, 75%, and 100%.
- * Call once per page mount.
+ * Call once per page mount. On the Danish site the central tracker measures
+ * scroll depth on every page, so this is a no-op there.
  */
 export function initScrollDepthTracking(pageName: string): () => void {
-  if (typeof window === 'undefined') return () => {};
+  if (typeof window === 'undefined' || isDeepTracking()) return () => {};
 
   const thresholds = [25, 50, 75, 100];
   const tracked = new Set<number>();

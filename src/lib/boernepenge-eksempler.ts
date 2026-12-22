@@ -5,7 +5,7 @@
  * bruger hver især.
  *
  * Svarene var skrevet i hånden, og de håndskrevne tal var ikke bare den normale
- * drift. `BoernepengBeregner` læser allerede `BOERNE_SATSER_2026`, så
+ * drift. `BoernepengBeregner` læser allerede `BOERNE_SATSER_VIST`, så
  * **søgeresultatet og værktøjet var to uafhængige tal**: ændrede man en sats i
  * `borneungeydelse.ts`, ville værktøjet vise den nye, mens `description`,
  * `metaDescription` og `FAQPage`-JSON-LD stod med den gamle. Sidens egen port
@@ -39,15 +39,19 @@
  * kan få et andet tal end værktøjet.
  */
 
+import { AKTIVT_AAR } from "./aktivt-aar";
 import {
-  BOERNE_SATSER_2026,
-  BOERNEUNGEYDELSE_2026,
   aarligBelob,
+  boerneSatserFor,
   beregnAftrapning,
-  satsForAlder,
   type BoernSats,
 } from "./borneungeydelse";
 import { formatBelob } from "./format";
+import { satserFor } from "./satser";
+
+/** Satserne for det viste år (`AKTIVT_AAR`). */
+const BOERNE_SATSER_VIST = boerneSatserFor(AKTIVT_AAR);
+const BOERNEYDELSE_VIST = satserFor(AKTIVT_AAR).boerneydelse;
 
 const DA = "da" as const;
 
@@ -91,7 +95,7 @@ export const boerneInterval = (sats: BoernSats, lang = false) =>
  * Med kolon efter aldersgruppen, som `description` altid har skrevet.
  */
 export function boerneSatslisteKort(): string {
-  return BOERNE_SATSER_2026.map(
+  return BOERNE_SATSER_VIST.map(
     (sats) => `${sats.alder}: ${boerneInterval(sats)}`,
   ).join(", ");
 }
@@ -110,7 +114,7 @@ export function boerneSatslisteKort(): string {
  */
 export function boerneSatslisteMeta(): string {
   const grupper = new Map<BoernSats["interval"], BoernSats[]>();
-  for (const sats of BOERNE_SATSER_2026) {
+  for (const sats of BOERNE_SATSER_VIST) {
     const liste = grupper.get(sats.interval) ?? [];
     liste.push(sats);
     grupper.set(sats.interval, liste);
@@ -135,7 +139,7 @@ export function boerneSatslisteMeta(): string {
  * udbetalinger — ikke et håndskrevet tal ved siden af.
  */
 export function boerneSatslisteLang(): string {
-  return BOERNE_SATSER_2026.map(
+  return BOERNE_SATSER_VIST.map(
     (sats) =>
       `${sats.alder}: ${boerneInterval(sats, true)} ` +
       `(${boerneAar(aarligBelob(sats))})`,
@@ -143,11 +147,11 @@ export function boerneSatslisteLang(): string {
 }
 
 /** Indtægtsgrundlaget, hvor nedsættelsen begynder. */
-export const AFTRAPNING_GRAENSE = BOERNEUNGEYDELSE_2026.aftrapning.graense;
+export const AFTRAPNING_GRAENSE = BOERNEYDELSE_VIST.aftrapningGraense;
 
 /** Nedsættelsens sats, «2 %» med husets mellemrum før procenttegnet. */
 export const AFTRAPNING_PCT = `${formatBelob(
-  BOERNEUNGEYDELSE_2026.aftrapning.pct * 100,
+  BOERNEYDELSE_VIST.aftrapningPct * 100,
   DA,
 )} %`;
 
@@ -161,7 +165,7 @@ export const belobOverGraensen = (indtægtsgrundlag: number) =>
  * gentages som et nøgental ved siden af.
  */
 export const boerneNedaettelse = (indtægtsgrundlag: number) =>
-  beregnAftrapning(indtægtsgrundlag);
+  beregnAftrapning(indtægtsgrundlag, AKTIVT_AAR);
 
 /**
  * De to eksempelindkomster. Den lave er det runde beløb lige over grænsen, den
@@ -193,36 +197,16 @@ export const AFTRAPNING_EKSEMPEL_LANG = aftrapningEksempel(
 /** Beskrivelsen til søgeresultatet. */
 export function boerneBeskrivelse(): string {
   return (
-    `Beregn børnepenge 2026. Officielle satser: ${boerneSatslisteKort()}. ` +
+    `Beregn børnepenge ${AKTIVT_AAR}. Officielle satser: ${boerneSatslisteKort()}. ` +
     `Beregn ud fra antal børn og indkomst.`
   );
-}
-
-/**
- * Regnestykket i `metaTitle`/`ogTitle`: to børn på 5 og 9 år.
- *
- * Aldrene er valgt, fordi de rammer to forskellige satsgrupper (3-6 år og
- * 7-14 år) — så eksemplet viser, at beløbet **summerer** flere børn, og ikke
- * bare gentager én sats. Beløbet læses med `satsForAlder`, altså samme
- * funktion værktøjet bruger, så en satsændring i `borneungeydelse.ts` ikke kan
- * efterlade en gammel sum i Googles titellinje.
- */
-export const BOERNE_TITEL_ALDRE = [5, 9] as const;
-
-export function boerneTitelEksempel(): string {
-  const summer = BOERNE_TITEL_ALDRE.reduce((sum, alder) => {
-    const sats = satsForAlder(alder);
-    return sats ? sum + sats.hel : sum;
-  }, 0);
-  const aldre = BOERNE_TITEL_ALDRE.join(" og ");
-  return `${BOERNE_TITEL_ALDRE.length} børn (${aldre} år) = ${boerneBelob(summer)}/kvartal`;
 }
 
 /** Den kortere beskrivelse til metadaten. */
 export function boerneMetaBeskrivelse(): string {
   return (
-    `Beregn børnepenge 2026. Satser: ${boerneSatslisteMeta()}. ` +
-    `Beregn ud fra antal børn og indkomst.`
+    `Beregn børnepenge ${AKTIVT_AAR}. Satser: ${boerneSatslisteMeta()}. ` +
+    `Se din ydelse efter indkomst.`
   );
 }
 
@@ -241,8 +225,8 @@ export function boernepengeFaqItems(): { question: string; answer: string }[] {
         "forældremyndighed.",
     },
     {
-      question: "Hvor meget får jeg i børnepenge 2026?",
-      answer: `De officielle 2026-satser er: ${boerneSatslisteLang()}. ` +
+      question: `Hvor meget får jeg i børnepenge ${AKTIVT_AAR}?`,
+      answer: `De officielle ${AKTIVT_AAR}-satser er: ${boerneSatslisteLang()}. ` +
         `Ved fælles forældremyndighed modtager hver forælder halvdelen.`,
     },
     {
@@ -256,7 +240,7 @@ export function boernepengeFaqItems(): { question: string; answer: string }[] {
       question: "Bliver børnepenge modregnet ved høj indkomst?",
       answer:
         `Ja, hvis dit indtægtsgrundlag overstiger ` +
-        `${boerneBelob(AFTRAPNING_GRAENSE)} i 2026, nedsættes ydelsen med ` +
+        `${boerneBelob(AFTRAPNING_GRAENSE)} i ${AKTIVT_AAR}, nedsættes ydelsen med ` +
         `${AFTRAPNING_PCT} af beløbet over grænsen. Eksempel: ` +
         `${boerneBelob(AFTRAPNING_EKSEMPEL_LAV)} giver ` +
         `${AFTRAPNING_EKSEMPEL_KORT}. Siden 2022 regnes kun med din egen ` +

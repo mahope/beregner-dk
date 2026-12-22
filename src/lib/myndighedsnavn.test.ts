@@ -31,7 +31,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 /** Kildeangivelser og testtekster, hvor det gamle navn er korrekt. */
-const CITATIONER = new Set(["src/app/pension-satser.test.tsx"]);
+const CITATIONER = new Set(["src/app/[domain]/pension-satser.test.tsx"]);
 
 function kildeFiler(): string[] {
   const ud: string[] = [];
@@ -79,7 +79,7 @@ describe("SKAT er ikke længere navnet på myndigheden", () => {
     const moms = readFileSync(join(__dirname, "..", "lib/page-data.ts"), "utf8");
     expect(moms).toContain("Skattestyrelsen");
     const blog = readFileSync(
-      join(__dirname, "..", "app/blog/skat-2026-alt-du-skal-vide/page.tsx"),
+      join(__dirname, "..", "app/[domain]/blog/skat-2026-alt-du-skal-vide/page.tsx"),
       "utf8",
     );
     expect(blog).toMatch(/skat\.dk/);

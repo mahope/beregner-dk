@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { getHomeCalculators } from "@/lib/home-data";
 import SearchBar from "./SearchBar";
 import { LocaleProvider } from "./LocaleProvider";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
@@ -20,10 +21,10 @@ const adultBmi = {
 
 const childBmiGuide = getSearchContent("da")[0];
 
-function renderSearch() {
+function renderSearch(beregnere = [adultBmi, childBmiGuide]) {
   return render(
     <LocaleProvider locale="da" domainConfig={getDomainConfigByLocale("da")}>
-      <SearchBar beregnere={[adultBmi, childBmiGuide]} />
+      <SearchBar beregnere={beregnere} />
     </LocaleProvider>
   );
 }
@@ -71,6 +72,22 @@ describe("SearchBar", () => {
     expect(results[0].querySelector("a")).toHaveAttribute("href", adultBmi.href);
   });
 
+  test.each([
+    ["hvad får jeg udbetalt", "/loen-efter-skat"],
+    ["a-kasse", "/dagpenge"],
+    ["huslån", "/boliglaan"],
+    [" EL ", "/elberegner"],
+  ])("matches the Danish synonym %s", (query, href) => {
+    renderSearch([
+      ...getHomeCalculators("da").map(({ title, description, href, category }) => ({ title, description, href, category })),
+      ...getSearchContent("da"),
+    ]);
+    fireEvent.change(screen.getByRole("combobox", { name: placeholders.da }), {
+      target: { value: query },
+    });
+    expect(screen.getAllByRole("option")[0].querySelector("a")).toHaveAttribute("href", href);
+  });
+
   test("does not open an empty result list", () => {
     renderSearch();
     const input = screen.getByRole("combobox", { name: placeholders.da });
@@ -87,7 +104,8 @@ describe("SearchBar", () => {
 
     fireEvent.change(input, { target: { value: "BMI for mit barn" } });
     fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(input).toHaveAttribute("aria-activedescendant", "search-result-0");
+    // Ids are unique per search box (the header and the homepage both have one).
+    expect(input.getAttribute("aria-activedescendant")).toBe(screen.getAllByRole("option")[0].id);
 
     fireEvent.keyDown(input, { key: "Escape" });
     expect(input).toHaveAttribute("aria-expanded", "false");

@@ -2,12 +2,13 @@
 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { AarVaelger, CopyResultButton, ForeloebigSats, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from "@/components/LocaleProvider";
 import { beregnBefordringsfradrag } from "@/lib/befordringsfradrag";
 import { RuteAfstand } from "@/components/RuteAfstand";
+import { erSatsAar } from "@/lib/satser";
 
 const labels = {
   da: {
@@ -19,7 +20,7 @@ const labels = {
     broOffentlig: "Offentlig transport over bro",
     indkomst: "Din årlige indkomst før AM-bidrag",
     calcName: "Befordringsfradrag",
-    resultHeading: "Dit befordringsfradrag 2026",
+    resultHeading: "Dit befordringsfradrag",
     fradragPerAar: "Fradrag pr. år",
     skattevaerdi: "Skattebesparelse pr. år",
     almFradrag: "Almindeligt kørselsfradrag",
@@ -52,8 +53,29 @@ const labels = {
   },
 } as const;
 
-export default function BefordringsfradragBeregner() {
+export interface BefordringsfradragBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+/** Fields shown by this calculator, for the provisional-rate notice. */
+const VISTE_SATSER = [
+  "skat.koerselSatsLav",
+  "skat.koerselSatsHoej",
+  "skat.koerselYderkommuneSats",
+  "skat.koerselEkstraFradragMax",
+  "skat.koerselEkstraIndkomstGraense",
+  "skat.kommuneskatSnit",
+] as const;
+
+export default function BefordringsfradragBeregner({
+  standardAar = 2026,
+  valgbareAar = [],
+}: BefordringsfradragBeregnerProps = {}) {
   const { locale } = useLocale();
+  const [aar, setAar] = useState(standardAar);
   const l = labels[locale as keyof typeof labels] || labels.da;
   const fmt = (n: number) =>
     n.toLocaleString(locale === "se" ? "sv-SE" : locale === "no" ? "nb-NO" : "da-DK", {
@@ -90,6 +112,7 @@ export default function BefordringsfradragBeregner() {
       if (i.broOeresund !== undefined) setBroOeresund(Number(i.broOeresund));
       if (i.broOffentlig !== undefined) setBroOffentlig(i.broOffentlig === "true");
       if (i.indkomst !== undefined) setIndkomst(Number(i.indkomst));
+      if (i.aar !== undefined && erSatsAar(Number(i.aar))) setAar(Number(i.aar));
     }
   }, []);
 
@@ -111,16 +134,17 @@ export default function BefordringsfradragBeregner() {
     setBroOeresund(0);
     setBroOffentlig(false);
     setIndkomst(400000);
-  }, []);
+    setAar(standardAar);
+  }, [standardAar]);
 
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: "befordring",
-      inputs: { kmPerDag, arbejdsdage, yderkommune: String(yderkommune), broStorebaelt, broOeresund, broOffentlig: String(broOffentlig), indkomst },
+      inputs: { kmPerDag, arbejdsdage, yderkommune: String(yderkommune), broStorebaelt, broOeresund, broOffentlig: String(broOffentlig), indkomst, aar },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [kmPerDag, arbejdsdage, yderkommune, broStorebaelt, broOeresund, broOffentlig, indkomst]);
+  }, [kmPerDag, arbejdsdage, yderkommune, broStorebaelt, broOeresund, broOffentlig, indkomst, aar]);
 
   const resultat = useMemo(() => {
     return beregnBefordringsfradrag({
@@ -131,8 +155,9 @@ export default function BefordringsfradragBeregner() {
       broOeresundTureAar: broOeresund,
       broOffentlig,
       indkomstFørAms: indkomst,
+      aar,
     });
-  }, [kmPerDag, arbejdsdage, yderkommune, broStorebaelt, broOeresund, broOffentlig, indkomst]);
+  }, [kmPerDag, arbejdsdage, yderkommune, broStorebaelt, broOeresund, broOffentlig, indkomst, aar]);
 
   // Danish data sources (Adressevælger + routing) only on the Danish site.
   const visRute = locale === "da";
@@ -143,6 +168,8 @@ export default function BefordringsfradragBeregner() {
 
   return (
     <div>
+      {locale === "da" && <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} />}
+      {locale === "da" && <ForeloebigSats aar={aar} felter={VISTE_SATSER} />}
       {visRute && <RuteAfstand onAfstand={brugAfstand} />}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
@@ -211,7 +238,7 @@ export default function BefordringsfradragBeregner() {
 
       {resultat && (
         <div className="mt-6 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-6">
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-2 text-center">{l.resultHeading}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-2 text-center">{l.resultHeading}{locale === "da" ? ` ${aar}` : ""}</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
             <div className="bg-white dark:bg-gray-700 rounded-lg p-4 shadow-sm">
               <p className="text-xs text-gray-500 dark:text-gray-400">{l.fradragPerAar}</p>

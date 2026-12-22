@@ -22,7 +22,7 @@ import { getAvailableSlugs } from "./page-data";
 import { getRouteDecision } from "./routing";
 
 const LOCALES: SlugLocale[] = ["se", "no"];
-const APP_DIR = join(process.cwd(), "src", "app");
+const APP_DIR = join(process.cwd(), "src", "app", "[domain]");
 const APP_FOLDERS = new Set(readdirSync(APP_DIR));
 const DANSKE_SLUGS = new Set(getAvailableSlugs("da"));
 const lastModified = new Date("2026-11-08T00:00:00.000Z");

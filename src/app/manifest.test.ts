@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { getDomainConfig } from "@/lib/domain-config";
 import { getHomeCalculatorCount } from "@/lib/home-data";
-import { getSiteTranslations } from "@/lib/i18n";
+import { getSiteTranslations } from "@/lib/site-translations";
 
 /**
  * The web manifest is generated per hostname, so a defect in it is invisible

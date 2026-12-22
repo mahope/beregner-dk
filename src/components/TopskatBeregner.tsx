@@ -3,33 +3,39 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { ChartColumn } from 'lucide-react';
 import { ShareCalculation } from '@/components/ShareCalculation';
-import { CopyResultButton, ResetButton } from '@/components/ui';
+import { AarVaelger, CopyResultButton, ForeloebigSats, ResetButton } from '@/components/ui';
 import { generateShareableLink, getStateFromUrl, CalculationState } from '@/lib/calculation-state';
 import { trackCalculation, initScrollDepthTracking } from '@/lib/analytics';
-import { SATSER_2026 } from "@/lib/satser-2026";
+import { erSatsAar, satserFor } from "@/lib/satser";
+import { formatBelob } from "@/lib/format";
+import { beregnSkat } from "@/lib/skattefordeling";
 import { SKATTELOFT_MED_AM_PCT, SKATTELOFT_PCT, TOPTOPSKAT as TOP_TOPSKAT_PCT, bruttoGraense, marginalSkatPct } from "@/lib/topskat-eksempler";
 
-// 2026-satser fra den fælles kilde (src/lib/satser-2026.ts)
-const AM_BIDRAG = SATSER_2026.amBidrag;
-const BUNDSKAT = SATSER_2026.bundskat;
-const MELLEMSKAT_GRAENSE = SATSER_2026.mellemskatGraense;
-const MELLEMSKAT = SATSER_2026.mellemskat;
-const TOPSKAT_GRAENSE = SATSER_2026.topskatGraense;
-const TOPSKAT = SATSER_2026.topskat;
-const TOP_TOPSKAT_GRAENSE = SATSER_2026.topTopskatGraense;
-const TOP_TOPSKAT = SATSER_2026.topTopskat;
-const PERSONFRADRAG = SATSER_2026.personfradrag;
-const BESKAEFTIGELSESFRADRAG_PCT = SATSER_2026.beskaeftigelsesfradragPct;
-const BESKAEFTIGELSESFRADRAG_MAX = SATSER_2026.beskaeftigelsesfradragMax;
-const KOMMUNE_SNIT = SATSER_2026.kommuneskatSnit;
-const KOMMUNE_SNIT_PCT = (KOMMUNE_SNIT * 100).toFixed(3);
-const KIRKESKAT_SNIT_PCT = (SATSER_2026.kirkeskatSnit * 100).toFixed(3);
+// Satser pr. år fra sats-filerne (src/lib/satser/<år>.ts). Selve skatten regnes
+// af den fælles skattemotor (src/lib/skattefordeling.ts).
+const kommuneSnitPct = (aar: number) => (satserFor(aar).skat.kommuneskatSnit * 100).toFixed(3);
+// Kirkeskat for et medlem uden valgt kommune: gennemsnittet for medlemmer.
+const kirkeskatSnitPct = (aar: number) => (satserFor(aar).skat.kirkeskatSnitMedlemmer * 100).toFixed(3);
 
-export default function TopskatBeregner() {
+export interface TopskatBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function TopskatBeregner({ standardAar = 2026, valgbareAar = [] }: TopskatBeregnerProps = {}) {
+  const [aar, setAar] = useState(standardAar);
+  const SATSER = satserFor(aar).skat;
+  const MELLEMSKAT_GRAENSE = SATSER.mellemskatGraense;
+  const TOPSKAT_GRAENSE = SATSER.topskatGraense;
+  const TOP_TOPSKAT_GRAENSE = SATSER.topTopskatGraense;
+  const KOMMUNE_SNIT = SATSER.kommuneskatSnit;
+  const KIRKESKAT_SNIT = SATSER.kirkeskatSnitMedlemmer;
   const [aarsindkomst, setAarsindkomst] = useState<string>('600000');
-  const [kommuneSkat, setKommuneSkat] = useState<string>(KOMMUNE_SNIT_PCT);
+  const [kommuneSkat, setKommuneSkat] = useState<string>(() => kommuneSnitPct(standardAar));
   const [kirkeskat, setKirkeskat] = useState(false);
-  const [kirkeSkatPct, setKirkeSkatPct] = useState<string>(KIRKESKAT_SNIT_PCT);
+  const [kirkeSkatPct, setKirkeSkatPct] = useState<string>(() => kirkeskatSnitPct(standardAar));
 
   const hasLoadedUrl = useRef(false);
   const hasTracked = useRef(false);
@@ -44,6 +50,7 @@ export default function TopskatBeregner() {
       if (inputs.kommuneSkat !== undefined) setKommuneSkat(inputs.kommuneSkat);
       if (inputs.kirkeskat !== undefined) setKirkeskat(inputs.kirkeskat);
       if (inputs.kirkeSkatPct !== undefined) setKirkeSkatPct(inputs.kirkeSkatPct);
+      if (inputs.aar !== undefined && erSatsAar(Number(inputs.aar))) setAar(Number(inputs.aar));
     }
   }, []);
 
@@ -60,82 +67,76 @@ export default function TopskatBeregner() {
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: 'topskat',
-      inputs: { aarsindkomst, kommuneSkat, kirkeskat, kirkeSkatPct },
+      inputs: { aarsindkomst, kommuneSkat, kirkeskat, kirkeSkatPct, aar },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [aarsindkomst, kommuneSkat, kirkeskat, kirkeSkatPct]);
+  }, [aarsindkomst, kommuneSkat, kirkeskat, kirkeSkatPct, aar]);
 
   const handleReset = useCallback(() => {
     setAarsindkomst('600000');
-    setKommuneSkat(KOMMUNE_SNIT_PCT);
+    setKommuneSkat(kommuneSnitPct(standardAar));
     setKirkeskat(false);
-    setKirkeSkatPct(KIRKESKAT_SNIT_PCT);
-  }, []);
+    setKirkeSkatPct(kirkeskatSnitPct(standardAar));
+    setAar(standardAar);
+  }, [standardAar]);
+
+  // Står satserne stadig på årets gennemsnit, følger de med til det nye år.
+  const skiftAar = useCallback((nyt: number) => {
+    if (kommuneSkat === kommuneSnitPct(aar)) setKommuneSkat(kommuneSnitPct(nyt));
+    if (kirkeSkatPct === kirkeskatSnitPct(aar)) setKirkeSkatPct(kirkeskatSnitPct(nyt));
+    setAar(nyt);
+  }, [aar, kommuneSkat, kirkeSkatPct]);
 
   const result = useMemo(() => {
     const brutto = parseFloat(aarsindkomst) || 0;
     if (brutto <= 0) return null;
 
-    const komPct = (parseFloat(kommuneSkat) || KOMMUNE_SNIT) / 100;
-    const kirPct = kirkeskat ? (parseFloat(kirkeSkatPct) || SATSER_2026.kirkeskatSnit) / 100 : 0;
+    // Tomme felter falder tilbage til snittet. Snittene er brøker, så de
+    // ganges med 100 før divisionen (ellers blev skatten 0,25 %).
+    const komPct = (parseFloat(kommuneSkat) || KOMMUNE_SNIT * 100) / 100;
+    const kirPct = kirkeskat ? (parseFloat(kirkeSkatPct) || KIRKESKAT_SNIT * 100) / 100 : 0;
 
-    // AM-bidrag
-    const amBidrag = brutto * AM_BIDRAG;
-    const indkomstEfterAm = brutto - amBidrag;
-
-    // Beskæftigelsesfradrag (af arbejdsindkomst efter AM-bidrag)
-    const beskFradrag = Math.min(indkomstEfterAm * BESKAEFTIGELSESFRADRAG_PCT, BESKAEFTIGELSESFRADRAG_MAX);
-
-    // Grundlag for bund-, kommune- og kirkeskat: personlig indkomst efter
-    // AM-bidrag minus person- og beskæftigelsesfradrag (jf. LoenBeregner).
-    const skattepligtig = Math.max(0, indkomstEfterAm - PERSONFRADRAG - beskFradrag);
-
-    // Bundskat
-    const bundSkatBeloeb = skattepligtig * BUNDSKAT;
-
-    // Kommuneskat + kirkeskat
-    const kommuneSkatBeloeb = skattepligtig * komPct;
-    const kirkeSkatBeloeb = skattepligtig * kirPct;
-
-    // Mellem-, top- og top-topskat beregnes af personlig indkomst efter
-    // AM-bidrag (ligningsmæssige fradrag reducerer ikke disse grundlag).
-    const mellemSkatBeloeb = Math.max(0, indkomstEfterAm - MELLEMSKAT_GRAENSE) * MELLEMSKAT;
-    const betalerMellemskat = indkomstEfterAm > MELLEMSKAT_GRAENSE;
-
-    // Topskat
-    const topSkatBeloeb = Math.max(0, indkomstEfterAm - TOPSKAT_GRAENSE) * TOPSKAT;
-    const betalerTopskat = indkomstEfterAm > TOPSKAT_GRAENSE;
-
-    // Top-topskat
-    const topTopSkatBeloeb = Math.max(0, indkomstEfterAm - TOP_TOPSKAT_GRAENSE) * TOP_TOPSKAT;
+    const skat = beregnSkat({ bruttoloen: brutto, kommuneskat: komPct, kirkeskat: kirPct }, SATSER);
+    if (!skat) return null;
+    const {
+      amBidrag,
+      indkomstEfterAm,
+      beskFradrag,
+      jobFradrag,
+      samletSkat,
+    } = skat;
+    const bundSkatBeloeb = skat.bundSkat;
+    const kommuneSkatBeloeb = skat.kommuneSkat;
+    const kirkeSkatBeloeb = skat.kirkeSkat;
+    const mellemSkatBeloeb = skat.mellemSkat;
+    const topSkatBeloeb = skat.topSkat;
+    const topTopSkatBeloeb = skat.topTopSkat;
+    const betalerMellemskat = skat.betalerMellemskat;
+    const betalerTopskat = skat.betalerTopskat;
     const betalerTopTopskat = indkomstEfterAm > TOP_TOPSKAT_GRAENSE;
-
-    // Samlet skat
-    const samletSkat = amBidrag + bundSkatBeloeb + kommuneSkatBeloeb + kirkeSkatBeloeb + mellemSkatBeloeb + topSkatBeloeb + topTopSkatBeloeb;
-    const nettoLoen = brutto - samletSkat;
-
-    // Effektiv skatteprocent
-    const effektivSkat = brutto > 0 ? (samletSkat / brutto) * 100 : 0;
+    const nettoLoen = skat.nettoAar;
+    const effektivSkat = skat.effektivSkat;
 
     // Marginal skatteprocent (skat af den sidst tjente krone). AM-bidraget
     // tages først, og resten af kronen beskattes med indkomstskatterne.
     // Formlen har sin egen forfatter i modulet, fordi `samletSkat` regnes trin
     // for trin ovenfor og derfor ikke må kappes — en kappet procent ville
     // modsige beløbet i samme kort.
-    const marginalPct = marginalSkatPct(indkomstEfterAm, komPct, kirPct);
+    const marginalPct = marginalSkatPct(indkomstEfterAm, komPct, kirPct, SATSER);
 
     // Hvad skal du tjene før topskat?
     // Samme omregning som brødteksten og FAQ-svaret bruger, så værktøjet og
     // teksten ikke kan vise to forskellige bruttoindkomster for samme grænse.
-    const topSkatBruttoGraense = bruttoGraense(TOPSKAT_GRAENSE);
-    const mellemSkatBruttoGraense = bruttoGraense(MELLEMSKAT_GRAENSE);
+    const topSkatBruttoGraense = bruttoGraense(TOPSKAT_GRAENSE, 1, SATSER.amBidrag);
+    const mellemSkatBruttoGraense = bruttoGraense(MELLEMSKAT_GRAENSE, 1, SATSER.amBidrag);
 
     return {
       brutto,
       amBidrag: Math.round(amBidrag),
       indkomstEfterAm: Math.round(indkomstEfterAm),
       beskFradrag: Math.round(beskFradrag),
+      jobFradrag: Math.round(jobFradrag),
       bundSkatBeloeb: Math.round(bundSkatBeloeb),
       kommuneSkatBeloeb: Math.round(kommuneSkatBeloeb),
       kirkeSkatBeloeb: Math.round(kirkeSkatBeloeb),
@@ -154,12 +155,14 @@ export default function TopskatBeregner() {
       overMellemskat: Math.max(0, Math.round(indkomstEfterAm - MELLEMSKAT_GRAENSE)),
       overTopskat: Math.max(0, Math.round(indkomstEfterAm - TOPSKAT_GRAENSE)),
     };
-  }, [aarsindkomst, kommuneSkat, kirkeskat, kirkeSkatPct]);
+  }, [aarsindkomst, kommuneSkat, kirkeskat, kirkeSkatPct, SATSER, KOMMUNE_SNIT, KIRKESKAT_SNIT, MELLEMSKAT_GRAENSE, TOPSKAT_GRAENSE, TOP_TOPSKAT_GRAENSE]);
 
   const formatKr = (n: number) => n.toLocaleString('da-DK');
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
+      <AarVaelger aar={aar} valg={valgbareAar} onChange={skiftAar} />
+      <ForeloebigSats aar={aar} felter={["skat.mellemskatGraense"]} />
       <div className="grid md:grid-cols-2 gap-6">
         {/* Input */}
         <div className="space-y-4">
@@ -264,7 +267,7 @@ export default function TopskatBeregner() {
               </div>
 
               <div className="bg-blue-100 dark:bg-blue-900/30 rounded-lg p-3 text-xs text-blue-700 dark:text-blue-400">
-                <strong>Grænser 2026:</strong> Mellemskat fra {formatKr(result.mellemSkatBruttoGraense)} kr./år brutto. Topskat fra {formatKr(result.topSkatBruttoGraense)} kr./år brutto.
+                <strong>Grænser {aar}:</strong> Mellemskat fra {formatKr(result.mellemSkatBruttoGraense)} kr./år brutto. Topskat fra {formatKr(result.topSkatBruttoGraense)} kr./år brutto.
               </div>
             </div>
           ) : (
@@ -291,15 +294,15 @@ export default function TopskatBeregner() {
       {/* Info */}
       <div className="grid md:grid-cols-2 gap-4 mt-6">
         <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
-          <h2 className="font-semibold text-blue-800 dark:text-blue-300 mb-2">Ny skattemodel 2026</h2>
+          <h2 className="font-semibold text-blue-800 dark:text-blue-300 mb-2">Skattemodellen {aar}</h2>
           <p className="text-sm text-blue-700 dark:text-blue-400">
-            I 2026 er den gamle topskat erstattet af tre trin: mellemskat (7,5 % over {formatKr(MELLEMSKAT_GRAENSE)} kr.), topskat (7,5 % over {formatKr(TOPSKAT_GRAENSE)} kr.) og top-topskat (5 % over {formatKr(TOP_TOPSKAT_GRAENSE)} kr.).
+            Siden 2026 er den gamle topskat erstattet af tre trin. I {aar}: mellemskat (7,5 % over {formatKr(MELLEMSKAT_GRAENSE)} kr.), topskat (7,5 % over {formatKr(TOPSKAT_GRAENSE)} kr.) og top-topskat (5 % over {formatKr(TOP_TOPSKAT_GRAENSE)} kr.).
           </p>
         </div>
         <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
-          <h2 className="font-semibold text-green-800 dark:text-green-300 mb-2">Skatteloft</h2>
+          <h2 className="font-semibold text-green-800 dark:text-green-300 mb-2">Højeste marginalskat</h2>
           <p className="text-sm text-green-700 dark:text-green-400">
-            Under top-topskat-grænsen er bundskat, kommuneskat, mellemskat og topskat tilsammen {SKATTELOFT_PCT} (ekskl. AM-bidrag og kirkeskat). Med AM-bidrag er din marginalskat dér {SKATTELOFT_MED_AM_PCT}. Over top-topskat-grænsen lægges yderligere {TOP_TOPSKAT_PCT} oveni.
+            Skatteloftet på {formatBelob(SATSER.skatteloft * 100, "da", 2)} % begrænser summen af bundskat, mellemskat og kommuneskat af personlig indkomst. Er summen højere, sættes mellemskatten ned. Topskatten lægges oveni. Under top-topskat-grænsen er bundskat, kommuneskat, mellemskat og topskat tilsammen {SKATTELOFT_PCT} (ekskl. AM-bidrag og kirkeskat). Med AM-bidrag er din marginalskat dér {SKATTELOFT_MED_AM_PCT}. Over top-topskat-grænsen lægges yderligere {TOP_TOPSKAT_PCT} oveni.
           </p>
         </div>
       </div>

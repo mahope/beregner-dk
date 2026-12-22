@@ -1,5 +1,6 @@
 import { describe, test, expect } from "vitest";
 import { getPageData, getAvailableSlugs } from "./page-data";
+import { AKTIVT_AAR } from "./aktivt-aar";
 import { getCalculatorHrefs, isCalculatorAvailable } from "./calculator-list";
 import { beregnPromille, PROMILLEGRANSE, PROMILLEGRANSE_UDLAND } from "./promille";
 import { genstandeTilGraense } from "./promille-genstande";
@@ -8,7 +9,6 @@ import { TIDSZONER } from "./tidszone-reference";
 import { forkortBrok } from "./brok";
 import { alderLevet, formatDageLived } from "./alder-levet";
 import { formatAlder } from "./alder-eksempler";
-import { dageTilDecember } from "./dage-mellem-datoer";
 import { formatBelob, formatNumber, getIntlLocale } from "./format";
 import { iDagISidensTidszone } from "./lokal-dato";
 import { annuitetsEksempel, hovedEksempel } from "./rente-eksempler";
@@ -209,7 +209,7 @@ describe("getPageData", () => {
       expect(data.title.toLowerCase()).toContain(adultWord);
       expect(data.metaTitle.toLowerCase()).toContain(adultWord);
       expect(data.metaDescription.toLowerCase()).toContain(adultWord);
-      expect(data.metaDescription).toContain("1,75²");
+      if (locale !== "da") expect(data.metaDescription).toContain("1,75²");
       expect(data.metaDescription).not.toContain("1,75m");
       expect(data.ogTitle.toLowerCase()).toContain(adultWord);
       expect(data.ogDescription.toLowerCase()).toContain(adultWord);
@@ -224,10 +224,10 @@ describe("getPageData", () => {
   test.each([
     {
       locale: "da" as const,
-      title: "Procentberegner: 10 % af 1.600 kr. = 160 kr.",
+      title: "Procentberegner: beregn procent, rabat og stigning",
       intent: "10 % af",
       descriptionAnswer: "Hvad er 10 % af",
-      metaAnswer: "rabatten i procent",
+      metaAnswer: "procent af et tal",
     },
     {
       locale: "se" as const,
@@ -237,7 +237,7 @@ describe("getPageData", () => {
       metaAnswer: "rabatten på 1125 kr",
     },
   ])(
-    "has answer-first percentage metadata for $locale",
+    "has localized percentage metadata for $locale",
     ({ locale, title, intent, descriptionAnswer, metaAnswer }) => {
       const data = getPageData("procent", locale)!;
 
@@ -252,28 +252,9 @@ describe("getPageData", () => {
     },
   );
 
-  // GSC 2026-08-30 → 2026-09-27: /procent har 150.148 visninger og 98 klik
-  // (CTR 0,1 %, pos. 7,4) — GSC's største enkeltvisningstal på sitet, og næsten
-  // intet af det er klikket. Autocomplete (hl=da, gl=dk, 2026-09-30) viser at
-  // langhalen er opdelt i opgaver og ikke i én: "procent beregner stigning",
-  // "procent rabat beregner", "procent fald beregner" og "procent vækst
-  // beregner" ligger alle under "procent beregner". En titel der kun lovede ét
-  // eksempel ("10 % af 250 kr. = 25 kr.") matcher derfor højst én af dem — de
-  // øvrige ni har ingen grund til at blive klikket.
-  // GSC 9/9–7/10: /procent har 141.167 visninger, 77 klik, CTR 0,1 % på
-  // pos. 7,5. Autocomplete (hl=da, 2026-09-30) delte langhalsopgaverne
-  // ("stigning", "rabat", "fald"), og GSC viser at de to største søgninger er
-  // "procentberegner" og "10 procent af". Derfor bærer titlen nu det største
-  // regnestykke med svaret, mens rabat/stigning/fald er flyttet til
-  // beskrivelsen, hvor alle tre har plads på én gang — uden at fortynde det
-  // konkrete svar, som sidens egne data vejer højst (title-eksempel.test.ts:
-  // regnestykke-titler 0,9 % CTR mod 0,3 % for kategorinavne).
-  test("/procent-titlen viser det største regnestykke, beskrivelsen dækker langhalsopgaverne", () => {
+  test("/procent beskriver rabat, stigning og fald", () => {
     const data = getPageData("procent", "da")!;
-
-    expect(data.metaTitle).toContain("10 % af");
-    expect(data.metaTitle).toContain("=");
-    for (const opgave of ["rabat", "stigning", "fald"]) {
+    for (const opgave of ["rabat", "steget", "faldet"]) {
       expect(data.metaDescription.toLowerCase()).toContain(opgave);
     }
   });
@@ -564,7 +545,7 @@ describe("getPageData", () => {
   test.each([
     {
       locale: "da" as const,
-      title: "Kvadratmeterberegner: 5 x 4 m = 20 m²",
+      title: "Kvadratmeterberegner: beregn areal og pris",
       area: "20 m²",
       heading: "Et rum på 5 x 4 m er 20 m²",
       price: "3.000 kr.",
@@ -586,17 +567,17 @@ describe("getPageData", () => {
       heading: "Et rom på 5 x 4 m er 20 m²",
       price: "3 000 kr",
     },
-  ])("has answer-first area metadata for $locale", ({ locale, title, area, heading, price }) => {
+  ])("has localized area metadata for $locale", ({ locale, title, area, heading, price }) => {
     const data = getPageData("kvadratmeter", locale)!;
 
     expect(data.metaTitle).toBe(title);
     expect(data.metaTitle.length).toBeLessThanOrEqual(60);
     expect(data.description).toContain(heading);
     expect(data.description).toContain(area);
-    expect(data.metaDescription).toContain(area);
+    expect(data.metaDescription).toContain(locale === "da" ? "pris pr. m²" : area);
     expect(data.metaDescription.length).toBeLessThanOrEqual(160);
     expect(data.ogTitle).toBe(title);
-    expect(data.ogDescription).toContain(area);
+    expect(data.ogDescription).toContain(locale === "da" ? "pris pr. m²" : area);
     expect(data.schemaDescription).toContain(area);
     const priceFaq = data.faqItems.find((item) => item.answer.includes(price));
     expect(priceFaq).toBeDefined();
@@ -806,12 +787,12 @@ describe("getPageData", () => {
   test.each([
     {
       locale: "da" as const,
-      titel: "Beregn dage mellem to datoer: 15. mar–25. sep = 194 dage",
+      titel: "Dageberegner: dage mellem datoer og dage til jul",
       heading: "Beregn antal dage mellem to datoer",
       intent: "antal dage mellem to datoer",
       answer: "Vælg en startdato og en slutdato",
       months: "ca. måneder",
-      countdown: "Hvor mange dage er der til en dato?",
+      countdown: "hvor mange dage der er til jul, nytår og sommerferie",
     },
     {
       locale: "se" as const,
@@ -823,42 +804,23 @@ describe("getPageData", () => {
       countdown: "Hur många dagar är det kvar till ett datum?",
     },
   ])(
-    "has answer-first date metadata for $locale",
+    "has localized date metadata for $locale",
     ({ locale, titel, heading, intent, answer, months, countdown }) => {
       const data = getPageData("dato", locale)!;
-      // Titlens dagtal regnes hver dag, så testen regner det samme tal i stedet
-      // for at skrive «58» — ellers ville porten blive rød hver 1. december.
-      const { kort } = dageTilDecember(locale, new Date());
-      const title = titel.replaceAll("{DAGE_TIL_DEC}", kort);
-
       expect(data.title).toBe(heading);
-      expect(data.metaTitle).toBe(title);
+      expect(data.metaTitle).toBe(titel);
       expect(data.metaTitle.length).toBeLessThanOrEqual(60);
       expect(data.description).toContain(answer);
       expect(data.description).toContain(months);
-      expect(data.metaDescription).toContain(intent);
-      // Den svenske beskrivelse er omskrevet til «dagar mellan datum» og nævner ikke længere måneder.
-      if (locale === "da") expect(data.metaDescription).toContain(months);
+      expect(data.metaDescription).toContain(locale === "da" ? "hverdage" : intent);
       expect(data.metaDescription.length).toBeLessThanOrEqual(160);
-      expect(data.ogTitle).toBe(title);
-      expect(data.ogDescription).toContain(intent);
-      if (locale === "da") expect(data.ogDescription).toContain(months);
+      expect(data.ogTitle).toBe(titel);
+      expect(data.ogDescription).toContain(locale === "da" ? "hverdage" : intent);
       expect(data.schemaDescription).toContain(intent);
       expect(data.schemaDescription).toContain(months);
 
-      // C164: the title must name BOTH intents the page serves. "hvor mange
-      // dage er der til 1 december" (1.063 visninger, 2 klik, pos. 5) og
-      // "hvor mange dage er der tilbage af 2026" (231, pos. 5) er de to
-      // næststørste søgninger på /dato — men den gamle titel lovede kun
-      // "antal dage mellem to datoer", så countdown-søgeren fik et snippet
-      // om noget andet. Beskrivelsen SKAL desuden begynde med spørgsmålet
-      // og ikke gentage titlen: de to var ens, hvilket koster halve
-      // snippet-pladsen på det samme "se mere"-link.
-      // 8/11: den svenske titel er målrettet «dagar mellan datum» (se `title-eksempel.test.ts`),
-      // men tællesøgningerne lever videre i beskrivelsen, som stadig starter
-      // med spørgsmålet.
-      expect(data.metaTitle).toMatch(/dage mellem to datoer|dagar mellan datum/);
-      expect(data.metaDescription.startsWith(countdown)).toBe(true);
+      expect(data.metaTitle).toMatch(/dage mellem datoer|dagar mellan datum/i);
+      expect(data.metaDescription).toContain(countdown);
       expect(data.metaDescription).not.toBe(data.metaTitle);
     }
   );
@@ -866,9 +828,9 @@ describe("getPageData", () => {
   test.each([
     {
       locale: "da" as const,
-      title: "Tidsberegner: 08:30 til 16:45 = 8 t 15 min. Mellem datoer",
+      title: "Tidsberegner: timer og minutter mellem klokkeslæt",
       intent: "mellem to klokkeslæt",
-      example: "08:30 til 16:45 er 8 timer og 15 minutter",
+      example: "decimaltimer til timesedlen",
       schema: "Gratis tidsberegner. Beregn tidsrum mellem to klokkeslæt eller mellem to datoer, og se resultatet i timer, minutter, dage, arbejdsdage og decimaltimer.",
     },
     {
@@ -878,7 +840,7 @@ describe("getPageData", () => {
       example: "08:30 till 16:45 är 8 timmar och 15 minuter",
       schema: "Gratis tidskalkylator. Beräkna tidsintervall mellan två klockslag och se resultatet i timmar, minuter och decimaltimmar.",
     },
-  ])("has answer-first time metadata for $locale", ({ locale, title, intent, example, schema }) => {
+  ])("has localized time metadata for $locale", ({ locale, title, intent, example, schema }) => {
     const data = getPageData("tidsberegner", locale)!;
 
     expect(data.metaTitle).toBe(title);
@@ -894,7 +856,7 @@ describe("getPageData", () => {
   test.each([
     {
       locale: "da" as const,
-      title: "Momsberegner: 1.000 kr. ekskl. moms + 25 % = 1.250 kr.",
+      title: "Momsberegner: læg moms til, eller træk den fra",
       answer: "1.000 kr. og få 1.250 kr.",
       schema: "Gratis momsberegner. Beregn dansk moms på 25 % med priser inkl. og ekskl. moms.",
     },
@@ -904,16 +866,16 @@ describe("getPageData", () => {
       answer: "1 000 kr. och få 1 250 kr.",
       schema: "Gratis momskalkylator. Beräkna svensk moms på 25 %, 12 % och 6 % med priser inkl. och exkl. moms.",
     },
-  ])("has answer-first VAT metadata for $locale", ({ locale, title, answer, schema }) => {
+  ])("has localized VAT metadata for $locale", ({ locale, title, answer, schema }) => {
     const data = getPageData("moms", locale)!;
 
     expect(data.metaTitle).toBe(title);
     expect(data.metaTitle.length).toBeLessThanOrEqual(60);
     expect(data.description).toContain(answer);
-    expect(data.metaDescription).toContain(answer);
+    expect(data.metaDescription).toContain(locale === "da" ? "momsen udgør i kroner" : answer);
     expect(data.metaDescription.length).toBeLessThanOrEqual(160);
     expect(data.ogTitle).toBe(title);
-    expect(data.ogDescription).toContain(answer);
+    expect(data.ogDescription).toContain(locale === "da" ? "momsen udgør i kroner" : answer);
     expect(data.schemaDescription).toBe(schema);
   });
 
@@ -1119,6 +1081,9 @@ describe("getAvailableSlugs", () => {
 
 describe("2026-skattetall i lønsidernes FAQ", () => {
   const supersede = ["24,94", "25,07", "0,68%", "15% topskat"];
+  // svmn.dk's average municipal tax per year, written by hand so a page that
+  // prints the other year's figure fails (claude-satser.md, `kommuneskatSnit`).
+  const kommuneskatSnit = ({ 2026: "25,049", 2027: "25,067" } as Record<number, string>)[AKTIVT_AAR];
 
   test.each(["loen-efter-skat", "brutto-netto"])(
     "%s nævner kun den verificerede kommuneskat",
@@ -1128,7 +1093,7 @@ describe("2026-skattetall i lønsidernes FAQ", () => {
         " "
       );
 
-      expect(text).toContain("25,049");
+      expect(text).toContain(kommuneskatSnit);
       for (const stale of supersede) {
         expect(text, `${slug} nævner ${stale}`).not.toContain(stale);
       }
@@ -1393,7 +1358,7 @@ describe("/promille — svar på udlandsklyngen", () => {
   const da = getPageData("promille", "da")!;
 
   test("de tre nye spørgsmål er i den danske FAQ, som også går i JSON-LD", () => {
-    // FAQ'en er mocket væk i src/app/promille/page.test.tsx (C85's fælde),
+    // FAQ'en er mocket væk i src/app/[domain]/promille/page.test.tsx (C85's fælde),
     // så den skal testes her, hvor den ligger som data.
     for (const spoergsmaal of [
       "Hvad er promillegrænsen i Tyskland?",
@@ -1559,7 +1524,7 @@ describe("svensk CTR på tid- og dato-siderne", () => {
 });
 
 describe("/brok — svar på regneregel-klyngen", () => {
-  // FAQ'en er mocket væk i src/app/brok/page.test.tsx (C85's fælde), så de tre
+  // FAQ'en er mocket væk i src/app/[domain]/brok/page.test.tsx (C85's fælde), så de tre
   // nye spørgsmål testes her, hvor de ligger som data — og dermed også som
   // JSON-LD, som er der Google's snippet læser.
   const da = getPageData("brok", "da")!;
@@ -1763,4 +1728,10 @@ describe("procentens egne eksempler i FAQ og metadata", () => {
     expect(svar("se", "Vad är 10 procent av 1 600?")).toContain("1 600");
     expect(svar("se", "Vad är 10 procent av 1 600?")).not.toContain("1.600");
   });
+});
+
+test("danske beregneroverskrifter har ingen domænesuffiks", () => {
+  for (const slug of getAvailableSlugs("da")) {
+    expect(getPageData(slug, "da")?.title, slug).not.toMatch(/\|\s*MinBeregner\.dk$/i);
+  }
 });

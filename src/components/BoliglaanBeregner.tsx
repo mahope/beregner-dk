@@ -10,6 +10,7 @@ import { CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from "@/components/LocaleProvider";
+import { beregnRentefradrag } from "@/lib/rentefradrag";
 import { formatCurrency, formatNumber, getCurrencySuffix } from "@/lib/format";
 
 type LaanType = "fastforrentet" | "variabel" | "afdragsfrit";
@@ -416,7 +417,12 @@ export default function BoliglaanBeregner() {
     const aarligYdelse = maanedligYdelse * 12;
 
     const foersteAarsRenter = laanBeloeb * (samletRente / 100);
-    const skattefradrag = foersteAarsRenter * 0.256;
+    // Dansk: rentefradraget i to trin (højere værdi af de første 50.000 kr.,
+    // regnet for én låntager). De andre locales bruger stadig en flad sats.
+    const skattefradrag =
+      locale === "da"
+        ? beregnRentefradrag(foersteAarsRenter, "single").besparelse
+        : foersteAarsRenter * 0.256;
     const aarligYdelseEfterSkat = aarligYdelse - skattefradrag;
     const maanedligYdelseEfterSkat = aarligYdelseEfterSkat / 12;
 

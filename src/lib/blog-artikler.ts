@@ -53,6 +53,7 @@ export const BLOG_ARTIKLER: BlogArtikkel[] = [
   { slug: "privatoekonomi-for-unge", publiceret: "2026-09-24", opdateret: "2026-09-24", laesetidMinutter: 7 },
   { slug: "saadan-beregner-du-din-reelle-timeloen", publiceret: "2026-02-13", opdateret: null, laesetidMinutter: 7 },
   { slug: "saadan-finder-du-din-timepris-som-freelancer", publiceret: "2026-02-07", opdateret: null, laesetidMinutter: 6 },
+  { slug: "skaer-ned-paa-faste-udgifter-2026", publiceret: "2026-12-16", opdateret: null, laesetidMinutter: 3 },
   { slug: "skat-2026-alt-du-skal-vide", publiceret: "2026-02-17", opdateret: "2026-09-26", laesetidMinutter: 8 },
   { slug: "spar-penge-paa-braendstof", publiceret: "2026-02-07", opdateret: null, laesetidMinutter: 5 },
   { slug: "su-2026-satser-og-regler", publiceret: "2026-09-24", opdateret: "2026-09-26", laesetidMinutter: 9 },

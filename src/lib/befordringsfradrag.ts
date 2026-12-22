@@ -1,4 +1,4 @@
-import { SATSER_2026 } from "./satser-2026";
+import { satserFor } from "./satser";
 
 export interface BefordringsfradragInput {
   kmPerDag: number;
@@ -8,6 +8,8 @@ export interface BefordringsfradragInput {
   broOeresundTureAar: number;
   broOffentlig: boolean;
   indkomstFørAms: number;
+  /** Satsår (2026, 2027). Standard 2026. */
+  aar?: number;
 }
 
 export interface BefordringsfradragResult {
@@ -28,7 +30,7 @@ export function beregnBefordringsfradrag(
   if (broStorebaeltTureAar < 0 || broOeresundTureAar < 0) return null;
   if (indkomstFørAms < 0) return null;
 
-  const SATS = SATSER_2026;
+  const SATS = satserFor(input.aar ?? 2026).skat;
 
   const kmOverBund = Math.max(0, kmPerDag - SATS.koerselBundgraense);
 
@@ -62,8 +64,9 @@ export function beregnBefordringsfradrag(
   const almFradragPerAar = koerselFradragPerDag * arbejdsdagePerAar + broFradragPerAar;
 
   // Forhøjet fradrag for lav indkomst (LL § 9 C, stk. 4): 64 % af det normale kørselsfradrag,
-  // højst 30.800 kr. Over 341.500 kr. nedsættes procenten med 1,28 point og maksimum med 2 %
-  // for hver fulde 1.000 kr., så tillægget er væk ved 391.500 kr. Brofradrag indgår ikke.
+  // højst koerselEkstraFradragMax (30.800 kr. i 2026, 15.400 kr. i 2027). Over
+  // aftrapningsgrænsen nedsættes procenten med 1,28 point og maksimum med 2 % for hver
+  // fulde 1.000 kr., så tillægget er væk 50.000 kr. højere oppe. Brofradrag indgår ikke.
   let ekstraFradragPerAar = 0;
   if (indkomstFørAms < SATS.koerselEkstraIndkomstGraense) {
     const tusinder = Math.max(0, Math.floor((indkomstFørAms - SATS.koerselEkstraAftrapningFra) / 1000));

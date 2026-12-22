@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
-import { Baby, Gift, HeartHandshake, Users, type LucideIcon } from "lucide-react";
+import { Baby, HeartHandshake, UsersRound, Users, type LucideIcon } from "lucide-react";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { AarVaelger, CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
-import { GAVE_RELATIONER, beregnGaveafgift, type GaveRelation } from "@/lib/gaveafgift";
+import { beregnGaveafgift, gaveRelationerFor, type GaveRelation } from "@/lib/gaveafgift";
+import { erSatsAar } from "@/lib/satser";
 import { useLocale } from "@/components/LocaleProvider";
 import { formatCurrency } from "@/lib/format";
 
@@ -17,28 +18,60 @@ interface RelationOption {
   icon: LucideIcon;
 }
 
-const relationOptions: RelationOption[] = [
-  {
-    value: "naer",
-    label: "Nær familie",
-    description: "Børn, forældre, samlever m.fl. — 15 %",
-    icon: Baby,
-  },
-  {
-    value: "bedsteforaeldre",
-    label: "Bedsteforældre / stedforældre",
-    description: "36,25 % af beløbet over grænsen",
-    icon: Users,
-  },
-  {
-    value: "svigerboern",
-    label: "Svigerbarn",
-    description: "Lavere grænse — 15 %",
-    icon: HeartHandshake,
-  },
-];
+const pctTekst = (sats: number) =>
+  (sats * 100).toLocaleString("da-DK", { maximumFractionDigits: 2 });
 
-export default function GaveafgiftBeregner() {
+/** The relation choices that exist in `aar` (siblings only from 2027). */
+function relationOptionsFor(aar: number): RelationOption[] {
+  const r = gaveRelationerFor(aar);
+  const options: RelationOption[] = [
+    {
+      value: "naer",
+      label: "Nær familie",
+      description: `Børn, forældre, samlever m.fl. · ${pctTekst(r.naer.sats)} %`,
+      icon: Baby,
+    },
+  ];
+  if (r.soeskende) {
+    options.push({
+      value: "soeskende",
+      label: "Søskende",
+      description: `Nær familie fra 2027 · ${pctTekst(r.soeskende.sats)} %`,
+      icon: UsersRound,
+    });
+  }
+  options.push(
+    {
+      value: "bedsteforaeldre",
+      label: "Bedsteforældre / stedforældre",
+      description: `${pctTekst(r.bedsteforaeldre.sats)} % af beløbet over grænsen`,
+      icon: Users,
+    },
+    {
+      value: "svigerboern",
+      label: "Svigerbarn",
+      description: `Lavere grænse · ${pctTekst(r.svigerboern.sats)} %`,
+      icon: HeartHandshake,
+    }
+  );
+  return options;
+}
+
+export interface GaveafgiftBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function GaveafgiftBeregner({
+  standardAar = 2026,
+  valgbareAar = [],
+}: GaveafgiftBeregnerProps = {}) {
+  const [aar, setAar] = useState(standardAar);
+  // True when the user had "Søskende" selected and switched to a year without gift tax for siblings.
+  const [soeskendeFaldtTilbage, setSoeskendeFaldtTilbage] = useState(false);
+  const relationOptions = relationOptionsFor(aar);
   const { locale } = useLocale();
   const formatKr = (amount: number) =>
     formatCurrency(amount, locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
@@ -55,8 +88,18 @@ export default function GaveafgiftBeregner() {
     if (urlState && urlState.type === "gaveafgift") {
       const inputs = urlState.inputs;
       if (inputs.gavebeloeb !== undefined) setGavebeloeb(String(inputs.gavebeloeb));
-      if (inputs.relation) setRelation(inputs.relation);
+      const delt = erSatsAar(Number(inputs.aar)) ? Number(inputs.aar) : standardAar;
+      setAar(delt);
+      if (inputs.relation) {
+        if (gaveRelationerFor(delt)[inputs.relation as GaveRelation]) {
+          setRelation(inputs.relation);
+        } else {
+          setRelation("naer");
+          setSoeskendeFaldtTilbage(inputs.relation === "soeskende");
+        }
+      }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -75,31 +118,46 @@ export default function GaveafgiftBeregner() {
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: "gaveafgift",
-      inputs: { gavebeloeb, relation },
+      inputs: { gavebeloeb, relation, aar },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [gavebeloeb, relation]);
+  }, [gavebeloeb, relation, aar]);
 
   const handleReset = useCallback(() => {
     setGavebeloeb("");
     setRelation("naer");
-  }, []);
+    setAar(standardAar);
+    setSoeskendeFaldtTilbage(false);
+  }, [standardAar]);
+
+  const vaelgAar = useCallback(
+    (nytAar: number) => {
+      setAar(nytAar);
+      if (relation === "soeskende" && !gaveRelationerFor(nytAar).soeskende) {
+        setRelation("naer");
+        setSoeskendeFaldtTilbage(true);
+      } else {
+        setSoeskendeFaldtTilbage(false);
+      }
+    },
+    [relation]
+  );
 
   const resultat = useMemo(() => {
     const beloeb = parseFloat(gavebeloeb.replace(/\./g, "").replace(",", "."));
-    return beregnGaveafgift(beloeb, relation);
-  }, [gavebeloeb, relation]);
+    return beregnGaveafgift(beloeb, relation, aar);
+  }, [gavebeloeb, relation, aar]);
 
-  const bundfradrag = GAVE_RELATIONER[relation].bundfradrag;
-  const satsPct = (GAVE_RELATIONER[relation].sats * 100).toLocaleString("da-DK", {
-    maximumFractionDigits: 2,
-  });
+  const regel = gaveRelationerFor(aar)[relation] ?? gaveRelationerFor(aar).naer;
+  const bundfradrag = regel.bundfradrag;
+  const satsPct = pctTekst(regel.sats);
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
       <div className="grid md:grid-cols-2 gap-6">
         <div className="space-y-4">
+          <AarVaelger aar={aar} valg={valgbareAar} onChange={vaelgAar} />
           <div>
             <label
               htmlFor="gaveafgift-beloeb"
@@ -146,7 +204,10 @@ export default function GaveafgiftBeregner() {
                       name="gaveafgift-relation"
                       value={option.value}
                       checked={valgt}
-                      onChange={() => setRelation(option.value)}
+                      onChange={() => {
+                        setRelation(option.value);
+                        setSoeskendeFaldtTilbage(false);
+                      }}
                       className="mt-1 h-4 w-4 text-blue-600"
                     />
                     <span className="flex-1">
@@ -162,6 +223,12 @@ export default function GaveafgiftBeregner() {
                 );
               })}
             </div>
+            {soeskendeFaldtTilbage && (
+              <p className="mt-2 text-xs text-gray-600 dark:text-gray-300" role="status">
+                I {aar} er søskende ikke omfattet af gaveafgiften. Gaven beskattes som personlig indkomst hos
+                modtageren. Fra 2027 hører søskende til den nærmeste familie. Her vises nær familie i stedet.
+              </p>
+            )}
           </fieldset>
 
           <div className="flex justify-end">
@@ -182,7 +249,7 @@ export default function GaveafgiftBeregner() {
               <>
                 <p className="text-sm text-center text-gray-700 dark:text-gray-300">
                   Du kan give <strong>{formatKr(bundfradrag)} kr.</strong> til denne modtager uden afgift.
-                  Resten af gaven — {formatKr(resultat.grundlag)} kr. — beskattes med {satsPct} %.
+                  Resten af gaven ({formatKr(resultat.grundlag)} kr.) beskattes med {satsPct} %.
                 </p>
                 <dl className="bg-white dark:bg-gray-700 rounded-lg p-3 shadow-sm text-sm divide-y divide-gray-100 dark:divide-gray-600">
                   <div className="flex justify-between py-1.5">
@@ -210,7 +277,7 @@ export default function GaveafgiftBeregner() {
             )}
 
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Kilde: Skattestyrelsen, «Gaver: Så meget må du give i 2026». Beløbene gælder pr.
+              Kilde: Skattestyrelsen, «Gaver: Så meget må du give», satser for {aar}. Beløbene gælder pr.
               gavemodtager pr. kalenderår og forudsætter, at der ikke er givet andre gaver til samme
               modtager i året. Gaver til ægtefæller er som udgangspunkt afgiftsfrie.
             </p>

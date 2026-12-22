@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { getDomainConfigForHost } from "@/lib/domain-config";
+import {
+  getDomainConfigForHost,
+  getDomainSegmentForHost,
+} from "@/lib/domain-config";
+import {
+  isOutsideDomainSegment,
+  toDomainSegmentPath,
+} from "@/lib/domain-segment";
 import {
   getIndexNowKeyFromPathname,
   getIndexNowKeyPathname,
@@ -11,6 +18,11 @@ export function proxy(request: NextRequest) {
   const hostname = request.headers.get("host") || "localhost";
   const domainConfig = getDomainConfigForHost(hostname);
   const locale = domainConfig?.locale || "da";
+  // Pages are rendered under `/[domain]/…` and read the domain from that
+  // segment, not from headers, so Next can prerender them per domain. The
+  // headers stay for the route handlers on the app root (sitemap, robots,
+  // manifest, og-image) and the API.
+  const segment = getDomainSegmentForHost(hostname);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-locale", locale);
   requestHeaders.set("x-hostname", hostname);
@@ -43,21 +55,10 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(redirectUrl, decision.status);
   }
 
-  if (decision.type === "rewrite") {
-    const rewriteUrl = new URL(decision.destination, request.url);
-    rewriteUrl.search = request.nextUrl.search;
-    const rewritten = NextResponse.rewrite(rewriteUrl, {
-      request: { headers: requestHeaders },
-    });
-    rewritten.headers.set("x-locale", locale);
-    rewritten.headers.set("x-hostname", hostname);
-    return rewritten;
-  }
-
   if (decision.type === "not-found") {
     const notFoundUrl = new URL(
-      "/locale-unavailable",
-      domainConfig?.baseUrl || request.nextUrl.origin
+      toDomainSegmentPath(segment, "/locale-unavailable"),
+      request.url
     );
     notFoundUrl.search = request.nextUrl.search;
     return NextResponse.rewrite(notFoundUrl, {
@@ -66,10 +67,29 @@ export function proxy(request: NextRequest) {
     });
   }
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
-  response.headers.set("x-locale", locale);
-  response.headers.set("x-hostname", hostname);
-  return response;
+  // "rewrite": a language's public slug served from the internal folder.
+  // "allow": the path is the folder. Either way the page lives in the domain
+  // segment, unless the path belongs to a root route, the API or `public/`.
+  const pathname =
+    decision.type === "rewrite"
+      ? decision.destination
+      : request.nextUrl.pathname;
+
+  if (decision.type === "allow" && isOutsideDomainSegment(pathname)) {
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
+    response.headers.set("x-locale", locale);
+    response.headers.set("x-hostname", hostname);
+    return response;
+  }
+
+  const rewriteUrl = new URL(toDomainSegmentPath(segment, pathname), request.url);
+  rewriteUrl.search = request.nextUrl.search;
+  const rewritten = NextResponse.rewrite(rewriteUrl, {
+    request: { headers: requestHeaders },
+  });
+  rewritten.headers.set("x-locale", locale);
+  rewritten.headers.set("x-hostname", hostname);
+  return rewritten;
 }
 
 export const config = {

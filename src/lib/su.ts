@@ -1,4 +1,4 @@
-import { SATSER_2026, SU_2026 } from "./satser-2026";
+import { satserFor } from "./satser";
 
 export type SuEducation = "videregaaende" | "ungdom";
 export type SuYouthAgeGroup = "18to19" | "20plus";
@@ -135,7 +135,9 @@ export function normaliserSuInputs(value: unknown): SuInput {
   };
 }
 
-export function beregnSu(input: SuInput): SuResult | null {
+export function beregnSu(input: SuInput, aar = 2026): SuResult | null {
+  const SU = satserFor(aar).su;
+  const SATSER = satserFor(aar).skat;
   if (
     !Number.isFinite(input.monthlyWorkIncome) ||
     input.monthlyWorkIncome < 0 ||
@@ -177,68 +179,68 @@ export function beregnSu(input: SuInput): SuResult | null {
     youthAwayApprovalMissing;
   const maximumParentalIncomeSU = isParentalIncomeEstimate
     ? isYouthAwayBaseEstimate
-      ? SU_2026.udeboende
+      ? SU.udeboende
       : isYouthLegacyBaseEstimate
-        ? SU_2026.homewardLegacy
-        : SU_2026.homewardMaximum
+        ? SU.homewardLegacy
+        : SU.homewardMaximum
     : null;
 
   let basisSU: number;
   if (input.housing === "udeboende") {
     basisSU =
       isYouth18To19 && input.youthAwayApproved && !input.hasChildUnder18
-        ? SU_2026.youthAway18To19Base
+        ? SU.youthAway18To19Base
         : isYouth18To19 && !input.hasChildUnder18
-          ? SU_2026.homewardBase
-          : SU_2026.udeboende;
+          ? SU.homewardBase
+          : SU.udeboende;
   } else if (usesLegacyHomewardScheme) {
     basisSU = isYouthLegacyBaseEstimate
-      ? SU_2026.youthLegacy18To19Base
-      : SU_2026.homewardLegacy;
+      ? SU.youthLegacy18To19Base
+      : SU.homewardLegacy;
   } else if (input.hasChildUnder18) {
-    basisSU = SU_2026.homewardMaximum;
+    basisSU = SU.homewardMaximum;
   } else {
-    basisSU = SU_2026.homewardBase;
+    basisSU = SU.homewardBase;
   }
 
   const disabilitySupplement =
     input.disabilityType === "videregaaende"
-      ? SU_2026.disabilitySupplement.videregaaende
+      ? SU.disabilitySupplement.videregaaende
       : input.disabilityType === "erhverv"
-        ? SU_2026.disabilitySupplement.erhverv
+        ? SU.disabilitySupplement.erhverv
         : 0;
   const parentSupplement = input.singleParentEligible
-    ? SU_2026.singleParentSupplement
+    ? SU.singleParentSupplement
     : 0;
   const monthlyGross =
     input.suMonths > 0 ? basisSU + disabilitySupplement + parentSupplement : 0;
   const standardFreeAllowanceWithSu =
     (input.education === "ungdom"
-      ? SU_2026.freeAllowance.youthWithSu
-      : SU_2026.freeAllowance.videregaaendeWithSu) +
+      ? SU.freeAllowance.youthWithSu
+      : SU.freeAllowance.videregaaendeWithSu) +
     (maximumParentalIncomeSU ? maximumParentalIncomeSU - basisSU : 0);
   const monthlyFreeAllowanceWithSu =
     input.disabilityType === "none"
       ? standardFreeAllowanceWithSu
-      : SU_2026.freeAllowance.disabilityMonth;
+      : SU.freeAllowance.disabilityMonth;
   const monthlyFreeAllowanceWithoutSu =
     input.nonSuStatus === "notStudying"
-      ? SU_2026.freeAllowance.notStudying
-      : SU_2026.freeAllowance.enrolledWithoutSu;
+      ? SU.freeAllowance.notStudying
+      : SU.freeAllowance.enrolledWithoutSu;
   const childFreeAllowanceAddition = input.hasChildUnder18
-    ? SU_2026.freeAllowance.childUnder18Annual
+    ? SU.freeAllowance.childUnder18Annual
     : 0;
   const annualFreeAllowance =
     monthlyFreeAllowanceWithSu * input.suMonths +
     monthlyFreeAllowanceWithoutSu * (12 - input.suMonths) +
     childFreeAllowanceAddition;
   const annualWorkIncomeAfterAM =
-    input.monthlyWorkIncome * 12 * (1 - SATSER_2026.amBidrag);
+    input.monthlyWorkIncome * 12 * (1 - SATSER.amBidrag);
   const studyLoan =
     input.suMonths > 0
       ? input.hasChildUnder18
-        ? SU_2026.loan.combinedMonthly
-        : SU_2026.loan.ordinaryMonthly
+        ? SU.loan.combinedMonthly
+        : SU.loan.ordinaryMonthly
       : 0;
 
   return {

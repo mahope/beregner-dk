@@ -2,6 +2,7 @@ import { getCalculatorsByLocale } from "./calculator-list";
 import { localizedPath } from "./locale-slugs";
 import type { Locale } from "./i18n";
 import { BARSEL_2026, SU_2026 } from "./satser-2026";
+import { BOERNE_SATSER_2026 } from "./borneungeydelse";
 
 export interface CategoryData {
   slug: string;
@@ -25,7 +26,7 @@ const kr = (value: number) => value.toLocaleString("da-DK");
 export const beregnere: BeregnerItem[] = [
   { title: "Løn efter skat", description: "Se hvad du får udbetalt efter skat, AM-bidrag og pension", href: "/loen-efter-skat", category: "Økonomi" },
   { title: "Momsberegner", description: "Tillæg eller fratræk 25 % moms nemt og hurtigt", href: "/moms", category: "Økonomi" },
-  { title: "Valutaberegner", description: "Omregn mellem DKK, EUR, USD og andre valutaer", href: "/valuta", category: "Økonomi" },
+  { title: "Valutaomregner", description: "Omregn mellem DKK, EUR, USD og andre valutaer med Nationalbankens kurser", href: "/valuta", category: "Økonomi" },
   { title: "Renteberegner", description: "Beregn ydelse, rente og tilbagebetaling på lån", href: "/renteberegner", category: "Økonomi" },
   { title: "Renteprognose", description: "Se hvad et boliglån koster om 5, 10 og 30 år", href: "/renteprognose", category: "Økonomi" },
   { title: "Opsparingsberegner", description: "Beregn renters rente og se din opsparing vokse", href: "/opsparing", category: "Økonomi" },
@@ -113,6 +114,7 @@ export const beregnere: BeregnerItem[] = [
   { title: "Portoberegner", description: "Beregn hvad et brev koster hos dao", href: "/porto", category: "Hverdag" },
   { title: "Rabatberegner", description: "Beregn pris efter rabat og se din besparelse", href: "/rabat", category: "Hverdag" },
   { title: "Befordringsfradrag", description: "Beregn dit kørselsfradrag 2026 og se skattebesparelsen", href: "/befordringsfradrag", category: "Økonomi" },
+  { title: "Kørselsgodtgørelse", description: "Beregn skattefri kilometerpenge pr. tur, måned og år med statens takst", href: "/koerselsgodtgoerelse", category: "Økonomi" },
   { title: "Fartberegner", description: "Beregn fart, distance og tid — plus tempo i min/km", href: "/fart", category: "Hverdag" },
   { title: "Hjerterytme beregner", description: "Beregn max puls og dine fem træningszoner", href: "/hjerterytme", category: "Sundhed" },
   { title: "Hvor langt er jeg henne?", description: "Beregn din graviditetsuge ud fra den dato, du kender", href: "/graviditetsuge", category: "Familie" },
@@ -130,9 +132,13 @@ export const beregnere: BeregnerItem[] = [
   { title: "Ohms lov", description: "Beregn spænding, strøm, modstand og effekt", href: "/ohm", category: "Matematik" },
   { title: "Vægt på planeterne", description: "Se din vægt på Månen, Mars og de andre planeter", href: "/planetvaegt", category: "Matematik" },
   { title: "Nedtælling", description: "Tæl dage til en fødselsdag, ferie eller jul", href: "/nedtaelling", category: "Hverdag" },
+  { title: "Stopur", description: "Stopur online med omgangstider og hundrededele", href: "/stopur", category: "Hverdag" },
+  { title: "Timer", description: "Nedtælling på minutter med alarm og notifikation", href: "/timer", category: "Hverdag" },
+  { title: "Pomodoro-timer", description: "Fokus og pauser efter pomodoro-teknikken", href: "/pomodoro", category: "Hverdag" },
   { title: "Datoberegner", description: "Beregn dage mellem datoer, arbejdsdage og alder", href: "/dato", category: "Praktisk" },
   { title: "Tidsberegner", description: "Beregn timer og minutter mellem tidspunkter", href: "/tidsberegner", category: "Praktisk" },
   { title: "Ugenummer", description: "Se ISO-ugenummer for enhver dato", href: "/ugenummer", category: "Praktisk" },
+  { title: "Kalender med ugenumre", description: "Kalender med ugenumre, helligdage og flagdage. Print året", href: "/kalender", category: "Praktisk" },
   { title: "Hundeår", description: "Omregn hundeår til menneskeår efter størrelse", href: "/hundealder", category: "Praktisk" },
   { title: "Flyttebudget Beregner", description: "Beregn dit samlede flyttebudget", href: "/flyttebudget", category: "Hverdag" },
   { title: "Boligsalg Beregner", description: "Beregn nettoprovenu ved salg af bolig — alle omkostninger", href: "/boligsalg", category: "Bolig" },
@@ -241,7 +247,7 @@ export const categories: CategoryData[] = [
     faqItems: [
       {
         question: "Hvor meget får jeg i børnepenge?",
-        answer: "Børne- og ungeydelsen afhænger af barnets alder. I 2026 er satserne ca. 4.596 kr/kvartal for 0-2 år, 3.636 kr/kvartal for 3-6 år og 2.862 kr/kvartal for 7-14 år. Brug beregneren for præcise beløb.",
+        answer: `Børne- og ungeydelsen afhænger af barnets alder. I 2026 er satserne ${BOERNE_SATSER_2026[0].hel.toLocaleString("da-DK")} kr/kvartal for 0-2 år, ${BOERNE_SATSER_2026[1].hel.toLocaleString("da-DK")} kr/kvartal for 3-6 år, ${BOERNE_SATSER_2026[2].hel.toLocaleString("da-DK")} kr/kvartal for 7-14 år og ${BOERNE_SATSER_2026[3].hel.toLocaleString("da-DK")} kr/måned for 15-17 år. Brug beregneren for præcise beløb.`,
       },
       {
         question: "Hvordan beregnes barselsdagpenge?",

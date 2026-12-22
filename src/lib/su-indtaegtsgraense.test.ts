@@ -200,3 +200,24 @@ describe("ugyldigt input faar ikke et tal ud af det blaa", () => {
     expect(medBarn!.aarsfribeloeb).toBe(12 * 23598 + 34129);
   });
 });
+
+describe("2027 bruger 2027-satserne fra su.dk", () => {
+  it("regner året med 2027-fribeløbene, når aar er 2027", () => {
+    // 6 × 21.351 + 6 × 24.282 = 273.798, plus ét barn på 35.119.
+    const result = beregnIndtaegtsgraense(full({ suMonths: 6, childUnder18: 1, aar: 2027 }));
+    expect(result!.maanedMedSu).toBe(21351);
+    expect(result!.maanedUdenSu).toBe(24282);
+    expect(result!.aarsfribeloeb).toBe(308917);
+    // 308.917 / 0,92 = 335.779,3, rundet ned.
+    expect(result!.aarsBrutto).toBe(335779);
+  });
+
+  it("bruger 2027-handicapsatsen", () => {
+    const result = beregnIndtaegtsgraense(full({ handicaptillaeg: true, aar: 2027 }));
+    expect(result!.aarsfribeloeb).toBe(12 * 4035);
+  });
+
+  it("uden aar er det fortsat 2026", () => {
+    expect(beregnIndtaegtsgraense(full())!.aarsfribeloeb).toBe(12 * 20749);
+  });
+});

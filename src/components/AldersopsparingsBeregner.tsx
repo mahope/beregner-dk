@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Info, TriangleAlert, Wallet } from 'lucide-react';
-import { CopyResultButton, ResetButton } from '@/components/ui';
+import { AarVaelger, CopyResultButton, ResetButton } from '@/components/ui';
+import { erSatsAar, satserFor } from '@/lib/satser';
 import { ShareCalculation } from '@/components/ShareCalculation';
 import { generateShareableLink, getStateFromUrl, CalculationState } from '@/lib/calculation-state';
 import { trackCalculation, initScrollDepthTracking } from '@/lib/analytics';
@@ -30,7 +31,18 @@ const STANDARD_AFKAST = 6;
 /** Marginalskatten på afkast i fri opsparing — den typiske tillægsprocent. */
 const STANDARD_MARGINALSKAT = 42;
 
-export default function AldersopsparingsBeregner() {
+export interface AldersopsparingsBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function AldersopsparingsBeregner({
+  standardAar = 2026,
+  valgbareAar = [],
+}: AldersopsparingsBeregnerProps = {}) {
+  const [satsAar, setSatsAar] = useState<number>(standardAar);
   const [foedselAar, setFoedselAar] = useState<string>('1970');
   const [aarligIndbetaling, setAarligIndbetaling] = useState<string>('9900');
   const [antalAar, setAntalAar] = useState<string>(String(STANDARD_AAR));
@@ -53,6 +65,7 @@ export default function AldersopsparingsBeregner() {
       if (inputs.afkastPct !== undefined) setAfkastPct(String(inputs.afkastPct));
       if (inputs.marginalskatPct !== undefined) setMarginalskatPct(String(inputs.marginalskatPct));
       if (inputs.viserSammenligning !== undefined) setViserSammenligning(Boolean(inputs.viserSammenligning));
+      if (erSatsAar(Number(inputs.aar))) setSatsAar(Number(inputs.aar));
     }
   }, []);
 
@@ -69,11 +82,11 @@ export default function AldersopsparingsBeregner() {
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: 'aldersopsparing',
-      inputs: { foedselAar, aarligIndbetaling, antalAar, afkastPct, marginalskatPct, viserSammenligning },
+      inputs: { foedselAar, aarligIndbetaling, antalAar, afkastPct, marginalskatPct, viserSammenligning, aar: satsAar },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [foedselAar, aarligIndbetaling, antalAar, afkastPct, marginalskatPct, viserSammenligning]);
+  }, [foedselAar, aarligIndbetaling, antalAar, afkastPct, marginalskatPct, viserSammenligning, satsAar]);
 
   const resultat = useMemo(() => {
     const aar = Number.parseInt(foedselAar, 10);
@@ -100,6 +113,7 @@ export default function AldersopsparingsBeregner() {
       aarligIndbetaling: Math.max(0, indbetaling),
       antalAar: perioder,
       afkastPct: Math.max(0, afkast),
+      aar: satsAar,
     });
 
     const fri = sammenlignFriOpsparing(
@@ -111,7 +125,7 @@ export default function AldersopsparingsBeregner() {
     );
 
     return { ...beregnet, aarTil, folkepension, fri, perioder, forLangt: aarLobende > maksAar };
-  }, [foedselAar, aarligIndbetaling, antalAar, afkastPct, marginalskatPct]);
+  }, [foedselAar, aarligIndbetaling, antalAar, afkastPct, marginalskatPct, satsAar]);
 
   const feltKlasse =
     'w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900';
@@ -124,6 +138,8 @@ export default function AldersopsparingsBeregner() {
           <Wallet className="h-5 w-5 text-blue-600" aria-hidden="true" />
           <h2 className="text-lg font-semibold text-gray-900">Beregn din aldersopsparing</h2>
         </div>
+
+        <AarVaelger aar={satsAar} valg={valgbareAar} onChange={setSatsAar} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -258,7 +274,7 @@ export default function AldersopsparingsBeregner() {
             calculatorName="Aldersopsparing beregner"
             resultSummary={resultat ? `${formatBelob(resultat.udbetalingSkattefri, DA)} kr. skattefri udbetaling` : undefined}
           />
-          <CopyResultButton text={resultat ? resultatTekst(resultat) : ""} />
+          <CopyResultButton text={resultat ? resultatTekst(resultat, satsAar) : ""} />
           <ResetButton
             onReset={() => {
               setFoedselAar('1970');
@@ -267,6 +283,7 @@ export default function AldersopsparingsBeregner() {
               setAfkastPct(String(STANDARD_AFKAST));
               setMarginalskatPct(String(STANDARD_MARGINALSKAT));
               setViserSammenligning(true);
+              setSatsAar(standardAar);
             }}
           />
         </div>
@@ -296,7 +313,7 @@ export default function AldersopsparingsBeregner() {
                 vaerdi={
                   resultat.hoejtBeloeb
                     ? 'Du er allerede inden for de sidste 7 år'
-                    : `Om ${resultat.aarTilHoejtBeloeb} år — så bliver det ${kr(ALDERSOPSPARING_2026.hoejtBeloeb)} pr. år`
+                    : `Om ${resultat.aarTilHoejtBeloeb} år — så bliver det ${kr(satserFor(satsAar).aldersopsparing.hoejtBeloeb)} pr. år`
                 }
               />
             </dl>
@@ -389,9 +406,9 @@ function Rad({
 }
 
 /** Teksten Kopier-knappen lægger på udklipsholderen. */
-function resultatTekst(resultat: AldersopsparingResultat & { perioder: number }): string {
+function resultatTekst(resultat: AldersopsparingResultat & { perioder: number }, satsAar: number): string {
   const linjer = [
-    `Aldersopsparing ${ALDERSOPSPARING_2026.verifiedAt.slice(0, 4)}`,
+    `Aldersopsparing ${satsAar}`,
     `Beløbsgrænse: ${kr(resultat.beloebsGraense)} pr. år`,
     `Perioder: ${resultat.perioder} år`,
     `Indbetalt: ${kr(resultat.samletIndbetaling)}`,

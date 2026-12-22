@@ -65,7 +65,7 @@ describe("TidsBeregner", () => {
         expect(dateInputs[0]).toHaveValue("2026-09-25");
         expect(dateInputs[1]).toHaveValue("2026-09-26");
       });
-      expect(firstRender.container.querySelector(".text-4xl")?.textContent).toBe(result);
+      expect(firstRender.container.querySelector("[data-result-value]")?.textContent).toBe(result);
 
       fireEvent.click(screen.getByRole("button", { name: shareButton }));
       const shareUrl = screen.getByLabelText(linkLabel).getAttribute("value") ?? "";
@@ -81,14 +81,14 @@ describe("TidsBeregner", () => {
       await waitFor(() => {
         const timeInputs = secondRender.container.querySelectorAll<HTMLInputElement>('input[type="time"]');
         const dateInputs = secondRender.container.querySelectorAll<HTMLInputElement>('input[type="date"]');
-        const pauseInput = secondRender.container.querySelector<HTMLInputElement>('input[type="number"]');
+        const pauseInput = secondRender.container.querySelector<HTMLInputElement>('#tid-fratraek-pause');
         expect(timeInputs[0]).toHaveValue("22:00");
         expect(timeInputs[1]).toHaveValue("06:00");
         expect(dateInputs[0]).toHaveValue("2026-09-25");
         expect(dateInputs[1]).toHaveValue("2026-09-26");
-        expect(pauseInput).toHaveValue(30);
+        expect(pauseInput).toHaveValue("30");
       });
-      expect(secondRender.container.querySelector(".text-4xl")?.textContent).toBe(result);
+      expect(secondRender.container.querySelector("[data-result-value]")?.textContent).toBe(result);
     },
   );
 });

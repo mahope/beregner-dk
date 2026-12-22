@@ -1,0 +1,304 @@
+{
+  "forside": {
+    "360": {
+      "docHeight": 31855,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "firstInputTop": null,
+      "h1": "Gratis Online Beregnere",
+      "jsEncoded": 232903,
+      "jsBytes": 41590,
+      "errors": []
+    },
+    "1440": {
+      "docHeight": 14377,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "firstInputTop": null,
+      "h1": "Gratis Online Beregnere",
+      "jsEncoded": 232903,
+      "jsBytes": 52789,
+      "errors": []
+    },
+    "390-lys": {
+      "docHeight": 31204,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": null,
+      "h1": "Gratis Online Beregnere",
+      "jsEncoded": 232903,
+      "jsBytes": 2043,
+      "errors": []
+    },
+    "390-moerk": {
+      "docHeight": 31204,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": null,
+      "h1": "Gratis Online Beregnere",
+      "jsEncoded": 232903,
+      "jsBytes": 2043,
+      "errors": []
+    }
+  },
+  "dato": {
+    "360": {
+      "docHeight": 19802,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "firstInputTop": 862,
+      "h1": "Beregn antal dage mellem to datoer",
+      "jsEncoded": 247145,
+      "jsBytes": 75622,
+      "errors": []
+    },
+    "1440": {
+      "docHeight": 11311,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "firstInputTop": 450,
+      "h1": "Beregn antal dage mellem to datoer",
+      "jsEncoded": 247145,
+      "jsBytes": 45613,
+      "errors": []
+    },
+    "390-lys": {
+      "docHeight": 19040,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 822,
+      "h1": "Beregn antal dage mellem to datoer",
+      "jsEncoded": 247145,
+      "jsBytes": 44606,
+      "errors": []
+    },
+    "390-moerk": {
+      "docHeight": 19040,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 822,
+      "h1": "Beregn antal dage mellem to datoer",
+      "jsEncoded": 247145,
+      "jsBytes": 45613,
+      "errors": []
+    }
+  },
+  "afstand": {
+    "360": {
+      "docHeight": 6528,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "firstInputTop": 473,
+      "h1": "Afstand mellem to adresser",
+      "jsEncoded": 239984,
+      "jsBytes": 3050,
+      "errors": []
+    },
+    "1440": {
+      "docHeight": 3640,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "firstInputTop": 368,
+      "h1": "Afstand mellem to adresser",
+      "jsEncoded": 239984,
+      "jsBytes": 65879,
+      "errors": []
+    },
+    "390-lys": {
+      "docHeight": 6248,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 426,
+      "h1": "Afstand mellem to adresser",
+      "jsEncoded": 239984,
+      "jsBytes": 42597,
+      "errors": []
+    },
+    "390-moerk": {
+      "docHeight": 6248,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 426,
+      "h1": "Afstand mellem to adresser",
+      "jsEncoded": 239984,
+      "jsBytes": 3050,
+      "errors": []
+    }
+  },
+  "bmi": {
+    "360": {
+      "docHeight": 10423,
+      "scrollWidth": 361,
+      "clientWidth": 360,
+      "firstInputTop": 646,
+      "h1": "BMI Beregner for voksne",
+      "jsEncoded": 250234,
+      "jsBytes": 43287,
+      "errors": []
+    },
+    "1440": {
+      "docHeight": 6564,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "firstInputTop": 471,
+      "h1": "BMI Beregner for voksne",
+      "jsEncoded": 250234,
+      "jsBytes": 18477,
+      "errors": []
+    },
+    "390-lys": {
+      "docHeight": 10072,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 621,
+      "h1": "BMI Beregner for voksne",
+      "jsEncoded": 250234,
+      "jsBytes": 377855,
+      "errors": []
+    },
+    "390-moerk": {
+      "docHeight": 10072,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 621,
+      "h1": "BMI Beregner for voksne",
+      "jsEncoded": 250234,
+      "jsBytes": 55639,
+      "errors": []
+    }
+  },
+  "barselsdagpenge": {
+    "360": {
+      "docHeight": 17447,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "firstInputTop": 707,
+      "h1": "Barselsdagpenge 2026: sats pr. uge og beregner",
+      "jsEncoded": 255006,
+      "jsBytes": 44380,
+      "errors": []
+    },
+    "1440": {
+      "docHeight": 9443,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "firstInputTop": 444,
+      "h1": "Barselsdagpenge 2026: sats pr. uge og beregner",
+      "jsEncoded": 255006,
+      "jsBytes": 46423,
+      "errors": []
+    },
+    "390-lys": {
+      "docHeight": 16354,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 636,
+      "h1": "Barselsdagpenge 2026: sats pr. uge og beregner",
+      "jsEncoded": 255006,
+      "jsBytes": 59026,
+      "errors": []
+    },
+    "390-moerk": {
+      "docHeight": 16354,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 636,
+      "h1": "Barselsdagpenge 2026: sats pr. uge og beregner",
+      "jsEncoded": 255006,
+      "jsBytes": 77200,
+      "errors": []
+    }
+  },
+  "su": {
+    "360": {
+      "docHeight": 16881,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "firstInputTop": 1068,
+      "h1": "SU Beregner 2026 - Beregn din SU og fribeløb",
+      "jsEncoded": 251701,
+      "jsBytes": 363209,
+      "errors": []
+    },
+    "1440": {
+      "docHeight": 9619,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "firstInputTop": 616,
+      "h1": "SU Beregner 2026 - Beregn din SU og fribeløb",
+      "jsEncoded": 251701,
+      "jsBytes": 71785,
+      "errors": []
+    },
+    "390-lys": {
+      "docHeight": 15958,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 1047,
+      "h1": "SU Beregner 2026 - Beregn din SU og fribeløb",
+      "jsEncoded": 251701,
+      "jsBytes": 29518,
+      "errors": []
+    },
+    "390-moerk": {
+      "docHeight": 15958,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 1047,
+      "h1": "SU Beregner 2026 - Beregn din SU og fribeløb",
+      "jsEncoded": 251701,
+      "jsBytes": 70688,
+      "errors": []
+    }
+  },
+  "tidsberegner": {
+    "360": {
+      "docHeight": 25539,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "firstInputTop": 488,
+      "h1": "Hvor lang tid er der mellem to klokkeslæt?",
+      "jsEncoded": 247159,
+      "jsBytes": 57607,
+      "errors": [
+        "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ]
+    },
+    "1440": {
+      "docHeight": 14269,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "firstInputTop": 359,
+      "h1": "Hvor lang tid er der mellem to klokkeslæt?",
+      "jsEncoded": 247159,
+      "jsBytes": 90427,
+      "errors": [
+        "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ]
+    },
+    "390-lys": {
+      "docHeight": 24487,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 458,
+      "h1": "Hvor lang tid er der mellem to klokkeslæt?",
+      "jsEncoded": 247159,
+      "jsBytes": 57607,
+      "errors": [
+        "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ]
+    },
+    "390-moerk": {
+      "docHeight": 24489,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "firstInputTop": 458,
+      "h1": "Hvor lang tid er der mellem to klokkeslæt?",
+      "jsEncoded": 247159,
+      "jsBytes": 57607,
+      "errors": [
+        "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ]
+    }
+  }
+}
