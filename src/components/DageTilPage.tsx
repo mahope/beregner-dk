@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { localizedPath } from "@/lib/locale-slugs";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -291,6 +292,10 @@ export async function DageTilRoute({
           <time dateTime={targetIso}>{target}</time>
         </p>
         <p className="text-sm text-blue-700 dark:text-blue-300 mt-3">{c.updated}</p>
+      </div>
+
+      <div className="mb-8">
+        <AdSlot />
       </div>
 
       {aarsTabel && (

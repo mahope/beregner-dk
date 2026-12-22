@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import Elberegner from "@/components/Elberegner";
 import FAQ from "@/components/FAQ";
@@ -53,6 +54,7 @@ export default async function ElberegnerPage() {
       </p>
 
       <Elberegner elprisData={elprisData} nu={dkNu()} />
+      <AdSlot />
 
       {locale === "da" && (
       <div className="mt-12 prose max-w-none">
@@ -344,6 +346,8 @@ export default async function ElberegnerPage() {
       )}
 
       <FAQ items={pageData.faqItems} />
+
+      <AdSlot position="bottom" />
 
       <RelatedCalculators current="/elberegner" />
     </div>

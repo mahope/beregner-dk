@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { localizedPath } from "@/lib/locale-slugs";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FAQ from "@/components/FAQ";
@@ -83,6 +84,7 @@ export default async function ProcentPage() {
       </p>
 
       <ProcentBeregner />
+      <AdSlot />
 
       {locale === "da" && (
       <div className="mt-12 prose max-w-none">
@@ -1155,6 +1157,8 @@ export default async function ProcentPage() {
       )}
 
       <FAQ items={pageData.faqItems} />
+
+      <AdSlot position="bottom" />
 
       <RelatedCalculators current="/procent" />
       </div>

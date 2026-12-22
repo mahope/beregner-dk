@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { localizedPath } from "@/lib/locale-slugs";
 import TidszoneBeregner from "@/components/TidszoneBeregner";
 import { generatePageMetadata } from "@/lib/page-helpers";
@@ -449,6 +450,7 @@ export default async function TidszonePage() {
       <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 mb-8">
         <TidszoneBeregner />
       </div>
+      <AdSlot />
 
       {/* Informativ tekst - SEO */}
       {locale === "da" && (
@@ -732,6 +734,8 @@ export default async function TidszonePage() {
       <div className="mb-8">
         <FAQ items={pageData.faqItems} />
       </div>
+
+      <AdSlot position="bottom" />
 
       {/* Related Calculators */}
       <RelatedCalculators current="/tidszone" />

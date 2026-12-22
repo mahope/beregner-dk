@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { localizedPath } from "@/lib/locale-slugs";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -189,6 +190,10 @@ export async function ArbejdsdageRoute({ prefix }: { prefix: string }) {
         <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">
           {c.underTabel}
         </p>
+      </div>
+
+      <div className="mb-8">
+        <AdSlot />
       </div>
 
       <div className="mb-8 not-prose overflow-x-auto">

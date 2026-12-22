@@ -330,7 +330,7 @@ direkte svar øverst (kun minberegner.dk; beraknare.se er urørt):
 
 - `/tidszone`: titel og svarblok "Hvilken tidszone er Danmark i?" (CET/CEST).
 - `/dato`: titel dækker "dage mellem to datoer"; sæsonlinket til 1. december står i brødteksten.
-- `/ugenummer`: titel "Hvilken uge er vi i?" og dagens ugenummer øverst (regnet pr. kald).
+- `/ugenummer`: dagens ugenummer øverst og, fra 22/12-2026, i titel og metabeskrivelse ("Uge 52: hvilken uge er vi i? Ugenummer 2026", med ISO-året ved årsskiftet). Begge følger sidens `revalidate` på 300 s.
 - `/boligstoette` ("uden login") og `/promille` ("promille beregner"): kun titel/beskrivelse.
 - `/dage-til/1-advent`: fik oprindeligt en titel med år, ugedag og dato. Se CTR-opdateringen nedenfor.
 

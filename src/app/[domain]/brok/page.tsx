@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -68,6 +69,7 @@ export default async function BrokPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 md:p-8 mb-8">
           <BrokBeregner />
         </div>
+        <AdSlot />
 
         {locale === "da" && (
           <div className="prose dark:prose-invert max-w-none mb-8">
@@ -182,6 +184,8 @@ export default async function BrokPage() {
         <div className="mb-8">
           <FAQ items={pageData.faqItems} />
         </div>
+
+        <AdSlot position="bottom" />
 
         <RelatedCalculators current="/brok" />
 

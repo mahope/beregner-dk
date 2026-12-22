@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getPageData } from "@/lib/page-data";
 import PortoBeregner from "@/components/PortoBeregner";
@@ -33,6 +34,7 @@ export default function PortoPage() {
           <div className="mt-6">
             <PortoBeregner />
           </div>
+          <AdSlot />
 
           <section className="mt-8 space-y-4 text-gray-700 dark:text-gray-300">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">

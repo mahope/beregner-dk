@@ -5,6 +5,7 @@ import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { beregnBefordringsfradrag } from "@/lib/befordringsfradrag";
 import { formatNumber } from "@/lib/format";
 import { getPageData } from "@/lib/page-data";
+import { BilforsikringAffiliate } from "@/components/AffiliateBox";
 import { satserFor } from "@/lib/satser";
 import AfstandsBeregner from "@/components/AfstandsBeregner";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
@@ -162,6 +163,8 @@ export default async function AfstandMellemAdresserPage() {
                   du sparer i skat.
                 </p>
               </ContentSection>
+
+              <BilforsikringAffiliate className="my-8" />
 
               <FaqSection items={pageData.faqItems} />
               <RelatedCalculators current={`/${SLUG}`} />
