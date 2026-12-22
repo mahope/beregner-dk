@@ -3,7 +3,7 @@ import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
-import { rentersRenteEksempel, tidVsBeloeb } from "@/lib/opsparing";
+import { MAANEDSOPSPARING, maanedsopsparingTabel, rentersRenteEksempel, tidVsBeloeb } from "@/lib/opsparing";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import { hentInflation } from "@/lib/statbank";
 import dynamic from "next/dynamic";
@@ -101,6 +101,37 @@ export default async function OpsparingPage() {
           </li>
         </ul>
         <p>Det er næsten det dobbelte!</p>
+
+        <h2>{kr(MAANEDSOPSPARING.maanedlig)} om måneden med renters rente</h2>
+        <p>
+          Så meget har du, hvis du starter fra nul og sætter {kr(MAANEDSOPSPARING.maanedlig)} ind hver
+          måned. Renten lægges til én gang om året, som i beregnerens standardindstilling. Procenterne er renten om året.
+        </p>
+        <div className="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Periode</th>
+                {MAANEDSOPSPARING.renter.map((rente) => (
+                  <th key={rente}>{rente} %</th>
+                ))}
+                <th>Indbetalt</th>
+              </tr>
+            </thead>
+            <tbody>
+              {maanedsopsparingTabel().map((raekke) => (
+                <tr key={raekke.aar}>
+                  <td>{raekke.aar} år</td>
+                  {raekke.saldi.map((saldo, i) => (
+                    <td key={MAANEDSOPSPARING.renter[i]}>{kr(saldo)}</td>
+                  ))}
+                  <td>{kr(raekke.indskud)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-sm text-gray-500">Beløbene er før skat og inflation.</p>
 
         <h2>Typiske afkast på forskellige opsparingstyper</h2>
         <div className="overflow-x-auto">

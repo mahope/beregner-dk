@@ -21,6 +21,7 @@ import {
   arbejdsdageCopy,
   arbejdsdageFaq,
   arbejdsdageOversigt,
+  arbejdsdageTitel,
   getArbejdsdagePath,
   isArbejdsdageLocale,
   type ArbejdsdageLocale,
@@ -130,8 +131,9 @@ describe("copy og sprogvalg", () => {
   test("title og description er ikke tomme og er under 160 tegn", () => {
     for (const sprog of ["da", "se"] as const) {
       const c = arbejdsdageCopy[sprog];
-      expect(c.title.length, `${sprog} title`).toBeGreaterThan(0);
-      expect(c.title.length, `${sprog} title`).toBeLessThanOrEqual(160);
+      const title = arbejdsdageTitel(sprog, I_DAG);
+      expect(title.length, `${sprog} title`).toBeGreaterThan(0);
+      expect(title.length, `${sprog} title`).toBeLessThanOrEqual(160);
       expect(c.description.length, `${sprog} description`).toBeGreaterThan(0);
       expect(c.description.length, `${sprog} description`).toBeLessThanOrEqual(160);
     }
@@ -207,6 +209,22 @@ describe("siden viser tabellen og linker tilbage", () => {
     expect(html).toContain("Et år minus ferie");
     expect(html).toContain('href="/dage-i-aaret"');
     expect(html).toContain('href="/timer-i-aret"');
+  });
+
+  test("i december svarer den danske side for næste år og tæller resten af indeværende år", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-22T12:00:00Z"));
+    try {
+      const html = await render("da");
+      const tilbage = arbejdsdageOversigt("da", new Date()).arbejdsdageTilbage;
+      expect(html).toContain(">2027 har 253 arbejdsdage.<");
+      expect(html).toContain(`>2026 har 251 arbejdsdage. Regnet fra i dag er der ${tilbage} tilbage.<`);
+      expect(html).toContain("Arbejdsdage i hver måned i 2027<");
+      expect(html).toContain("Et år minus ferie i 2027<");
+      expect(html).not.toContain("Regnet af dagens dato");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test("svensk side skriver svensk og bruger de svenske stier", async () => {

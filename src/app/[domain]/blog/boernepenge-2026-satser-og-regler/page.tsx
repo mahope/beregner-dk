@@ -122,7 +122,7 @@ const faqItems = [
   },
   {
     question: "Hvornår udbetales børnepenge 2026?",
-    answer: "Børneydelsen (under 15 år) udbetales kvartalsvis forud den 20. i januar, april, juli og oktober. Ungeydelsen (15-17 år) udbetales månedligt den 20. direkte til den unge. Hvis udbetalingsdagen falder på en helligdag eller i en weekend, udbetales pengene hverdagen inden. I 2026 betyder det for ungeydelsen, at den 20. juni, 20. september og 20. december flyttes til 19. juni, 18. september og 18. december.",
+    answer: "Børneydelsen (under 15 år) udbetales kvartalsvis forud den 20. i januar, april, juli og oktober. Ungeydelsen (15-17 år) udbetales månedligt den 20., som udgangspunkt til forældrene. Hvis udbetalingsdagen falder på en helligdag eller i en weekend, udbetales pengene hverdagen inden. I 2026 betyder det for ungeydelsen, at den 20. juni, 20. september og 20. december flyttes til 19. juni, 18. september og 18. december.",
   },
   {
     question: "Hvornår kommer børnepengen for et nyfødt barn?",
@@ -138,7 +138,7 @@ const faqItems = [
   },
   {
     question: "Hvornår skifter børnepengen sats, når barnet bliver ældre?",
-    answer: `Satsen skifter i kvartalet efter at barnet fylder 3 år, 7 år og 15 år — ikke på fødselsdagen. Fylder barnet 15 år i maj, får du børneydelse i april for april og maj, og fra juni får den unge ungeydelse den 20. i hver måned. Ungeydelsen er ${da(sats3.hel)} kr. pr. måned, altså ${da(aarligBelob(sats3))} kr. om året.`,
+    answer: `Satsen skifter i kvartalet efter at barnet fylder 3 år, 7 år og 15 år — ikke på fødselsdagen. Fylder barnet 15 år i maj, får du børneydelse i april for april og maj, og fra juni får du ungeydelse den 20. i hver måned. Ungeydelsen er ${da(sats3.hel)} kr. pr. måned, altså ${da(aarligBelob(sats3))} kr. om året.`,
   },
   {
     question: "Kan børnepenge blive nedsat ved høj indkomst?",
@@ -154,7 +154,7 @@ const faqItems = [
   },
   {
     question: "Hvad er ungeydelse?",
-    answer: `Ungeydelse er betegnelsen for børnepenge til unge mellem 15 og 17 år. Satsen er ${da(sats3.hel)} kr. pr. måned (${da(aarligBelob(sats3))} kr. om året) og udbetales den 20. hver måned direkte til den unge, ikke til forældrene.`,
+    answer: `Ungeydelse er betegnelsen for børnepenge til unge mellem 15 og 17 år. Satsen er ${da(sats3.hel)} kr. pr. måned (${da(aarligBelob(sats3))} kr. om året) og udbetales den 20. hver måned, som udgangspunkt til forældrene. Udbetaling Danmark kan vælge at udbetale den helt eller delvist til den unge selv, hvis de vurderer, at det er bedst for barnet.`,
   },
 ];
 
@@ -246,10 +246,10 @@ export default function Boernepenge2026Page() {
         <h3>Ungeydelse (15-17 år)</h3>
         <p>
           Når barnet fylder 15 år, skifter ydelsen navn til <strong>ungeydelse</strong> og
-          udbetales <strong>månedligt den 20.</strong>. Beløbet udbetales direkte til den
-          unge, ikke til forældrene. Det betyder at unge fra 15 år selv modtager pengene på
-          deres egen konto — med mindre forældrene har aftalt andet ved at søge om at få
-          ydelsen udbetalt til sig selv via borger.dk.
+          udbetales <strong>månedligt den 20.</strong>. Beløbet udbetales som
+          udgangspunkt til forældrene, ligesom børneydelsen. Udbetaling Danmark kan vælge at
+          udbetale det helt eller delvist til den unge selv, hvis de vurderer, at det er
+          den bedste løsning.
         </p>
 
         <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 my-6 not-prose">
@@ -380,7 +380,7 @@ export default function Boernepenge2026Page() {
         <p>
           Satsen skifter i <strong>kvartalet efter</strong> barnet fylder 3 år, 7 år
           og 15 år — ikke på fødselsdagen. Fylder et barn 15 år i maj, får du
-          børneydelse i april for april og maj, og fra juni får den unge ungeydelse
+          børneydelse i april for april og maj, og fra juni får du ungeydelse
           den 20. i hver måned.
         </p>
 
@@ -548,8 +548,8 @@ export default function Boernepenge2026Page() {
         <h2>Ændringer i børnepenge 2026</h2>
         <p>
           Den konkrete regelændring i 2026 handler om <em>hvor</em> pengene udbetales,
-          ikke om hvor meget. Tidligere kunne Udbetaling Danmark alene udbetale ydelsen
-          til barnet eller den unge selv.
+          ikke om hvor meget. Tidligere kunne Udbetaling Danmark kun udbetale hele
+          ydelsen til barnet eller den unge selv, ikke en del af den.
         </p>
         <ul>
           <li>

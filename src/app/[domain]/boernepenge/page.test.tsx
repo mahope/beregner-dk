@@ -81,6 +81,13 @@ describe("/boernepenge — hvornår udbetales", () => {
     expect(isoAf(html, 1)).toBe("2026-10-20");
   });
 
+  test("siger, at ungeydelsen som udgangspunkt går til forældrene (borger.dk, læst 22/12-2026)", async () => {
+    const html = await markup(FAST_DATI);
+
+    expect(html).toContain("den 20., som udgangspunkt til forældrene.");
+    expect(html).not.toContain("direkte til den unge");
+  });
+
   test("svarer «i dag» når betalingsdagen er i dag", async () => {
     // 20. oktober 2026 er en tirsdag og en betalingsdag. Siden skal kunne
     // sige det uden at lyde som om den var gået i forglemmelse.

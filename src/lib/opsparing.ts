@@ -202,3 +202,24 @@ export function tidVsBeloeb(): TidVsBeloeb {
     forskelSlutSaldo: b.slutSaldo - a.slutSaldo,
   };
 }
+
+/** Tabellen «1.000 kr. om måneden» på den danske `/opsparing`. */
+export const MAANEDSOPSPARING = { maanedlig: 1000, renter: [3, 5, 7], aar: [10, 20, 30] } as const;
+
+/** Én række pr. løbetid med slutsaldoen ved hver rente, regnet med værktøjets standard (årlig tilskrivning). */
+export function maanedsopsparingTabel() {
+  const { maanedlig, renter, aar } = MAANEDSOPSPARING;
+  return aar.map((antalAar) => ({
+    aar: antalAar,
+    indskud: maanedlig * 12 * antalAar,
+    saldi: renter.map((rente) => simulerOpsparing(0, maanedlig, rente, antalAar, "aarlig").slutSaldo),
+  }));
+}
+
+/** Eksemplet i metabeskrivelsen: samme beløb som tabellens række for 30 år og 5 %. */
+export const MAANEDSOPSPARING_EKSEMPEL = {
+  maanedlig: MAANEDSOPSPARING.maanedlig,
+  aar: 30,
+  rente: 5,
+  slutSaldo: maanedsopsparingTabel().find((r) => r.aar === 30)!.saldi[MAANEDSOPSPARING.renter.indexOf(5)],
+};

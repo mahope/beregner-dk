@@ -545,7 +545,7 @@ describe("getPageData", () => {
   test.each([
     {
       locale: "da" as const,
-      title: "Kvadratmeterberegner: beregn areal og pris",
+      title: "Kvadratmeter: sådan beregner du m² (længde × bredde)",
       area: "20 m²",
       heading: "Et rum på 5 x 4 m er 20 m²",
       price: "3.000 kr.",
