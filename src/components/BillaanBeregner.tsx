@@ -11,7 +11,7 @@ import { useCalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from "@/components/LocaleProvider";
 import { formatCurrency, formatNumber, getCurrencySuffix } from "@/lib/format";
-import { beregnBillaan } from "@/lib/billaan";
+import { beregnBillaan, beregnBillaanDansk } from "@/lib/billaan";
 
 const defaultInputs = {
   bilpris: 250000,
@@ -192,7 +192,7 @@ export default function BillaanBeregner() {
   const result = useMemo(() => {
     // Annuiteten ligger i `src/lib/billaan.ts`, som også danner eksempel-
     // tabellerne under på `/billaan` — så de to kan ikke blive uenige.
-    const { laanebelob, maanedligYdelse, samletBelob, samletRente, apr } = beregnBillaan({
+    const { laanebelob, maanedligYdelse, samletBelob, samletRente, apr } = (locale === "da" ? beregnBillaanDansk : beregnBillaan)({
       bilpris,
       udbetaling,
       loebetid,
