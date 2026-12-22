@@ -137,7 +137,7 @@ export default async function AfstandMellemAdresserPage() {
                         <th>Én vej</th>
                         <th>Tur/retur</th>
                         <th>Kørsel pr. år</th>
-                        <th>Kørselsfradrag pr. år</th>
+                        <th>Fradrag pr. år</th>
                       </tr>
                     </thead>
                     <tbody>
