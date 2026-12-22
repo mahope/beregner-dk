@@ -67,6 +67,8 @@ test.each(cases)("$name skjules uden registreret trackinglink", ({ Component, pa
   delete TRACKING_URLS[id];
   try {
     vis(Component, path);
+    // An anchor without href has no link role, so check for the box itself as well.
+    expect(screen.queryByText("Annonce")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: new RegExp(name) })).not.toBeInTheDocument();
   } finally {
     if (link !== undefined) TRACKING_URLS[id] = link;
