@@ -340,6 +340,18 @@ Tests: `src/lib/gsc-titler.test.ts`, `src/app/[domain]/ugenummer/page.test.tsx`,
 
 Titlerne på `/su`, `/barselsdagpenge` og `/rentefradrag` nævner både det gamle og det nye år ("2026 og 2027") til og med 15. januar, derefter kun det nye. Logikken ligger i `src/lib/aarstal-overgang.ts` og afgøres ved byggetidspunktet: sitet skal bygges om efter 15. januar, ellers står begge år til næste deploy. Første afsnit på de tre sider bruger samme årstal. `/api/health` viser `satser.foraeldet: true`, når bygget stadig har begge år efter 15. januar.
 
+## Titler og interne links, runde 2 (22/12-2026)
+
+Kun minberegner.dk. Tallene i titler, beskrivelser og tabeller regnes af sidens egen logik:
+
+- `/elberegner`: apparatliste, formel og eksempelpris ligger i `src/lib/elforbrug.ts` og bruges af både beregneren og teksten.
+- `/opsparing`: tabellen «1.000 kr. om måneden» kommer fra `maanedsopsparingTabel()` i `src/lib/opsparing.ts`.
+- `/arbejdsdage`: titlen har årets antal arbejdsdage. Fra 1. december svarer siden for næste år (`arbejdsdageVist()`).
+- `/boernepenge`: `Boernepenge2027` viser udbetalingsdatoer og ændringer fra 2026. Den vises kun, når `AKTIVT_AAR` er 2027. Ret eller fjern den ved næste årsskifte.
+- `RegnVidere` på `/afstand-mellem-adresser`, `/dato`, `/tidsberegner` og `/bmi`: links i `src/lib/regn-videre.ts`, målt som `intern_link` med zonen `regn-videre`.
+
+Tests: `src/lib/seo-titler-runde2.test.ts`, `src/components/RegnVidere.test.tsx`, `src/components/Boernepenge2027.test.tsx`.
+
 ## Danske CTR-titler (28/11-2026)
 
 20 prioriterede beregnersider har nye sidetitler og metabeskrivelser. Titlerne

@@ -10,6 +10,7 @@ import AfstandsBeregner from "@/components/AfstandsBeregner";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RelatedCalculators from "@/components/RelatedCalculators";
+import RegnVidere from "@/components/RegnVidere";
 import { PopularRail } from "@/components/shell/PopularRail";
 import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
 import { ruteCacheSætning } from "@/lib/rute-cache";
@@ -77,6 +78,7 @@ export default async function AfstandMellemAdresserPage() {
         content={
           locale === "da" ? (
             <>
+              <RegnVidere current="/afstand-mellem-adresser" />
               {/* The page ranks first with this short text visible, so it stays open. */}
               <ContentSection title="Sådan finder du afstanden mellem to adresser" defaultOpen>
                 <ol>

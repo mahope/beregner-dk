@@ -271,6 +271,18 @@ describe("/boernepenge — brødteksten og FAQ-svaret siger det samme", () => {
     ]);
   });
 
+  test("FAQ-svaret om udbetaling siger, at ungeydelsen som udgangspunkt går til forældrene", () => {
+    const svar = boernepengeFaqItems().find((f) => f.question === "Hvornår udbetales børnepenge?");
+    expect(svar?.answer).toContain("som udgangspunkt til forældrene");
+    expect(svar?.answer).not.toContain("direkte til den unge");
+    // The guide repeats the claim in several places, also across line breaks.
+    const guide = readFileSync(
+      join(process.cwd(), "src/app/[domain]/blog/boernepenge-2026-satser-og-regler/page.tsx"),
+      "utf8",
+    ).replace(/\s+/g, " ");
+    expect(guide).not.toMatch(/direkte til den unge|ikke til forældrene/);
+  });
+
   test("metadatafelterne er de to, siden har brugt hele vejen", () => {
     const boernepenge = getPageData("boernepenge", "da");
     expect(boernepenge?.description).toBe(boerneBeskrivelse());

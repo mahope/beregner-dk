@@ -8,6 +8,7 @@ import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
+import RegnVidere from "@/components/RegnVidere";
 import RelateredeArtikler from "@/components/RelateredeArtikler";
 import {
   CalculatorSchema,
@@ -59,6 +60,7 @@ export default async function BMIPage() {
         ]}
         content={
           <>
+            <RegnVidere current="/bmi" />
             <ContentSection title="Hvad er BMI for voksne?">
               
     <p>
