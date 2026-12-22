@@ -6,6 +6,7 @@ import { RUTE_CACHE_DAGE, ruteCacheSætning } from "@/lib/rute-cache";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import AfstandMellemAdresserPage from "./page";
 
+vi.mock("@/components/AffiliateBox", () => ({ BilforsikringAffiliate: () => null }));
 vi.mock("@/components/AfstandsBeregner", () => ({ default: () => <div>Afstandsværktøj</div> }));
 vi.mock("@/components/Breadcrumbs", () => ({ default: () => null }));
 vi.mock("@/components/RelatedCalculators", () => ({ default: () => null }));

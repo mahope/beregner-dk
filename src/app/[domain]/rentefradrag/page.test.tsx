@@ -7,6 +7,7 @@ import { beregnRentefradrag } from "@/lib/rentefradrag";
 import { RENTEFRADRAG_2026 } from "@/lib/satser-2026";
 import RentefradragPage from "./page";
 
+vi.mock("@/components/AffiliateBox", () => ({ BoliglaanAffiliate: () => null }));
 vi.mock("@/components/RentefradragBeregner", () => ({
   default: () => <div>Rentefradragsværktøj</div>,
 }));

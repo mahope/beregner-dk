@@ -1,6 +1,4 @@
-// @vitest-environment node
 import { text } from "node:stream/consumers";
-import { JSDOM } from "jsdom";
 import { lazy, type ComponentType, type ReactElement } from "react";
 import { prerenderToNodeStream } from "react-dom/static";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -10,6 +8,7 @@ import { MAX_ADS_PER_CALCULATOR_PAGE } from "@/lib/ads";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import type { Locale } from "@/lib/i18n";
+import { iDagPaSiden } from "@/lib/lokal-dato";
 
 vi.mock("@/lib/get-locale", () => ({
   getLocale: vi.fn(),
@@ -96,17 +95,17 @@ async function renderPage(page: AdPage, locale: Locale = "da") {
   vi.mocked(getCurrentDomainConfig).mockResolvedValue(domainConfig);
   const { default: Page } = await route.load();
   const element = await Page({ params: Promise.resolve({ dato: route.dato }) } as never);
+  const now = new Date();
   // Prerender waits for async server components, like the static build does.
   const { prelude } = await prerenderToNodeStream(
     <LocaleProvider locale={locale} domainConfig={domainConfig}>
-      <RenderTidProvider nu={new Date().toISOString()}>{element}</RenderTidProvider>
+      <RenderTidProvider value={{ nu: now.toISOString(), iDag: iDagPaSiden(now, locale) }}>{element}</RenderTidProvider>
     </LocaleProvider>,
   );
-  return new JSDOM(await text(prelude)).window.document;
+  return new DOMParser().parseFromString(await text(prelude), "text/html");
 }
 
-/** Node.DOCUMENT_POSITION_FOLLOWING */
-const FOLLOWING = 4;
+const FOLLOWING = Node.DOCUMENT_POSITION_FOLLOWING;
 const slots = (doc: Document) => [...doc.querySelectorAll<HTMLElement>("[data-ad-slot-reserved]")];
 /** The affiliate box root: the closest bordered card around a sponsored link. */
 const affiliateBoxes = (doc: Document) => [
