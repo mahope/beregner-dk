@@ -9,6 +9,7 @@ import { useLocale } from "@/components/LocaleProvider";
 import { formatNumber, getCurrencySuffix } from "@/lib/format";
 import { STANDARD_TARIFFER, gennemsnitsPris, type PriceArea } from "@/lib/energi/elpriser";
 import type { ElprisData } from "@/lib/energi/server";
+import { STANDARD_APPARATER, STANDARD_ELPRIS, apparatForbrug } from "@/lib/elforbrug";
 import ElprisGraf, { kr2 } from "@/components/energi/ElprisGraf";
 import EnergiKilde from "@/components/energi/EnergiKilde";
 import PrisomraadeVaelger, { OMRAADE_NAVN } from "@/components/energi/PrisomraadeVaelger";
@@ -19,35 +20,6 @@ interface Apparat {
   watt: number;
   timerPerDag: number;
 }
-
-// Navnene er oversat pr. domæne, fordi listen er data og lå uden for
-// `labels`-objektet: dropdown'en skrev ellers "Køleskab", "Støvsuger" og
-// "Glødepære" på beraknare.se og beregner.no. Samme mønster som
-// `RETNINGSFAKTORER` i `SolcelleBeregner` (labelDa/labelSe/labelNo).
-const STANDARD_APPARATER: {
-  id: string;
-  navn: string;
-  navnSe: string;
-  navnNo: string;
-  watt: number;
-  timerPerDag: number;
-}[] = [
-  { id: "computer", navn: "Computer/laptop", navnSe: "Dator/bärbar", navnNo: "Datamaskin/bærbar", watt: 150, timerPerDag: 8 },
-  { id: "tv", navn: "TV", navnSe: "TV", navnNo: "TV", watt: 100, timerPerDag: 4 },
-  { id: "koeleskab", navn: "Køleskab", navnSe: "Kylskåp", navnNo: "Kjøleskap", watt: 40, timerPerDag: 24 },
-  { id: "vaskemaskine", navn: "Vaskemaskine (per vask)", navnSe: "Tvättmaskin (per tvätt)", navnNo: "Vaskemaskin (per vask)", watt: 500, timerPerDag: 1 },
-  { id: "opvaskemaskine", navn: "Opvaskemaskine", navnSe: "Diskmaskin", navnNo: "Oppvaskmaskin", watt: 1800, timerPerDag: 1 },
-  { id: "elkedel", navn: "Elkedel", navnSe: "Elkettle", navnNo: "Vannkoker", watt: 2000, timerPerDag: 0.1 },
-  { id: "stoevsuger", navn: "Støvsuger", navnSe: "Dammsugare", navnNo: "Støvsuger", watt: 1400, timerPerDag: 0.25 },
-  { id: "haartorrer", navn: "Hårtørrer", navnSe: "Hårtorkare", navnNo: "Hårtørker", watt: 1500, timerPerDag: 0.1 },
-  { id: "ovn", navn: "Ovn", navnSe: "Ugn", navnNo: "Ovn", watt: 2500, timerPerDag: 0.5 },
-  { id: "microovn", navn: "Mikroovn", navnSe: "Mikrovågsugn", navnNo: "Mikrobølgeovn", watt: 1000, timerPerDag: 0.25 },
-  { id: "toerretumbler", navn: "Tørretumbler", navnSe: "Torktumlare", navnNo: "Tørketrommel", watt: 3000, timerPerDag: 0.5 },
-  { id: "gaming-pc", navn: "Gaming PC", navnSe: "Gaming-dator", navnNo: "Spill-PC", watt: 500, timerPerDag: 4 },
-  { id: "router", navn: "Router/WiFi", navnSe: "Router/WiFi", navnNo: "Ruter/WiFi", watt: 10, timerPerDag: 24 },
-  { id: "lampe-led", navn: "LED lampe", navnSe: "LED-lampa", navnNo: "LED-lys", watt: 10, timerPerDag: 5 },
-  { id: "lampe-gloede", navn: "Glødepære", navnSe: "Glödlampa", navnNo: "Glødelampe", watt: 60, timerPerDag: 5 },
-];
 
 const GENNNEMSNIT_KWH = {
   lejlighed1: 1600,
@@ -80,7 +52,7 @@ export default function Elberegner({ elprisData = null, nu }: Props = {}) {
     return dag ? gennemsnitsPris(dag.hours) : null;
   };
   const liveGns = dagensGns(omraade);
-  const standardElpris = liveGns ? round2(liveGns.total) : 2.5;
+  const standardElpris = liveGns ? round2(liveGns.total) : STANDARD_ELPRIS;
 
   const labels = {
     da: {
@@ -280,17 +252,7 @@ export default function Elberegner({ elprisData = null, nu }: Props = {}) {
   const beregninger = useMemo(() => {
     const perApparat = apparater
       .filter(a => a.watt > 0 && a.timerPerDag > 0)
-      .map(a => {
-        const dagligKwh = (a.watt * a.timerPerDag) / 1000;
-        return {
-          navn: a.navn || l.unavngivet,
-          dagligKwh,
-          maanedligKwh: dagligKwh * 30,
-          aarligKwh: dagligKwh * 365,
-          maanedligPris: dagligKwh * 30 * elpris,
-          aarligPris: dagligKwh * 365 * elpris,
-        };
-      })
+      .map(a => ({ navn: a.navn || l.unavngivet, ...apparatForbrug(a.watt, a.timerPerDag, elpris) }))
       .sort((a, b) => b.aarligPris - a.aarligPris);
 
     const dagligtKwh = apparater.reduce((sum, a) => sum + (a.watt * a.timerPerDag) / 1000, 0);

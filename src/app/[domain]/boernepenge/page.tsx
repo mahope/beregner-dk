@@ -5,6 +5,7 @@ import BoernepengBeregner from "@/components/BoernepengBeregner";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { satserFor, valgbareAar } from "@/lib/satser";
 import NaesteUdbetalingsdato from "@/components/NaesteUdbetalingsdato";
+import Boernepenge2027 from "@/components/Boernepenge2027";
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
@@ -74,6 +75,8 @@ export default async function BoernepengePage() {
 
       {locale === "da" && (
       <div className="mt-12 prose max-w-none dark:prose-invert">
+        {AKTIVT_AAR === 2027 && <Boernepenge2027 />}
+
         <h2>Om børne- og ungeydelse</h2>
         <p>
           Børne- og ungeydelsen (ofte kaldet &quot;børnepenge&quot; eller

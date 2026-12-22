@@ -224,7 +224,7 @@ const HAARDKODEDE_BELOB: Record<string, number> = {
   "src/app/[domain]/bryllup/page.tsx": 4,
   "src/app/[domain]/budget/page.tsx": 2,
   "src/app/[domain]/dagpenge/page.tsx": 0,
-  "src/app/[domain]/elberegner/page.tsx": 2,
+  "src/app/[domain]/elberegner/page.tsx": 1,
   "src/app/[domain]/enheder/page.tsx": 2,
   "src/app/[domain]/feriepenge/page.tsx": 4,
   "src/app/[domain]/flyttebudget/page.tsx": 3,
@@ -329,7 +329,7 @@ const HAARDKODEDE_BELOB: Record<string, number> = {
  * `beregnAftrapning`. **Ingen** er bevaret: de var rigtige, så slicen er et lås
  * mod 2027-drift.
  */
-const HAARDKODEDE_BELOB_I_LISTEN = 314;
+const HAARDKODEDE_BELOB_I_LISTEN = 313;
 
 /**
  * Samme port på de `.tsx`-filer der **ikke** er `page.tsx`: beregnerne i
@@ -716,7 +716,8 @@ describe("beløb i JSX-tekst på siderne", () => {
     // brødtekstbeløb læses fra `boernepenge-eksempler`.
     // 7/10: 313 → 314, da `/byggepris` tilføjede 1 kildeført brødtekstbeløb
     // (200.000-600.000 kr. til byggemodning og tilslutninger).
-    expect(HAARDKODEDE_BELOB_I_LISTEN).toBe(314);
+    // 22/12: 314 → 313, da den danske tabel på `/elberegner` læses fra `elforbrug`.
+    expect(HAARDKODEDE_BELOB_I_LISTEN).toBe(313);
   });
 });
 

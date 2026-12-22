@@ -33,6 +33,7 @@ import {
   TIMER_PERIODER,
 } from "@/lib/timer-periode";
 import RelatedCalculators from "@/components/RelatedCalculators";
+import RegnVidere from "@/components/RegnVidere";
 import {
   TEMPO_EKSEMPLER,
   beregnTempo,
@@ -237,6 +238,7 @@ export default async function TidsberegnerPage() {
           ]}
           content={
             <>
+              <RegnVidere current="/tidsberegner" />
             <p className="py-5 text-ink-2">{pageData.description}</p>
             {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
             <ContentSection title="Svar på de oftest søgte tidsrum">        <div className="mb-scroll-x not-prose" role="region" aria-label="Tabel" tabIndex={0}>

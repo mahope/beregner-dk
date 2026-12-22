@@ -14,6 +14,7 @@ import { getIntlLocale } from "@/lib/format";
 import FAQ from "@/components/FAQ";
 import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
 import RelatedCalculators from "@/components/RelatedCalculators";
+import RegnVidere from "@/components/RegnVidere";
 import RelateredeArtikler from "@/components/RelateredeArtikler";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -159,6 +160,7 @@ export default async function DatoPage() {
           ]}
           content={
             <>
+              <RegnVidere current="/dato" />
             <ContentSection title={<>Sådan bruger du datoberegneren</>}>
         <p>Datoberegneren har <strong>fire forskellige funktioner</strong>:</p>
 

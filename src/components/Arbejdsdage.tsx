@@ -10,6 +10,8 @@ import {
   arbejdsdageCopy,
   arbejdsdageFaq,
   arbejdsdageOversigt,
+  arbejdsdageTitel,
+  arbejdsdageVist,
   getArbejdsdagePath,
   isArbejdsdageLocale,
   type ArbejdsdageLocale,
@@ -48,6 +50,7 @@ export async function buildArbejdsdageMetadata(
     return { robots: { index: false, follow: false } };
   }
   const c = arbejdsdageCopy[locale];
+  const title = arbejdsdageTitel(locale, today);
   const canonical = `${baseUrl}${ARBEJDSDAGE_PATH[locale]}`;
   const languages: Record<string, string> = {
     [getDomainConfigByLocale("da").hreflangCode]: `${getDomainConfigByLocale("da").baseUrl}${ARBEJDSDAGE_PATH.da}`,
@@ -56,10 +59,10 @@ export async function buildArbejdsdageMetadata(
   };
 
   return {
-    title: { absolute: c.title },
+    title: { absolute: title },
     description: c.description,
     openGraph: {
-      title: c.title,
+      title,
       description: c.description,
       url: canonical,
       type: "website",
@@ -69,7 +72,7 @@ export async function buildArbejdsdageMetadata(
     },
     twitter: {
       card: "summary_large_image",
-      title: c.title,
+      title,
       description: c.description,
       images: OG_IMAGE,
     },
@@ -81,7 +84,10 @@ export async function ArbejdsdageRoute({ prefix }: { prefix: string }) {
   const { locale } = await sideLocale(prefix);
   const today = new Date();
   const c = arbejdsdageCopy[locale];
-  const o = arbejdsdageOversigt(locale, today);
+  const iAar = arbejdsdageOversigt(locale, today);
+  const o = arbejdsdageVist(locale, today);
+  // From 1 December the Danish page answers for next year (see arbejdsdageVist).
+  const naesteAar = o.aar !== iAar.aar;
   const faq = arbejdsdageFaq(locale, today);
   const sti = ARBEJDSDAGE_PATH[locale];
   const dageIAaretSti = getDageIAaretPath(locale);
@@ -116,13 +122,15 @@ export async function ArbejdsdageRoute({ prefix }: { prefix: string }) {
         </p>
         <p className="text-blue-800 dark:text-blue-200 mt-2">
           {da
-            ? `Der er ${o.arbejdsdageTilbage} arbejdsdage tilbage af året.`
-            : `Det är ${o.arbejdsdageTilbage} arbetsdagar kvar av året.`}
+            ? naesteAar
+              ? `${iAar.aar} har ${iAar.arbejdsdage} arbejdsdage, og der er ${iAar.arbejdsdageTilbage} tilbage.`
+              : `Der er ${iAar.arbejdsdageTilbage} arbejdsdage tilbage af året.`
+            : `Det är ${iAar.arbejdsdageTilbage} arbetsdagar kvar av året.`}
         </p>
       </div>
 
       <div className="mb-8 not-prose overflow-x-auto">
-        <h2 className="text-2xl font-semibold mb-3">{c.tabelOverskrift}</h2>
+        <h2 className="text-2xl font-semibold mb-3">{c.tabelOverskrift}{da && ` i ${o.aar}`}</h2>
         <table className="w-full text-sm border-collapse">
           <thead>
             <tr className="border-b border-gray-300 dark:border-gray-600">
@@ -182,7 +190,7 @@ export async function ArbejdsdageRoute({ prefix }: { prefix: string }) {
       </div>
 
       <div className="mb-8 not-prose overflow-x-auto">
-        <h2 className="text-2xl font-semibold mb-3">{c.ferieOverskrift}</h2>
+        <h2 className="text-2xl font-semibold mb-3">{c.ferieOverskrift}{da && ` i ${o.aar}`}</h2>
         <table className="w-full text-sm border-collapse">
           <thead>
             <tr className="border-b border-gray-300 dark:border-gray-600">
