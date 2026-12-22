@@ -24,8 +24,6 @@
  * den viste 3,46 % for et 6,5 %-lån. Se `beregnBillaan`.
  */
 
-import { beregnBillaanWasm } from "./billaan-wasm";
-
 export interface BillaanInput {
   /** Bilens samlede pris inkl. moms. */
   bilpris: number;
@@ -100,10 +98,6 @@ export function beregnBillaan(input: BillaanInput): BillaanResultat {
   return { laanebelob, maanedligYdelse, samletBelob, samletRente, apr };
 }
 
-/** The Danish page's calculation: WebAssembly in the experiment build, otherwise `beregnBillaan`. */
-export const beregnBillaanDansk =
-  process.env.NEXT_PUBLIC_BILLAAN_WASM === "1" ? beregnBillaanWasm : beregnBillaan;
-
 /** De to sprog, `/billaan` har en brødtekst til. */
 export type BillaanSprog = "da" | "se";
 
@@ -141,9 +135,8 @@ export interface BillaanEksempelRaekke extends BillaanInput, BillaanResultat {
  * komme ud af trit.
  */
 export function billaanEksempler(sprog: BillaanSprog): BillaanEksempelRaekke[] {
-  const beregn = sprog === "da" ? beregnBillaanDansk : beregnBillaan;
   return BILLAAN_EKSEMPLER[sprog].map((input) => {
-    const resultat = beregn(input);
+    const resultat = beregnBillaan(input);
     return { ...input, ...resultat, samletOmkostning: resultat.samletBelob + input.udbetaling };
   });
 }

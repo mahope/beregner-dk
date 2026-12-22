@@ -1,7 +1,0 @@
-Package {
-    name: "billaan"
-    version: "0.1.0"
-    caps: []
-    ffi: Ffi { symbols: ["beregn_billaan"] }
-    test_deps: [Dep { name: "verify", source: .Blood, caps: [] }]
-}
