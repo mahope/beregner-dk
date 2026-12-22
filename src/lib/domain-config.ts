@@ -5,7 +5,6 @@ export interface DomainConfig {
   baseUrl: string;
   siteName: string;
   ogLocale: string;
-  analyticsDataDomain: string;
   /** Umami website id; undefined = no Umami tracking for this domain. */
   umamiWebsiteId?: string;
   countryFlag: string;
@@ -21,7 +20,6 @@ const domainConfigs: Record<string, DomainConfig> = {
     baseUrl: "https://minberegner.dk",
     siteName: "MinBeregner.dk",
     ogLocale: "da_DK",
-    analyticsDataDomain: "minberegner.dk",
     umamiWebsiteId: "961644ef-839c-432c-bfd9-c4ad125c2ecc",
     countryFlag: "🇩🇰",
     countryName: "danskere",
@@ -33,7 +31,6 @@ const domainConfigs: Record<string, DomainConfig> = {
     baseUrl: "https://beregner.no",
     siteName: "Beregner.no",
     ogLocale: "nb_NO",
-    analyticsDataDomain: "beregner.no",
     countryFlag: "🇳🇴",
     countryName: "nordmenn",
     currency: "NOK",
@@ -44,7 +41,6 @@ const domainConfigs: Record<string, DomainConfig> = {
     baseUrl: "https://beraknare.se",
     siteName: "Beräknare.se",
     ogLocale: "sv_SE",
-    analyticsDataDomain: "beraknare.se",
     umamiWebsiteId: "d10e4474-6a54-4206-a5d0-5211a3249693",
     countryFlag: "🇸🇪",
     countryName: "svenskar",
@@ -57,7 +53,6 @@ const domainConfigs: Record<string, DomainConfig> = {
     baseUrl: "http://localhost:3000",
     siteName: "MinBeregner.dk",
     ogLocale: "da_DK",
-    analyticsDataDomain: "minberegner.dk",
     countryFlag: "🇩🇰",
     countryName: "danskere",
     currency: "DKK",

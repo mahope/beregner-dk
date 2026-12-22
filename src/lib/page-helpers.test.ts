@@ -68,8 +68,8 @@ describe("buildPageMetadata", () => {
     {
       slug: "tidsberegner" as const,
       locale: "da" as const,
-      title: "Tidsberegner: tid mellem to klokkeslæt i timer og minutter",
-      description: "Tid mellem to klokkeslæt eller datoer: 08:00-16:30 er 8 timer og 30 min. Træk en pause fra, og få decimaltimer til din timeseddel.",
+      title: "Tidsberegner: timer og minutter mellem klokkeslæt",
+      description: "Beregn tiden mellem to klokkeslæt, træk pausen fra og få svaret i timer, minutter og decimaltimer til timesedlen. Gratis og uden login.",
     },
     {
       slug: "tidsberegner" as const,

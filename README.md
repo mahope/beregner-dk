@@ -112,8 +112,11 @@ events, hvis ingest-værten med sikkerhed er cookiefri.
 ## Statistik (Umami)
 
 Det danske site måles kun med Umami på `stats.mahoje.dk`, uden cookies,
-storage og id'er. Plausible indlæses kun på den frosne svenske locale.
-Alle events går gennem taksonomien i `src/lib/analytics-taxonomy.ts`, som
+storage og id'er. Det svenske site bruger samme Umami-script, men med den lille
+before-send-hook i `src/lib/umami-scrub.ts` (kun sti plus utm_* og ref, gentagne
+sidevisninger droppes). Plausible er helt væk. `beregner.no` har endnu intet
+Umami-website-id og måles derfor ikke.
+På det danske site går alle events gennem taksonomien i `src/lib/analytics-taxonomy.ts`, som
 smider rå tal og fritekst væk; tal sendes kun som intervaller. Den centrale
 tracker (`src/lib/analytics-tracker.ts`) startes fra
 `src/instrumentation-client.ts` som en lazy chunk, når browseren er ledig, og
@@ -304,7 +307,7 @@ har `satserFor(aar)` og vælger året ud fra datoen:
   CI kører desuden hele suiten med `SATS_DATO=2026-12-01` og `2027-01-04`
   (jobbet `test_dates`). Lokalt: `SATS_DATO=2027-01-04 pnpm test`.
 - `/api/health` viser `satser.foraeldet: true`, når bygget er ældre end et
-  årsskifte (1/12, 1/1 og første mandag i januar), så overvågningen kan bede
+  årsskifte (1/12, 1/1 og 16/1, hvor titlerne slipper det gamle år), så overvågningen kan bede
   om et nyt deploy. Se `docs/satser-aarsskifte.md`.
 
 Satser, som ministeriet ikke har offentliggjort endnu, står med sidste års værdi
@@ -332,6 +335,10 @@ direkte svar øverst (kun minberegner.dk; beraknare.se er urørt):
 - `/dage-til/1-advent`: fik oprindeligt en titel med år, ugedag og dato. Se CTR-opdateringen nedenfor.
 
 Tests: `src/lib/gsc-titler.test.ts`, `src/app/[domain]/ugenummer/page.test.tsx`, `src/app/[domain]/tidszone/page.test.tsx`.
+
+## Årstal i titler i overgangen (issue #92)
+
+Titlerne på `/su`, `/barselsdagpenge` og `/rentefradrag` nævner både det gamle og det nye år ("2026 og 2027") til og med 15. januar, derefter kun det nye. Logikken ligger i `src/lib/aarstal-overgang.ts` og afgøres ved byggetidspunktet: sitet skal bygges om efter 15. januar, ellers står begge år til næste deploy. Første afsnit på de tre sider bruger samme årstal. `/api/health` viser `satser.foraeldet: true`, når bygget stadig har begge år efter 15. januar.
 
 ## Danske CTR-titler (28/11-2026)
 

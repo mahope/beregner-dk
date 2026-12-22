@@ -41,6 +41,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const blogPosts = [
   {
+    slug: "skaer-ned-paa-faste-udgifter-2026",
+    title: "5 måder at skære ned på husstandens faste udgifter i 2026",
+    description: "Se, hvordan du kan spare på internet, mobil, el, forsikringer og abonnementer i 2026.",
+    category: "Annonce",
+  },
+  {
     slug: "hvor-mange-kalorier-skal-jeg-have",
     title: "Hvor mange kalorier skal jeg have om dagen?",
     description: "Dit kaloriebehov er stofskifte ganget med aktivitet. Se regnestykket for at tabe dig, holde vægten og bygge muskler.",

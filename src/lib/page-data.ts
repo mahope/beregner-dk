@@ -1,7 +1,8 @@
 import { AKTIVT_AAR } from "./aktivt-aar";
+import { AARSTAL_OVERGANG } from "./aarstal-overgang";
 import { befordringsfradragFaq, koerselsTal } from "./befordringsfradrag-tekst";
 import type { Locale } from "./i18n";
-import { foreloebigMarkering, satserFor } from "./satser";
+import { erSatsAar, foreloebigMarkering, satserFor } from "./satser";
 import { boligsikringSatserFor } from "./boligsikring";
 import { formatKurs, KURS_FAKTA, VALUTAER } from "./valuta";
 import { KOERSEL_AAR, KOERSELSGODTGOERELSE } from "./satser-koerselsgodtgoerelse";
@@ -378,6 +379,14 @@ const INDKOMSTNIVEUER_VIST = VIST.boernebidrag.indkomstniveauer;
 const FL_BARSEL = foreloebigMarkering(AKTIVT_AAR, "barsel.maxWeeklyRate", "barsel.maxHourlyRate");
 const FL_SYGEDAGPENGE = foreloebigMarkering(AKTIVT_AAR, "sygedagpenge.maxUgeSats", "sygedagpenge.maxTimeSats");
 const FL_MELLEMSKAT = foreloebigMarkering(AKTIVT_AAR, "skat.mellemskatGraense");
+
+/**
+ * Last year's rates, for the FAQ entries that answer the old-year searches in
+ * the turn of the year ("barselsdagpenge sats 2026"). Empty when there is no
+ * rate file for last year, so a page never quotes the wrong year's numbers.
+ */
+const FORRIGE_AAR = AKTIVT_AAR - 1;
+const FORRIGE = erSatsAar(FORRIGE_AAR) ? satserFor(FORRIGE_AAR) : undefined;
 const FL_BOLIGSTOETTE = foreloebigMarkering(AKTIVT_AAR, "boligstoette.maximumMonthly.nonPensioner.noChildren");
 const FL_BOERNEBIDRAG = foreloebigMarkering(AKTIVT_AAR, "boernebidrag.indkomstniveauer");
 const KOMMUNER = kommunerFor(AKTIVT_AAR);
@@ -2986,11 +2995,11 @@ faqItems: kalorierFaqItems("da"),
       slug: "dato",
       title: "Beregn antal dage mellem to datoer",
       description: "Vælg en startdato og en slutdato. Se straks antal dage, hele uger, ca. måneder, arbejdsdage, helligdage og weekenddage mellem datoerne.",
-      metaTitle: "Dage mellem to datoer: beregn uger og arbejdsdage",
-      metaDescription: "Tæl dage, uger og arbejdsdage mellem to datoer. Læg dage til en dato, eller find ud af, hvor længe der er til jul og ferie.",
+      metaTitle: "Dageberegner: dage mellem datoer og dage til jul",
+      metaDescription: "Tæl dage, uger og hverdage mellem to datoer, eller se hvor mange dage der er til jul, nytår og sommerferie. Gratis og uden login.",
       keywords: ["datoberegner", "antal dage mellem to datoer", "dage mellem datoer", "beregn dage", "arbejdsdage beregner", "helligdage 2026", "tilføj dage til dato", "dato kalkulator", "hvor mange dage er der til", "dage tilbage i året"],
-      ogTitle: "Dage mellem to datoer: beregn uger og arbejdsdage",
-      ogDescription: "Tæl dage, uger og arbejdsdage mellem to datoer. Læg dage til en dato, eller find ud af, hvor længe der er til jul og ferie.",
+      ogTitle: "Dageberegner: dage mellem datoer og dage til jul",
+      ogDescription: "Tæl dage, uger og hverdage mellem to datoer, eller se hvor mange dage der er til jul, nytår og sommerferie. Gratis og uden login.",
       category: "Hverdag",
       breadcrumbCategory: "Hverdag",
       breadcrumbCategoryHref: "/kategori/hverdag",
@@ -3044,11 +3053,11 @@ faqItems: kalorierFaqItems("da"),
       slug: "tidsberegner",
       title: "Tidsberegner",
       description: "Beregn hvor lang tid der går mellem to klokkeslæt – i timer, minutter og decimaltimer. Træk en pause fra.",
-      metaTitle: "Tidsberegner: tid mellem to klokkeslæt i timer og minutter",
-      metaDescription: "Tid mellem to klokkeslæt eller datoer: 08:00-16:30 er 8 timer og 30 min. Træk en pause fra, og få decimaltimer til din timeseddel.",
+      metaTitle: "Tidsberegner: timer og minutter mellem klokkeslæt",
+      metaDescription: "Beregn tiden mellem to klokkeslæt, træk pausen fra og få svaret i timer, minutter og decimaltimer til timesedlen. Gratis og uden login.",
       keywords: ["tidsberegner", "timer mellem tidspunkter", "arbejdstid beregner", "tid beregner", "timer og minutter", "timeregistrering"],
-      ogTitle: "Tidsberegner: tid mellem to klokkeslæt i timer og minutter",
-      ogDescription: "Tid mellem to klokkeslæt eller datoer: 08:00-16:30 er 8 timer og 30 min. Træk en pause fra, og få decimaltimer til din timeseddel.",
+      ogTitle: "Tidsberegner: timer og minutter mellem klokkeslæt",
+      ogDescription: "Beregn tiden mellem to klokkeslæt, træk pausen fra og få svaret i timer, minutter og decimaltimer til timesedlen. Gratis og uden login.",
       category: "Hverdag",
       breadcrumbCategory: "Hverdag",
       breadcrumbCategoryHref: "/kategori/hverdag",
@@ -4111,10 +4120,10 @@ faqItems: kalorierFaqItems("da"),
       slug: "rentefradrag",
       title: `Rentefradrag beregner ${AKTIVT_AAR} - Se din skattebesparelse`,
       description: rentefradragDescription(),
-      metaTitle: `Rentefradrag ${AKTIVT_AAR}: beregn din skattebesparelse`,
+      metaTitle: `Rentefradrag ${AARSTAL_OVERGANG}: beregn din skattebesparelse`,
       metaDescription: rentefradragMetaDescription(),
       keywords: ["rentefradrag", "rentefradrag beregner", `rentefradrag ${AKTIVT_AAR}`, "beregn rentefradrag", "skattefradrag renter", "boliglån fradrag", "renteudgifter fradrag", "negativ kapitalindkomst", "fradragsværdi"],
-      ogTitle: `Rentefradrag ${AKTIVT_AAR}: beregn din skattebesparelse`,
+      ogTitle: `Rentefradrag ${AARSTAL_OVERGANG}: beregn din skattebesparelse`,
       ogDescription: rentefradragMetaDescription(),
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
@@ -4125,6 +4134,7 @@ faqItems: kalorierFaqItems("da"),
       faqItems: [
       { question: "Hvad er rentefradrag?", answer: "Rentefradrag er et skattefradrag, du får for dine renteudgifter. Det reducerer din skattepligtige indkomst, så du betaler mindre i skat. Fradraget gælder for renter på boliglån, billån, forbrugslån og andre lån." },
       { question: `Hvad er fradragsværdien i ${AKTIVT_AAR}?`, answer: RENTEFRADRAG_FAQ_SVAR.fradragsvaerdi() },
+      ...(FORRIGE ? [{ question: `Hvad var rentefradraget i ${FORRIGE_AAR}, og hvad er det i ${AKTIVT_AAR}?`, answer: `I ${FORRIGE_AAR} var fradragsværdien ${pct(FORRIGE.rentefradrag.highRate * 100)} % for de første ${FORRIGE.rentefradrag.highRateLimitSingle.toLocaleString("da-DK")} kr. renteudgifter (${FORRIGE.rentefradrag.highRateLimitCouple.toLocaleString("da-DK")} kr. for par) og ${pct(FORRIGE.rentefradrag.lowRate * 100)} % for beløbet derudover. Beregneren ovenfor kan vise begge år, så du kan sammenligne ${FORRIGE_AAR} og ${AKTIVT_AAR}.` }] : []),
       { question: "Hvilke renter kan jeg få fradrag for?", answer: "Du kan få fradrag for renter på boliglån (realkreditlån og banklån), billån, studielån, forbrugslån, og kassekreditter. Renter på SU-lån giver også fradrag." },
       { question: "Hvornår får jeg rentefradraget?", answer: "Rentefradraget indregnes automatisk i din forskudsopgørelse, hvis du har indberettet dine lån. Du får dermed lavere skat hen over året. Alternativt får du overskydende skat tilbage ved årsopgørelsen." },
       { question: "Hvordan påvirker rentefradrag min boligøkonomi?", answer: "Rentefradraget gør det billigere at have lån, fordi staten betaler en del af dine renteudgifter via skatten. Det kan gøre det mere attraktivt at låne til bolig frem for at leje." },
@@ -4286,10 +4296,10 @@ faqItems: kalorierFaqItems("da"),
       slug: "barselsdagpenge",
       title: `Barselsdagpenge ${AKTIVT_AAR}: sats pr. uge og beregner`,
       description: `Hvad får du under barsel? Maks. sats ${AKTIVT_AAR}: ${BARSEL_VIST.maxWeeklyRate.toLocaleString("da-DK")} kr./uge før skat og ${BARSEL_VIST.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr./time ved ${BARSEL_VIST.fullTimeHours} timer${FL_BARSEL}. Beregn dine barselsdagpenge ud fra din løn og situation. Gratis beregner.`,
-      metaTitle: `Barselsdagpenge ${AKTIVT_AAR}: beregn din sats pr. uge`,
+      metaTitle: `Barselsdagpenge ${AARSTAL_OVERGANG}: sats pr. uge og beregner`,
       metaDescription: `Beregn dine barselsdagpenge i ${AKTIVT_AAR} ud fra løn og arbejdstid. Se den vejledende ugesats før skat og maksimum pr. uge og time.`,
       keywords: ["barselsdagpenge", "barselsdagpenge sats", `barselsdagpenge satser ${AKTIVT_AAR}`, "barsel beregner", `barselsdagpenge ${AKTIVT_AAR}`, "beregn barselsdagpenge", "hvad får jeg i barselsdagpenge", "dagpenge under barsel", "barselsorlov", "barsel sats", "mors barsel", "fars barsel"],
-      ogTitle: `Barselsdagpenge ${AKTIVT_AAR}: beregn din sats pr. uge`,
+      ogTitle: `Barselsdagpenge ${AARSTAL_OVERGANG}: sats pr. uge og beregner`,
       ogDescription: `Beregn dine barselsdagpenge i ${AKTIVT_AAR} ud fra løn og arbejdstid. Se den vejledende ugesats før skat og maksimum pr. uge og time.`,
       category: "Familie",
       breadcrumbCategory: "Familie",
@@ -4299,6 +4309,7 @@ faqItems: kalorierFaqItems("da"),
       schemaCategory: "FinanceApplication",
       faqItems: [
       { question: "Hvad er barselsdagpenge?", answer: "Barselsdagpenge er en ydelse fra Udbetaling Danmark, du kan få under barselsorlov, hvis du opfylder betingelserne for din situation." },
+      ...(FORRIGE ? [{ question: `Hvad var satsen for barselsdagpenge i ${FORRIGE_AAR}, og hvad er den i ${AKTIVT_AAR}?`, answer: `I ${FORRIGE_AAR} var den maksimale sats ${FORRIGE.barsel.maxWeeklyRate.toLocaleString("da-DK")} kr. om ugen før skat ved ${FORRIGE.barsel.fullTimeHours} timer, svarende til ${FORRIGE.barsel.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr. pr. time før skat. Satsen for ${AKTIVT_AAR} står i svaret nedenfor.` }] : []),
       { question: `Hvad er satsen for barselsdagpenge i ${AKTIVT_AAR}?`, answer: `Den maksimale sats er ${BARSEL_VIST.maxWeeklyRate.toLocaleString("da-DK")} kr. om ugen${FL_BARSEL} før skat ved ${BARSEL_VIST.fullTimeHours} timer, svarende til ${BARSEL_VIST.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr. pr. time før skat${FL_BARSEL}. Hvis din timeløn er lavere, udbetales denne timeløn.` },
       { question: "Hvor længe kan jeg få barselsdagpenge?", answer: `Når forældrene bor sammen ved fødslen, har hver forælder som udgangspunkt ${BARSEL_VIST.afterBirthWeeks} uger efter fødslen. Det er ${BARSEL_VIST.earmarkedWeeks} øremærkede uger pr. forælder, og op til ${BARSEL_VIST.maxTransferableWeeks} uger fra hver lønmodtager kan overdrages under særlige betingelser og som udgangspunkt inden for barnets første år. Far/medmor kan efter aftale med arbejdsgiveren fordele de ${BARSEL_VIST.fatherAtBirthWeeks} uger ved fødslen fleksibelt inden for de første ${BARSEL_VIST.firstTenWeeksAfterBirth} uger. Mor kan også holde ${BARSEL_VIST.motherBeforeBirthWeeks} uger før fødslen.` },
       { question: "Skal jeg betale skat af barselsdagpenge?", answer: "Ja, barselsdagpenge er skattepligtig indkomst. Den konkrete skat afhænger af din skattekorttype, ATP og andre forhold." },
@@ -4345,10 +4356,10 @@ faqItems: kalorierFaqItems("da"),
       slug: "su",
       title: `SU Beregner ${AKTIVT_AAR} - Beregn din SU og fribeløb`,
       description: `Beregn din SU ${AKTIVT_AAR}. Udeboende får ${kr(SU_VIST.udeboende)} kr./md før skat, mens hjemmeboende har en samlet sats på ${kr(SU_VIST.homewardBase)}-${kr(SU_VIST.homewardMaximum)} kr. Se også fribeløb.`,
-      metaTitle: `SU-beregner ${AKTIVT_AAR}: beregn din SU og dit fribeløb`,
+      metaTitle: `SU-beregner ${AARSTAL_OVERGANG}: beregn SU og fribeløb`,
       metaDescription: `Beregn din SU før skat i ${AKTIVT_AAR} som hjemmeboende eller udeboende. Tjek også, hvor meget du må tjene ved siden af din SU.`,
       keywords: ["su beregner", `su ${AKTIVT_AAR}`, "beregn su", "fribeløb", "su satser", "hvad får jeg i su", "su udeboende", "su hjemmeboende", "statens uddannelsesstøtte", "su-klip"],
-      ogTitle: `SU-beregner ${AKTIVT_AAR}: beregn din SU og dit fribeløb`,
+      ogTitle: `SU-beregner ${AARSTAL_OVERGANG}: beregn SU og fribeløb`,
       ogDescription: `Beregn din SU før skat i ${AKTIVT_AAR} som hjemmeboende eller udeboende. Tjek også, hvor meget du må tjene ved siden af din SU.`,
       category: "Uddannelse",
       breadcrumbCategory: "Uddannelse",
@@ -4357,6 +4368,7 @@ faqItems: kalorierFaqItems("da"),
       schemaDescription: `Gratis SU-beregner. Beregn din SU og fribeløb for ${AKTIVT_AAR}.`,
       schemaCategory: "FinanceApplication",
       faqItems: [
+      ...(FORRIGE ? [{ question: `Hvad var SU-satsen i ${FORRIGE_AAR}, og hvad er den i ${AKTIVT_AAR}?`, answer: `I ${FORRIGE_AAR} var SU'en ${kr(FORRIGE.su.udeboende)} kr. pr. måned før skat for udeboende og ${kr(FORRIGE.su.homewardBase)}-${kr(FORRIGE.su.homewardMaximum)} kr. for hjemmeboende. SU-satserne for ${AKTIVT_AAR} står i svaret nedenfor.` }] : []),
       { question: `Hvor meget kan jeg få i SU ${AKTIVT_AAR}?`, answer: `Som udeboende får du ${kr(SU_VIST.udeboende)} kr. pr. måned før skat på videregående uddannelse og fra 20 år på ungdomsuddannelse. Aktuel hjemmeboende ordning er en samlet sats på ${kr(SU_VIST.homewardBase)}-${kr(SU_VIST.homewardMaximum)} kr., svarende til et tillæg på højst ${kr(SU_VIST.homewardMaximumSupplement)} kr.` },
       { question: `Hvad er fribeløbet i ${AKTIVT_AAR}?`, answer: `Månedsgrænserne gælder indkomst efter AM-bidrag: ${kr(SU_VIST.freeAllowance.youthWithSu)} kr. på ungdomsuddannelse med SU og ${kr(SU_VIST.freeAllowance.videregaaendeWithSu)} kr. på videregående uddannelse med SU, dobbelt SU eller slutlån. En indskrevet studerende uden SU har ${kr(SU_VIST.freeAllowance.enrolledWithoutSu)} kr. Hvert barn under 18 år lægger ${kr(SU_VIST.freeAllowance.childUnder18Annual)} kr. til årsfribeløbet, og en måned med handicaptillæg har et fribeløb på ${kr(SU_VIST.freeAllowance.disabilityMonth)} kr.` },
       { question: "Hvem kan få SU?", answer: "SU kræver en godkendt uddannelse, dansk statsborgerskab eller ligestillet status og overholdelse af studieaktivitetsreglerne. På ungdomsuddannelse starter SU i kvartallet efter det 18. år. Der er ingen nedre aldersgrænse for SU på videregående uddannelse." },

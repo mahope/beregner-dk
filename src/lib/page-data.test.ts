@@ -787,12 +787,12 @@ describe("getPageData", () => {
   test.each([
     {
       locale: "da" as const,
-      titel: "Dage mellem to datoer: beregn uger og arbejdsdage",
+      titel: "Dageberegner: dage mellem datoer og dage til jul",
       heading: "Beregn antal dage mellem to datoer",
       intent: "antal dage mellem to datoer",
       answer: "Vælg en startdato og en slutdato",
       months: "ca. måneder",
-      countdown: "hvor længe der er til jul og ferie",
+      countdown: "hvor mange dage der er til jul, nytår og sommerferie",
     },
     {
       locale: "se" as const,
@@ -812,14 +812,14 @@ describe("getPageData", () => {
       expect(data.metaTitle.length).toBeLessThanOrEqual(60);
       expect(data.description).toContain(answer);
       expect(data.description).toContain(months);
-      expect(data.metaDescription).toContain(locale === "da" ? "arbejdsdage" : intent);
+      expect(data.metaDescription).toContain(locale === "da" ? "hverdage" : intent);
       expect(data.metaDescription.length).toBeLessThanOrEqual(160);
       expect(data.ogTitle).toBe(titel);
-      expect(data.ogDescription).toContain(locale === "da" ? "arbejdsdage" : intent);
+      expect(data.ogDescription).toContain(locale === "da" ? "hverdage" : intent);
       expect(data.schemaDescription).toContain(intent);
       expect(data.schemaDescription).toContain(months);
 
-      expect(data.metaTitle).toMatch(/dage mellem to datoer|dagar mellan datum/i);
+      expect(data.metaTitle).toMatch(/dage mellem datoer|dagar mellan datum/i);
       expect(data.metaDescription).toContain(countdown);
       expect(data.metaDescription).not.toBe(data.metaTitle);
     }
@@ -828,9 +828,9 @@ describe("getPageData", () => {
   test.each([
     {
       locale: "da" as const,
-      title: "Tidsberegner: tid mellem to klokkeslæt i timer og minutter",
+      title: "Tidsberegner: timer og minutter mellem klokkeslæt",
       intent: "mellem to klokkeslæt",
-      example: "decimaltimer til din timeseddel",
+      example: "decimaltimer til timesedlen",
       schema: "Gratis tidsberegner. Beregn tidsrum mellem to klokkeslæt eller mellem to datoer, og se resultatet i timer, minutter, dage, arbejdsdage og decimaltimer.",
     },
     {

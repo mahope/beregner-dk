@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = locale === "se" ? "Cookiepolicy" : "Cookiepolitik";
   const desc =
     locale === "se"
-      ? `Läs om vår användning av cookies och localStorage på ${dc.siteName}. Vi använder Plausible och Umami (cookiefritt).`
+      ? `Läs om vår användning av cookies och localStorage på ${dc.siteName}. Vi använder Umami (cookiefritt).`
       : showsAdSettings(locale)
         ? `Læs om cookies og localStorage på ${dc.siteName}. Google AdSense og Googles samtykkeløsning bruges på beregnersiderne.`
         : `Læs om vores brug af cookies og localStorage på ${dc.siteName}.`;
@@ -185,10 +185,10 @@ function SeContent() {
         Dessa data stannar i din webbläsare och skickas inte till våra servrar.
       </p>
 
-      <h2>2. Analys (Plausible Analytics och Umami)</h2>
+      <h2>2. Analys (Umami)</h2>
       <p>
-        Vi använder <strong>Plausible Analytics</strong> och <strong>Umami</strong> för
-        anonym trafikmätning. Båda är integritetsanpassade analysverktyg som:
+        Vi använder <strong>Umami</strong> för anonym trafikmätning. Det är ett
+        integritetsanpassat analysverktyg som:
       </p>
       <ul>
         <li>Inte använder cookies</li>
@@ -197,7 +197,7 @@ function SeContent() {
         <li>Hostas på våra egna servrar i EU (ingen tredjepartsdata)</li>
       </ul>
       <p>
-        Eftersom Plausible och Umami är cookiefria kräver de inte samtycke enligt
+        Eftersom Umami är cookiefritt kräver det inte samtycke enligt
         ePrivacy-direktivet. Data är aggregerade och används uteslutande för att
         förbättra webbplatsen.
       </p>
