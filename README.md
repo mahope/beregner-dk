@@ -290,6 +290,8 @@ beløbet efter skat.
 - Annoncer: kun godkendte programmer, mærket "Annonce". A-kasse-boksen bruger ASE
   (Adtraction, `src/lib/adtraction.ts`). Det Faglige Hus er ikke godkendt til denne side.
 - Skærmbilleder (desktop, mobil, mørk): [docs/screenshots/barselsdagpenge/](docs/screenshots/barselsdagpenge/).
+  Med 2027-satserne, sammen med aldersopsparing, graviditetsuge, påskeferie og bilartiklen:
+  [docs/screenshots/barsel-pension-2027/](docs/screenshots/barsel-pension-2027/).
 
 ## Valutaomregner og par-sider
 
@@ -438,3 +440,12 @@ nedtællingen går til («Påske 2027: …»). Siderne viser også en årstabel 
   1. oktober (`helligdagePrimaertAar`) og det andet år som egen sektion. Den
   svenske `/helgdagar` er uændret.
 - Skærmbilleder: `docs/audit-2026-11/kalender-shots/`.
+- Nedtællingen til påskeferien går til mandagen før påskedag. Eksemplet fra
+  København på `/dage-til/paaskeferien` følger [kommunens ferieplaner](https://www.kk.dk/borger/dagtilbud-og-skole/skole-og-fritid/vejledende-ferieplan-for-skoleaaret-i-koebenhavns-kommune)
+  for 2026/27 og 2027/28. Opdatér det, når den næste plan er offentliggjort.
+
+## Bilberegner og bilartikel
+
+Bilartiklen i `src/app/[domain]/blog/` bruger [FDM's bilbudget for 2026](https://fdm.dk/nyheder/nyt-om-trafik-og-biler/hvad-koster-det-at-holde-bil-i-2026-faa-svaret-her)
+for tre købspriser. Ret årsbeløbene og den synlige kildedato samtidig. Artiklen
+regner selv månedsbeløbene ud fra årsbeløbene.

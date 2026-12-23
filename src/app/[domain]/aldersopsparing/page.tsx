@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -65,11 +66,11 @@ export default async function AldersopsparingPage() {
                 <p>
                   Der er to beløbsgrænser i {AKTIVT_AAR}: <strong>{kr(AKTIV.grundbeloeb)}</strong>{" "}
                   er grundbeløbet, alle kan indbetale uden at betale afgift. Fra det syvende indkomstår
-                  før det indkomstår, hvor du når din folkepensionsalder, stiger beløbet til{" "}
+                  før det indkomstår, hvor du når din folkepensionsalder, kan beløbet normalt stige til{" "}
                   <strong>{kr(AKTIV.hoejtBeloeb)}</strong> pr. år.
                 </p>
                 <p>
-                  Grænsen aftales af dig og din arbejdsgiver tilsammen. Indbetaler arbejdsgiveren
+                  Grænsen gælder for dine og din arbejdsgivers indbetalinger tilsammen. Indbetaler arbejdsgiveren
                   allerede til din aldersopsparing, trækkes det fra, før du selv kan indbetale
                   restbeløbet.
                 </p>
@@ -94,14 +95,29 @@ export default async function AldersopsparingPage() {
                     <td className="border p-3">{kr(AKTIV.grundbeloeb)}</td>
                   </tr>
                   <tr>
-                    <td className="border p-3">7 år eller mindre</td>
+                    <td className="border p-3">7 år eller mindre, hvis 10-års-reglen ikke gælder dig</td>
                     <td className="border p-3">{kr(AKTIV.hoejtBeloeb)}</td>
                   </tr>
                 </tbody>
               </table>
               </div>
               <p className="text-sm text-gray-600 mt-2">
-                Beløbsgrænserne er de fastsatte beløb for {AKTIVT_AAR}.
+                <a className="underline" href={AKTIV.source}>Beløbsgrænser for {AKTIVT_AAR}</a>, kontrolleret 20. december 2026.
+              </p>
+              <h3 id="ti-aars-reglen" className="mt-6 text-xl font-semibold">Hvornår gælder 10-års-reglen?</h3>
+              <p className="mt-2">
+                Er du begyndt at få fx ratepension efter 1. april 2018 og højst ti år før din
+                folkepensionsalder, kan du miste retten til den høje grænse fra året efter første
+                udbetaling. Brug i så fald grundbeløbet, også når du har syv år eller mindre tilbage.
+              </p>
+              <p className="mt-2">
+                Find årets indbetalinger i din pensionsoversigt, og træk dem fra den grænse, der
+                gælder for dig. Husk aftalte indbetalinger resten af året. Vil du spare mere op,
+                kan du <Link className="underline" href="/opsparing">beregne væksten i en almindelig opsparing</Link>.
+              </p>
+              <p className="mt-2 text-sm text-gray-600">
+                <a className="underline" href="https://skat.dk/borger/pension-og-efterloen/aldersopsparing-og-aldersforsikring">Skattestyrelsens eksempler</a> og{" "}
+                <a className="underline" href="https://info.skat.dk/data.aspx?oid=2090385">Den juridiske vejledning om afgift</a>, hentet 20. december 2026.
               </p>
             </section>
           )}
@@ -114,12 +130,14 @@ export default async function AldersopsparingPage() {
               <div className="prose max-w-none text-gray-700 space-y-3">
                 <ul className="list-disc pl-6 space-y-2">
                   <li>
-                    <strong>Indbetaling:</strong> intet fradrag. Det eneste, der koster dig noget, er
-                    indbetalingen over din beløbsgrænse — der opkræver Skattestyrelsen 20 % i afgift, når du har
-                    mere end 7 år til folkepensionsalderen, og 40 %, når du har 7 år eller mindre.
+                    <strong>Indbetaling:</strong> Du får ikke fradrag. Indbetaler du mere end din
+                    grænse, betaler du normalt 20 % af det overskydende beløb. Har du mistet retten
+                    til den høje grænse på grund af <a href="#ti-aars-reglen" className="underline">10-års-reglen</a>,
+                    betaler du i stedet 40 % af beløbet over grundbeløbet. Skattestyrelsen opkræver
+                    afgiften via årsopgørelsen.
                   </li>
                   <li>
-                    <strong>Afkast:</strong> beskattes med {formatBelob(ALDERSOPSPARING_2026.palSats * 100, "da")} % i
+                    <strong>Afkast:</strong> beskattes med {formatBelob(ALDERSOPSPARING_2026.palSats * 100, "da", 1)} % i
                     pensionsafkastskat (PAL). Skatten beregner og indbetaler dit pensionsselskab, så du
                     skal ikke foretage dig noget.
                   </li>
@@ -141,23 +159,23 @@ export default async function AldersopsparingPage() {
                 Hvornår kan du få pengene ud?
               </h2>
               <p className="text-gray-700 mb-4">
-                Aldersopsparingen udbetales ikke, før du når din
-                pensionsudbetalingsalder. For en ordning oprettet 1. januar 2018 eller senere gælder
-                denne alder:
+                For en ordning oprettet fra 1. januar 2018 er udgangspunktet tre år før
+                folkepensionsalderen. Har du bevaret en tidligere udbetalingsret, kan din aftale
+                give adgang til pengene før. Tjek den konkrete dato hos dit pensionsselskab.
               </p>
               <div className="overflow-x-auto">
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="bg-gray-100">
                     <th className="border p-3 text-left">Fødselsdag</th>
-                    <th className="border p-3 text-left">Pensionsudbetalingsalder</th>
+                    <th className="border p-3 text-left">Tidligste alder</th>
                   </tr>
                 </thead>
                 <tbody>
                   {PENSIONSUDBETALINGSALDER.map((kohort) => (
                     <tr key={kohort.fra}>
                       <td className="border p-3">
-                        {kohort.til ? `${kohort.fra} – ${kohort.til}` : `${kohort.fra} og senere`}
+                        {kohort.til ? `${kohort.fra} – ${kohort.til}` : kohort.fra.startsWith("Før") ? kohort.fra : `${kohort.fra} og senere`}
                       </td>
                       <td className="border p-3">{kohort.alderTekst}</td>
                     </tr>
@@ -166,6 +184,8 @@ export default async function AldersopsparingPage() {
               </table>
               </div>
               <p className="text-sm text-gray-600 mt-2">
+                Tabellen bygger på <a className="underline" href="https://info.skat.dk/data.aspx?oid=2048232">Skattestyrelsens overgangsregler</a> og{" "}
+                <a className="underline" href="https://www.borger.dk/pension-og-efterloen/folkepension-oversigt/foer-du-gaar-paa-folkepension">folkepensionsaldrene på borger.dk</a>, hentet 20. december 2026.
                 Udbetalingen skal være påbegyndt senest første policedag{" "}
                 {ALDERSOPSPARING_2026.senesteUdbetalingEfterAlderAar} år efter din
                 pensionsudbetalingsalder.
@@ -186,7 +206,10 @@ export default async function AldersopsparingPage() {
               <h2 className="text-lg font-semibold text-gray-900 mb-2">Kilder</h2>
               <ul className="text-sm text-gray-600 space-y-1">
                 {Object.entries(ALDERSOPSPARING_KILDER).map(([noegle, kilde]) => (
-                  <li key={noegle}>{kilde}</li>
+                  <li key={noegle} className="break-words">
+                    <a className="underline" href={kilde.url}>{new URL(kilde.url).hostname}</a>{" "}
+                    {kilde.beskrivelse}
+                  </li>
                 ))}
               </ul>
             </section>

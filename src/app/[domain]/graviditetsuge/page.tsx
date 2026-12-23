@@ -33,23 +33,30 @@ export default function GraviditetsugePage() {
           </div>
 
           <div className="prose mt-12 max-w-none dark:prose-invert">
-            <h2>Sådan regnes graviditetsuger ud</h2>
+            <h2>Hvad betyder 12+3 i din journal?</h2>
             <p>
-              En graviditet regnes fra <strong>første dag i sidste menstruation</strong>, ikke fra
-              undfangelsen. Det lyder bagvendt, men er den måde læger og jordemødre regner på, fordi
-              den sidste menstruation er nem at datere. Graviditeten varer <strong>280 dage</strong> —
-              40 uger — fra den dag (Naegeles regel).
+              Tallet før plusset viser hele uger. Tallet efter viser de ekstra dage.
+              Står der <strong>12+3</strong>, er du 12 uger og 3 dage henne og dermed i gang
+              med din 13. graviditetsuge. Dagen efter 12+6 skifter tallet til 13+0.
             </p>
             <p>
-              Fordi ægløsningen først sker omkring <strong>dag 14</strong>, er du altså omkring to uger
-              «henne», før du overhovedet er blevet gravid. Det er ikke en fejl: det er derfor, en
-              fødsel i uge 40 svarer til 38 uger fra undfangelsen.
+              Skal du til scanning, så markér feltet for en anden dato og vælg dagen for
+              aftalen. Så kan du sammenligne resultatet med ugeangivelsen i indkaldelsen.
             </p>
-            <p>
-              Kender du i stedet din <strong>terminsdato</strong>, kan du regne tilbage: træk 280 dage
-              fra. Kender du <strong>ægløsningsdagen</strong>, lægger du 14 dage til, før du tæller uger.
-              Vælger du «beregn på en anden dato» i værktøjet, kan du se, hvor langt du var henne — eller
-              hvor langt du er — på en bestemt dag.
+            <h2>Hvilken dato skal du vælge?</h2>
+            <ul>
+              <li><strong>Termin fra scanning.</strong> Vælg den dato, du har fået på fødestedet.
+                Beregneren tæller tilbage fra 40+0 på terminsdagen.</li>
+              <li><strong>Sidste menstruation.</strong> Brug den første blødningsdag.
+                Beregneren regner 40 uger (280 dage) frem til termin.</li>
+              <li><strong>Ægløsning.</strong> Værktøjet lægger 14 dage til tiden siden ægløsning,
+                så resultatet følger samme tælling som ved en regelmæssig cyklus på 28 dage.</li>
+            </ul>
+            <p className="text-sm">
+              <a href="https://www.sundhed.dk/borger/patienthaandbogen/graviditet/graviditetsguiden/?uge=40&valg=woman">Patienthåndbogen om termin</a>,{" "}
+              <a href="https://praksisjordemoder.dk/viden/graviditet/udvikling/hvor-langt-er-jeg-henne/">Praksisjordemoder om uger og dage</a> og{" "}
+              <a href="https://www.regionh.dk/Sundhed/fertilitet-graviditet-og-foedsel/Graviditet-og-foedsel/Sider/default.aspx">Region Hovedstaden om scanninger</a>,
+              hentet 20. december 2026.
             </p>
 
             <h2>De tre trimestre</h2>
@@ -70,14 +77,14 @@ export default function GraviditetsugePage() {
 
             <h2>Er ugen præcis?</h2>
             <p>
-              Beregningen antager en regelmæssig cyklus på 28 dage. Er din cyklus længere eller kortere,
-              eller er du blevet gravid med IVF, retter <strong>ultralydsscanningen i uge 12</strong>
-              terminsdatoen, og herefter er det den dato, lægen regner efter. Brug resultatet her som et
-              vejledende svar, og spørg din jordemoder, hvis du er i tvivl.
+              Ved uregelmæssig cyklus kan tidspunktet for ægløsning variere. Har du fået
+              fastsat termin ved scanning eller på fertilitetsklinikken, så brug den dato.
+              Spørg din jordemoder, hvis beregningen afviger fra din journal.
             </p>
             <p>
-              Vil du regne den anden vej — fra sidste menstruation til terminsdatoen? Brug{" "}
-              <Link href="/termin">terminsdato-beregneren</Link>. Skal du planlægge barslen, kan du se
+              Kender du kun din sidste menstruation? Du kan{" "}
+              <Link href="/termin">beregne din termin</Link>. Brug derefter{" "}
+              <Link href="/barselsplanlaegger">barselsplanlæggeren</Link> til at fordele orloven, og se
               beløbene i <Link href="/barselsdagpenge">barselsdagpenge-beregneren</Link>.
             </p>
           </div>

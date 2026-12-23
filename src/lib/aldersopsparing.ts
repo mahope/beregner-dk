@@ -2,7 +2,7 @@
  * Aldersopsparing 2026 — hvor meget må du indbetale, og hvad får du ud?
  *
  * Hvert tal i modulet er læst direkte af kilden under `ALDERSOPSPARING_KILDER`
- * den 11. oktober 2026. Der er ingen regel, der er beregnet eller gættet:
+ * den 23. december 2026. Der er ingen regel, der er beregnet eller gættet:
  * beløbsgrænserne er fastsatte beløb, PAL-satsen er den sats pensionsselskabet
  * selv beregner og indbetaler, og afgifterne på overindbetaling er skat.dk's
  * egne procentsatser.
@@ -22,22 +22,34 @@
 import { satserFor } from "./satser";
 
 export const ALDERSOPSPARING_KILDER = {
-  beloebsgraenser:
-    "https://skat.dk/borger/pension-og-efterloen/aldersopsparing-og-aldersforsikring — «Alle kan indbetale grundbeløbet på 9.900 kr. i 2026 (9.400 kr. i 2025)» og «Når du har maks. 7 år til din folkepensionsalder, kan du indbetale 64.200 kr. i 2026 (61.200 kr. i 2025)»",
-  beloebsgraenserDrift:
-    "https://info.skat.dk/data.aspx?oid=2090384 (C.A.10.2.6.3.3.1) — «Beløbsgrænsen på 9.900 kr.» (PBL § 16, stk. 1) og «Beløbsgrænsen på 64.200 kr. (2025: 61.200 kr.)» (PBL § 16, stk. 2)",
-  afgift:
-    "https://skat.dk/borger/pension-og-efterloen/aldersopsparing-og-aldersforsikring — «Afgiften er på 20 %, når du har mere end 7 år til folkepensionsalderen. Afgiften er på 40 %, når du har mindre end 7 år til folkepensionsalderen eller modtager udbetalinger fra visse pensionsordninger (10 års-reglen)»",
-  afkast:
-    "https://info.skat.dk/data.aspx?oid=2090375 (C.A.10.2.6.1.1) — «Afkastet af aldersforsikring og -opsparing beskattes efter PAL med 15,3 pct.», og skat.dk: «Du betaler hvert år 15,3 % i skat af renterne (afkastet) af din aldersopsparing»",
-  udbetaling:
-    "https://info.skat.dk/data.aspx?oid=2090377 (C.A.10.2.6.1.3) — aldersopsparing kan aftales udbetalt som engangsydelse, delvise udbetalinger eller rater; udbetalingen skal være påbegyndt senest første policedag 20 år efter pensionsudbetalingsalderen",
-  pensionsudbetalingsalder:
-    "https://skat.dk/borger/pension-og-efterloen/aldersopsparing-og-aldersforsikring — pensionsudbetalingsalderen stiger fra 60 år ved fødsel før 1. januar 1959 til 65 år ved fødsel fra 1. januar 1967",
+  beloebsgraenser: {
+    url: "https://skat.dk/borger/pension-og-efterloen/aldersopsparing-og-aldersforsikring",
+    beskrivelse: "«Alle kan indbetale grundbeløbet på 9.900 kr. i 2026 (9.400 kr. i 2025)» og «Når du har maks. 7 år til din folkepensionsalder, kan du indbetale 64.200 kr. i 2026 (61.200 kr. i 2025)»",
+  },
+  beloebsgraenserDrift: {
+    url: "https://info.skat.dk/data.aspx?oid=2090384",
+    beskrivelse: "(C.A.10.2.6.3.3.1): «Beløbsgrænsen på 9.900 kr.» (PBL § 16, stk. 1) og «Beløbsgrænsen på 64.200 kr. (2025: 61.200 kr.)» (PBL § 16, stk. 2)",
+  },
+  afgift: {
+    url: "https://info.skat.dk/data.aspx?oid=2090385",
+    beskrivelse: "Den juridiske vejledning, C.A.10.2.6.3.3.2, hentet 20. december 2026. Almindelig overindbetaling og diskvalifikation.",
+  },
+  afkast: {
+    url: "https://info.skat.dk/data.aspx?oid=2090375",
+    beskrivelse: "(C.A.10.2.6.1.1): «Afkastet af aldersforsikring og -opsparing beskattes efter PAL med 15,3 pct.», og skat.dk: «Du betaler hvert år 15,3 % i skat af renterne (afkastet) af din aldersopsparing»",
+  },
+  udbetaling: {
+    url: "https://info.skat.dk/data.aspx?oid=2090377",
+    beskrivelse: "(C.A.10.2.6.1.3): aldersopsparing kan aftales udbetalt som engangsydelse, delvise udbetalinger eller rater; udbetalingen skal være påbegyndt senest første policedag 20 år efter pensionsudbetalingsalderen",
+  },
+  pensionsudbetalingsalder: {
+    url: "https://info.skat.dk/data.aspx?oid=2048232",
+    beskrivelse: "PBL § 1 a, pensionsudbetalingsalder og overgangsregler, hentet 20. december 2026",
+  },
 } as const;
 
 export const ALDERSOPSPARING_2026 = {
-  verifiedAt: "2026-10-11",
+  verifiedAt: "2026-12-23",
 
   /** Grundbeløbet alle kan indbetale afgiftsfrit (2026, fra `src/lib/satser/2026.ts`). */
   grundbeloeb: satserFor(2026).aldersopsparing.grundbeloeb,
@@ -49,8 +61,7 @@ export const ALDERSOPSPARING_2026 = {
   /** PAL-skat på afkastet. Pensionsselskabet beregner og indbetaler den. */
   palSats: 0.153,
   /** Afgift af indbetaling over den grænse, du er omfattet af. */
-  afgiftOverGrundbeloeb: 0.2,
-  afgiftOverHoejtBeloeb: 0.4,
+  afgiftOverGraense: 0.2,
 
   /** År efter pensionsudbetalingsalderen, hvor udbetaling senest skal begynde. */
   senesteUdbetalingEfterAlderAar: 20,
@@ -82,7 +93,8 @@ export const PENSIONSUDBETALINGSALDER: readonly PensionsudbetalingsalderKohort[]
   { fra: "1. januar 1960", til: "30. juni 1960", alderTekst: "61 ½ år" },
   { fra: "1. juli 1960", til: "31. december 1962", alderTekst: "64 år" },
   { fra: "1. januar 1963", til: "31. december 1966", alderTekst: "65 år" },
-  { fra: "1. januar 1967", til: null, alderTekst: "65 år (kan ændres)" },
+  { fra: "1. januar 1967", til: "31. december 1970", alderTekst: "66 år" },
+  { fra: "1. januar 1971", til: null, alderTekst: "67 år (kan ændres)" },
 ] as const;
 
 export interface AldersopsparingInput {
@@ -111,8 +123,8 @@ export interface AldersopsparingResultat {
   overGraense: number;
   /** Afgiften SKAT opkræver af indbetalingen over grænsen. */
   afgift: number;
-  /** Den indbetaling, der faktisk ender på kontoen efter afgiften. */
-  indbetalingEfterAfgift: number;
+  /** Afgift via årsopgørelsen for hele perioden, uden træk på kontoen. */
+  samletAfgift: number;
   /** Alt der er indbetalt over perioden. */
   samletIndbetaling: number;
   /** Afkastet før PAL-skat over hele perioden. */
@@ -164,10 +176,8 @@ export function aarTilFolkepension(folkepensionsalderDato: Date, iDag: Date): nu
  * pensionsselskabet selv bruger, når det beregner og indbetaler skatten for
  * kunden.
  *
- * Afgiftssatsen vælges ud fra den grænse, du er omfattet af i år. Det er med
- * vilje én sats pr. beregning og ikke én pr. år i perioden: at grænsen skifter
- * midt i en opsparing kræver en fødselsdatoberegning for hvert enkelt år, og
- * skat.dk fastsætter beløbsgrænserne pr. indkomstår.
+ * Begge almindelige beløbsgrænser følger PBL § 25 A, stk. 5.
+ * Beregningen forudsætter, at 10-års-reglen ikke gælder.
  */
 export function beregnAldersopsparing(
   input: AldersopsparingInput
@@ -177,15 +187,12 @@ export function beregnAldersopsparing(
   const aarligIndbetaling = Math.max(0, input.aarligIndbetaling);
   const afkastPct = Math.max(0, input.afkastPct);
 
-  const { beloeb, hoejt } = beloebsGraenseFor(aarTilFolkepension, input.aar ?? 2026);
-  const afgiftSats = hoejt
-    ? ALDERSOPSPARING_2026.afgiftOverHoejtBeloeb
-    : ALDERSOPSPARING_2026.afgiftOverGrundbeloeb;
-
+  const startAar = input.aar ?? 2026;
+  const { beloeb, hoejt } = beloebsGraenseFor(aarTilFolkepension, startAar);
   const indenforGraense = Math.min(aarligIndbetaling, beloeb);
   const overGraense = Math.max(0, aarligIndbetaling - beloeb);
-  const afgift = overGraense * afgiftSats;
-  const indbetalingEfterAfgift = aarligIndbetaling - afgift;
+  const afgift = overGraense * ALDERSOPSPARING_2026.afgiftOverGraense;
+  let samletAfgift = 0;
 
   let saldo = 0;
   let samletIndbetaling = 0;
@@ -193,8 +200,10 @@ export function beregnAldersopsparing(
   let samletPalSkat = 0;
 
   for (let aar = 0; aar < antalAar; aar++) {
-    saldo += indbetalingEfterAfgift;
-    samletIndbetaling += indbetalingEfterAfgift;
+    const graense = beloebsGraenseFor(aarTilFolkepension - aar, startAar + aar);
+    samletAfgift += Math.max(0, aarligIndbetaling - graense.beloeb) * ALDERSOPSPARING_2026.afgiftOverGraense;
+    saldo += aarligIndbetaling;
+    samletIndbetaling += aarligIndbetaling;
 
     const afkastFoerSkat = saldo * (afkastPct / 100);
     const palSkat = afkastFoerSkat * ALDERSOPSPARING_2026.palSats;
@@ -211,7 +220,7 @@ export function beregnAldersopsparing(
     indenforGraense,
     overGraense,
     afgift,
-    indbetalingEfterAfgift,
+    samletAfgift,
     samletIndbetaling,
     samletAfkastFoerSkat,
     samletPalSkat,
@@ -229,14 +238,19 @@ export function beregnAldersopsparing(
  *
  * Fri opsparing beskattes af afkastet med marginalskatten, aldersopsparing med
  * 15,3 % — derfor er resultatet ikke et løfte om et beløb, men et gentaget
- * mønster: jo højere marginalskat du har, jo større er forskellen.
+ * mønster: jo højere marginalskat du har, jo bedre klarer aldersopsparingen sig.
+ *
+ * Afgiften af indbetalinger over grænsen betales ved siden af kontoen, så den
+ * indgår ikke i saldoen og skal trækkes fra her. Ellers kan fortegnet blive
+ * forkert.
  */
 export function sammenlignFriOpsparing(
   saldoAldersopsparing: number,
   aarligIndbetaling: number,
   afkastPct: number,
   antalAar: number,
-  marginalskatPct: number
+  marginalskatPct: number,
+  samletAfgift: number
 ): { saldoFri: number; forskel: number } {
   const marginalskat = Math.max(0, marginalskatPct) / 100;
   const aarlig = Math.max(0, aarligIndbetaling);
@@ -249,6 +263,6 @@ export function sammenlignFriOpsparing(
 
   return {
     saldoFri: saldo,
-    forskel: saldoAldersopsparing - saldo,
+    forskel: saldoAldersopsparing - samletAfgift - saldo,
   };
 }
