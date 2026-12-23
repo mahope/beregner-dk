@@ -802,7 +802,7 @@ export default function BoliglaanBeregner() {
                 </div>
 
                 {/* Share and Print buttons */}
-                <div className="mt-6 flex justify-center gap-3">
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <CopyResultButton text={l.loanSummary(formatKr(resultat.laanBeloeb), formatKr(resultat.maanedligYdelse))} />
                   <ShareCalculation
                     getShareableLink={getShareableLink}
@@ -924,7 +924,7 @@ export default function BoliglaanBeregner() {
           )}
 
           {raadTilResultat && (
-            <div className="flex justify-center gap-3">
+            <div className="flex flex-wrap justify-center gap-3">
               <CopyResultButton text={l.affordResult(formatKr(raadTilResultat.maxBoligpris))} />
               <ShareCalculation
                 getShareableLink={getShareableLink}

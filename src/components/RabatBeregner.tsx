@@ -193,7 +193,7 @@ export default function RabatBeregner() {
             {l.besparelse}: {fmt(resultat.besparelseProcent)} %
           </p>
 
-          <div className="flex justify-center mt-4 gap-3">
+          <div className="flex flex-wrap justify-center mt-4 gap-3">
             <CopyResultButton
               text={`${l.originalPris}: ${fmt(originalPris)} kr · ${l.besparelse}: ${fmt(resultat.besparelse)} kr · ${l.prisEfter}: ${fmt(resultat.prisEfterRabat)} kr`}
             />

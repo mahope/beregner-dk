@@ -453,7 +453,7 @@ export default function Elberegner({ elprisData = null, nu }: Props = {}) {
       </div>
 
       {/* Del beregning */}
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center">
         <CopyResultButton text={`${beregninger.aarligtKwh} kWh/år = ${beregninger.aarligPris} ${getCurrencySuffix(locale)}/år`} />
         <ShareCalculation
           getShareableLink={getShareableLink}

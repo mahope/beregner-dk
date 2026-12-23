@@ -10,6 +10,7 @@ import { LocaleProvider } from "@/components/LocaleProvider";
 import { RenderTidProvider } from "@/components/RenderTidProvider";
 import { iDagPaSiden } from "@/lib/lokal-dato";
 import { SkipLink } from "@/components/SkipLink";
+import { ScrollRegions } from "@/components/ScrollRegions";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { calculationStatePrivacyScript } from "@/lib/calculation-state-privacy";
@@ -162,6 +163,7 @@ export default async function RootLayout({
                 {children}
               </main>
 
+              <ScrollRegions />
               <CookieConsent />
               <ServiceWorkerRegistration />
             </RenderTidProvider>

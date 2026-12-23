@@ -139,7 +139,7 @@ export default function RygestopBeregner() {
             Det svarer til {fmt(Math.round(r.pakkerPrAar))} cigaretpakker om året.
           </p>
 
-          <div className="flex justify-center mt-4 gap-3">
+          <div className="flex flex-wrap justify-center mt-4 gap-3">
             <CopyResultButton
               text={`Rygestop-besparelse: ${fmt(r.dag)} kr/dag · ${fmt(r.maaned)} kr/måned · ${fmt(r.aar)} kr/år`}
             />

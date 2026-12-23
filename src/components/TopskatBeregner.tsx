@@ -282,7 +282,7 @@ export default function TopskatBeregner({ standardAar = 2026, valgbareAar = [] }
       </div>
 
       {/* Share */}
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={result ? `Skat: ${formatKr(result.samletSkat)} kr./år (effektiv ${result.effektivSkat} %, marginal ${result.marginalPct} %)` : ''} />
         <ShareCalculation
           getShareableLink={getShareableLink}

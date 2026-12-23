@@ -171,7 +171,7 @@ export default function GraviditetsugeBeregner() {
                 </div>
               </div>
 
-              <div className="flex justify-center">
+              <div className="flex flex-wrap justify-center">
                 <CopyResultButton
                   text={`Du er i uge ${resultat.uger}+${resultat.dage}. Terminsdato: ${formatDato(
                     resultat.termin

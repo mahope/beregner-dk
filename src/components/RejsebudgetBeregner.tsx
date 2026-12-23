@@ -235,7 +235,7 @@ export default function RejsebudgetBeregner() {
   return (
     <div className="space-y-6">
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 space-y-5">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-wrap justify-between items-center gap-2">
           <h2 className="text-lg font-semibold dark:text-white">{l.travelInfo}</h2>
           <ResetButton onReset={handleReset} />
         </div>
@@ -302,7 +302,7 @@ export default function RejsebudgetBeregner() {
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 rounded-2xl p-6">
             <div className="flex justify-between items-start mb-4">
               <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-200">{l.totalBudget}</h3>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <CopyResultButton text={`${l.totalBudget}: ${formatKr(resultat.total)} (${formatKr(resultat.prPerson)}/${l.perPerson}, ${formatKr(resultat.prDag)}/${l.perDay}).`} />
                 <ShareCalculation getShareableLink={getShareableLink} calculatorName="Rejsebudget" />
               </div>

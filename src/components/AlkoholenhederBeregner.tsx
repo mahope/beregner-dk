@@ -159,7 +159,7 @@ export default function AlkoholenhederBeregner() {
             </div>
           </div>
 
-          <div className="flex justify-center mt-4 gap-3">
+          <div className="flex flex-wrap justify-center mt-4 gap-3">
             <CopyResultButton
               text={`Alkoholenheder: ${fmt(r.enhederTotal)} genstande (${fmt(r.alkoholGramTotal)} g alkohol)`}
             />

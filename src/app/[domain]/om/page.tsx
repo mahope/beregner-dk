@@ -95,7 +95,7 @@ const linkClass = "font-medium text-accent underline underline-offset-2 hover:no
 
 function Afsnit({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="mt-10 scroll-mt-24">
+    <section aria-labelledby={id} className="mt-10 scroll-mt-6">
       <h2 id={id} className="text-xl font-semibold leading-snug text-ink sm:text-2xl">
         {title}
       </h2>
@@ -160,7 +160,7 @@ function DaContent({ baseUrl }: { baseUrl: string }) {
 
       <dl aria-label="MinBeregner.dk i tal" className="mt-6 divide-y divide-line rounded-lg border border-line bg-surface">
         {noegletal.map((t) => (
-          <div key={t.key} className="flex items-baseline justify-between gap-4 px-4 py-3">
+          <div key={t.key} className="flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-3">
             <dt className="text-ink-2">{t.label}</dt>
             <dd data-fakta={t.key} className="whitespace-nowrap font-semibold tabular-nums text-ink">
               {t.value}

@@ -221,7 +221,7 @@ export default function IdealvaegtBeregner() {
         </p>
       </details>
 
-      <div className="flex justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
         <CopyResultButton text={resumé} />
         <ShareCalculation
           getShareableLink={delelink}

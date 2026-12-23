@@ -141,7 +141,7 @@ describe("timer", () => {
     });
     expect(screen.getByTestId("timer-visning").textContent).toBe("04:50");
     act(() => {
-      fireEvent.click(screen.getByRole("button", { name: "Læg et minut til" }));
+      fireEvent.click(screen.getByRole("button", { name: "Læg 1 min. til" }));
     });
     expect(screen.getByTestId("timer-visning").textContent).toBe("05:50");
     act(() => {
@@ -170,7 +170,7 @@ describe("timer", () => {
   test("+1 min. på en timer, der ikke er startet, opdaterer felterne", () => {
     render(<TimerVaerktoej />);
     act(() => {
-      fireEvent.click(screen.getByRole("button", { name: "Læg et minut til" }));
+      fireEvent.click(screen.getByRole("button", { name: "Læg 1 min. til" }));
     });
     expect((screen.getByLabelText("Minutter") as HTMLInputElement).value).toBe("6");
     expect(screen.getByTestId("timer-visning").textContent).toBe("06:00");

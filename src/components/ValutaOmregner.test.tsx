@@ -52,7 +52,7 @@ describe("ValutaOmregner", () => {
   test("regner om og bytter valutaerne", () => {
     const { container } = render(ui({ startFra: "SEK", startTil: "DKK", startBeloeb: 100 }));
     expect(resultat(container)).toBe("60,00 DKK");
-    fireEvent.click(screen.getByRole("button", { name: /Byt om/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Byt valutaerne om/ }));
     expect(resultat(container)).toBe("166,67 SEK");
     expect(screen.getByLabelText("Fra")).toHaveValue("DKK");
     expect(screen.getByLabelText("Til")).toHaveValue("SEK");

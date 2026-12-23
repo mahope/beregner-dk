@@ -171,7 +171,7 @@ export default function ArbejdsgiverPanel({ plan, analyse, idag }: Props) {
                         >
                           {formatDato(v.dato)}
                         </time>
-                        <span className="text-gray-700 dark:text-gray-200">
+                        <span className="min-w-0 text-gray-700 dark:text-gray-200">
                           <strong className="font-medium">{v.titel}.</strong> {v.tekst}
                           {overskredet && <span className="font-medium text-red-700 dark:text-red-300"> Fristen er overskredet – tag fat i arbejdsgiveren hurtigst muligt.</span>}
                         </span>

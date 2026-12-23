@@ -251,7 +251,8 @@ export default function Boligstoette2026Page() {
           className="not-prose my-6 overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           role="region"
           aria-label="Formuegrænser for boligstøtte i 2026"
-          tabIndex={-1}
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll region must be keyboard-scrollable (WCAG 2.1.1)
+          tabIndex={0}
         >
           <table className="w-full text-sm">
             <caption className="sr-only">

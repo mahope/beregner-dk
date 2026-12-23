@@ -162,7 +162,7 @@ export default function FlyttebudgetBeregner() {
           <div className="bg-gradient-to-br from-yellow-50 to-amber-100 dark:from-yellow-900/30 dark:to-amber-800/30 rounded-2xl p-6">
             <div className="flex justify-between items-start mb-4">
               <h3 className="text-lg font-semibold text-amber-900 dark:text-amber-200">{l.totalBudget}</h3>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <CopyResultButton text={`${l.totalBudget}: ${formatKr(resultat.total)}`} />
                 <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.shareLabel} />
               </div>

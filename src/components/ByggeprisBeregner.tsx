@@ -162,7 +162,7 @@ export default function ByggeprisBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton
           text={`${fmt(arealM2)} m² til ${fmt(resultat.kvadratmeterprisMin)}-${fmt(resultat.kvadratmeterprisMax)} kr./m² = ${fmt(resultat.byggeprisMin)}-${fmt(resultat.byggeprisMax)} kr.`}
         />

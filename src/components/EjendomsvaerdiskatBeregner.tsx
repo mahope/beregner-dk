@@ -226,7 +226,7 @@ export default function EjendomsvaerdiskatBeregner() {
             <p className="font-bold text-2xl text-purple-700 dark:text-purple-300">
               {formatKr(resultat.ejendomsvaerdiskat)}/år
             </p>
-            <p className="text-xs text-purple-500 dark:text-purple-400 mt-1">
+            <p className="text-xs text-purple-700 dark:text-purple-400 mt-1">
               5,1‰ af {formatKr(resultat.beskatningsgrundlag)}
               {resultat.beskatningsgrundlag >
                 EJENDOMSVAERDISKAT.progressionsgraense && " (+ 14‰ over grænse)"}
@@ -240,7 +240,7 @@ export default function EjendomsvaerdiskatBeregner() {
             <p className="font-bold text-2xl text-orange-700 dark:text-orange-300">
               {formatKr(resultat.grundskyld)}/år
             </p>
-            <p className="text-xs text-orange-500 dark:text-orange-400 mt-1">
+            <p className="text-xs text-orange-700 dark:text-orange-400 mt-1">
               {grundskyldPromille}‰ af {formatKr(resultat.grundvaerdiBeskatning)}
             </p>
           </div>
@@ -300,7 +300,7 @@ export default function EjendomsvaerdiskatBeregner() {
         </div>
       </details>
 
-      <div className="flex justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
         <CopyResultButton text={`${formatKr(resultat.samlet)}/år (${formatKr(resultat.maanedligt)}/md)`} />
         <ShareCalculation
           getShareableLink={getShareableLink}

@@ -231,7 +231,7 @@ export default function SandOgGrusBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton
           text={`${fmt(resultat.arealM2, 1)} m² med ${fmt(lagCm, 0)} cm ${materiale.navn.toLowerCase()} = ${fmt(resultat.volumenMedSpildM3, 2)} m³ (${fmt(resultat.tonMedSpild, 1)} ton)`}
         />

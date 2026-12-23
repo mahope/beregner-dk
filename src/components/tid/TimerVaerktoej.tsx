@@ -130,7 +130,7 @@ export default function TimerVaerktoej() {
             {koerer ? <Pause aria-hidden="true" size={20} /> : <Play aria-hidden="true" size={20} />}
             {koerer ? "Pause" : startetFoer ? "Fortsæt" : "Start"}
           </TidsKnap>
-          <TidsKnap onClick={plusMinut} aria-label="Læg et minut til">
+          <TidsKnap onClick={plusMinut} aria-label="Læg 1 min. til">
             <Plus aria-hidden="true" size={18} />1 min.
           </TidsKnap>
           <TidsKnap variant="stille" onClick={nulstil} aria-keyshortcuts="N">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback, useId } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
@@ -34,6 +34,7 @@ const labels = {
 } as const;
 
 export default function VandbehovBeregner() {
+  const fieldId = useId();
   const { locale } = useLocale();
   const l = labels[locale as keyof typeof labels] || labels.da;
   const fmt = (n: number) => n.toLocaleString(locale === "se" ? "sv-SE" : locale === "no" ? "nb-NO" : "da-DK", { maximumFractionDigits: 2 });
@@ -86,17 +87,17 @@ export default function VandbehovBeregner() {
       <div className="grid md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
-            <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.weight}</label>
+            <label htmlFor={`${fieldId}-weight`} className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.weight}</label>
             <div className="relative">
-              <input type="number" min="0" step="1" value={weight} onChange={(e) => setWeight(Number(e.target.value))}
+              <input id={`${fieldId}-weight`} type="number" min="0" step="1" value={weight} onChange={(e) => setWeight(Number(e.target.value))}
                 className="w-full px-4 py-2.5 pr-12 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">kg</span>
             </div>
           </div>
           <div>
-            <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.exercise}</label>
+            <label htmlFor={`${fieldId}-exercise`} className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.exercise}</label>
             <div className="relative">
-              <input type="number" min="0" step="15" value={exercise} onChange={(e) => setExercise(Number(e.target.value))}
+              <input id={`${fieldId}-exercise`} type="number" min="0" step="15" value={exercise} onChange={(e) => setExercise(Number(e.target.value))}
                 className="w-full px-4 py-2.5 pr-12 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">{l.minutes}</span>
             </div>
@@ -123,7 +124,7 @@ export default function VandbehovBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={`${l.result}: ${r ? fmt(r.liter) : "—"} ${l.litres}`} />
         <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.name}
           resultSummary={`${l.result}: ${r ? fmt(r.liter) : "—"} ${l.litres}`} />

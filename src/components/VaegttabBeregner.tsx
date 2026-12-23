@@ -369,7 +369,7 @@ export default function VaegttabBeregner() {
               <h3 className="text-lg font-semibold text-green-900 dark:text-green-200">
                 {l.planTitle}
               </h3>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <CopyResultButton
                   text={l.copyText(resultat.totalTab, uger, resultat.dagligtMaal, resultat.dagligtDeficit)}
                 />

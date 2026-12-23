@@ -182,7 +182,7 @@ export default function UgenummerBeregner() {
             </div>
           )}
 
-          <div className="flex justify-center mt-4 gap-3">
+          <div className="flex flex-wrap justify-center mt-4 gap-3">
             <CopyResultButton text={`Uge ${r.uge}, ${r.isoAar}`} />
             <ShareCalculation
               getShareableLink={getShareableLink}

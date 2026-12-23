@@ -154,6 +154,13 @@ live på `/design-system`. Alle farver er tokens i `@theme` i
 beregner over i skallen. Talfelter parser dansk komma og tusindtalspunktum med
 `src/lib/parse-number.ts`.
 
+## Tilgængelighed (WCAG 2.2 AA)
+
+`scripts/axe-scan.mjs` kører axe-core mod et produktionsbuild i en rigtig browser: de vigtigste sider i
+lys/mørk og mobil/desktop, plus åben menu, søgning og feltfejl. Med `--all` tager den hele sitemappet og
+tjekker også, at ingen side er bredere end 320 px. Sådan kører du den, og hvad koden selv sørger for:
+[docs/tilgaengelighed.md](docs/tilgaengelighed.md).
+
 ## Tidsværktøjer og enhedsomregnere (28/11-2026)
 
 `/stopur`, `/timer`, `/pomodoro` og den danske `/nedtaelling` er bygget i

@@ -771,7 +771,7 @@ export default function ProcentBeregner() {
           )}
 
           {/* Share, Copy and Print buttons */}
-          <div className="mt-4 flex justify-center gap-3">
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
             <CopyResultButton
               text={
                 resultat.type === "forskel"

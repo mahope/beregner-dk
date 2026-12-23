@@ -167,7 +167,7 @@ export default function LoenstigningBeregner({ dstInflation = null }: { dstInfla
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={`${up ? l.increase : l.decrease}: ${r ? fmtPct(r.procent) : "—"} %`} />
         <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.name}
           resultSummary={`${up ? l.increase : l.decrease}: ${r ? fmtPct(r.procent) : "—"} %`} />

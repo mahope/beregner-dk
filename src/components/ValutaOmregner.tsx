@@ -177,7 +177,7 @@ export default function ValutaOmregner({ kursData, startFra = "DKK", startTil = 
         <button
           type="button"
           onClick={byt}
-          aria-label={`Byt om, så du regner fra ${til} til ${fra}`}
+          aria-label={`Byt valutaerne om, så du regner fra ${til} til ${fra}`}
           className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-line-strong bg-surface px-4 text-[0.9375rem] font-medium text-ink transition-colors hover:border-accent hover:text-accent"
         >
           <ArrowUpDown aria-hidden="true" className="size-5 sm:rotate-90" />

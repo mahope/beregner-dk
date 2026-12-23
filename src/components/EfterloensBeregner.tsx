@@ -380,7 +380,7 @@ export default function EfterloensBeregner({
       </div>
 
       {result.eligible && (
-        <div className="flex justify-center gap-3 mt-6">
+        <div className="flex flex-wrap justify-center gap-3 mt-6">
           <CopyResultButton text={`${result.monthlyAmount?.toLocaleString('da-DK')} kr/md (alder ${result.efterloenAge})`} />
           <ShareCalculation
             getShareableLink={getShareableLink}

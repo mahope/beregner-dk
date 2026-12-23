@@ -278,7 +278,7 @@ export default function MalingBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton
           text={`${fmt(areal.samletM2, 1)} m² med ${straag} strøg = ${fmt(liter.literMedSpild, 1)} liter maling`}
         />

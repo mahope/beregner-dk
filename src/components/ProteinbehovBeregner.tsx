@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback, useId } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, type CalculationState } from "@/lib/calculation-state";
@@ -51,6 +51,7 @@ const labels = {
 } as const;
 
 export default function ProteinbehovBeregner() {
+  const fieldId = useId();
   const { locale } = useLocale();
   const l = labels[locale as keyof typeof labels] || labels.da;
   // `formatNumber` kender alle tre sprog. Den håndskrevne kæde
@@ -108,9 +109,10 @@ export default function ProteinbehovBeregner() {
       <div className="grid md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
-            <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.weight}</label>
+            <label htmlFor={`${fieldId}-weight`} className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.weight}</label>
             <div className="relative">
               <input
+                id={`${fieldId}-weight`}
                 type="number"
                 min="1"
                 max="500"
@@ -123,8 +125,9 @@ export default function ProteinbehovBeregner() {
             </div>
           </div>
           <div>
-            <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.level}</label>
+            <label htmlFor={`${fieldId}-level`} className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.level}</label>
             <select
+              id={`${fieldId}-level`}
               value={level}
               onChange={(e) => setLevel(e.target.value as Aktivitetsniveau)}
               className="w-full px-4 py-2.5 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
@@ -167,7 +170,7 @@ export default function ProteinbehovBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={`${l.result}: ${r ? fmt(r.gram) : "—"} ${l.gram}`} />
         <ShareCalculation
           getShareableLink={getShareableLink}

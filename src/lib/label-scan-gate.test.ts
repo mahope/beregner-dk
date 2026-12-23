@@ -147,6 +147,7 @@ describe("ubundne-<label>-scanner", () => {
     // C75 tog den ene etiket i `/barselsdagpenge` med, fordi "Du er"-etiketten
     // blev gruppe-etiketten for mor/far-knapperne (`barsel-du-er-gruppe`), så
     // den er bundet gennem `aria-labelledby` og ikke længere tæller med.
-    expect(`${r.filer} filer / ${r.ubundte} ubundne`).toBe("22 filer / 35 ubundne");
+    // The axe pass of 2026-12-23 bound the fields axe found in twelve calculators.
+    expect(`${r.filer} filer / ${r.ubundte} ubundne`).toBe("14 filer / 19 ubundne");
   });
 });

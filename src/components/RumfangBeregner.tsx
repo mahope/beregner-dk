@@ -205,7 +205,7 @@ export default function RumfangBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center">
         <CopyResultButton text={`${l.resultLabel}: ${kubi} ${l.kubikmeter} (${liter} l)`} />
       </div>
     </div>

@@ -377,7 +377,7 @@ export default function ValutaBeregner({ officielleKurser = null }: Props) {
       </div>
 
       {/* Del beregning */}
-      <div className="flex justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
         <CopyResultButton text={`${formatNumber(beloeb)} ${fraValuta} = ${formatNumber(beregning.resultat)} ${tilValuta}`} />
         <ShareCalculation
           getShareableLink={getShareableLink}

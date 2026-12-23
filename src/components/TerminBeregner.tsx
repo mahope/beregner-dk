@@ -318,7 +318,7 @@ export default function TerminBeregner() {
       )}
 
       {/* Share */}
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={result ? l.copySummary(formatDato(result.termin, dateLocale), result.ugerGaaet, result.restDage) : ''} />
         <ShareCalculation
           getShareableLink={getShareableLink}

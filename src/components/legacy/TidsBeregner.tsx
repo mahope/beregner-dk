@@ -283,7 +283,7 @@ export default function TidsBeregner() {
           </div>
 
           {/* Share button */}
-          <div className="flex justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-3">
             <CopyResultButton text={`${beregning.timer}${l.timerAbbr} ${beregning.minutter}${l.minAbbr} (${f2(beregning.decimalTimer)} ${l.timerWord})`} />
             <ShareCalculation
               getShareableLink={getShareableLink}

@@ -148,7 +148,7 @@ export default function SkatteprocentBeregner({ aar = 2026 }: Props = {}) {
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">kr</span>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <CopyResultButton
                 text={
                   resultat

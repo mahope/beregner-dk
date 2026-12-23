@@ -200,7 +200,7 @@ export default function KoerIgenBeregner() {
       </div>
 
       {r && (
-        <div className="flex justify-center mt-6">
+        <div className="flex flex-wrap justify-center mt-6">
           <CopyResultButton text={copyTekst} />
         </div>
       )}

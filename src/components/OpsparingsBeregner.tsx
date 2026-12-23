@@ -529,7 +529,7 @@ export default function OpsparingsBeregner({ dstInflation = null }: { dstInflati
           </CalculationLoading>
 
           {beregning && !isLoading && (
-            <div className="flex justify-center gap-3">
+            <div className="flex flex-wrap justify-center gap-3">
               <CopyResultButton text={l.afterYears(formatKr(beregning.slutSaldo), periode)} />
               <ShareCalculation
                 getShareableLink={getShareableLink}
@@ -581,7 +581,7 @@ export default function OpsparingsBeregner({ dstInflation = null }: { dstInflati
                 </div>
               </div>
 
-              <div className="flex justify-center gap-3">
+              <div className="flex flex-wrap justify-center gap-3">
                 <CopyResultButton text={l.reachSummary(formatKr(maalBeloeb), maalResultat.aar, maalResultat.maaneder)} />
                 <ShareCalculation
                   getShareableLink={getShareableLink}

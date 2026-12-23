@@ -194,7 +194,7 @@ export default function EnhederBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={`${fmt(value)} ${unitLabels[from][lang]} = ${result !== null ? fmt(result) : "—"} ${unitLabels[to][lang]}`} />
         <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.name}
           resultSummary={`${fmt(value)} ${from} = ${result !== null ? fmt(result) : "—"} ${to}`} />

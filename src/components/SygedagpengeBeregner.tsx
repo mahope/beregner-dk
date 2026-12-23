@@ -257,7 +257,7 @@ export default function SygedagpengeBeregner({ standardAar = 2026, valgbareAar =
               <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-200">
                 Dine sygedagpenge
               </h3>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <CopyResultButton
                   text={`Sygedagpenge: ${formatKr(resultat.maanedSats)}/md (${formatKr(resultat.ugeSats)}/uge). Total i perioden: ${formatKr(resultat.totalUdbetaling)}.`}
                 />

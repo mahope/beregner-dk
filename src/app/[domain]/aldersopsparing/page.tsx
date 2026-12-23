@@ -80,7 +80,8 @@ export default async function AldersopsparingPage() {
                   afgiftsfri.
                 </p>
               </div>
-              <table className="w-full border-collapse mt-4 text-sm">
+              <div className="mt-4 overflow-x-auto">
+              <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="bg-gray-100">
                     <th className="border p-3 text-left">År til din folkepensionsalder</th>
@@ -98,6 +99,7 @@ export default async function AldersopsparingPage() {
                   </tr>
                 </tbody>
               </table>
+              </div>
               <p className="text-sm text-gray-600 mt-2">
                 Beløbsgrænserne er de fastsatte beløb for {AKTIVT_AAR}.
               </p>
@@ -143,6 +145,7 @@ export default async function AldersopsparingPage() {
                 pensionsudbetalingsalder. For en ordning oprettet 1. januar 2018 eller senere gælder
                 denne alder:
               </p>
+              <div className="overflow-x-auto">
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="bg-gray-100">
@@ -161,6 +164,7 @@ export default async function AldersopsparingPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
               <p className="text-sm text-gray-600 mt-2">
                 Udbetalingen skal være påbegyndt senest første policedag{" "}
                 {ALDERSOPSPARING_2026.senesteUdbetalingEfterAlderAar} år efter din

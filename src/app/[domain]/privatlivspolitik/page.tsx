@@ -37,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
 function CvrAfsnit() {
   return (
     <>
-      <h2 id="cvr" className="scroll-mt-24">
+      <h2 id="cvr" className="scroll-mt-6">
         CVR-nummer på momsberegneren
       </h2>
       <p>
@@ -260,7 +260,7 @@ function DaContent({ showConsent, showAds }: { showConsent: boolean; showAds: bo
 
         {showAds && (
           <>
-            <h2 id="annoncer" className="scroll-mt-24">Google AdSense og Googles samtykkeløsning</h2>
+            <h2 id="annoncer" className="scroll-mt-6">Google AdSense og Googles samtykkeløsning</h2>
             <p>
               MinBeregner.dk viser annoncer fra Google AdSense på beregnersiderne,
               højst to pr. side. Udbyderen er Google Ireland Limited. Første gang du

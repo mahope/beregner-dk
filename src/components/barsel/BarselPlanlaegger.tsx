@@ -24,7 +24,7 @@ import "./barsel-print.css";
 
 function Trin({ nr, titel, beskrivelse, children, id }: { nr: number; titel: React.ReactNode; beskrivelse?: string; children: React.ReactNode; id: string }) {
   return (
-    <section aria-labelledby={id} className="scroll-mt-20 p-4 sm:p-6 lg:scroll-mt-40 lg:p-8">
+    <section aria-labelledby={id} className="scroll-mt-2 p-4 sm:p-6 lg:scroll-mt-22 lg:p-8">
       <div className="mb-5 flex items-start gap-3">
         <span
           className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-blue-700 text-sm font-bold text-blue-700 dark:border-blue-300 dark:text-blue-300"
@@ -326,7 +326,7 @@ export default function BarselPlanlaegger() {
                 </dd>
               </div>
             </dl>
-            <div role="group" aria-label="Handlinger for planen" className="-mx-2 flex items-center gap-0 sm:gap-0.5 lg:mx-0">
+            <div role="group" aria-label="Handlinger for planen" className="-mx-2 flex flex-wrap items-center gap-0 sm:gap-0.5 lg:mx-0">
               <button type="button" onClick={() => window.print()} className={knapLet}>
                 <Printer className="h-4 w-4" aria-hidden="true" />
                 Print
@@ -398,7 +398,7 @@ export default function BarselPlanlaegger() {
               </div>
 
               <div>
-                <h3 id="tjek" className={`mb-3 scroll-mt-20 lg:scroll-mt-40 ${underoverskriftKlasse}`}>
+                <h3 id="tjek" className={`mb-3 scroll-mt-2 lg:scroll-mt-22 ${underoverskriftKlasse}`}>
                   Tjek af planen
                 </h3>
                 <Status analyse={analyse} />

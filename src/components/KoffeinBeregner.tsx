@@ -274,7 +274,7 @@ export default function KoffeinBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center">
         <CopyResultButton text={`${l.shareSummary}: ${svar ? dec(svar.totalMg) : "–"} ${l.mg}`} />
       </div>
     </div>

@@ -281,7 +281,7 @@ export default function AktieskatBeregner({ standardAar = 2026, valgbareAar = []
       </div>
 
       {/* Share */}
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={result ? `Aktieskat: ${formatKr(result.fritSkatTotal)} kr. (frit depot) / ${formatKr(result.askSkat)} kr. (ASK)` : ''} />
         <ShareCalculation
           getShareableLink={getShareableLink}

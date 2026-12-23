@@ -244,7 +244,7 @@ export default function AndelsboligBeregner() {
               <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-200">
                 Månedlige omkostninger
               </h3>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <CopyResultButton
                   text={`Andelsbolig: ${formatKr(resultat.totalMaanedlig)}/md (boligafgift ${formatKr(Number(boligafgift))} + lån ${formatKr(resultat.maanedligYdelse)}). Udbetaling: ${formatKr(resultat.udbetaling)}.`}
                 />
