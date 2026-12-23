@@ -20,14 +20,16 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run typecheck
-      # Lint is non-blocking: report the findings, but never fail the job.
+      # Lint is non-blocking: report the findings, but never fail the job. It runs
+      # first, so a type error does not hide them.
       - run: pnpm run lint || true
+      - run: pnpm run typecheck
 
   # The rate year follows the date (SATS_DATO, see src/lib/satser/index.ts).
-  # Run the suite today (empty SATS_DATO) and on the next switch date, so CI
-  # cannot turn red by itself when that date passes. Replace a date once it has
-  # passed: from then on it repeats today's run (docs/satser-aarsskifte.md).
+  # Run the suite today (empty SATS_DATO) and on the coming switch dates, so CI
+  # cannot turn red by itself when they pass: 1 December (shown year) and the
+  # first Monday in January (barsel and sygedagpenge). Add both in November and
+  # remove each once it has passed (docs/satser-aarsskifte.md, step 11).
   # The whole suite runs, because the year-dependent tests span page data, pages
   # and components and cannot be listed reliably.
   test:

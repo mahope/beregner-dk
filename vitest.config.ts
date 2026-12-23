@@ -9,7 +9,7 @@ process.env.TZ = "Europe/Copenhagen";
 // which defaults to today. The suite must pass on any date: a test that
 // judges an amount pins its year (`satserFor(2026)`, a mocked `aktivt-aar`)
 // or derives the expectation from `satserFor(AKTIVT_AAR)`. CI also runs the
-// suite on the next switch date (the `test` job in .github/workflows/ci.yml).
+// suite on the coming switch dates (the `test` job in .github/workflows/ci.yml).
 
 // Component tests that inspect server-rendered markup or source need no DOM.
 const serverComponentTests = [
