@@ -16,8 +16,8 @@ const SCROLLERS = "table, .overflow-x-auto, .overflow-y-auto";
 export function markScrollRegions(root: ParentNode, label: string) {
   for (const el of root.querySelectorAll<HTMLElement>(SCROLLERS)) {
     const marked = el.dataset.scrollRegion !== undefined;
-    // Leave alone what a component already made focusable or named itself.
-    if (!marked && el.hasAttribute("tabindex")) continue;
+    // Leave alone what a component already made focusable or gave a role, such as a listbox.
+    if (!marked && (el.hasAttribute("tabindex") || el.hasAttribute("role"))) continue;
     const { overflowX, overflowY } = getComputedStyle(el);
     const scrolls =
       (/auto|scroll/.test(overflowX) && el.scrollWidth > el.clientWidth) ||

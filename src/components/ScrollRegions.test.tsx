@@ -12,7 +12,8 @@ describe("markScrollRegions", () => {
     document.body.innerHTML = `
       <div id="wrapper" class="overflow-x-auto" style="overflow-x: auto"><table><tbody><tr><td>1</td></tr></tbody></table></div>
       <table id="prose" style="display: block; overflow-x: auto"><tbody><tr><td>1</td></tr></tbody></table>
-      <div id="own" class="overflow-x-auto" style="overflow-x: auto" tabindex="0" role="region" aria-label="Satser"></div>`;
+      <div id="own" class="overflow-x-auto" style="overflow-x: auto" tabindex="0" role="region" aria-label="Satser"></div>
+      <ul id="suggestions" class="overflow-y-auto" style="overflow-y: auto" role="listbox" aria-label="Forslag"></ul>`;
   });
   const get = (id: string) => document.getElementById(id) as HTMLElement;
 
@@ -42,8 +43,20 @@ describe("markScrollRegions", () => {
   });
 
   it("leaves a region that names itself alone", () => {
+    setWidths(get("own"), 600, 300);
     markScrollRegions(document, "x");
+    expect(get("own")).toHaveAttribute("role", "region");
     expect(get("own")).toHaveAttribute("aria-label", "Satser");
     expect(get("own")).toHaveAttribute("tabindex", "0");
+  });
+
+  it("leaves a scrolling suggestion list alone", () => {
+    const list = get("suggestions");
+    Object.defineProperty(list, "scrollHeight", { configurable: true, value: 600 });
+    Object.defineProperty(list, "clientHeight", { configurable: true, value: 300 });
+    markScrollRegions(document, "x");
+    expect(list).toHaveAttribute("role", "listbox");
+    expect(list).toHaveAttribute("aria-label", "Forslag");
+    expect(list).not.toHaveAttribute("tabindex");
   });
 });

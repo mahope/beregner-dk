@@ -4,7 +4,7 @@
 //     node scripts/axe-scan.mjs <build dir> [/path …] [--all] [--runs 3] [--json out.json]
 //
 // <build dir> is a copy of .next/standalone with .next/static and public copied in. The default is the
-// key pages in light/dark and mobile/desktop, plus the open menu, search and field-error states.
+// key pages in light/dark and mobile/desktop, plus the open menu, search, field-error and bad-share-link states.
 // --all takes every page in the sitemap once on mobile: all rules in light, contrast again in dark, and
 // reflow at 320 px (WCAG 1.4.10). Paths limit the same checks to those pages. Exits 1 on violations.
 // Requests to other hosts are blocked, so a scan never reaches analytics or ads.
@@ -52,6 +52,9 @@ const STATES = [
     await page.locator("main input[type=text][inputmode]:visible").first().fill("abc");
     await page.keyboard.press("Tab");
     await page.locator("[aria-invalid=true]").first().waitFor();
+  } },
+  { name: "shared link error", path: `/boligstoette?s=${btoa(JSON.stringify({ v: "1", t: "boligstoette", i: {} }))}`, viewport: MOBILE, async open(page) {
+    await page.locator("main [role=alert]:visible").first().waitFor();
   } },
 ];
 
