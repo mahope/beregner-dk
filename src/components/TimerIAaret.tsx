@@ -12,7 +12,7 @@ import { getDageMellemPath } from "@/lib/dage-mellem-datoer";
 import { getDageTilHubPath } from "@/lib/dage-til";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import {
   isTimerLocale,
   periode,
@@ -70,13 +70,13 @@ export async function buildTimerIAaretMetadata(
       type: "website",
       siteName,
       locale: ogLocale,
-      images: OG_IMAGE,
+      images: shareImage(c.title, "/timer-i-aret"),
     },
     twitter: {
       card: "summary_large_image",
       title: c.title,
       description: c.description,
-      images: OG_IMAGE,
+      images: shareImage(c.title, "/timer-i-aret"),
     },
     alternates: { canonical, languages },
   };

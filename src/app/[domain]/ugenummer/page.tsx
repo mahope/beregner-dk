@@ -1,7 +1,8 @@
 import { AdSlot } from "@/components/ads/AdBanner";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { generatePageMetadata, OG_IMAGE } from "@/lib/page-helpers";
+import { generatePageMetadata } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import UgenummerBeregner from "@/components/UgenummerBeregner";
@@ -30,8 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
     ...metadata,
     title: { absolute: title },
     description,
-    openGraph: { ...metadata.openGraph, title, description, images: OG_IMAGE },
-    twitter: { ...metadata.twitter, title, description },
+    openGraph: { ...metadata.openGraph, title, description, images: shareImage(title, "/ugenummer") },
+    twitter: { ...metadata.twitter, title, description, images: shareImage(title, "/ugenummer") },
   };
 }
 

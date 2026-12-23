@@ -47,6 +47,9 @@ const timezoneTests = [
   "src/lib/trending.test.ts",
 ];
 
+// The image renderer loads its WebAssembly through a URL that vmThreads cannot resolve.
+const imageTests = ["src/lib/share-image/share-image.test.ts"];
+
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -68,7 +71,7 @@ export default defineConfig({
           name: "node",
           environment: "node",
           include: ["src/**/*.test.{ts,tsx}"],
-          exclude: [...browserTests, ...locationStubTests, ...timezoneTests],
+          exclude: [...browserTests, ...locationStubTests, ...timezoneTests, ...imageTests],
         },
       },
       {
@@ -97,6 +100,15 @@ export default defineConfig({
           environment: "node",
           pool: "forks",
           include: timezoneTests,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "image",
+          environment: "node",
+          pool: "forks",
+          include: imageTests,
         },
       },
     ],

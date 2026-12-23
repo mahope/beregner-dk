@@ -4,7 +4,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 const SLUG = "kvadratmeter-saadan-regner-du-ud";
 
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "m2 beregner",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Hvordan regner man kvadratmeter ud? Guide med eksempler", "/blog/kvadratmeter-saadan-regner-du-ud"),
       title: "Hvordan regner man kvadratmeter ud? Guide med eksempler",
       description:
         "Areal = længde × bredde. Sådan regner du kvadratmeter ud på vægge, gulv og i rum.",

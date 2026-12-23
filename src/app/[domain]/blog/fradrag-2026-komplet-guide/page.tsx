@@ -6,7 +6,7 @@ import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { RENTEFRADRAG_2026, SATSER_2026, SKATTEFRADRAG_2026 } from "@/lib/satser-2026";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { SatsAarNote } from "@/components/SatsAarNote";
 import { satserFor } from "@/lib/satser";
 
@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "fagforening fradrag",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Fradrag 2026: Komplet guide til skattefradrag i Danmark", "/blog/fradrag-2026-komplet-guide"),
       title: "Fradrag 2026: Komplet guide til skattefradrag i Danmark",
       description: "Alle skattefradrag i 2026 — rentefradrag, kørsel, håndværker og mere.",
       url: `${baseUrl}/blog/fradrag-2026-komplet-guide`,

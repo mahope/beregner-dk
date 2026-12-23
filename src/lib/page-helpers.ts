@@ -4,6 +4,7 @@ import { getCurrentDomainConfig } from "./get-locale";
 import type { Locale } from "./i18n";
 import { localizedSlug } from "./locale-slugs";
 import { getPageData } from "./page-data";
+import { shareImage } from "./share-image/url";
 
 const alternateSlugs: Record<string, Partial<Record<Locale, string>>> = {
   "loen-efter-skat": { se: "lon-efter-skatt" },
@@ -15,28 +16,21 @@ function getAlternateSlug(slug: string, locale: Locale): string {
 }
 
 /**
- * The social preview image. `src/app/opengraph-image.tsx` generates it at
- * `/opengraph-image`, but the file convention never reached the rendered
- * `<head>`: all 206 pages served zero `og:image` tags, so every link shared
- * from the site rendered without a preview. Naming it explicitly here (and in
- * the root layout) is what actually emits the tag, and it keeps the URL in one
- * place so the layout and the per-page metadata cannot drift apart.
+ * The site's own share image, for pages that have no `openGraph` of their own.
+ * Every other page names its own with `shareImage(title, path)`. It is named
+ * here because `src/app/opengraph-image.tsx` alone never reached the rendered
+ * `<head>`: all 206 pages once served zero `og:image` tags.
  */
 export const OG_IMAGE_URL = "/opengraph-image";
 
-const ogImage = {
-  url: OG_IMAGE_URL,
-  width: 1200,
-  height: 630,
-  alt: "MinBeregner.dk / Beräknare.se",
-};
-
-/**
- * The same image, shaped as a spreadable value. A page that declares its own
- * `openGraph` replaces the layout's object wholesale, so every such page needs
- * to name the image itself — 33 of them were dropping it.
- */
-export const OG_IMAGE = [ogImage];
+export const OG_IMAGE = [
+  {
+    url: OG_IMAGE_URL,
+    width: 1200,
+    height: 630,
+    alt: "MinBeregner.dk / Beräknare.se",
+  },
+];
 
 export function buildPageMetadata(
   slug: string,
@@ -61,6 +55,8 @@ export function buildPageMetadata(
 
   if (languages.da) languages["x-default"] = languages.da;
 
+  const images = shareImage(pageData.ogTitle, `/${slug}`);
+
   return {
     title: { absolute: pageData.metaTitle },
     description: pageData.metaDescription,
@@ -72,13 +68,13 @@ export function buildPageMetadata(
       type: "website",
       siteName: domainConfig.siteName,
       locale: domainConfig.ogLocale,
-      images: OG_IMAGE,
+      images,
     },
     twitter: {
       card: "summary_large_image",
       title: pageData.ogTitle,
       description: pageData.ogDescription,
-      images: OG_IMAGE,
+      images,
     },
     alternates: {
       canonical: canonicalUrl,

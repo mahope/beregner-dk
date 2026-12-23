@@ -189,7 +189,7 @@ describe("hreflang på /klokken-i peger på samme land i begge sprog", () => {
         // ingen og:image i `<head>`.
         const images = og?.images as { url: string }[] | undefined;
         expect(Array.isArray(images), `${sprog}/${slug}`).toBe(true);
-        expect(images?.[0]?.url, `${sprog}/${slug}`).toBe("/opengraph-image");
+        expect(images?.[0]?.url, `${sprog}/${slug}`).toMatch(/^\/og\/clock-/);
         expect(Object.keys(og ?? {})).not.toContain("0");
       }
     }

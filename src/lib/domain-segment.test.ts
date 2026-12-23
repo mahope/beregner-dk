@@ -61,6 +61,7 @@ describe("isOutsideDomainSegment", () => {
     "/icon.svg",
     "/apple-icon",
     "/opengraph-image",
+    "/og/clock-abc/VHVy.png",
     "/favicon.ico",
     "/ads.txt",
     "/sw.js",

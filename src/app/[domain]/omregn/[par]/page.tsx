@@ -28,7 +28,7 @@ import {
   tekstHjaelp,
   type OmregnPar,
 } from "@/lib/omregn";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 interface PageProps {
   params: Promise<{ par: string }>;
@@ -60,9 +60,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "website",
       siteName: domainConfig.siteName,
       locale: domainConfig.ogLocale,
-      images: OG_IMAGE,
+      images: shareImage(meta.metaTitle, "/omregn"),
     },
-    twitter: { card: "summary_large_image", title: meta.metaTitle, description: meta.metaDescription, images: OG_IMAGE },
+    twitter: { card: "summary_large_image", title: meta.metaTitle, description: meta.metaDescription, images: shareImage(meta.metaTitle, "/omregn") },
     alternates: { canonical: url, languages: { da: url, "x-default": url } },
   };
 }

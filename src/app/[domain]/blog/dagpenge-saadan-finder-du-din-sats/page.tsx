@@ -6,7 +6,7 @@ import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { formatNumber } from "@/lib/format";
 import { DAGPENGE_2026, SATSER_2026 } from "@/lib/satser-2026";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { SatsAarNote } from "@/components/SatsAarNote";
 
 const kr = (belob: number) => `${formatNumber(belob, "da")} kr`;
@@ -48,9 +48,10 @@ const EKSEMPEL_OVER_LOFT = dagpengeForLøn(30000);
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
   const baseUrl = dc.baseUrl;
+  const title = "Dagpenge 2026: Max sats er 22.041 kr. pr. måned";
 
   return {
-    title: { absolute: "Dagpenge 2026: Max sats er 22.041 kr. pr. måned" },
+    title: { absolute: title },
     // intervalet står lav–høj: 15.759 kr uden forsørgelsespligt og 18.074 kr
     // med. Det stod omvendt, så siden sagde "18.074 kr–15.759 kr".
     description: `Dagpenge 2026: max sats ${MAX} for fuldtidsforsikrede og ${DELTID} for deltidsforsikrede. Dimittendsats ${DIMITTEND_UDEN}–${DIMITTEND_MED}. Se krav, periode og eksempler.`,
@@ -64,8 +65,8 @@ export async function generateMetadata(): Promise<Metadata> {
       "a-kasse dagpenge",
     ],
     openGraph: {
-      images: OG_IMAGE,
-      title: "Dagpenge 2026: Max sats er 22.041 kr. pr. måned",
+      images: shareImage(title, "/blog/dagpenge-saadan-finder-du-din-sats"),
+      title,
       description: `Max dagpenge 2026 er ${MAX} pr. måned. Dimittend, krav, periode og to regneeksempler.`,
       url: `${baseUrl}/blog/dagpenge-saadan-finder-du-din-sats`,
       type: "article",

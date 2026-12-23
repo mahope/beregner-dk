@@ -3,7 +3,7 @@ import { CVRRADAR_TILBAGETRAEK_URL, isMomsCvrEnabled } from "@/lib/moms-cvr";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import type { Metadata } from "next";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { ruteCacheSætning } from "@/lib/rute-cache";
 import { LOEN_SPAND_TEKST } from "@/lib/analytics-buckets";
 
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description: desc,
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(`${title} - ${dc.siteName}`, "/privatlivspolitik"),
       title: `${title} - ${dc.siteName}`,
       description: desc,
       url: `${dc.baseUrl}/privatlivspolitik`,

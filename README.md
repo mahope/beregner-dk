@@ -46,6 +46,11 @@ Det betyder for nye sider:
   altid og giver 404, så ét domæne aldrig viser et andet domænes sider.
   Tjekket sker på den afkodede stidel, fordi routeren afkoder stien
   (`/%62eregner.no` er også `/beregner.no`).
+- Hver side har sit eget delebillede (`og:image`). Sæt
+  `images: shareImage(titel, sti)` i sidens `openGraph`. Titlen ligger i
+  billedets adresse (`/og/<tegning>-<kontrolsum>/<titel>.png`), så en ny titel
+  giver en ny adresse, og hvert billede caches i et år. Tegningen vælges efter
+  stien i `src/lib/share-image/motif.ts`.
 - Offentlige URL'er, canonicals, hreflang, sitemap, robots, redirects og
   `/api/v1` er uændrede. `src/app/sitemap-urls.test.ts` sammenligner sitemap
   med listen fra før omlægningen og tjekker, at en side svarer på hver URL.

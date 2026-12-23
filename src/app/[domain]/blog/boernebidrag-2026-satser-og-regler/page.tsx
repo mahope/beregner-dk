@@ -5,7 +5,7 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { formatNumber } from "@/lib/format";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import {
   BOERNEBIDRAG_AAR,
   BOERNEBIDRAG_2026,
@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "normalbidrag",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(titel, "/blog/boernebidrag-2026-satser-og-regler"),
       title: titel,
       description: beskrivelse,
       url: `${baseUrl}/blog/boernebidrag-2026-satser-og-regler`,

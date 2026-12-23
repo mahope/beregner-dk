@@ -20,7 +20,7 @@ import {
 } from "@/lib/dage-mellem-datoer";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 /**
  * Siden for «dage mellem datoer». Der er to route-filer over denne komponent
@@ -67,13 +67,13 @@ export async function buildDageMellemMetadata(
       type: "website",
       siteName,
       locale: ogLocale,
-      images: OG_IMAGE,
+      images: shareImage(c.title, "/dage-mellem-datoer"),
     },
     twitter: {
       card: "summary_large_image",
       title: c.title,
       description: c.description,
-      images: OG_IMAGE,
+      images: shareImage(c.title, "/dage-mellem-datoer"),
     },
     alternates: { canonical, languages },
   };

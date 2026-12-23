@@ -9,7 +9,7 @@ import { SATSER_2026, SKATTEFRADRAG_2026 } from "@/lib/satser-2026";
 import { beregnSkat } from "@/lib/skattefordeling";
 import { KOMMUNER } from "@/lib/kommuner";
 import { marginalSkatPct, TOPTOPSKAT_GRAENSE } from "@/lib/topskat-eksempler";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { SatsAarNote } from "@/components/SatsAarNote";
 
 /**
@@ -80,7 +80,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "beskæftigelsesfradrag 2026",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(title, "/blog/skat-2026-alt-du-skal-vide"),
       title,
       description,
       url: `${baseUrl}/blog/skat-2026-alt-du-skal-vide`,

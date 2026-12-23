@@ -12,7 +12,7 @@ import {
   getAllCategorySlugs,
 } from "@/lib/categories";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: category.metaDescription,
     keywords: category.keywords,
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(category.title, `/kategori/${slug}`),
       title: category.title,
       description: category.metaDescription,
       url: `${baseUrl}/kategori/${slug}`,

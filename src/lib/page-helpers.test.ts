@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { getDomainConfigByLocale } from "./domain-config";
 import { localizedSlug } from "./locale-slugs";
-import { buildPageMetadata, OG_IMAGE_URL } from "./page-helpers";
+import { buildPageMetadata } from "./page-helpers";
+import { shareImage } from "./share-image/url";
 
 describe("buildPageMetadata", () => {
   test.each(["tidsberegner", "moms", "dato", "nedtaelling", "leasing"])(
@@ -27,14 +28,9 @@ describe("buildPageMetadata", () => {
         // A link shared from the site must render a preview. Every page that
         // declares its own `openGraph` overrides the layout's, so the image has
         // to be named here too — measured: 0 of 206 pages emitted og:image.
-        expect(metadata.openGraph?.images).toEqual([
-          {
-            url: OG_IMAGE_URL,
-            width: 1200,
-            height: 630,
-            alt: "MinBeregner.dk / Beräknare.se",
-          },
-        ]);
+        expect(metadata.openGraph?.images).toEqual(
+          shareImage(String(metadata.openGraph?.title), `/${slug}`),
+        );
         expect((metadata.twitter as { card?: string } | undefined)?.card).toBe("summary_large_image");
         expect(metadata.twitter?.images).toEqual(metadata.openGraph?.images);
       }

@@ -4,7 +4,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { SatsAarNote } from "@/components/SatsAarNote";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "kWh pris 2026",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Elpriser 2026: Sådan beregner du dit elforbrug", "/blog/elpriser-2026-beregn-dit-forbrug"),
       title: "Elpriser 2026: Sådan beregner du dit elforbrug",
       description: "Alt om elpriser i 2026 — priser, forbrug og sparetips.",
       url: `${baseUrl}/blog/elpriser-2026-beregn-dit-forbrug`,

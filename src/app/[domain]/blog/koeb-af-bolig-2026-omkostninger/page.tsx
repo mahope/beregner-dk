@@ -4,7 +4,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { EJENDOMSVAERDISKAT } from "@/lib/ejendomsvaerdiskat";
 import { SatsAarNote } from "@/components/SatsAarNote";
 
@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "købers omkostninger",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Køb af bolig 2026: Alle omkostninger du skal kende", "/blog/koeb-af-bolig-2026-omkostninger"),
       title: "Køb af bolig 2026: Alle omkostninger du skal kende",
       description: "Alle omkostninger ved boligkøb i 2026 — fra udbetaling til tinglysning.",
       url: `${baseUrl}/blog/koeb-af-bolig-2026-omkostninger`,

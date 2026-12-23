@@ -4,7 +4,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { CheckCircle } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "husleje nettoløn",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("30% reglen: Hvor meget bør du bruge på husleje?", "/blog/30-procent-reglen-husleje"),
       title: "30% reglen: Hvor meget bør du bruge på husleje?",
       description: "Forstå 30% reglen og lær at budgettere din bolig korrekt.",
       url: `${baseUrl}/blog/30-procent-reglen-husleje`,

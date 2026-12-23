@@ -4,7 +4,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { blogVerdensAntal, blogVerdensRaekker } from "@/lib/tidszone-blog-lander";
 import { afvigendeDage } from "@/lib/tidszone-usa-timer";
 
@@ -39,6 +39,7 @@ const AFVIGENDE_DAGE = afvigendeDage();
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
   const baseUrl = dc.baseUrl;
+  const shareTitle = `Hvad er klokken i USA? Tidsforskel for ${VERDENS_ANTAL} byer`;
 
   return {
     title: {
@@ -55,8 +56,8 @@ export async function generateMetadata(): Promise<Metadata> {
       "forskel på tid danmark usa",
     ],
     openGraph: {
-      images: OG_IMAGE,
-      title: `Hvad er klokken i USA? Tidsforskel for ${VERDENS_ANTAL} byer`,
+      images: shareImage(shareTitle, "/blog/hvad-er-klokken-i-usa-naar-den-er-12-i-danmark"),
+      title: shareTitle,
       description:
         "Hele tabellen: 06 i New York, 05 i Chicago, 04 i Denver og 03 i Los Angeles — plus tidsforskelen til resten af verden.",
       url: `${baseUrl}/blog/${SLUG}`,

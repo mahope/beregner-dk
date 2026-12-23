@@ -4,7 +4,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { BMI_BAAND, BMI_KILDE, bmiBaand, vaegtInterval } from "@/lib/bmi-voksen-grænser";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "taljemål",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("BMI for voksne: sådan tolker du dit BMI-tal", "/blog/bmi-voksen-saadan-tolk-er-du-tallet"),
       title: "BMI for voksne: sådan tolker du dit BMI-tal",
       description:
         "WHO's grænser for voksne, eksempler på samme BMI-tal ved forskellig højde, og hvornår BMI ikke kan bruges.",

@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { getPageData } from "@/lib/page-data";
 import { LITER_PR_KUBIKMETER, RUMFANG_EKSEMPEL, RUMFANG_FORMEL, rumfangSvar } from "@/lib/rumfang";
 import { getCalculatorsByLocale, isCalculatorAvailable } from "@/lib/calculator-list";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImageUrl } from "@/lib/share-image/url";
 
 vi.mock("@/lib/get-locale", () => ({
   getLocale: vi.fn(async () => "da"),
@@ -145,8 +145,8 @@ describe("/rumfang siden", () => {
     expect(html).toContain("2 m²");
   });
 
-  test("OG-billedet er sitets eget, ikke en ny fil", () => {
+  test("delebilledet har sidens titel og måle-tegningen", () => {
     expect(da.ogTitle).toBeTruthy();
-    expect(OG_IMAGE).toBeTruthy();
+    expect(shareImageUrl(da.ogTitle, "/rumfang")).toMatch(/^\/og\/measure-/);
   });
 });

@@ -4,7 +4,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "samlet timeløn",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Sådan beregner du din reelle timeløn", "/blog/saadan-beregner-du-din-reelle-timeloen"),
       title: "Sådan beregner du din reelle timeløn",
       description: "Beregn din faktiske timeløn inkl. pension, frokost, ferie og andre goder.",
       url: `${baseUrl}/blog/saadan-beregner-du-din-reelle-timeloen`,

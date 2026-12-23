@@ -8,7 +8,7 @@ import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import ValutaOmregner from "@/components/ValutaOmregner";
 import { BeloebTabel, KursHistorik } from "@/components/valuta/ValutaTabeller";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import {
   ECB_KILDE_URL,
   findPar,
@@ -58,9 +58,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "website",
       siteName: domainConfig.siteName,
       locale: domainConfig.ogLocale,
-      images: OG_IMAGE,
+      images: shareImage(m.title, "/valuta"),
     },
-    twitter: { card: "summary_large_image", title: m.title, description: m.description, images: OG_IMAGE },
+    twitter: { card: "summary_large_image", title: m.title, description: m.description, images: shareImage(m.title, "/valuta") },
     alternates: { canonical: url },
   };
 }

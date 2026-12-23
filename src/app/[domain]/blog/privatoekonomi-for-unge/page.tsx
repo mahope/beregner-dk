@@ -5,7 +5,7 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { SU_2026 } from "@/lib/satser-2026";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { SatsAarNote } from "@/components/SatsAarNote";
 
 const kr = (value: number) => value.toLocaleString("da-DK");
@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "skat studerende",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Privatøkonomi for unge: 5 beregnere du skal kende", "/blog/privatoekonomi-for-unge"),
       title: "Privatøkonomi for unge: 5 beregnere du skal kende",
       description: "5 gratis beregnere der hjælper unge med privatøkonomien.",
       url: `${baseUrl}/blog/privatoekonomi-for-unge`,

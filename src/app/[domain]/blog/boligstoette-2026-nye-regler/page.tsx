@@ -6,7 +6,7 @@ import { BOLIGSTOETTE_2026 } from "@/lib/satser-2026";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { SatsAarNote } from "@/components/SatsAarNote";
 
 const kr = (value: number) => value.toLocaleString("da-DK");
@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "boligstøtte formue",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Boligstøtte 2026: Maksima, formue og beregning", "/blog/boligstoette-2026-nye-regler"),
       title: "Boligstøtte 2026: Maksima, formue og beregning",
       description: "Officielle nøgletal og en tydelig næste handling, når du vil screen din boligstøtte.",
       url: `${baseUrl}/blog/boligstoette-2026-nye-regler`,

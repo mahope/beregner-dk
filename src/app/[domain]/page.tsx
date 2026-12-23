@@ -11,7 +11,7 @@ import { getAllDomainConfigs } from "@/lib/domain-config";
 import { getDageTilKort, getHomePageData, getHomeCalculators, type HomeCalculator } from "@/lib/home-data";
 import { buildSearchIndex } from "@/lib/search-index";
 import { HomeContent } from "@/components/HomeContent";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { getMestBrugte } from "@/lib/forside";
 import { LegacyHome } from "@/components/home/LegacyHome";
 
@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: data.meta.description,
     keywords: data.meta.keywords,
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(data.meta.ogTitle, "/"),
       title: data.meta.ogTitle,
       description: data.meta.ogDescription,
       url: baseUrl,

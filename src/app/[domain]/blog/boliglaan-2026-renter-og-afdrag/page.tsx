@@ -4,7 +4,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { SatsAarNote } from "@/components/SatsAarNote";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "boliglån afdrag",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Boliglån 2026: Renter, afdrag og hvad du har råd til", "/blog/boliglaan-2026-renter-og-afdrag"),
       title: "Boliglån 2026: Renter, afdrag og hvad du har råd til",
       description: "Alt om boliglån i 2026 — renter, låntyper og beregning.",
       url: `${baseUrl}/blog/boliglaan-2026-renter-og-afdrag`,

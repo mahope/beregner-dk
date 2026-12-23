@@ -5,7 +5,7 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { elbilSammenligning } from "@/lib/braendstof";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 const elbil = elbilSammenligning("da");
 const f2 = (value: number) => value.toFixed(2).replace(".", ",");
@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "km/l forbedring",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Spar penge på brændstof: Tips til billigere kørsel", "/blog/spar-penge-paa-braendstof"),
       title: "Spar penge på brændstof: Tips til billigere kørsel",
       description:
         "Praktiske tips til at reducere dit brændstofforbrug og spare penge på benzin, diesel eller el.",

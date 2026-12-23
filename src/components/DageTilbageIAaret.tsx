@@ -23,7 +23,7 @@ import { getDageTilHubPath } from "@/lib/dage-til";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getIntlLocale } from "@/lib/format";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 /**
  * Siden for «hvor mange dage er der tilbage af 2026». Der er to route-filer over
@@ -88,13 +88,13 @@ export async function buildDageTilbageIAaretMetadata(
       type: "website",
       siteName,
       locale: ogLocale,
-      images: OG_IMAGE,
+      images: shareImage(`${c.titelSpoergsmaal} ${o.aar}? ${dagetal}`, "/dage-tilbage-i-aaret"),
     },
     twitter: {
       card: "summary_large_image",
       title: `${c.titelSpoergsmaal} ${o.aar}? ${dagetal}`,
       description,
-      images: OG_IMAGE,
+      images: shareImage(`${c.titelSpoergsmaal} ${o.aar}? ${dagetal}`, "/dage-tilbage-i-aaret"),
     },
     alternates: { canonical, languages },
   };

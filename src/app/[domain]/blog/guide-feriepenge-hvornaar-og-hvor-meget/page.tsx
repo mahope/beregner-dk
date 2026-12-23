@@ -4,7 +4,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { Calendar, Sun, Lightbulb } from "lucide-react";
 import { SatsAarNote } from "@/components/SatsAarNote";
 
@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "feriefridage",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Guide: Feriepenge - Hvornår og Hvor Meget?", "/blog/guide-feriepenge-hvornaar-og-hvor-meget"),
       title: "Guide: Feriepenge - Hvornår og Hvor Meget?",
       description: "Alt du skal vide om feriepenge i 2026: beregning, udbetaling og dine rettigheder.",
       url: `${baseUrl}/blog/guide-feriepenge-hvornaar-og-hvor-meget`,

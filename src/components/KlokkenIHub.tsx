@@ -12,7 +12,7 @@ import {
 } from "@/lib/klokken-i";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 /**
  * Sektionens egen side: alle lande med klokken lige nu, i da og se.
@@ -160,13 +160,13 @@ export async function buildKlokkenHubMetadata(
       type: "website",
       siteName,
       locale: ogLocale,
-      images: OG_IMAGE,
+      images: shareImage(titleText, "/klokken-i"),
     },
     twitter: {
       card: "summary_large_image",
       title: titleText,
       description,
-      images: OG_IMAGE,
+      images: shareImage(titleText, "/klokken-i"),
     },
     alternates: { canonical, languages },
   };

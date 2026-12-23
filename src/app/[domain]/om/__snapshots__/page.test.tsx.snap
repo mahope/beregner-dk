@@ -10,9 +10,9 @@ exports[`/om on the frozen Swedish site > keeps the pre-redesign metadata 1`] = 
     "description": "Gratis beräkningsverktyg online från Beräknare.se.",
     "images": [
       {
-        "alt": "MinBeregner.dk / Beräknare.se",
+        "alt": "Om Beräknare.se",
         "height": 630,
-        "url": "/opengraph-image",
+        "url": "/og/answer-5dwy30jotc/T20gQmVyw6RrbmFyZS5zZQ.png",
         "width": 1200,
       },
     ],
@@ -38,9 +38,9 @@ exports[`/om on the hidden Norwegian domain > keeps the pre-redesign metadata 1`
     "description": "Gratis online beregnere fra Beregner.no.",
     "images": [
       {
-        "alt": "MinBeregner.dk / Beräknare.se",
+        "alt": "Om Beregner.no",
         "height": 630,
-        "url": "/opengraph-image",
+        "url": "/og/answer-1zty974pwtm/T20gQmVyZWduZXIubm8.png",
         "width": 1200,
       },
     ],

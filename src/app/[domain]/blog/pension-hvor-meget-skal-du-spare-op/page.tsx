@@ -9,7 +9,7 @@ import { SATSER_2026 } from "@/lib/satser-2026";
 import { FOLKEPENSION_2026 } from "@/lib/folkepension";
 
 const fpKr = (n: number) => n.toLocaleString("da-DK");
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { AlertTriangle } from "lucide-react";
 import { SatsAarNote } from "@/components/SatsAarNote";
 
@@ -44,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "aldersopsparing",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Pension: Hvor Meget Skal Du Spare Op?", "/blog/pension-hvor-meget-skal-du-spare-op"),
       title: "Pension: Hvor Meget Skal Du Spare Op?",
       description: "Komplet guide til pensionsopsparing i 2026: Tommelfingerregler, beregninger og de tre pensionssøjler.",
       url: `${baseUrl}/blog/pension-hvor-meget-skal-du-spare-op`,

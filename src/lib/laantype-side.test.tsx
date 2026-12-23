@@ -7,7 +7,7 @@ import {
   LAANETYPE_EKSEMPEL_LOEBETID,
   laanetypeEksempelFor,
 } from "@/lib/laantype";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImageUrl } from "@/lib/share-image/url";
 import { formatNumber, formatSvenskText } from "@/lib/format";
 
 vi.mock("@/lib/get-locale", () => ({
@@ -240,7 +240,7 @@ describe("/laantype — registrering", () => {
     const da = getPageData("laantype", "da")!;
     expect(da.ogTitle.length).toBeGreaterThan(10);
     expect(da.schemaCategory).toBe("FinanceApplication");
-    expect(OG_IMAGE.length).toBeGreaterThan(0);
+    expect(shareImageUrl(da.ogTitle, "/laantype")).toMatch(/^\/og\/house-/);
   });
 
   test("kategorien er Økonomi, så brødkrummen peger på en eksisterende kategori", () => {
