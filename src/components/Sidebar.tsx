@@ -1,7 +1,5 @@
-"use client";
-
 import Link from "next/link";
-import { useLocale } from "@/components/LocaleProvider";
+import { getLocale } from "@/lib/get-locale";
 import { t } from "@/lib/i18n";
 import { localizedPath } from "@/lib/locale-slugs";
 import { getPopularCalculators } from "@/lib/calculator-list";
@@ -11,9 +9,8 @@ interface SidebarProps {
   currentHref?: string;
 }
 
-export default function Sidebar({ currentHref }: SidebarProps) {
-  const { locale } = useLocale();
-  const l = locale as "da" | "no" | "se";
+export default async function Sidebar({ currentHref }: SidebarProps) {
+  const l = await getLocale();
   const popular = getPopularCalculators(l);
   const beregnere = popular.filter((b) => b.href !== (currentHref && localizedPath(currentHref, l)));
 

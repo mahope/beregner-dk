@@ -3,6 +3,9 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import Header from "./Header";
 import { LocaleProvider } from "./LocaleProvider";
 import { getDomainConfig } from "@/lib/domain-config";
+// The header search loads this index lazily. Load it up front, so the import
+// cannot still be running when the test file ends.
+import "@/lib/search-index-light";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/bmi" }));
 

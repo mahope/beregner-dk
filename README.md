@@ -95,6 +95,12 @@ Klientkomponenter, der viser "i dag" (`DatoBeregner`, `UgenummerBeregner`,
 mount skifter de til læserens ur. `src/components/RenderTidProvider.test.tsx`
 hydrerer HTML fra en anden dag uden fejl.
 
+Forsidens lister bruger `IntentLink` (`src/components/IntentLink.tsx`) i stedet
+for `Link`. Den henter først målsiden på forhånd, når den besøgende peger på,
+rører ved eller fokuserer linket. Et almindeligt `Link` henter data og
+JavaScript til alle synlige links med det samme. Brug `IntentLink` i lange
+linklister.
+
 Kendt begrænsning: Next 16.4 renderer ikke `[domain]/not-found.tsx` på
 serveren, når root-layoutet ligger i et dynamisk segment. 404-svar har
 korrekt status, `noindex` og titel, men HTML'en er Next's fejlskal, og

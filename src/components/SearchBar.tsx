@@ -7,7 +7,7 @@ import { CalcIcon } from "@/components/ui/icons";
 import { useLocale } from "@/components/LocaleProvider";
 import { getTranslations, type Locale } from "@/lib/i18n";
 import type { SearchItem } from "@/lib/search-index";
-import { getCalculatorSearchKeywords } from "@/lib/search-content";
+import { getCalculatorSearchKeywords } from "@/lib/search-keywords";
 import { trackDa, trackSearch } from "@/lib/analytics-da";
 
 interface SearchBarProps {
