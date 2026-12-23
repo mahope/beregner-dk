@@ -74,7 +74,7 @@ Revalidering (ISR) og cache-headers:
 | Sider | `revalidate` | `Cache-Control` |
 |---|---|---|
 | Alle sider (layoutets standard) | 3600 s | `s-maxage=3600, stale-while-revalidate=3600` |
-| Dansk forside og dagssider (`/dato`, `/alder`, `/dage-til/*`, `/ugenummer`, `/helligdage` osv.) | 300 s | `s-maxage=300, stale-while-revalidate=6900` |
+| Dansk forside og dagssider (`/dato`, `/alder`, `/dage-til/*`, `/ugenummer`, `/helligdage`, `/kalender` osv.) | 300 s | `s-maxage=300, stale-while-revalidate=6900` |
 | `/elberegner`, `/elbil` (spotpriser) | 900 s | `s-maxage=900, stale-while-revalidate=6300` |
 | `/klokken-i/*` (klokken lige nu) og de frosne svenske dagssider | dynamisk | `private, no-cache, no-store` |
 

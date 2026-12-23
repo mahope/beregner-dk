@@ -11,9 +11,10 @@ const knap =
 
 /**
  * Switches between the year overview and one month at a time, and prints
- * either. The grids are server-rendered and passed in as nodes; this
- * component only toggles `hidden`. `startMaaned` is chosen on the server, so
- * the first client render matches the HTML exactly.
+ * either. The grids are passed in as nodes from the server page, so they do
+ * not re-render when the view changes; this component only toggles `hidden`.
+ * `startMaaned` is chosen on the server, so the first client render matches
+ * the HTML exactly.
  */
 export function KalenderVisning({
   aar,
