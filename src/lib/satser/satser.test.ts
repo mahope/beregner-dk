@@ -181,6 +181,7 @@ describe("foreløbige satser", () => {
       const navne = brugere.map((b) => b.fil);
       expect(navne).toEqual(
         expect.arrayContaining([
+          "components/SUBeregner.tsx",
           "components/LoenBeregner.tsx",
           "components/TopskatBeregner.tsx",
         ])

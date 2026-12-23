@@ -101,11 +101,12 @@ describe("bloggens artikelschema og datoer", () => {
     }
   });
 
-  it("kun de fire indlæg med en 'Opdateret'-byline har en opdateringsdato", () => {
+  it("kun indlæg med en 'Opdateret'-byline har en opdateringsdato", () => {
     // `dateModified` må ikke løbe hvert år automatisk: et indlæg uden
     // opdaterings-byline skal ikke sende en.
     const med = BLOG_ARTIKLER.filter((a) => a.opdateret).map((a) => a.slug).sort();
     expect(med).toEqual([
+      "biloekonomi-2026-hvad-koster-det-at-eje-bil",
       "boligstoette-2026-nye-regler",
       "privatoekonomi-for-unge",
       "skat-2026-alt-du-skal-vide",

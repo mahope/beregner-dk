@@ -117,7 +117,8 @@ export default async function BarselPage() {
 </ContentSection>
               <ContentSection title="Barselsdagpenge efter skat: hvad får du på konto?">
               <p>
-                Satsen er det, din arbejdsgiver betaler, og den er <strong>før skat</strong>. Regnestykket for den maksimale sats er timeprisen gange fuldtid:
+                Får du fuld løn under barslen, får du ikke samtidig barselsdagpenge på din konto.
+                Når lønnen stopper, kan du søge hos Udbetaling Danmark. Ugesatsen er <strong>før skat</strong> og kan beregnes sådan ved fuld orlov på fuld tid:
               </p>
               <p className="font-semibold text-ink">
                 {BARSEL_VIST.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr. × {BARSEL_VIST.fullTimeHours} timer = {Math.round(BARSEL_VIST.maxHourlyRate * BARSEL_VIST.fullTimeHours).toLocaleString("da-DK")} kr. om ugen
@@ -126,7 +127,19 @@ export default async function BarselPage() {
                 {Math.round(BARSEL_VIST.maxWeeklyRate).toLocaleString("da-DK")} kr. × 52 uger ÷ 12 måneder = {Math.round(maksPerMaaned).toLocaleString("da-DK")} kr. om måneden før skat
               </p>
               <p>
-                Timeprisen og ugesatsen peger altså samme vej: {BARSEL_VIST.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr. × {BARSEL_VIST.fullTimeHours} timer × 52 ÷ 12 giver {Math.round(timebaseretPerMaaned).toLocaleString("da-DK")} kr. — en forskel på under én krone.
+                Timesatsen er afrundet til øre. Derfor giver {BARSEL_VIST.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr. × {BARSEL_VIST.fullTimeHours} timer × 52 ÷ 12 et gennemsnit på {Math.round(timebaseretPerMaaned).toLocaleString("da-DK")} kr., en forskel på under én krone.
+              </p>
+              <h3>Hvorfor varierer beløbet fra måned til måned?</h3>
+              <p>
+                Månedstallet er et gennemsnit. Ved fuld orlov på højeste sats giver fire hele uger{" "}
+                <strong>{kr(4 * BARSEL_VIST.maxWeeklyRate)}</strong> før skat og fem hele uger{" "}
+                <strong>{kr(5 * BARSEL_VIST.maxWeeklyRate)}</strong> Tjek perioden i dit udbetalingsbrev,
+                før du sammenligner beløbet med dit budget.
+              </p>
+              <p className="text-sm">
+                Se <a href={BARSEL_VIST.source} className="underline">udbetalingsperioderne på borger.dk</a>
+                {AKTIVT_AAR === 2027 && <> og <a href="https://www.bm.dk/satser/satser-for-2027/barselsdagpenge" className="underline">satsen fra 4. januar 2027 hos Beskæftigelsesministeriet</a></>}
+                {" "}(hentet 20. december 2026).
               </p>
               <h3>Så meget er der tilbage efter skat</h3>
               {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll regions must be keyboard-scrollable (WCAG 2.1.1) */}
@@ -182,10 +195,10 @@ export default async function BarselPage() {
               <h3>Selvstændige og ledige</h3>
               <ul className="list-disc pl-6 space-y-2">
                 <li>
-                  <strong>Selvstændig:</strong> Satsen bygger på virksomhedens overskud, og du skal have drevet virksomhed i mindst halvdelen af en normal arbejdsuge i mindst 6 af de seneste 12 måneder. Fuld sats kræver et årligt overskud på ca. {kr(BARSEL_VIST.selfEmployedProfitForMaxRate)}. Øremærkningen af uger gælder ikke selvstændige. Kilde: <a href={BARSEL_VIST.sourceSelfEmployed} className="underline">Borger.dk, selvstændig på barsel</a>.
+                  <strong>Selvstændig:</strong> Satsen bygger på virksomhedens overskud, og du skal have drevet virksomhed i mindst halvdelen af en normal arbejdsuge i mindst 6 af de seneste 12 måneder. Fuld sats kræver et årligt overskud på ca. {kr(BARSEL_VIST.selfEmployedProfitForMaxRate)} Øremærkningen af uger gælder ikke selvstændige. Kilde: <a href={BARSEL_VIST.sourceSelfEmployed} className="underline">Borger.dk, selvstændig på barsel</a>.
                 </li>
                 <li>
-                  <strong>Ledig:</strong> Er du medlem af en a-kasse og ville have været berettiget til dagpenge, får du barselsdagpenge med samme sats som dine <Link href="/dagpenge" className="font-medium underline">dagpenge</Link>, dog højst {kr(BARSEL_VIST.maxWeeklyRate)} om ugen. Fraværet skal meldes til a-kassen. Kilde: <a href={BARSEL_VIST.sourceUnemployed} className="underline">Borger.dk, ledig på barsel</a>.
+                  <strong>Ledig:</strong> Er du medlem af en a-kasse og ville have været berettiget til dagpenge, får du barselsdagpenge med samme sats som dine <Link href="/dagpenge" className="font-medium underline">dagpenge</Link>, dog højst {kr(BARSEL_VIST.maxWeeklyRate)} om ugen. Meld fraværet til din a-kasse. Er du i tvivl om beløbet, så læs <Link href="/blog/dagpenge-saadan-finder-du-din-sats" className="underline">sådan finder du din dagpengesats</Link>. Kilde: <a href={BARSEL_VIST.sourceUnemployed} className="underline">Borger.dk, ledig på barsel</a>.
                 </li>
                 <li>
                   <strong>Studerende:</strong> SU alene giver ikke ret til barselsdagpenge. Du kan i stedet få SU-fødselsstøtte. Se <Link href="/su" className="font-medium underline">SU-beregneren</Link>.
