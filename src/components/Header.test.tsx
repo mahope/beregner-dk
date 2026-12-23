@@ -1,13 +1,24 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import Header from "./Header";
 import { LocaleProvider } from "./LocaleProvider";
 import { getDomainConfig } from "@/lib/domain-config";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/bmi" }));
 
+// jsdom's viewport is 1024px wide, which matches the desktop query and closes
+// the mobile menu as soon as it opens. These tests run at phone width.
+beforeEach(() => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: false,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+});
+
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   document.body.style.overflow = "";
 });
 
@@ -71,17 +82,13 @@ describe("Header", () => {
       },
       removeEventListener: () => {},
     }));
-    try {
-      renderHeader();
-      fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-      expect(document.body.style.overflow).toBe("hidden");
-      expect(listener).not.toBeNull();
-      act(() => listener?.({ matches: true }));
-      expect(screen.queryByRole("dialog")).toBeNull();
-      expect(document.body.style.overflow).toBe("");
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    renderHeader();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(document.body.style.overflow).toBe("hidden");
+    expect(listener).not.toBeNull();
+    act(() => listener?.({ matches: true }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.body.style.overflow).toBe("");
   });
 
   test("Tab from the last item wraps to the first (focus trap)", () => {
