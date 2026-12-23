@@ -91,6 +91,20 @@ describe("Header", () => {
     expect(document.body.style.overflow).toBe("");
   });
 
+  test("opening the menu at desktop width closes it at once and leaves scroll unlocked", () => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    renderHeader();
+    const button = screen.getByRole("button", { name: "Menu" });
+    fireEvent.click(button);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(document.body.style.overflow).toBe("");
+  });
+
   test("Tab from the last item wraps to the first (focus trap)", () => {
     renderHeader();
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
