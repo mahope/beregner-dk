@@ -95,7 +95,7 @@ export default async function AldersopsparingPage() {
                     <td className="border p-3">{kr(AKTIV.grundbeloeb)}</td>
                   </tr>
                   <tr>
-                    <td className="border p-3">7 år eller mindre, uden diskvalifikation</td>
+                    <td className="border p-3">7 år eller mindre, hvis 10-års-reglen ikke gælder dig</td>
                     <td className="border p-3">{kr(AKTIV.hoejtBeloeb)}</td>
                   </tr>
                 </tbody>

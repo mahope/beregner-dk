@@ -121,6 +121,7 @@ export default function AldersopsparingsBeregner({
       Math.max(0, afkast),
       perioder,
       Math.max(0, marginalskat),
+      beregnet.samletAfgift,
     );
 
     return { ...beregnet, aarTil, folkepension, fri, perioder, forLangt: aarLobende > maksAar };
@@ -359,6 +360,9 @@ export default function AldersopsparingsBeregner({
               </h3>
               <dl className="space-y-2 text-gray-900">
                 <Rad label={`Din aldersopsparing`} vaerdi={kr(resultat.saldo)} />
+                {resultat.samletAfgift > 0 && (
+                  <Rad label="Afgift for at indbetale over grænsen" vaerdi={`- ${kr(resultat.samletAfgift)}`} advarsel />
+                )}
                 <Rad label={`Samme indbetaling og afkast i frie midler`} vaerdi={kr(resultat.fri.saldoFri)} />
                 <Rad
                   label="Forskel"
@@ -368,8 +372,9 @@ export default function AldersopsparingsBeregner({
               </dl>
               <p className="text-sm text-gray-700 mt-3">
                 I frie midler beskattes afkastet med din marginalskat på {formatBelob(Number.parseFloat(marginalskatPct) || 0, DA)} %,
-                mens aldersopsparing beskattes med {pct(ALDERSOPSPARING_2026.palSats)}. Jo højere marginalskat du har, jo større
-                bliver forskellen.
+                mens aldersopsparing beskattes med {pct(ALDERSOPSPARING_2026.palSats)}. Jo højere marginalskat du har, jo bedre
+                klarer aldersopsparingen sig.
+                {resultat.samletAfgift > 0 && ' Afgiften er trukket fra i forskellen.'}
               </p>
             </div>
           )}

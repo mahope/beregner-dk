@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { BilforsikringAffiliate } from "./AffiliateBox";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
@@ -496,6 +497,9 @@ export default function BilBeregner() {
           <li>&#8226; <strong>{l.tipBrugt}</strong>{l.tipBrugtText}</li>
         </ul>
       </div>
+
+      {/* Affiliate box - sammenlign bilforsikringer */}
+      <BilforsikringAffiliate className="mt-6" />
     </div>
   );
 }

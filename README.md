@@ -440,7 +440,12 @@ nedtællingen går til («Påske 2027: …»). Siderne viser også en årstabel 
   1. oktober (`helligdagePrimaertAar`) og det andet år som egen sektion. Den
   svenske `/helgdagar` er uændret.
 - Skærmbilleder: `docs/audit-2026-11/kalender-shots/`.
+- Nedtællingen til påskeferien går til mandagen før påskedag. Eksemplet fra
+  København på `/dage-til/paaskeferien` følger [kommunens ferieplaner](https://www.kk.dk/borger/dagtilbud-og-skole/skole-og-fritid/vejledende-ferieplan-for-skoleaaret-i-koebenhavns-kommune)
+  for 2026/27 og 2027/28. Opdatér det, når den næste plan er offentliggjort.
 
-The Danish school Easter countdown targets the Monday before Easter Sunday. The Copenhagen example on `/dage-til/paaskeferien` uses the [municipal school calendars](https://www.kk.dk/borger/dagtilbud-og-skole/skole-og-fritid/vejledende-ferieplan-for-skoleaaret-i-koebenhavns-kommune) for 2026/27 and 2027/28. Refresh the example when the next calendar is published.
+## Bilberegner og bilartikel
 
-The Danish car guide uses [FDM’s 2026 car budget](https://fdm.dk/nyheder/nyt-om-trafik-og-biler/hvad-koster-det-at-holde-bil-i-2026-faa-svaret-her) for three purchase prices. Update the annual figures and the visible source date together. The guide derives monthly costs from annual totals. The car calculator no longer promotes insurance offers.
+Bilartiklen i `src/app/[domain]/blog/` bruger [FDM's bilbudget for 2026](https://fdm.dk/nyheder/nyt-om-trafik-og-biler/hvad-koster-det-at-holde-bil-i-2026-faa-svaret-her)
+for tre købspriser. Ret årsbeløbene og den synlige kildedato samtidig. Artiklen
+regner selv månedsbeløbene ud fra årsbeløbene.

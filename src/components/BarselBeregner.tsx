@@ -22,6 +22,7 @@ import { trackCalculation, initScrollDepthTracking } from '@/lib/analytics';
 import { useLocale } from "@/components/LocaleProvider";
 import { getCurrencySuffix } from "@/lib/format";
 import { AffiliateBox } from "./AffiliateBox";
+import { partnerAdsLink } from "@/lib/partner-ads";
 import { adtractionLink } from "@/lib/adtraction";
 
 const DEFAULT_EMPLOYER_WEEKS = '14';
@@ -644,6 +645,20 @@ export function BarselPartnere() {
         title="Skal du være medlem af en a-kasse?"
         subtitle="Som ledig kræver barselsdagpenge, at du er medlem af en a-kasse"
         links={[{ name: "ASE", description: "A-kasse for alle, uanset job, med online tilmelding.", url: adtractionLink("1666137874", "https://www.ase.dk"), cta: "Se priser", highlight: true }]}
+      />
+
+      <AffiliateBox
+        placement="babyudstyr"
+        title="Forbered babyen"
+        subtitle="Alt til den lille — barnevogn, autostol, tøj og udstyr"
+        links={[{ name: "Babysam", description: "Danmarks store babyudstyrsbutik — barnevogne, autostole, tøj og legetøj.", url: partnerAdsLink("66806"), cta: "Se udstyr hos Babysam", highlight: true }]}
+      />
+
+      <AffiliateBox
+        placement="familieforsikring"
+        title="Forsikring til den nye familie"
+        subtitle="Sammenlign børne-, familie- og ulykkesforsikring"
+        links={[{ name: "Findforsikring.dk", description: "Danmarks største forsikringsportal — sammenlign børne-, familie- og ulykkesforsikring og sikr den nye familie bedst muligt.", url: partnerAdsLink("60068"), cta: "Sammenlign forsikringer", highlight: true }]}
       />
     </div>
   );

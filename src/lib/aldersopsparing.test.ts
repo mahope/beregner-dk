@@ -160,12 +160,25 @@ describe("sammenlignFriOpsparing", () => {
     };
     const resultat = beregnAldersopsparing(input);
 
-    const lav = sammenlignFriOpsparing(resultat.saldo, input.aarligIndbetaling, input.afkastPct, input.antalAar, 30);
-    const hoej = sammenlignFriOpsparing(resultat.saldo, input.aarligIndbetaling, input.afkastPct, input.antalAar, 60);
+    const lav = sammenlignFriOpsparing(resultat.saldo, input.aarligIndbetaling, input.afkastPct, input.antalAar, 30, resultat.samletAfgift);
+    const hoej = sammenlignFriOpsparing(resultat.saldo, input.aarligIndbetaling, input.afkastPct, input.antalAar, 60, resultat.samletAfgift);
 
     expect(lav.forskel).toBeGreaterThan(0);
     expect(hoej.forskel).toBeGreaterThan(lav.forskel);
     expect(hoej.saldoFri).toBeLessThan(lav.saldoFri);
+  });
+
+  it.each([
+    { aarligIndbetaling: 20000, antalAar: 5, afgift: 9800, udenAfgift: 5382, forskel: -4418 },
+    { aarligIndbetaling: 50000, antalAar: 10, afgift: 79600, udenAfgift: 56968, forskel: -22632 },
+  ])("trækker afgiften fra, så fortegnet skifter ved $aarligIndbetaling kr. om året", (sag) => {
+    const { aarligIndbetaling, antalAar } = sag;
+    const resultat = beregnAldersopsparing({ aar: 2027, aarTilFolkepension: 30, aarligIndbetaling, antalAar, afkastPct: 6 });
+    const fri = sammenlignFriOpsparing(resultat.saldo, aarligIndbetaling, 6, antalAar, 42, resultat.samletAfgift);
+
+    expect(resultat.samletAfgift).toBeCloseTo(sag.afgift, 6);
+    expect(Math.round(resultat.saldo - fri.saldoFri)).toBe(sag.udenAfgift);
+    expect(Math.round(fri.forskel)).toBe(sag.forskel);
   });
 
   it("tåler nul procent skat", () => {
@@ -176,7 +189,7 @@ describe("sammenlignFriOpsparing", () => {
       afkastPct: 6,
     };
     const resultat = beregnAldersopsparing(input);
-    const fri = sammenlignFriOpsparing(resultat.saldo, input.aarligIndbetaling, input.afkastPct, input.antalAar, 0);
+    const fri = sammenlignFriOpsparing(resultat.saldo, input.aarligIndbetaling, input.afkastPct, input.antalAar, 0, resultat.samletAfgift);
 
     expect(fri.saldoFri).toBeGreaterThan(resultat.saldo);
   });

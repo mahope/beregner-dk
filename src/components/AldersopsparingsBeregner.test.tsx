@@ -44,3 +44,21 @@ test("kopiteksten har kun afgiftslinjen, når der er en afgift", () => {
   expect(udenAfgift).not.toContain("Samlet afgift");
   expect(kopier("20000")).toContain("Samlet afgift via årsopgørelsen:");
 });
+
+test("sammenligningen med frie midler trækker afgiften fra i forskellen", () => {
+  render(
+    <LocaleProvider locale="da" domainConfig={getDomainConfig("localhost")}>
+      <AldersopsparingsBeregner standardAar={2027} valgbareAar={[2026, 2027]} />
+    </LocaleProvider>,
+  );
+  const afgiftslinje = "Afgift for at indbetale over grænsen";
+  const forskel = () => screen.getByText("Forskel").parentElement?.textContent;
+  fireEvent.change(screen.getByLabelText("Dit fødselsår"), { target: { value: "1990" } });
+  fireEvent.change(screen.getByLabelText("Antal år du indbetaler"), { target: { value: "5" } });
+  expect(screen.queryByText(afgiftslinje)).toBeNull();
+  expect(forskel()).toContain("+ ");
+
+  fireEvent.change(screen.getByLabelText("Årlig indbetaling"), { target: { value: "20000" } });
+  expect(screen.getByText(afgiftslinje).parentElement?.textContent).toContain("- 9.800 kr.");
+  expect(forskel()).toContain("- 4.418 kr.");
+});

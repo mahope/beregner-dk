@@ -2,7 +2,7 @@
  * Aldersopsparing 2026 — hvor meget må du indbetale, og hvad får du ud?
  *
  * Hvert tal i modulet er læst direkte af kilden under `ALDERSOPSPARING_KILDER`
- * den 11. oktober 2026. Der er ingen regel, der er beregnet eller gættet:
+ * den 23. december 2026. Der er ingen regel, der er beregnet eller gættet:
  * beløbsgrænserne er fastsatte beløb, PAL-satsen er den sats pensionsselskabet
  * selv beregner og indbetaler, og afgifterne på overindbetaling er skat.dk's
  * egne procentsatser.
@@ -49,7 +49,7 @@ export const ALDERSOPSPARING_KILDER = {
 } as const;
 
 export const ALDERSOPSPARING_2026 = {
-  verifiedAt: "2026-10-11",
+  verifiedAt: "2026-12-23",
 
   /** Grundbeløbet alle kan indbetale afgiftsfrit (2026, fra `src/lib/satser/2026.ts`). */
   grundbeloeb: satserFor(2026).aldersopsparing.grundbeloeb,
@@ -238,14 +238,19 @@ export function beregnAldersopsparing(
  *
  * Fri opsparing beskattes af afkastet med marginalskatten, aldersopsparing med
  * 15,3 % — derfor er resultatet ikke et løfte om et beløb, men et gentaget
- * mønster: jo højere marginalskat du har, jo større er forskellen.
+ * mønster: jo højere marginalskat du har, jo bedre klarer aldersopsparingen sig.
+ *
+ * Afgiften af indbetalinger over grænsen betales ved siden af kontoen, så den
+ * indgår ikke i saldoen og skal trækkes fra her. Ellers kan fortegnet blive
+ * forkert.
  */
 export function sammenlignFriOpsparing(
   saldoAldersopsparing: number,
   aarligIndbetaling: number,
   afkastPct: number,
   antalAar: number,
-  marginalskatPct: number
+  marginalskatPct: number,
+  samletAfgift: number
 ): { saldoFri: number; forskel: number } {
   const marginalskat = Math.max(0, marginalskatPct) / 100;
   const aarlig = Math.max(0, aarligIndbetaling);
@@ -258,6 +263,6 @@ export function sammenlignFriOpsparing(
 
   return {
     saldoFri: saldo,
-    forskel: saldoAldersopsparing - saldo,
+    forskel: saldoAldersopsparing - samletAfgift - saldo,
   };
 }
