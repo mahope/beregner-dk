@@ -14,7 +14,7 @@ import {
   udbetalingsdatoerAar,
 } from "@/lib/borneungeydelse";
 import { BARNETILSKUD_2026, BARNETILSKUD_2026_KILDE, barnetilskudSats } from "@/lib/barnetilskud";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { SatsAarNote } from "@/components/SatsAarNote";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "børnepenge aftrapning",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(titel, "/blog/boernepenge-2026-satser-og-regler"),
       title: titel,
       description: beskrivelse,
       url: `${baseUrl}/blog/boernepenge-2026-satser-og-regler`,

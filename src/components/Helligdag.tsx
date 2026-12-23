@@ -15,7 +15,7 @@ import { getArbejdsdagePath } from "@/lib/arbejdsdage";
 import { getDageIAaretPath } from "@/lib/dage-i-aaret";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { HelligdageDa, helligdageDaMetaTekst } from "@/components/HelligdageDa";
 
 function isHelligdagLocale(locale: string): locale is HelligdagLocale {
@@ -226,13 +226,13 @@ export async function buildHelligdagMetadata(
       type: "website",
       siteName,
       locale: ogLocale,
-      images: OG_IMAGE,
+      images: shareImage(title, "/helligdage"),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: OG_IMAGE,
+      images: shareImage(title, "/helligdage"),
     },
     alternates: { canonical, languages },
   };

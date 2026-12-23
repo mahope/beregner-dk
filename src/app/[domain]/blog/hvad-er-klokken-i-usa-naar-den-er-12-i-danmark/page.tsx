@@ -4,7 +4,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { blogVerdensAntal, blogVerdensRaekker } from "@/lib/tidszone-blog-lander";
 import { afvigendeDage } from "@/lib/tidszone-usa-timer";
 
@@ -55,7 +55,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "forskel på tid danmark usa",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(`Hvad er klokken i USA? Tidsforskel for ${VERDENS_ANTAL} byer`, "/blog/hvad-er-klokken-i-usa-naar-den-er-12-i-danmark"),
       title: `Hvad er klokken i USA? Tidsforskel for ${VERDENS_ANTAL} byer`,
       description:
         "Hele tabellen: 06 i New York, 05 i Chicago, 04 i Denver og 03 i Los Angeles — plus tidsforskelen til resten af verden.",

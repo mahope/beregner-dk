@@ -4,7 +4,7 @@ import { LOEN_SPAND_TEKST } from "@/lib/analytics-buckets";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { CONSENT_STORAGE_KEY } from "@/lib/cookie-consent";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description: desc,
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(`${title} | ${dc.siteName}`, "/cookiepolitik"),
       title: `${title} | ${dc.siteName}`,
       description: desc,
       url: canonicalUrl,

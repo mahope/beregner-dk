@@ -17,7 +17,7 @@ import {
 } from "@/lib/dage-til";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 /**
  * Copy for the section's own page. Everything that is a *date* is not here:
@@ -181,13 +181,13 @@ export async function buildDageTilHubMetadata(
       type: "website",
       siteName,
       locale: ogLocale,
-      images: OG_IMAGE,
+      images: shareImage(titleText, "/dage-til"),
     },
     twitter: {
       card: "summary_large_image",
       title: titleText,
       description,
-      images: OG_IMAGE,
+      images: shareImage(titleText, "/dage-til"),
     },
     alternates: { canonical, languages },
   };

@@ -5,7 +5,7 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { SU_2026 } from "@/lib/satser-2026";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { SatsAarNote } from "@/components/SatsAarNote";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "studerende økonomi",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(titel, "/blog/su-2026-satser-og-regler"),
       title: titel,
       description: ogBeskrivelse,
       url: `${baseUrl}/blog/su-2026-satser-og-regler`,

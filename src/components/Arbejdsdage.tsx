@@ -22,7 +22,7 @@ import { getHelligdagPath } from "@/lib/helligdage";
 import { getTimerIAaretPath } from "@/lib/timer-i-aret";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 /**
  * Siden for «hvor mange arbejdsdage er der på et år». Der er to route-filer
@@ -69,13 +69,13 @@ export async function buildArbejdsdageMetadata(
       type: "website",
       siteName,
       locale: ogLocale,
-      images: OG_IMAGE,
+      images: shareImage(title, "/arbejdsdage"),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: c.description,
-      images: OG_IMAGE,
+      images: shareImage(title, "/arbejdsdage"),
     },
     alternates: { canonical, languages },
   };

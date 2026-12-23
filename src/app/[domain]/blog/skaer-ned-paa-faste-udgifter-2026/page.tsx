@@ -5,7 +5,7 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { blogArtikel, formatBlogDato } from "@/lib/blog-artikler";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import photo from "./faste-udgifter.webp";
 
 const title = "5 måder at skære ned på husstandens faste udgifter i 2026";
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(title, "/blog/skaer-ned-paa-faste-udgifter-2026"),
       title,
       description,
       url,

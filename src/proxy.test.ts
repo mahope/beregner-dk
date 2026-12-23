@@ -223,6 +223,7 @@ describe("proxy domain segment", () => {
     "/icon.svg",
     "/apple-icon",
     "/opengraph-image",
+    "/og/clock-abc/VHVy.png",
     "/ads.txt",
     "/sw.js",
   ])("serves %s from the app root, without a segment", (path) => {

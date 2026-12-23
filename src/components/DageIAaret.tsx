@@ -21,7 +21,7 @@ import { getDageMellemPath } from "@/lib/dage-mellem-datoer";
 import { getArbejdsdagePath } from "@/lib/arbejdsdage";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 /**
  * Siden for «hvor mange dage er der på et år». Der er to route-filer over denne
@@ -67,13 +67,13 @@ export async function buildDageIAaretMetadata(
       type: "website",
       siteName,
       locale: ogLocale,
-      images: OG_IMAGE,
+      images: shareImage(c.title, "/dage-i-aaret"),
     },
     twitter: {
       card: "summary_large_image",
       title: c.title,
       description: c.description,
-      images: OG_IMAGE,
+      images: shareImage(c.title, "/dage-i-aaret"),
     },
     alternates: { canonical, languages },
   };

@@ -5,7 +5,7 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { formatBelob, formatNumber } from "@/lib/format";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { beregnRentefradrag } from "@/lib/rentefradrag";
 import { RENTEFRADRAG_2026 } from "@/lib/satser-2026";
 import { SatsAarNote } from "@/components/SatsAarNote";
@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "hvor meget er rentefradrag",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(titel, "/blog/rentefradrag-2026-satser-og-regler"),
       title: titel,
       description: beskrivelse,
       url: `${baseUrl}/blog/rentefradrag-2026-satser-og-regler`,

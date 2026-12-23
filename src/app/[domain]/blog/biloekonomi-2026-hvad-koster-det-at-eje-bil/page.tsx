@@ -5,7 +5,7 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { elbilSammenligning } from "@/lib/braendstof";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { SatsAarNote } from "@/components/SatsAarNote";
 
 /** Eksemplet i artiklen skal regne lige som /elbil gør, så tal, der ikke kan glide fra hinanden. */
@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "billån 2026",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Biløkonomi 2026: Hvad koster det at eje bil?", "/blog/biloekonomi-2026-hvad-koster-det-at-eje-bil"),
       title: "Biløkonomi 2026: Hvad koster det at eje bil?",
       description: "Komplet guide til biløkonomi: Afgifter, brændstof, forsikring, værditab og finansiering. Se de samlede ejeromkostninger.",
       url: `${baseUrl}/blog/biloekonomi-2026-hvad-koster-det-at-eje-bil`,

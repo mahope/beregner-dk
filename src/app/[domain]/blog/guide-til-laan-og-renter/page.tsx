@@ -4,7 +4,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "låneberegner",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Guide til lån og renter: Forstå hvad du betaler", "/blog/guide-til-laan-og-renter"),
       title: "Guide til lån og renter: Forstå hvad du betaler",
       description:
         "Lær alt om lån, renter og ÅOP. Forstå forskellen på lånetyper og find det billigste lån.",

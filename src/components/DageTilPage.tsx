@@ -24,7 +24,7 @@ import {
 } from "@/lib/dage-til";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { dageTilAarsTabel } from "@/lib/kalender";
 
 export const units: Record<DageTilLocale, { day: string; days: string; week: string; weeks: string }> = {
@@ -186,13 +186,13 @@ export async function buildDageTilMetadata(
       type: "website",
       siteName,
       locale: ogLocale,
-      images: OG_IMAGE,
+      images: shareImage(titleText, "/dage-til"),
     },
     twitter: {
       card: "summary_large_image",
       title: titleText,
       description: `${headline}. ${target} (${targetIso}).`,
-      images: OG_IMAGE,
+      images: shareImage(titleText, "/dage-til"),
     },
     alternates: { canonical, languages },
   };

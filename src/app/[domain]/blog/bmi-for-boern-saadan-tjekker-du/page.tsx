@@ -4,7 +4,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { AlertTriangle, CheckCircle } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "vækstkurve",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("BMI for Børn - Sådan Tjekker Du (Komplet Guide)", "/blog/bmi-for-boern-saadan-tjekker-du"),
       title: "BMI for Børn - Sådan Tjekker Du (Komplet Guide)",
       description: "BMI for børn beregnes med percentiler, ikke faste grænser. Se hvordan du tjekker dit barns vægt korrekt.",
       url: `${baseUrl}/blog/bmi-for-boern-saadan-tjekker-du`,

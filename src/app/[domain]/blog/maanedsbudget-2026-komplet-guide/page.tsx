@@ -4,7 +4,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "privatøkonomi",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Månedsbudget 2026 - Komplet guide til privatøkonomi", "/blog/maanedsbudget-2026-komplet-guide"),
       title: "Månedsbudget 2026 - Komplet guide til privatøkonomi",
       description: "Lær at lave et budget der holder: Faste/variable udgifter, tommelfingerregler og gratis budgetberegner.",
       url: `${baseUrl}/blog/maanedsbudget-2026-komplet-guide`,

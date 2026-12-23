@@ -22,7 +22,7 @@ import {
   ugedagNavn,
 } from "@/lib/kalender";
 import { iDagISidensTidszone } from "@/lib/lokal-dato";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { AarsOversigt, KalenderForklaring, MaanedTabel } from "./KalenderGitter";
 import { KalenderVisning } from "./KalenderVisning";
 import "./kalender-print.css";
@@ -55,8 +55,8 @@ export async function buildKalenderMetadata(aar: number): Promise<Metadata> {
     title: { absolute: title },
     description,
     keywords: [`kalender ${aar}`, `kalender ${aar} med ugenumre`, `ugenumre ${aar}`, `helligdage ${aar}`, `flagdage ${aar}`, `print kalender ${aar}`],
-    openGraph: { title, description, url: canonical, type: "website", siteName, locale: ogLocale, images: OG_IMAGE },
-    twitter: { card: "summary_large_image", title, description, images: OG_IMAGE },
+    openGraph: { title, description, url: canonical, type: "website", siteName, locale: ogLocale, images: shareImage(title, "/kalender") },
+    twitter: { card: "summary_large_image", title, description, images: shareImage(title, "/kalender") },
     alternates: { canonical, languages: { "da-DK": canonical, "x-default": canonical } },
   };
 }

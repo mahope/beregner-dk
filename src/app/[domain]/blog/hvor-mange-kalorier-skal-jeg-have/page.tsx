@@ -5,7 +5,7 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { formatNumber } from "@/lib/format";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import {
   AKTIVITETS_FAKTORER,
   beregnBmr,
@@ -55,7 +55,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Mifflin-St Jeor",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(`Hvor mange kalorier skal jeg have? ${da(tal.mandTdee)} kcal om dagen`, "/blog/hvor-mange-kalorier-skal-jeg-have"),
       title: `Hvor mange kalorier skal jeg have? ${da(tal.mandTdee)} kcal om dagen`,
       description: `Dit kaloriebehov ud fra krop og aktivitet — med regnestykket bag tallet.`,
       url: `${baseUrl}/blog/${SLUG}`,

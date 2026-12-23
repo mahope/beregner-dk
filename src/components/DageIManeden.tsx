@@ -20,7 +20,7 @@ import { getDageMellemPath } from "@/lib/dage-mellem-datoer";
 import { getDageIAaretPath } from "@/lib/dage-i-aaret";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 async function sideLocale(prefix: string) {
   const domainConfig = await getCurrentDomainConfig();
@@ -58,13 +58,13 @@ export async function buildDageIManedenMetadata(
       type: "website",
       siteName,
       locale: ogLocale,
-      images: OG_IMAGE,
+      images: shareImage(c.title, "/dage-i-maaneden"),
     },
     twitter: {
       card: "summary_large_image",
       title: c.title,
       description: c.description,
-      images: OG_IMAGE,
+      images: shareImage(c.title, "/dage-i-maaneden"),
     },
     alternates: { canonical, languages },
   };

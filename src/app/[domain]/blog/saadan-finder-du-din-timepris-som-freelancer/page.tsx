@@ -5,7 +5,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import {
   GRUPPE_ETIKETTER,
   POST_ETIKETTER,
@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "timepris guide",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Sådan finder du din timepris som freelancer", "/blog/saadan-finder-du-din-timepris-som-freelancer"),
       title: "Sådan finder du din timepris som freelancer",
       description: "Trin-for-trin guide til at sætte den rigtige timepris som freelancer.",
       url: `${baseUrl}/blog/saadan-finder-du-din-timepris-som-freelancer`,

@@ -20,7 +20,7 @@ import { getTimerIAaretPath } from "@/lib/timer-i-aret";
 import { getArbejdsdagePath } from "@/lib/arbejdsdage";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 
 /**
  * Siden for «hvor mange uger er der på et år». Der er to route-filer over denne
@@ -66,13 +66,13 @@ export async function buildUgerIAaretMetadata(
       type: "website",
       siteName,
       locale: ogLocale,
-      images: OG_IMAGE,
+      images: shareImage(c.title, "/uger-i-aret"),
     },
     twitter: {
       card: "summary_large_image",
       title: c.title,
       description: c.description,
-      images: OG_IMAGE,
+      images: shareImage(c.title, "/uger-i-aret"),
     },
     alternates: { canonical, languages },
   };

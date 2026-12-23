@@ -3,7 +3,7 @@
 import { stripInlineMarkdown } from "@/components/inline-markdown";
 import { getDomainConfig } from "@/lib/domain-config";
 import { localizedPath } from "@/lib/locale-slugs";
-import { OG_IMAGE_URL } from "@/lib/page-helpers";
+import { shareImageUrl } from "@/lib/share-image/url";
 
 interface FAQItem {
   question: string;
@@ -180,7 +180,7 @@ export function ArticleSchema({
     datePublished,
     ...(dateModified ? { dateModified } : {}),
     articleSection: category,
-    image: `${domainConfig.baseUrl}${OG_IMAGE_URL}`,
+    image: `${domainConfig.baseUrl}${shareImageUrl(title, pageUrl.pathname)}`,
     author: {
       "@type": "Organization",
       name: domainConfig.siteName,

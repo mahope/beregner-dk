@@ -4,7 +4,7 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { Lightbulb } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "momsberegning",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage("Hvordan beregner man moms? En komplet guide", "/blog/hvordan-beregner-man-moms"),
       title: "Hvordan beregner man moms? En komplet guide",
       description: "Lær alt om dansk moms: Tillæg, fratræk og beregn 25% moms korrekt.",
       url: `${baseUrl}/blog/hvordan-beregner-man-moms`,

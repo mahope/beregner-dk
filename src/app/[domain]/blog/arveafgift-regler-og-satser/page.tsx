@@ -3,7 +3,7 @@ import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { FAQSchema } from "@/components/StructuredData";
 import { EKSEMPEL_BARN, EKSEMPLER_GUIDE } from "@/lib/arveafgift";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { SATSER_2026 } from "@/lib/satser-2026";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -78,7 +78,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "boafgift beregning",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(TITEL, "/blog/arveafgift-regler-og-satser"),
       title: TITEL,
       description:
         `Arveafgift 2026: ${kr(EKSEMPEL_BARN.boafgift)} kr for et barn der arver ` +

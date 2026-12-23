@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getHomeCalculatorCount } from "@/lib/home-data";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "lån guide",
     ],
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(title, "/blog"),
       title,
       description: dc.locale === "da" ? description : "Guides og tips om økonomi og beregninger.",
       url: `${baseUrl}/blog`,

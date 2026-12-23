@@ -7,7 +7,7 @@ import FAQ from "@/components/FAQ";
 import { FAQSchema } from "@/components/StructuredData";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import {
   beregnKlokkenNu,
   byensNavn,
@@ -123,7 +123,7 @@ export function buildKlokkenMetadata(
       title,
       description: `${svar.tid} i ${svar.by}`,
       url: `${domainConfig.baseUrl}${KLOKKEN_PREFIX[sprog]}${slug}`,
-      images: OG_IMAGE,
+      images: shareImage(title, "/klokken-i"),
     },
   }));
 }

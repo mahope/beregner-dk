@@ -9,7 +9,7 @@ import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import type { DomainConfig } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getOmFakta } from "@/lib/om-fakta";
-import { OG_IMAGE } from "@/lib/page-helpers";
+import { shareImage } from "@/lib/share-image/url";
 import { UDGIVER } from "@/lib/udgiver";
 import { LegacyNoContent } from "./legacy-no-content";
 
@@ -29,7 +29,7 @@ function daMetadata(dc: DomainConfig): Metadata {
     title: { absolute: title },
     description,
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(title, "/om"),
       title,
       description,
       url: `${dc.baseUrl}/om`,
@@ -56,7 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description: desc,
     openGraph: {
-      images: OG_IMAGE,
+      images: shareImage(title, "/om"),
       title,
       description:
         locale === "se"
