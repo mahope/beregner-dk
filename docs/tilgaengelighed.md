@@ -16,6 +16,8 @@ AXE_DIR=<mappe> node scripts/axe-scan.mjs <build> --all      # hele sitemappet, 
 
 Scriptet slutter med exitkode 1, når der er fund. Det kører ikke i CI, fordi runneren ikke har en browser.
 
+Brug en tom `<build>`-mappe hver gang. Serveren gemmer genskabte sider i den, så en genbrugt mappe kan vise gammel HTML.
+
 axe finder kun en del af problemerne. Gå også siden igennem med Tab: hvert stop skal have en synlig ring og
 må ikke ligge bag headeren.
 
