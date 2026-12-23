@@ -377,7 +377,7 @@ export default function LaantypeBeregner() {
                 : `${l.kryds} ${kryds} — månad ${kryds} av ${raekker[0]?.antalMaaneder ?? 0}.`}
           </p>
 
-          <div className="flex justify-center">
+          <div className="flex flex-wrap justify-center">
             <CopyResultButton text={resumé} />
           </div>
         </>

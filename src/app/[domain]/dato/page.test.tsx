@@ -133,7 +133,8 @@ describe("dato page — dage tilbage i året", () => {
     expect(html).toContain("<h2>Hur många dagar är det kvar av 2026?</h2>");
     expect(html).toContain("<strong>95 dagar kvar av 2026</strong>");
     expect(html).toContain('href="/dagar-till/1-december"');
-    expect(html).toContain('href="/dagar-till/nyarsafton"');
+    expect(html).toContain('href="/dagar-till/31-december"');
+    expect(html).not.toContain('href="/dagar-till/nyarsafton"');
   });
 
   // "26 veckor och 1 dagar" stod live på beraknare.se/dato: restdagen blev

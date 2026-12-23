@@ -8,7 +8,10 @@ import type { Beskaeftigelse, BarselsPlan, Foraelder } from "@/lib/barsel/types"
 import { PERSON_DOT, harEksempelLoen, kr } from "./farver";
 import { Segment, TalFelt, inputKlasse, labelKlasse } from "./Felter";
 import InfoTip from "./InfoTip";
-import { BARSEL_2026, SU_2026 } from "@/lib/satser-2026";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { satserFor } from "@/lib/satser";
+
+const { barsel: BARSEL_VIST, su: SU_VIST } = satserFor(AKTIVT_AAR);
 
 const daKr = (n: number) => n.toLocaleString("da-DK");
 
@@ -303,7 +306,7 @@ function ForaelderKort({
                   ? "Eksempel. Skriv din egen løn for at se jeres økonomi."
                   : erLoenmodtager
                     ? undefined
-                    : `Fuld sats kræver ca. ${daKr(Math.round(BARSEL_2026.selfEmployedProfitForMaxRate / 12))} kr. om måneden (${daKr(BARSEL_2026.selfEmployedProfitForMaxRate)} kr. om året).`
+                    : `Fuld sats kræver ca. ${daKr(Math.round(BARSEL_VIST.selfEmployedProfitForMaxRate / 12))} kr. om måneden (${daKr(BARSEL_VIST.selfEmployedProfitForMaxRate)} kr. om året) i ${AKTIVT_AAR}.`
               }
             />
           )}
@@ -331,8 +334,8 @@ function ForaelderKort({
               onChange={(v) => opdater((x) => ({ ...x, ydelseMaaned: v }))}
               hjaelp={
                 f.beskaeftigelse === "ledig"
-                  ? `Barselsdagpenge svarer til din a-dagpengesats (højst ${daKr(BARSEL_2026.maxWeeklyRate)} kr. om ugen).`
-                  : `Udeboende SU 2026: ${daKr(SU_2026.udeboende)} kr. Forsørgertillæg kommer oveni.`
+                  ? `Barselsdagpenge svarer til din a-dagpengesats (højst ${daKr(BARSEL_VIST.maxWeeklyRate)} kr. om ugen i ${AKTIVT_AAR}).`
+                  : `Udeboende SU ${AKTIVT_AAR}: ${daKr(SU_VIST.udeboende)} kr. Forsørgertillæg kommer oveni.`
               }
             />
           )}

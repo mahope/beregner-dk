@@ -348,7 +348,7 @@ export default function DagpengeBeregner({ standardAar = 2026, valgbareAar = [] 
         </CalculationLoading>
 
         {resultat && (
-          <div className="flex justify-center mt-6">
+          <div className="flex flex-wrap justify-center mt-6">
             <CopyResultButton text={`${fmtNum(resultat.maanedligDagpenge)} kr/md`} />
             <ShareCalculation
               getShareableLink={getShareableLink}

@@ -17,13 +17,15 @@ const KUN_2026 = [
   "68.700", "18.300", "1.675", "1.483", "170.300", "50.412", "95.500", "896.400",
   "1.793.000", "3,17", "1,59", "3,51", "30.800", "391.500", "341.500", "7.544", "16.273",
   "12.011", "5.370", "4.248", "3.342", "1.114", "961.100", "15.870", "20.057",
+  "5.085", "137,43", "264.420", "3.158",
 ];
 
 const SATS_SIDER = [
   "loen-efter-skat", "brutto-netto", "dagpenge", "efterloen", "aldersopsparing",
   "topskat", "skattefradrag", "aktieskat", "arveafgift", "gaveafgift", "kirkeskat",
   "skatteprocent", "rentefradrag", "boligstoette", "boligsikring", "boernepenge", "su",
-  "befordringsfradrag", "boernebidrag", "pension",
+  "befordringsfradrag", "boernebidrag", "pension", "barselsdagpenge", "barselsplanlaegger",
+  "sygedagpenge",
 ];
 
 const tekst = (slug: string) => {

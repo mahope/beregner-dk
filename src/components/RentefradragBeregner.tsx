@@ -336,7 +336,7 @@ export default function RentefradragBeregner({
       </div>
 
       {/* Share button */}
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={result.hasDeduction ? `Fradrag: ${result.totalDeduction.toLocaleString('da-DK')} kr./år (${result.monthlyBenefit.toLocaleString('da-DK')} kr./md)` : `Renteudgifter: ${result.totalInterestExpense.toLocaleString('da-DK')} kr./år`} />
         <ShareCalculation
           getShareableLink={getShareableLink}

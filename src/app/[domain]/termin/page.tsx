@@ -105,9 +105,6 @@ export default async function TerminPage() {
             <li>Gravid kan ta ut föräldrapenning från 60 dagar före beräknat datum</li>
             <li>Resterande dagar kan fördelas fritt mellan föräldrarna</li>
           </ul>
-          <p>
-            Använd vår <Link href="/barselsdagpenge">räknare för föräldrapenning</Link> för att se vad du kan få utbetalt under ledigheten.
-          </p>
         </div>
         )}
 

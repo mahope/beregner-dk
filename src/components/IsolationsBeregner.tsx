@@ -231,7 +231,7 @@ export default function IsolationsBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={resume} />
         <ShareCalculation
           getShareableLink={getShareableLink}

@@ -59,7 +59,7 @@ describe("SearchBar", () => {
 
     const results = screen.getAllByRole("option");
     expect(results).toHaveLength(1);
-    expect(results[0].querySelector("a")).toHaveAttribute("href", childBmiGuide.href);
+    expect(results[0]).toHaveAttribute("href", childBmiGuide.href);
   });
 
   test("keeps adult BMI queries on the adult calculator", () => {
@@ -69,7 +69,7 @@ describe("SearchBar", () => {
     fireEvent.change(input, { target: { value: "BMI for voksne" } });
 
     const results = screen.getAllByRole("option");
-    expect(results[0].querySelector("a")).toHaveAttribute("href", adultBmi.href);
+    expect(results[0]).toHaveAttribute("href", adultBmi.href);
   });
 
   test.each([
@@ -85,7 +85,7 @@ describe("SearchBar", () => {
     fireEvent.change(screen.getByRole("combobox", { name: placeholders.da }), {
       target: { value: query },
     });
-    expect(screen.getAllByRole("option")[0].querySelector("a")).toHaveAttribute("href", href);
+    expect(screen.getAllByRole("option")[0]).toHaveAttribute("href", href);
   });
 
   test("does not open an empty result list", () => {

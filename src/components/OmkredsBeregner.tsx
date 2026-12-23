@@ -236,7 +236,7 @@ export default function OmkredsBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center">
         <CopyResultButton text={`${l.resultLabel}: ${m} ${l.meter} (${cm} cm)`} />
       </div>
     </div>

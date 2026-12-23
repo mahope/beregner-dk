@@ -122,7 +122,7 @@ export default function FeriepengeGuidePage() {
           <ul className="space-y-1 text-gray-700 dark:text-gray-300">
             <li className="flex items-center gap-2">
               <Calendar className="h-5 w-5 text-blue-500 shrink-0" aria-hidden="true" />
-              <strong>Optjeningsperiode:</strong> 1. sept. 2026 til 31. aug. 2027
+              <span><strong>Optjeningsperiode:</strong> 1. sept. 2026 til 31. aug. 2027</span>
             </li>
             <li className="flex items-center gap-2">
               <Sun className="h-5 w-5 text-yellow-500 shrink-0" aria-hidden="true" />
@@ -138,7 +138,7 @@ export default function FeriepengeGuidePage() {
         </p>
 
         <h3>Eksempel: Beregning af feriepenge</h3>
-        <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 p-4 rounded-lg not-prose my-6">
+        <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 p-4 rounded-lg not-prose my-6 overflow-x-auto">
           <table className="w-full text-sm">
             <tbody>
               <tr className="border-b border-green-200 dark:border-green-700">

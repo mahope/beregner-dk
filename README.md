@@ -19,6 +19,20 @@ Locale-scannerens fixtures bruger sidernes fulde importgraf og scanner kun
 den ændrede fil. CLI-testene kører den fulde scanning på arbejdsområdet og på
 en midlertidig kopi med en indsat lækage.
 
+## Docker-build og cache
+
+Dockerfilen gemmer Turbopacks cache i et cache-mount (`beregner-dk-next`), så et
+build efter en kodeændring kun kompilerer det ændrede. Datacachen
+(`.next/cache/fetch-cache`) slettes før hvert build, så kurser og priser altid
+hentes på ny. `.dockerignore` udelader docs, tests, fixtures og scripts.
+
+Commits, der kun ændrer de udeladte filer, genbruger derfor det cachede build og
+får ikke ny byggedato. Det samme gælder et redeploy af samme commit. Skal sitet
+bygges om uden en kodeændring (fx ved årsskiftet), så giv build-argumentet
+`CACHE_BUST` en ny værdi, fx dagens dato, eller byg uden cache. Værdien må gerne
+blive stående. Brug ikke `SATS_DATO` til det: bliver den stående, låser den
+byggedatoen for alle senere deploys. Datoerne står i `docs/satser-aarsskifte.md`.
+
 ## Rendering og caching
 
 Siderne er statiske. `src/proxy.ts` omskriver værten og stien til et internt
@@ -81,6 +95,12 @@ Klientkomponenter, der viser "i dag" (`DatoBeregner`, `UgenummerBeregner`,
 mount skifter de til læserens ur. `src/components/RenderTidProvider.test.tsx`
 hydrerer HTML fra en anden dag uden fejl.
 
+Forsidens lister bruger `IntentLink` (`src/components/IntentLink.tsx`) i stedet
+for `Link`. Den henter først målsiden på forhånd, når den besøgende peger på,
+rører ved eller fokuserer linket. Et almindeligt `Link` henter data og
+JavaScript til alle synlige links med det samme. Brug `IntentLink` i lange
+linklister.
+
 Kendt begrænsning: Next 16.4 renderer ikke `[domain]/not-found.tsx` på
 serveren, når root-layoutet ligger i et dynamisk segment. 404-svar har
 korrekt status, `noindex` og titel, men HTML'en er Next's fejlskal, og
@@ -88,6 +108,26 @@ browseren tegner 404-siden med header og footer, når JavaScript kører.
 
 Lokalt: start `next start` med `-H localhost`, ikke `-H 127.0.0.1`. Ellers ser
 Next proxyens rewrite som ekstern og sender den rundt i ring.
+
+## Teknisk SEO-tjek
+
+`scripts/seo-crawl.mjs` crawler begge live-domæner på et lokalt produktionsbuild
+og tæller tekniske SEO-fejl: døde links og links gennem redirects, forældreløse
+sider, title/description, canonical, hreflang, Open Graph, JSON-LD, overskrifter,
+billed-alt, sitemap og robots. Det tager ca. 15 sekunder efter buildet.
+
+```bash
+pnpm run build
+cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/
+node scripts/seo-crawl.mjs
+```
+
+`make seo` kører de samme tre trin.
+
+Scriptet slutter med antallet af fund og exitkode 1, hvis der er nogen. Linjer
+med `info_` er valg eller tekstspørgsmål og tæller ikke med. `IMAGES=1` henter
+også alle delebilleder. En side med live-data kan give ét fund til eller fra: blokken
+med nattens billigste elpriser på `/elbil` vises kun, når priserne er hentet.
 
 ## Fejlrapportering
 
@@ -139,6 +179,13 @@ live på `/design-system`. Alle farver er tokens i `@theme` i
 `src/components/ui/`. Dokumentet slutter med en guide til at flytte en
 beregner over i skallen. Talfelter parser dansk komma og tusindtalspunktum med
 `src/lib/parse-number.ts`.
+
+## Tilgængelighed (WCAG 2.2 AA)
+
+`scripts/axe-scan.mjs` kører axe-core mod et produktionsbuild i en rigtig browser: de vigtigste sider i
+lys/mørk og mobil/desktop, plus åben menu, søgning og feltfejl. Med `--all` tager den hele sitemappet og
+tjekker også, at ingen side er bredere end 320 px. Sådan kører du den, og hvad koden selv sørger for:
+[docs/tilgaengelighed.md](docs/tilgaengelighed.md).
 
 ## Tidsværktøjer og enhedsomregnere (28/11-2026)
 
@@ -238,7 +285,7 @@ beløbet efter skat.
 - Beregning og regler: [`src/lib/barselsdagpenge.ts`](src/lib/barselsdagpenge.ts)
   (genbruger `ugesats()` og skatteestimatet fra barselsplanlæggeren).
 - Satser og kilder med dato: `barsel` i `src/lib/satser/<år>.ts` (aliaset
-  `BARSEL_2026` findes stadig). 2027-maksimum er foreløbigt indtil december 2026. Regelgrundlag: [docs/barsel/regler-2026.md](docs/barsel/regler-2026.md).
+  `BARSEL_2026` findes stadig). 2027-maksimum er endeligt (VEJ 10379 af 11/12-2026) og gælder fra 4. januar 2027; barselsplanlæggeren bruger satsen for det år, hver uge begynder i. Regelgrundlag: [docs/barsel/regler-2026.md](docs/barsel/regler-2026.md).
 - Tests: `src/lib/barselsdagpenge.test.ts` (kendte eksempler) og `src/app/[domain]/barselsdagpenge/page.test.tsx`.
 - Annoncer: kun godkendte programmer, mærket "Annonce". A-kasse-boksen bruger ASE
   (Adtraction, `src/lib/adtraction.ts`). Det Faglige Hus er ikke godkendt til denne side.

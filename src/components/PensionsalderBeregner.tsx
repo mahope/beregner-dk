@@ -240,7 +240,7 @@ export default function PensionsalderBeregner() {
               </p>
 
               {dato && (
-                <div className="flex justify-center gap-3">
+                <div className="flex flex-wrap justify-center gap-3">
                   <CopyResultButton
                     text={`Folkepensionsalder ${resultat.alderTekst}: født ${danskDato(
                       dato,

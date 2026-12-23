@@ -774,8 +774,8 @@ export default function BoligstoetteBeregner({
         </div>
 
         {resultat && (
-          <div className="mt-8 rounded-xl bg-gradient-to-br from-green-50 to-emerald-50 p-6">
-            <p className="mb-2 text-sm font-medium text-emerald-800">Vejledende standardinterval — ikke en ansøgningsberegning</p>
+          <div className="mt-8 rounded-xl bg-gradient-to-br from-green-50 to-emerald-50 p-6 dark:from-good-soft dark:to-good-soft">
+            <p className="mb-2 text-sm font-medium text-emerald-800 dark:text-good">Vejledende standardinterval — ikke en ansøgningsberegning</p>
             <h2 className="mb-4 text-lg font-semibold text-gray-900">{resultHeading}</h2>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="rounded-lg bg-white p-4 shadow-sm">
@@ -821,7 +821,7 @@ export default function BoligstoetteBeregner({
         )}
 
         {resultat && resultat.screeningHighMonthly > 0 && (
-          <div className="flex justify-center">
+          <div className="flex flex-wrap justify-center">
             <CopyResultButton
               text={`Standardinterval: 0–${screeningHighLabel} kr/md — ikke en ansøgningsberegning`}
             />

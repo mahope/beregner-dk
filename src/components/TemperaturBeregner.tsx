@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback, useId } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
@@ -30,6 +30,7 @@ const labels = {
 } as const;
 
 export default function TemperaturBeregner() {
+  const fieldId = useId();
   const { locale } = useLocale();
   const l = labels[locale as keyof typeof labels] || labels.da;
   const fmt = (n: number) =>
@@ -105,8 +106,8 @@ export default function TemperaturBeregner() {
       <div className="grid md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
-            <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.value}</label>
-            <input type="number" step="0.1" value={value} onChange={(e) => setValue(Number(e.target.value))}
+            <label htmlFor={`${fieldId}-value`} className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.value}</label>
+            <input id={`${fieldId}-value`} type="number" step="0.1" value={value} onChange={(e) => setValue(Number(e.target.value))}
               className="w-full px-4 py-2.5 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
           </div>
           <div>
@@ -132,7 +133,7 @@ export default function TemperaturBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={`${fmt(r?.celsius ?? 0)} °C = ${fmt(r?.fahrenheit ?? 0)} °F = ${fmt(r?.kelvin ?? 0)} K`} />
         <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.name}
           resultSummary={`${fmt(r?.celsius ?? 0)} °C = ${fmt(r?.fahrenheit ?? 0)} °F`} />

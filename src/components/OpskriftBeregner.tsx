@@ -207,6 +207,7 @@ export default function OpskriftBeregner() {
             </div>
 
             {linjer.length > 0 ? (
+              <div className="relative overflow-x-auto">
               <table className="w-full text-sm">
                 <caption className="sr-only">Kalorier pr. ingrediens</caption>
                 <thead>
@@ -256,6 +257,7 @@ export default function OpskriftBeregner() {
                   ))}
                 </tbody>
               </table>
+              </div>
             ) : (
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 Opskriften er tom. Søg efter en ingrediens til venstre, eller start forfra med
@@ -309,7 +311,7 @@ export default function OpskriftBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6">
+      <div className="flex flex-wrap justify-center mt-6">
         <CopyResultButton text={kopiTekst()} />
       </div>
     </div>

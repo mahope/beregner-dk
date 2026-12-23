@@ -33,7 +33,7 @@ function formater(n: number): string[] {
 }
 
 /** Round amounts that also occur elsewhere (income limits) are only checked on their own page. */
-const KUN_PAA: Record<string, string[]> = { "boernebidrag.indkomstniveauer": ["boernebidrag"] };
+const KUN_PAA: Record<string, string[]> = {};
 
 const SATSER_2027 = satserFor(2027);
 const FORELOEBIGE = SATSER_2027.foreloebige.flatMap((f) =>
@@ -53,8 +53,8 @@ const saetninger = (slug: string): string[] => {
 };
 
 test("the guard has provisional amounts to look for", () => {
-  // barsel.maxWeeklyRate 5.085 kr., sygedagpenge.maxTimeSats 137,43 kr. and more.
-  expect(FORELOEBIGE.map((f) => f.tekst)).toEqual(expect.arrayContaining(["5.085", "137,43"]));
+  // skat.mellemskatGraense 659.900 kr., skat.askLoft 179.300 kr. and more.
+  expect(FORELOEBIGE.map((f) => f.tekst)).toEqual(expect.arrayContaining(["659.900", "179.300"]));
 });
 
 test.each(getAvailableSlugs("da"))("%s marks provisional 2027 amounts", (slug) => {

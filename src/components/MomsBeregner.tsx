@@ -299,7 +299,7 @@ export default function MomsBeregner() {
       </div>
 
       {/* Share, Copy and Print buttons */}
-      <div className={`flex justify-center gap-3 ${urlStateKontrolleret ? "" : "hidden"}`}>
+      <div className={`flex flex-wrap justify-center gap-3 ${urlStateKontrolleret ? "" : "hidden"}`}>
         <CopyResultButton text={resultatTekst} />
         <ShareCalculation
           getShareableLink={getShareableLink}

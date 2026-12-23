@@ -132,7 +132,7 @@ export default function GennemsnitBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={r ? `${l.average}: ${fmt(r.gennemsnit)} · ${l.median}: ${fmt(r.median)} · ${l.sum}: ${fmt(r.sum)}` : l.empty} />
         <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.name}
           resultSummary={r ? `${l.average}: ${fmt(r.gennemsnit)}` : l.empty} />

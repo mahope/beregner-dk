@@ -360,7 +360,7 @@ export default function LoenBeregner({ standardAar = 2026, valgbareAar = [] }: L
       </div>
 
       {/* Share, Copy and Print buttons */}
-      <div className="flex justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
         <CopyResultButton text={`${formatKr(beregning.maanedligBrutto)} brutto → ${formatKr(beregning.maanedligNetto)} netto`} />
         <ShareCalculation
           getShareableLink={getShareableLink}

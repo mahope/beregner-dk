@@ -332,7 +332,7 @@ export default function LeasingBeregner() {
       </div>
 
       {/* Share */}
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={result ? `Leasing: ${formatKr(result.leasing.maanedlig)}/{l.months} — Lån: ${formatKr(result.billaan.maanedlig)}/{l.months}` : ''} />
         <ShareCalculation
           getShareableLink={getShareableLink}

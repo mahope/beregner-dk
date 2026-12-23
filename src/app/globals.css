@@ -58,13 +58,23 @@
   --color-gray-100: #ebefef;
   --color-gray-200: #d9e0df;
   --color-gray-300: #bdc7c6;
-  --color-gray-400: #8e9c9a;
-  --color-gray-500: #61706e;
+  /* 400 and 500 are the muted text on unmigrated pages, so both are ink-3:
+     the lighter originals fell below 4.5:1 (WCAG 1.4.3). */
+  --color-gray-400: #5a6866;
+  --color-gray-500: #5a6866;
   --color-gray-600: #4d5b59;
   --color-gray-700: #3a4645;
   --color-gray-800: #252f2e;
   --color-gray-900: #172020;
   --color-gray-950: #0d1414;
+
+  /* Status text on unmigrated pages. Tailwind's own 600 steps are 2.7-4.4:1
+     on the page background; these are at least 4.5:1 on every light tint. */
+  --color-green-600: #1c6e41;
+  --color-red-600: #b3261e;
+  --color-yellow-600: #845400;
+  --color-amber-600: #845400;
+  --color-orange-600: #a83c00;
 
   /* Semantic tokens (light). Use these in new components. */
   --color-canvas: #f5f7f7;          /* page background */
@@ -148,6 +158,11 @@
   --color-warn-soft: #33270d;
   --color-bad: #ff8f85;
   --color-bad-soft: #3a1a17;
+
+  /* Muted text and links also sit on gray-700 panels. */
+  --color-gray-400: #adb9b7;
+  --color-gray-500: #adb9b7;
+  --color-blue-400: #5cc0bd;
 }
 
 :root {
@@ -173,6 +188,8 @@
   html {
     font-size: 106.25%;
     scroll-behavior: smooth;
+    /* Below the 4rem sticky header, also for keyboard focus (WCAG 2.4.11). */
+    scroll-padding-top: 4.5rem;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
@@ -210,6 +227,12 @@
     hyphens: auto;
   }
 
+  /* A grid item may shrink below its longest word or widest input, or it pushes
+     the page wider than a 320 px screen (WCAG 1.4.10). */
+  .grid > * {
+    min-width: 0;
+  }
+
   p,
   li,
   dd,
@@ -229,7 +252,7 @@
   }
 
   [id] {
-    scroll-margin-top: 5rem;
+    scroll-margin-top: 0.5rem;
   }
 }
 
@@ -281,11 +304,20 @@ footer {
 .dark :is(.text-gray-700, .text-gray-600):not([class*="dark:text-"]) {
   color: var(--color-ink-2);
 }
-.dark .text-gray-500:not([class*="dark:text-"]) {
-  color: var(--color-ink-3);
-}
 .dark :is(.bg-white, .bg-gray-50):not([class*="dark:bg-"]) {
   background-color: var(--color-surface);
+}
+.dark .bg-gray-100:not([class*="dark:bg-"]) {
+  background-color: var(--color-surface-2);
+}
+.dark .bg-green-50:not([class*="dark:bg-"]) {
+  background-color: var(--color-good-soft);
+}
+.dark .bg-red-50:not([class*="dark:bg-"]) {
+  background-color: var(--color-bad-soft);
+}
+.dark .bg-amber-50:not([class*="dark:bg-"]) {
+  background-color: var(--color-warn-soft);
 }
 .dark :is(.bg-blue-50, .bg-blue-100):not([class*="dark:bg-"]) {
   background-color: var(--color-accent-soft);
@@ -294,6 +326,24 @@ footer {
    without a dark partner would sit at ~1.5:1 on the dark accent-soft above. */
 .dark :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900):not([class*="dark:text-"]) {
   color: var(--color-accent-ink);
+}
+.dark :is(.text-green-600, .text-green-700, .text-green-800):not([class*="dark:text-"]) {
+  color: var(--color-good);
+}
+.dark :is(.text-red-600, .text-red-700, .text-red-800, .text-red-900):not([class*="dark:text-"]) {
+  color: var(--color-bad);
+}
+.dark :is(
+  .text-yellow-600, .text-yellow-700, .text-yellow-800,
+  .text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900,
+  .text-orange-600
+):not([class*="dark:text-"]) {
+  color: var(--color-warn);
+}
+
+/* A link inside text needs more than its colour (WCAG 1.4.1). */
+.text-blue-600.hover\:underline {
+  text-decoration-line: underline;
 }
 
 /* Scrollbars follow the theme */

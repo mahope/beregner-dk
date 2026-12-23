@@ -539,7 +539,7 @@ export default function PensionBeregner({
                       const indskudH = maxSaldo > 0 ? (d.indskud / maxSaldo) * 100 : 0;
                       const afkastH = totalH - indskudH;
                       return (
-                        <div key={d.aar} className="flex-1 flex flex-col justify-end items-center" title={`${d.alder} år`}>
+                        <div key={d.aar} className="min-w-0 flex-1 flex flex-col justify-end items-center" title={`${d.alder} år`}>
                           <div className="w-full flex flex-col justify-end" style={{ height: "144px" }}>
                             <div className="bg-green-400 dark:bg-green-500 rounded-t-sm w-full" style={{ height: `${afkastH}%` }} />
                             <div className="bg-blue-400 dark:bg-blue-500 w-full" style={{ height: `${indskudH}%` }} />
@@ -565,7 +565,7 @@ export default function PensionBeregner({
 
       {/* Del beregning */}
       {resultat && !isLoading && (
-        <div className="flex justify-center gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
           <CopyResultButton text={`Forventet pension: ${formatKr(resultat.samletMaanedlig)}/md`} />
           <ShareCalculation
             getShareableLink={getShareableLink}

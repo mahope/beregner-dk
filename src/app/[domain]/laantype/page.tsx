@@ -131,11 +131,15 @@ export default async function LaantypePage() {
               : "Det er den afgørende forskel til serielånet, der afdrager hver måned og derfor aldrig kan ligge under 30-årsniveauet."}{" "}
             {se ? "Se " : "Se "}
             <Link href={localizedPath("/boliglaan", locale)}>{se ? "bolånkalkylatorn" : "boliglånsberegneren"}</Link>
-            {se
-              ? " for, hvad et bolån stiller til afdrag, og "
-              : " for, hvad et boliglån stiller til afdrag, og "}
-            <Link href="/rentefradrag">{se ? "ränteavdraget" : "rentefradraget"}</Link>
-            {se ? " for, hvad lånetypen betyder för skatten." : " for, hvad lånetypen betyder for skatten."}
+            {se ? (
+              " för att räkna på ett bolån."
+            ) : (
+              <>
+                {" for, hvad et boliglån stiller til afdrag, og "}
+                <Link href="/rentefradrag">rentefradraget</Link>
+                {" for, hvad lånetypen betyder for skatten."}
+              </>
+            )}
           </p>
 
           <h2>

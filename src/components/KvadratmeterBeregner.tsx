@@ -730,7 +730,7 @@ export default function KvadratmeterBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
         <CopyResultButton text={`${formatNumber(beregning.areal)} m\u00b2 (${formType})`} />
         <ShareCalculation
           getShareableLink={getShareableLink}

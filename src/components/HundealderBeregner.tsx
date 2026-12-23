@@ -185,7 +185,7 @@ export default function HundealderBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center">
         <CopyResultButton
           text={`${l.shareSummary}: ${menneske} ${l.aarEnhed}`}
         />

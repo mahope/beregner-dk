@@ -259,7 +259,7 @@ export default function TidsBeregner() {
 
           {/* Detaljeret breakdown */}
           <div className="bg-gray-50 rounded-lg p-6 dark:bg-gray-800 dark:border dark:border-gray-700">
-            <h3 className="font-semibold mb-4 dark:text-white flex items-center gap-2"><ChartColumn className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" focusable="false" />{l.detaljeretVisning}</h3>
+            <h2 className="font-semibold mb-4 dark:text-white flex items-center gap-2"><ChartColumn className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" focusable="false" />{l.detaljeretVisning}</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
               <div>
                 <p className="text-3xl font-bold text-gray-700 dark:text-gray-200">{beregning.totalMinutter}</p>
@@ -283,7 +283,7 @@ export default function TidsBeregner() {
           </div>
 
           {/* Share button */}
-          <div className="flex justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-3">
             <CopyResultButton text={`${beregning.timer}${l.timerAbbr} ${beregning.minutter}${l.minAbbr} (${f2(beregning.decimalTimer)} ${l.timerWord})`} />
             <ShareCalculation
               getShareableLink={getShareableLink}
@@ -294,7 +294,7 @@ export default function TidsBeregner() {
 
           {/* Quick presets */}
           <div className="p-4 bg-blue-50 rounded-lg dark:bg-blue-900/20">
-            <h3 id="tidsberegner-eksempler-gruppe" className="font-medium mb-3 dark:text-white flex items-center gap-2"><Zap className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" focusable="false" />{l.hurtigeEksempler}</h3>
+            <h2 id="tidsberegner-eksempler-gruppe" className="font-medium mb-3 dark:text-white flex items-center gap-2"><Zap className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" focusable="false" />{l.hurtigeEksempler}</h2>
             <div role="group" aria-labelledby="tidsberegner-eksempler-gruppe" className="flex flex-wrap gap-2">
               <button type="button"
                 onClick={() => { setStartTid("08:00"); setSlutTid("16:00"); setFratraekPause(30); }}

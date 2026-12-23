@@ -7,7 +7,7 @@ import { boligsikringSatserFor } from "./boligsikring";
 import { formatKurs, KURS_FAKTA, VALUTAER } from "./valuta";
 import { KOERSEL_AAR, KOERSELSGODTGOERELSE } from "./satser-koerselsgodtgoerelse";
 import { SOLCELLE_LEVETID_AAR_MAX, SOLCELLE_LEVETID_AAR_MIN } from "./energi/solceller";
-import { BRAENDSTOF_EGENT_FORBRUG, BRAENDSTOF_EKSEMPEL_KM, BRAENDSTOF_FORUDSETNINGER, BRAENDSTOF_FORUDSETNINGER_SE, besparelseProcent, braendstofEksempelRækker, breakEvenKwhPris, elbilSammenligning, heleKroner, literPr100km, prisPrKm, prisPrMil, procent1Decimals } from "./braendstof";
+import { BRAENDSTOF_EGENT_FORBRUG, BRAENDSTOF_EKSEMPEL_KM, BRAENDSTOF_FORUDSETNINGER, BRAENDSTOF_FORUDSETNINGER_SE, besparelseProcent, braendstofEksempelRækker, breakEvenKwhPris, elbilSammenligning, heleKroner, literPr100km, literPrMil, prisPrKm, prisPrMil, procent1Decimals } from "./braendstof";
 import { beregnElbilLading, elbilLadingStandard } from "./elbil-lading";
 import { HUSLEJE_EKSEMPEL, HUSLEJE_STANDARD } from "./husleje";
 import {
@@ -1367,7 +1367,7 @@ const tvTal = (n: number, dec = 1) =>
  * værktøjet (`boernebidrag.ts`), så satser og regneeksempel ikke kan glide fra
  * det, beregneren viser (punkt 11).
  */
-const BOERNEBIDRAG_FAKTA = boernebidragEksempel();
+const BOERNEBIDRAG_FAKTA = boernebidragEksempel(AKTIVT_AAR);
 const boernebidragKr = (n: number) => n.toLocaleString("da-DK");
 const BOERNEBIDRAG_NORMAL_TEKST = `${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned)} kr. i grundbeløb + ${boernebidragKr(BOERNEBIDRAG_VIST.tillaegMaaned)} kr. i tillæg = ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned`;
 const BOERNEBIDRAG_HUNDREDE_TEKST = `${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned)} + ${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned)} + ${boernebidragKr(BOERNEBIDRAG_VIST.tillaegMaaned)} = ${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned * 2 + BOERNEBIDRAG_VIST.tillaegMaaned)} kr.`;
@@ -3873,8 +3873,8 @@ faqItems: kalorierFaqItems("da"),
       ogTitle: `Aldersopsparing ${AKTIVT_AAR}: se din indbetalingsgrænse`,
       ogDescription: `Beregn, hvor meget du må indbetale på aldersopsparing i ${AKTIVT_AAR}. Se grænsen ud fra din alder og tid til folkepension.`,
       category: "Pension",
-      breadcrumbCategory: "Pension",
-      breadcrumbCategoryHref: "/kategori/pension",
+      breadcrumbCategory: "Økonomi",
+      breadcrumbCategoryHref: "/kategori/oekonomi",
       schemaName: "Aldersopsparing beregner",
       schemaDescription: `Beregn hvor meget du må indbetale til aldersopsparing i ${AKTIVT_AAR} og hvad du får skattefrit ud.`,
       schemaCategory: "FinanceApplication",
@@ -4933,7 +4933,7 @@ faqItems: kalorierFaqItems("da"),
       title: `Børnebidrag ${AKTIVT_AAR}: beregn hvad du skal betale`,
       description: `Beregn børnebidraget for ${AKTIVT_AAR} ud fra antal børn og din årlige indkomst. Normalbidraget er ${BOERNEBIDRAG_NORMAL_TEKST}, og et forhøjet bidrag lægger op til 300 % af grundbeløbet oveni.`,
       metaTitle: `Børnebidrag ${AKTIVT_AAR} – normalbidrag ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned`,
-      metaDescription: `Beregn dit børnebidrag for ${AKTIVT_AAR}. Normalbidraget er ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned pr. barn, og et forhøjet bidrag lægger op til 100 % af grundbeløbet oveni.`,
+      metaDescription: `Beregn dit børnebidrag for ${AKTIVT_AAR}. Normalbidraget er ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned pr. barn, og et forhøjet bidrag lægger op til 300 % af grundbeløbet oveni.`,
       keywords: ["børnebidrag", `børnebidrag ${AKTIVT_AAR}`, "beregn børnebidrag", "børnebidrag beregner", `normalbidrag ${AKTIVT_AAR}`, "forhøjet børnebidrag", "børnebidrag indkomstgrænser", "fradrag børnebidrag"],
       ogTitle: `Børnebidrag ${AKTIVT_AAR} – normalbidrag ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned`,
       ogDescription: `Beregn børnebidraget for ${AKTIVT_AAR} ud fra antal børn og indkomst. Normalbidraget er ${BOERNEBIDRAG_NORMAL_TEKST}, og et forhøjet bidrag regnes af grundbeløbet.`,
@@ -6793,7 +6793,7 @@ const sePages: Record<string, PageData> = {
       { question: "Vad kostar 500 km med bensin?", answer: `Vid 15 km/l använder resan ${braendstofEksempelKm} ÷ 15 = ${kommatal(bfSeBenzin.maengde)} liter. ${kommatal(bfSeBenzin.maengde)} l × ${bfSeBensinPris} kr. = ${helekr(bfSeBenzin.pris)} kr., alltså ${kommatal(bfSeBenzin.prisPrKm)} kr. per km och ${bfSePrisPrMil("benzin")} kr. per mil.` },
       { question: "Varför är diesel dyrare än bensin?", answer: `I Sverige är diesel dyrare både per liter och per kilometer, mätt 21 september 2026: bensin ${bfSeBensinPris} kr./l och diesel ${bfSeDieselPris} kr./l, alltså ${bfSeLiterprisDiff} % dyrare pr. liter (GlobalPetrolPrices). Dieseln kör ${BRAENDSTOF_FORUDSETNINGER_SE.diesel.kmPerLiter} km/l mot bensins ${BRAENDSTOF_FORUDSETNINGER_SE.benzin.kmPerLiter} km/l, men den större literprisen går inte helt vägs. ${braendstofEksempelKm} km kostar ${helekr(bfSeBenzin.pris)} kr. med bensin och ${helekr(bfSeDiesel.pris)} kr. med diesel, så ${bfSeDieselDyrare} kr. mer för diesel.` },
       { question: "Hur räknar man ut bränslekostnad?", answer: `Sträckan delad med förbrukningen ger mängden, och mängden gånger med literpriset ger kostnaden. ${braendstofEksempelKm} ÷ 15 = ${kommatal(bfSeBenzin.maengde)} liter, och ${kommatal(bfSeBenzin.maengde)} l × ${bfSeBensinPris} kr. = ${helekr(bfSeBenzin.pris)} kr.` },
-      { question: "Vad kostar bränslet per mil?", answer: `En mil är 10 km, så priset per mil är priset per km × 10. Med sidans förutsättningar: bensin ${bfSePrisPrMil("benzin")} kr. per mil, diesel ${bfSePrisPrMil("diesel")} kr. per mil och el ${bfSePrisPrMil("el")} kr. per mil. Tankinstrumentet visar liter per 100 km, så ${BRAENDSTOF_FORUDSETNINGER_SE.benzin.kmPerLiter} km/l blir ${bfSeForbrukningP100} l/100 km och ${kommatal(Number(bfSeForbrukningP100) / 10)} l/mil.` },
+      { question: "Vad kostar bränslet per mil?", answer: `En mil är 10 km, så priset per mil är priset per km × 10. Med sidans förutsättningar: bensin ${bfSePrisPrMil("benzin")} kr. per mil, diesel ${bfSePrisPrMil("diesel")} kr. per mil och el ${bfSePrisPrMil("el")} kr. per mil. Tankinstrumentet visar liter per 100 km, så ${BRAENDSTOF_FORUDSETNINGER_SE.benzin.kmPerLiter} km/l blir ${bfSeForbrukningP100} l/100 km och ${kommatal(literPrMil(BRAENDSTOF_FORUDSETNINGER_SE.benzin.kmPerLiter))} l/mil.` },
       { question: "Hur hittar jag min egen förbrukning?", answer: `Liter som fylls på delat med kilometer som körts ger ditt km/l. Fyra påfyllningar på ${BRAENDSTOF_EGENT_FORBRUG.liter} liter över ${BRAENDSTOF_EGENT_FORBRUG.km} km ger ${BRAENDSTOF_EGENT_FORBRUG.km} ÷ ${BRAENDSTOF_EGENT_FORBRUG.liter} = ${kommatal(BRAENDSTOF_EGENT_FORBRUG.km / BRAENDSTOF_EGENT_FORBRUG.liter)} km/l, alltså ${kommatal((BRAENDSTOF_EGENT_FORBRUG.liter / BRAENDSTOF_EGENT_FORBRUG.km) * 100)} liter per 100 km. Kör gärna 300-400 km på fyra fulla tankar så att du inte missar av en felavläsning på en enda påfyllning.` },
       { question: "Normal km/liter?", answer: `Bensin: 12-18 km/l (${kommatal(literPr100km(18))}-${kommatal(literPr100km(12))} l/100 km). Diesel: 15-22 km/l. El: 15-20 kWh/100 km.` },
       { question: "Är elbilar billigare?", answer: `Ja, om man bara räknar drivmedlet: ${bfSeBesparelse("benzin")} % billigare per km än bensin (${kommatal(bfSeBenzin.prisPrKm)} mot ${kommatal(bfSeEl.prisPrKm)} kr.) och ${bfSeBesparelse("diesel")} % billigare än diesel. Beräkningen använder ${bfSeBensinPris} kr./l bensin, ${bfSeDieselPris} kr./l diesel och ${bfSeElPris} kr./kWh el. Offentlig laddning på 3-6 kr./kWh gör el dyrare än bensin över ${kommatal(bfSeBenzin.prisPrKm / (BRAENDSTOF_FORUDSETNINGER_SE.el.kwhPer100km / 100))} kr./kWh.` },

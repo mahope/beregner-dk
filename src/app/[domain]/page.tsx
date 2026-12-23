@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { ChevronDown } from "lucide-react";
 import { FAQSchema } from "@/components/StructuredData";
+import { IntentLink } from "@/components/IntentLink";
 import SearchBar from "@/components/SearchBar";
 import { CalcIcon, CategoryIcon } from "@/components/ui/icons";
 import { ContentSection } from "@/components/shell/CalculatorShell";
@@ -105,7 +105,7 @@ export default async function Home() {
         <ul className="grid overflow-hidden rounded-lg border border-line bg-line [gap:1px] sm:grid-cols-2 lg:grid-cols-3">
           {mestBrugte.map((b) => (
             <li key={b.href} className="bg-surface">
-              <Link href={b.href} className="group flex h-full min-h-16 items-start gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2">
+              <IntentLink href={b.href} className="group flex h-full min-h-16 items-start gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2">
                 <CalcIcon href={b.href} className="mt-0.5 h-6 w-6 shrink-0 text-accent" />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
@@ -114,7 +114,7 @@ export default async function Home() {
                   </span>
                   <span className="mt-0.5 block text-[0.9375rem] text-ink-3">{b.description}</span>
                 </span>
-              </Link>
+              </IntentLink>
             </li>
           ))}
         </ul>
@@ -129,13 +129,13 @@ export default async function Home() {
           <ul className="flex flex-wrap gap-2">
             {dageTilKort.map((kort) => (
               <li key={kort.href}>
-                <Link
+                <IntentLink
                   href={kort.href}
                   title={kort.description}
                   className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-3.5 text-[0.9375rem] text-ink-2 transition-colors hover:border-accent hover:text-ink"
                 >
                   {kort.title}
-                </Link>
+                </IntentLink>
               </li>
             ))}
           </ul>
@@ -164,11 +164,11 @@ export default async function Home() {
                 <ul className="grid gap-x-6 px-4 pb-4 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map((b) => (
                     <li key={b.href}>
-                      <Link href={b.href} className="flex min-h-11 items-center gap-2 text-ink-2 underline-offset-2 hover:text-accent hover:underline">
+                      <IntentLink href={b.href} className="flex min-h-11 items-center gap-2 text-ink-2 underline-offset-2 hover:text-accent hover:underline">
                         <span>{b.title}</span>
                         {/* One badge per calculator: the top list already carries it. */}
                         {!mestBrugte.some((m) => m.href === b.href) && badge(b.href)}
-                      </Link>
+                      </IntentLink>
                     </li>
                   ))}
                 </ul>

@@ -261,7 +261,7 @@ export default function BefordringsfradragBeregner({
             <p className="text-center text-xs text-amber-600 dark:text-amber-400 mt-4">{l.note}: {resultat.note}</p>
           )}
 
-          <div className="flex justify-center mt-4 gap-3">
+          <div className="flex flex-wrap justify-center mt-4 gap-3">
             <CopyResultButton
               text={`${l.fradragPerAar}: ${fmtKr(resultat.fradraegPerAar)} kr · ${l.skattevaerdi}: ${fmtKr(resultat.skattevaerdi)} kr`}
             />

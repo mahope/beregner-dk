@@ -7,7 +7,7 @@ import { CalcIcon } from "@/components/ui/icons";
 import { useLocale } from "@/components/LocaleProvider";
 import { getTranslations, type Locale } from "@/lib/i18n";
 import type { SearchItem } from "@/lib/search-index";
-import { getCalculatorSearchKeywords } from "@/lib/search-content";
+import { getCalculatorSearchKeywords } from "@/lib/search-keywords";
 import { trackDa, trackSearch } from "@/lib/analytics-da";
 
 interface SearchBarProps {
@@ -99,7 +99,7 @@ export default function SearchBar({ beregnere, variant = "hero", autoFocus, onNa
 
   // Click the result's own <Link>, so navigation stays client-side.
   const go = (index: number) => {
-    document.getElementById(`${listId}-${index}`)?.querySelector("a")?.click();
+    document.getElementById(`${listId}-${index}`)?.click();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -175,8 +175,11 @@ export default function SearchBar({ beregnere, variant = "hero", autoFocus, onNa
           className="absolute z-50 mt-2 max-h-[min(70vh,28rem)] w-full overflow-y-auto rounded-lg border border-line bg-surface py-1 shadow-overlay"
         >
           {results.map((b, i) => (
-            <li key={b.href} id={`${listId}-${i}`} role="option" aria-selected={i === activeIndex}>
+            <li key={b.href} role="presentation">
               <Link
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={i === activeIndex}
                 href={b.href}
                 onClick={() => {
                   trackDa("soegeresultat_valgt", { til: b.href, position: i + 1 });

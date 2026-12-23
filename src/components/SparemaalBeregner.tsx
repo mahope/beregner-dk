@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback, useId } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
@@ -36,6 +36,7 @@ const labels = {
 } as const;
 
 export default function SparemaalBeregner() {
+  const fieldId = useId();
   const { locale } = useLocale();
   const l = labels[locale as keyof typeof labels] || labels.da;
   const fmt = (n: number) => Math.round(n).toLocaleString(locale === "se" ? "sv-SE" : locale === "no" ? "nb-NO" : "da-DK");
@@ -89,16 +90,19 @@ export default function SparemaalBeregner() {
 
   const r = useMemo(() => beregnSparemaal(goal, years, rate, start), [goal, years, rate, start]);
 
-  const field = (label: string, value: number, onChange: (n: number) => void, unit: string, step: string) => (
+  const field = (label: string, value: number, onChange: (n: number) => void, unit: string, step: string) => {
+    const id = `${fieldId}-${label.replace(/\s+/g, "-")}`;
+    return (
     <div>
-      <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{label}</label>
+      <label htmlFor={id} className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{label}</label>
       <div className="relative">
-        <input type="number" min="0" step={step} value={value} onChange={(e) => onChange(Number(e.target.value))}
+        <input id={id} type="number" min="0" step={step} value={value} onChange={(e) => onChange(Number(e.target.value))}
           className="w-full px-4 py-2.5 pr-12 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
         <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">{unit}</span>
       </div>
     </div>
-  );
+    );
+  };
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
@@ -134,7 +138,7 @@ export default function SparemaalBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={`${l.monthly}: ${r ? fmt(r.maanedligOpsparing) : "—"} kr`} />
         <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.name}
           resultSummary={`${l.monthly}: ${r ? fmt(r.maanedligOpsparing) : "—"} kr`} />

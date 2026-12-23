@@ -223,9 +223,9 @@ export default function PortoBeregner() {
       </div>
 
       <div className="mt-6">
-        <h3 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">
+        <h2 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">
           Dao&apos;s brevpriser
-        </h3>
+        </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>

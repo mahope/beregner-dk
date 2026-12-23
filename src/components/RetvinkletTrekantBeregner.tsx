@@ -161,7 +161,7 @@ export default function RetvinkletTrekantBeregner() {
                 <p className="text-xs text-gray-600 dark:text-gray-400">{l.resultLabel}</p>
                 <p className="flex items-baseline gap-2 text-3xl font-bold text-gray-900 dark:text-white">
                   <Triangle className="h-6 w-6 text-blue-600 dark:text-blue-400" aria-hidden="true" focusable="false" />
-                  <span>{resultatTekst}</span>
+                  <span className="min-w-0 wrap-anywhere">{resultatTekst}</span>
                 </p>
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   {l.formel}: {svar.regnestykke}
@@ -206,7 +206,7 @@ export default function RetvinkletTrekantBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center">
         {svar ? (
           <CopyResultButton
             text={`${l.shareSummary}: ${resultatTekst}, A = ${fmt(svar.vinkelA, 2)}°, B = ${fmt(svar.vinkelB, 2)}°`}

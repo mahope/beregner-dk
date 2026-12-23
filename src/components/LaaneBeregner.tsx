@@ -572,7 +572,7 @@ export default function LaaneBeregner() {
       )}
 
       {/* Share button */}
-      <div className="flex justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
         <CopyResultButton text={l.loanSummary(formatKr(hovedstol), loebetidAar, renteSats, formatKr(beregning.annuitetYdelse))} />
         <ShareCalculation
           getShareableLink={getShareableLink}

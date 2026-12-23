@@ -138,7 +138,7 @@ export default function UgedagBeregner({
           </div>
 
           <div>
-            <h3 className="font-medium mb-3 dark:text-gray-100">{l.heleUgen}</h3>
+            <h2 className="font-medium mb-3 dark:text-gray-100">{l.heleUgen}</h2>
             <ol className="grid grid-cols-7 gap-1 sm:gap-2">
               {uge.map((dag) => (
                 <li key={dag.iso}>

@@ -174,7 +174,7 @@ export default function BolanBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={r ? `Bolån: ${fmt(r.manadskostnadBrutto)} kr/mån (${Math.round(r.belaningsgrad * 100)} % belåningsgrad)` : ""} />
         <ShareCalculation
           getShareableLink={getShareableLink}

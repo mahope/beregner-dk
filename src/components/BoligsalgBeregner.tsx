@@ -267,7 +267,7 @@ export default function BoligsalgBeregner() {
           <div className="bg-gradient-to-br from-emerald-50 to-green-100 dark:from-emerald-900/30 dark:to-green-800/30 rounded-2xl p-6">
             <div className="flex justify-between items-start mb-4">
               <h3 className="text-lg font-semibold text-emerald-900 dark:text-emerald-200">{l.salesProceeds}</h3>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <CopyResultButton text={`${l.salesProceeds}: ${formatKr(resultat.nettoProvenu)}`} />
                 <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.shareLabel} />
               </div>

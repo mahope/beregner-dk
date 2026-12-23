@@ -7,7 +7,7 @@ import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import {
-  BOERNEBIDRAG_EKSEMPEL,
+  boernebidragEksempel,
   boernebidragSatserFor,
   FRADRAGSVAERDI_PCT,
   MAX_ANTAL_BOERN,
@@ -18,6 +18,7 @@ import {
 /** Året beregneren og teksten følger: det viste år (`AKTIVT_AAR`). */
 const BOERNEBIDRAG_AAR = AKTIVT_AAR;
 const BOERNEBIDRAG_VIST = boernebidragSatserFor(BOERNEBIDRAG_AAR);
+const EKSEMPEL = boernebidragEksempel(BOERNEBIDRAG_AAR);
 
 const kr = (n: number, maks = 0) =>
   n.toLocaleString("da-DK", { maximumFractionDigits: maks });
@@ -32,8 +33,8 @@ function talFraState(vaerdi: unknown, standardvaerdi: number): number {
 }
 
 export default function BoernebidragBeregner() {
-  const [antalBorn, setAntalBorn] = useState(BOERNEBIDRAG_EKSEMPEL.antalBorn);
-  const [aarligIndomst, setAarligIndomst] = useState(BOERNEBIDRAG_EKSEMPEL.aarligIndomst);
+  const [antalBorn, setAntalBorn] = useState(EKSEMPEL.antalBorn);
+  const [aarligIndomst, setAarligIndomst] = useState(EKSEMPEL.aarligIndomst);
 
   const hasLoadedUrl = useRef(false);
   const hasTracked = useRef(false);
@@ -45,10 +46,10 @@ export default function BoernebidragBeregner() {
     if (urlState && urlState.type === "boernebidrag") {
       const i = urlState.inputs;
       if (i.antalBorn !== undefined) {
-        setAntalBorn(talFraState(i.antalBorn, BOERNEBIDRAG_EKSEMPEL.antalBorn));
+        setAntalBorn(talFraState(i.antalBorn, EKSEMPEL.antalBorn));
       }
       if (i.aarligIndomst !== undefined) {
-        setAarligIndomst(talFraState(i.aarligIndomst, BOERNEBIDRAG_EKSEMPEL.aarligIndomst));
+        setAarligIndomst(talFraState(i.aarligIndomst, EKSEMPEL.aarligIndomst));
       }
     }
   }, []);
@@ -67,8 +68,8 @@ export default function BoernebidragBeregner() {
   }, []);
 
   const handleReset = useCallback(() => {
-    setAntalBorn(BOERNEBIDRAG_EKSEMPEL.antalBorn);
-    setAarligIndomst(BOERNEBIDRAG_EKSEMPEL.aarligIndomst);
+    setAntalBorn(EKSEMPEL.antalBorn);
+    setAarligIndomst(EKSEMPEL.aarligIndomst);
   }, []);
 
   const getShareableLink = useCallback(() => {
@@ -225,7 +226,7 @@ export default function BoernebidragBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton
           text={`${resultat.antalBorn} ${resultat.antalBorn === 1 ? "barn" : "børn"} = ${kr(
             resultat.bidragSamletMaaned,

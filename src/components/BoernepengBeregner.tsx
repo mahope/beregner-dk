@@ -309,7 +309,7 @@ export default function BoernepengBeregner({
         </div>
       )}
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center">
         <CopyResultButton text={`${formatKr(beregning.maanedlig)}/md (${formatKr(beregning.dinAndel)}/år)`} />
         <ShareCalculation
           getShareableLink={getShareableLink}

@@ -200,7 +200,7 @@ export default function EnhedsprisBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={`${l.productA}: ${r ? fmt(r.enhedsprisA) : "0,00"} kr/${unit} · ${l.productB}: ${r ? fmt(r.enhedsprisB) : "0,00"} kr/${unit}`} />
         <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.name}
           resultSummary={r?.billigst === "A" ? l.aCheaper : r?.billigst === "B" ? l.bCheaper : l.equal} />

@@ -321,7 +321,7 @@ export default function BruttoNettoBeregner({ standardAar = 2026, valgbareAar = 
       </div>
 
       {/* Share */}
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={result ? `For ${formatKr(result.nettoMd)} kr. netto skal du tjene ${formatKr(result.bruttoMd)} kr. brutto` : ''} />
         <ShareCalculation
           getShareableLink={getShareableLink}

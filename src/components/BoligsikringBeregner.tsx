@@ -198,7 +198,7 @@ export default function BoligsikringBeregner({
         </label>
       </div>
 
-      <div className="flex gap-3 mt-6">
+      <div className="flex flex-wrap gap-3 mt-6">
         <ResetButton onReset={nulstil} />
         {resultat && <CopyResultButton text={resultatTekst(resultat.aarlig, resultat.maanedlig)} />}
         <ShareCalculation

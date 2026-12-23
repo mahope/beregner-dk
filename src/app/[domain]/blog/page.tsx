@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getHomeCalculatorCount } from "@/lib/home-data";
 import { shareImage } from "@/lib/share-image/url";
@@ -240,6 +241,7 @@ const blogPosts = [
 export default function BlogPage() {
   return (
     <div className="max-w-4xl mx-auto">
+      <Breadcrumbs items={[{ name: "Blog", href: "/blog" }]} />
       <div className="mb-8">
         <h1 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900 dark:text-white">Blog</h1>
         <p className="text-lg text-gray-600 dark:text-gray-300">
@@ -264,7 +266,7 @@ export default function BlogPage() {
                   </h2>
                   <p className="text-gray-600 dark:text-gray-300 mt-2">{post.description}</p>
                 </div>
-                <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                <div className="flex flex-wrap items-center gap-x-4 text-sm text-gray-500 dark:text-gray-400 md:flex-nowrap md:whitespace-nowrap">
                   <span>
                     <time dateTime={artikel.publiceret}>
                       {formatBlogDato(blogSynligDato(artikel))}

@@ -191,7 +191,7 @@ export default function ProcentpointBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6">
+      <div className="flex flex-wrap justify-center mt-6">
         <CopyResultButton
           text={
             harSvar && !nulGrundlag

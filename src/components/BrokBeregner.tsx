@@ -174,7 +174,7 @@ export default function BrokBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={r ? `${r.taeller}/${r.naevner} = ${fmt(r.decimal)} = ${fmt(r.procent)} %` : l.invalid} />
         <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.name}
           resultSummary={r ? `${r.taeller}/${r.naevner}` : l.invalid} />
