@@ -122,7 +122,7 @@ export default function HjerterytmeBeregner() {
       </div>
 
       <div>
-        <h3 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">{l.zoner}</h3>
+        <h2 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">{l.zoner}</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>

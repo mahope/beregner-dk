@@ -277,4 +277,17 @@ describe("hreflang på /klokken-i peger på samme land i begge sprog", () => {
       "https://beraknare.se/klockan-i/usa"
     );
   });
+
+  test("each language sends a complete openGraph for its own site", async () => {
+    expect((await metadata("da", "usa")).openGraph).toMatchObject({
+      type: "website",
+      siteName: "MinBeregner.dk",
+      locale: "da_DK",
+    });
+    expect((await metadata("se", "usa")).openGraph).toMatchObject({
+      type: "website",
+      siteName: "Beräknare.se",
+      locale: "sv_SE",
+    });
+  });
 });

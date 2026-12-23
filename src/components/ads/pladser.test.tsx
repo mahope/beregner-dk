@@ -189,7 +189,7 @@ describe.each([
     const doc = await renderPage(page);
     const boxes = affiliateBoxes(doc);
     expect(boxes).toHaveLength(1);
-    expect(boxes[0].querySelector("h3")?.textContent).toBe(title);
+    expect(boxes[0].querySelector("p")?.textContent).toBe(title);
     for (const link of boxes[0].querySelectorAll("a")) expect(link.href).toContain(`uid=${subid}`);
     const found = slots(doc);
     expect(found).toHaveLength(2);

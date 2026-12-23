@@ -72,12 +72,12 @@ export function AffiliateBox({ title, subtitle, icon: Icon, links, placement, cr
       <div className="bg-blue-50 dark:bg-blue-900/30 px-4 py-3 border-b border-blue-200 dark:border-blue-800">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h3 className="font-bold text-blue-800 dark:text-blue-200">
+            <p className="text-balance font-bold leading-[1.2] text-blue-800 dark:text-blue-200">
               {Icon && (
                 <Icon className="mr-1.5 inline h-4 w-4 align-text-bottom" strokeWidth={1.75} aria-hidden="true" focusable="false" />
               )}
               {title}
-            </h3>
+            </p>
             {subtitle && <p className="text-sm text-blue-600 dark:text-blue-400">{subtitle}</p>}
           </div>
           <span className="text-xs bg-blue-100 dark:bg-blue-800 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded font-medium">

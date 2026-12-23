@@ -191,7 +191,7 @@ export default function IdealvaegtBeregner() {
       </div>
 
       <div className="rounded-lg border border-gray-200 p-4 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-300">
-        <h3 className="mb-1 font-semibold text-gray-900 dark:text-white">{l.intervalTitle}</h3>
+        <h2 className="mb-1 font-semibold text-gray-900 dark:text-white">{l.intervalTitle}</h2>
         <p className="mb-2">{l.intervalLead}</p>
         <p className="text-lg font-semibold text-gray-900 dark:text-white">
           {fmt(interval.min)}–{interval.max} kg

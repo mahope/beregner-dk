@@ -12,7 +12,7 @@ import { formatNumber } from "@/lib/format";
 import Boernepenge2026Page, { generateMetadata } from "./page";
 
 vi.mock("@/components/FAQ", () => ({ default: () => null }));
-vi.mock("@/components/StructuredData", () => ({ FAQSchema: () => null, ArticleSchema: () => null }));
+vi.mock("@/components/StructuredData", () => ({ FAQSchema: () => null, ArticleSchema: () => null, BreadcrumbSchema: () => null }));
 vi.mock("@/lib/get-locale", () => ({
   getCurrentDomainConfig: async () => ({
     baseUrl: "https://minberegner.dk",

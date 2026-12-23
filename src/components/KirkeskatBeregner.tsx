@@ -117,10 +117,10 @@ export default function KirkeskatBeregner() {
         </div>
 
         <div className="bg-gray-50 dark:bg-gray-700 rounded-xl p-6">
-          <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
             <Church className="w-5 h-5" aria-hidden="true" />
             Din kirkeskat
-          </h3>
+          </h2>
           {resultat ? (
             <div className="space-y-4">
               <div className="flex justify-between items-center">

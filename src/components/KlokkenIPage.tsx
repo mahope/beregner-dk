@@ -123,6 +123,9 @@ export function buildKlokkenMetadata(
       title,
       description: `${svar.tid} i ${svar.by}`,
       url: `${domainConfig.baseUrl}${KLOKKEN_PREFIX[sprog]}${slug}`,
+      type: "website",
+      siteName: domainConfig.siteName,
+      locale: domainConfig.ogLocale,
       images: shareImage(title, "/klokken-i"),
     },
   }));

@@ -52,7 +52,7 @@ vi.mock("@/components/StructuredData", () => ({
   // `BlogArticleSchema` videresender til `ArticleSchema`. Uden den i stubben
   // ville indlægget ikke kunne renderes overhovedet — porten ville aldrig nå
   // de påstande, den er skrevet for.
-  ArticleSchema: () => null,
+  ArticleSchema: () => null, BreadcrumbSchema: () => null,
 }));
 
 const SLUG = "bmi-voksen-saadan-tolk-er-du-tallet";

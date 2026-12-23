@@ -48,7 +48,7 @@ vi.mock("@/lib/satser", async (importOriginal) => {
   };
 });
 
-vi.mock("@/components/StructuredData", () => ({ FAQSchema: () => null, ArticleSchema: () => null }));
+vi.mock("@/components/StructuredData", () => ({ FAQSchema: () => null, ArticleSchema: () => null, BreadcrumbSchema: () => null }));
 vi.mock("@/lib/get-locale", () => ({
   getLocale: vi.fn(),
   getCurrentDomainConfig: vi.fn(),
