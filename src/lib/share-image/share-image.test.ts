@@ -100,7 +100,9 @@ describe("share image route", () => {
     const network = vi.spyOn(globalThis, "fetch");
     const [key, file] = parts(shareImageUrl("Promille ‰ ÆØÅ æøå äöüé ²³ µ ° × ÷ – — « » ½ − → €", "/promille"));
     await (await get(key, file)).arrayBuffer();
-    expect(network).not.toHaveBeenCalled();
+    // The first drawing in a process loads its own module from a data: address.
+    const outside = network.mock.calls.filter(([url]) => !String(url).startsWith("data:"));
+    expect(outside).toEqual([]);
     network.mockRestore();
   });
 
