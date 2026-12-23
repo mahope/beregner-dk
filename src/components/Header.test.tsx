@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import Header from "./Header";
 import { LocaleProvider } from "./LocaleProvider";
 import { getDomainConfig } from "@/lib/domain-config";
@@ -9,8 +9,19 @@ import "@/lib/search-index-light";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/bmi" }));
 
+// jsdom's viewport is 1024px wide, which matches the desktop query and closes
+// the mobile menu as soon as it opens. These tests run at phone width.
+beforeEach(() => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: false,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+});
+
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   document.body.style.overflow = "";
 });
 
@@ -74,17 +85,27 @@ describe("Header", () => {
       },
       removeEventListener: () => {},
     }));
-    try {
-      renderHeader();
-      fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-      expect(document.body.style.overflow).toBe("hidden");
-      expect(listener).not.toBeNull();
-      act(() => listener?.({ matches: true }));
-      expect(screen.queryByRole("dialog")).toBeNull();
-      expect(document.body.style.overflow).toBe("");
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    renderHeader();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(document.body.style.overflow).toBe("hidden");
+    expect(listener).not.toBeNull();
+    act(() => listener?.({ matches: true }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  test("opening the menu at desktop width closes it at once and leaves scroll unlocked", () => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    renderHeader();
+    const button = screen.getByRole("button", { name: "Menu" });
+    fireEvent.click(button);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(document.body.style.overflow).toBe("");
   });
 
   test("Tab from the last item wraps to the first (focus trap)", () => {
@@ -105,6 +126,9 @@ describe("Header", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     // The search box is loaded on first use (next/dynamic).
     expect((await screen.findAllByRole("combobox")).length).toBeGreaterThan(0);
+    // Opening it also loads the search index. An import still running when the
+    // file ends fails the whole run with an unhandled rejection.
+    await act(() => vi.dynamicImportSettled());
   });
 
   test("desktop category menus expose aria-expanded and close on Escape", () => {
