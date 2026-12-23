@@ -104,7 +104,8 @@ node scripts/seo-crawl.mjs
 
 Scriptet slutter med antallet af fund og exitkode 1, hvis der er nogen. Linjer
 med `info_` er valg eller tekstspørgsmål og tæller ikke med. `IMAGES=1` henter
-også alle delebilleder.
+også alle delebilleder. En side med live-data kan give ét fund til eller fra: blokken
+med nattens billigste elpriser på `/elbil` vises kun, når priserne er hentet.
 
 ## Fejlrapportering
 
