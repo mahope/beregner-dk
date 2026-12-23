@@ -1,11 +1,17 @@
+"use client";
+
 import type { KalenderDag, KalenderMaaned } from "@/lib/kalender";
-import { UGEDAGE_KORT, formatKalenderDato } from "@/lib/kalender";
 
 /*
- * The calendar grids. Server-only markup: every date comes from
- * `kalenderAar()` (UTC day numbers), so nothing here reads the clock and the
- * HTML is the same on the server and in the browser.
+ * The calendar grids. Client components so the page's RSC payload carries the
+ * year's data once instead of the markup of every cell in both views. Import
+ * only types from `@/lib/kalender`: its values pull all of `dage-til.ts` into
+ * the browser bundle. Every date comes from `kalenderAar()` on the server, so
+ * nothing here reads the clock or formats with the browser's `Intl`, and the
+ * first client render matches the HTML.
  */
+
+const UGEDAGE_KORT = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"] as const;
 
 function dagKlasse(d: KalenderDag): string {
   if (d.helligdag && d.officielHelligdag) return "font-bold text-bad";
@@ -141,7 +147,7 @@ export function MaanedTabel({ maaned, aar }: { maaned: KalenderMaaned; aar: numb
         <ul className="kalender-noter mt-3 space-y-1 text-[0.9375rem] text-ink-2">
           {markerede.map((d) => (
             <li key={d.iso}>
-              <time dateTime={d.iso} className="tabular-nums">{formatKalenderDato(d.iso, false)}</time>:{" "}
+              <time dateTime={d.iso} className="tabular-nums">{`${d.dag}. ${maaned.navn}`}</time>:{" "}
               {d.helligdag && (
                 <span className={d.officielHelligdag ? "font-semibold text-bad" : ""}>
                   {d.helligdag}

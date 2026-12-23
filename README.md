@@ -74,7 +74,7 @@ Revalidering (ISR) og cache-headers:
 | Sider | `revalidate` | `Cache-Control` |
 |---|---|---|
 | Alle sider (layoutets standard) | 3600 s | `s-maxage=3600, stale-while-revalidate=3600` |
-| Dansk forside og dagssider (`/dato`, `/alder`, `/dage-til/*`, `/ugenummer`, `/helligdage` osv.) | 300 s | `s-maxage=300, stale-while-revalidate=6900` |
+| Dansk forside og dagssider (`/dato`, `/alder`, `/dage-til/*`, `/ugenummer`, `/helligdage`, `/kalender` osv.) | 300 s | `s-maxage=300, stale-while-revalidate=6900` |
 | `/elberegner`, `/elbil` (spotpriser) | 900 s | `s-maxage=900, stale-while-revalidate=6300` |
 | `/klokken-i/*` (klokken lige nu) og de frosne svenske dagssider | dynamisk | `private, no-cache, no-store` |
 
@@ -356,8 +356,10 @@ har `satserFor(aar)` og vælger året ud fra datoen:
 - Testene kører med dagens dato og skal være grønne på enhver dato. En test,
   der dømmer et beløb, låser sit år (`satserFor(2026)` eller en mock af
   `@/lib/aktivt-aar`) eller regner forventningen ud fra `satserFor(AKTIVT_AAR)`.
-  CI kører desuden hele suiten med `SATS_DATO=2026-12-01` og `2027-01-04`
-  (jobbet `test_dates`). Lokalt: `SATS_DATO=2027-01-04 pnpm test`.
+  CI kører hele suiten med dagens dato og med de kommende skiftedatoer, 1/12 og
+  første mandag i januar (jobbet `test` i `.github/workflows/ci.yml`). Lige nu er
+  det kun satsskiftet for barsel og sygedagpenge, `2027-01-04`; 1/1 og 16/1 er
+  ikke dækket. Lokalt: `SATS_DATO=2027-01-04 pnpm test`.
 - `/api/health` viser `satser.foraeldet: true`, når bygget er ældre end et
   årsskifte (1/12, 1/1 og 16/1, hvor titlerne slipper det gamle år), så overvågningen kan bede
   om et nyt deploy. Se `docs/satser-aarsskifte.md`.

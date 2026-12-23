@@ -121,6 +121,12 @@ describe("beregnSkat", () => {
     expect(s.bundSkat).toBeCloseTo(574.078 - 338, 3);
   });
 
+  it("includes church tax in the value of the unused personal allowance", () => {
+    // Same salary as above: 3,380 × (10% + 1%) = 371.80 is set off, not 338.
+    const s = skat(64_000, 0.1, 0.01)!;
+    expect(s.bundSkat).toBeCloseTo(574.078 - 371.8, 3);
+  });
+
   it("tager arbejdsgiveradministreret pension før AM, men med i fradragsgrundlaget", () => {
     const s = beregnSkat({ bruttoloen: 400_000, pensionsbidrag: 40_000, kommuneskat: KOM })!;
     expect(s.amBidrag).toBeCloseTo(360_000 * 0.08, 6);

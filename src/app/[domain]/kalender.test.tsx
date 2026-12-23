@@ -2,6 +2,7 @@
  * `/kalender` og `/kalender/[aar]`: siden skal vise de tal, `kalender.ts`
  * regner, kun på dansk, med én kanonisk URL pr. år.
  */
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
@@ -13,6 +14,7 @@ import { kalenderFaq, kalenderMetaTekst } from "@/components/kalender/KalenderSi
 import { buildSitemap } from "../sitemap";
 import KalenderAarPage, { generateMetadata as aarMetadata } from "./kalender/[aar]/page";
 import { generateMetadata as kalenderMetadata } from "./kalender/page";
+import * as kalenderPage from "./kalender/page";
 
 vi.mock("@/components/Breadcrumbs", () => ({ default: () => null }));
 vi.mock("@/components/RelatedCalculators", () => ({ default: () => null }));
@@ -33,6 +35,8 @@ describe("kalendersiden", () => {
     expect(html).toContain("Kalender 2027 med ugenumre");
     expect(html).toContain(`2027 har ${f.isoUger} uger og ${f.officielleHelligdage} helligdage`);
     expect(html).toContain('dateTime="2027-03-28"');
+    // Datoteksten i månedsvisningens liste over mærkedage.
+    expect(html).toMatch(/<time dateTime="2027-03-28"[^>]*>28\. marts<\/time>/);
     expect(html).toContain("Påskedag");
     expect(html).toContain("Dronning Marys fødselsdag");
     expect(html).toContain("Vinterferie (uge 7)");
@@ -61,6 +65,22 @@ describe("kalendersiden", () => {
   test("ukendte år giver 404", async () => {
     await expect(side("2031")).rejects.toThrow();
     await expect(side("abc")).rejects.toThrow();
+  });
+});
+
+describe("ydelse", () => {
+  test("/kalender caches og genopbygges som de andre dagssider", () => {
+    expect(kalenderPage).toHaveProperty("revalidate", 300);
+    expect(kalenderPage).not.toHaveProperty("dynamic");
+  });
+
+  test("gitteret er en klientkomponent, der kun henter typer fra kalender.ts", () => {
+    // Værdier derfra trækker hele dage-til.ts med ud i browseren, og uden
+    // "use client" ligger hver celles markup også i RSC-payloaden.
+    const kilde = readFileSync("src/components/kalender/KalenderGitter.tsx", "utf8");
+    expect(kilde).toMatch(/^"use client";/);
+    // [^;] også over linjeskift, så flerlinjede imports fanges.
+    expect(kilde).not.toMatch(/^import(?!\s+type\b)[^;]*?["']@\/lib\//m);
   });
 });
 

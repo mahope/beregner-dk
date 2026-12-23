@@ -48,6 +48,21 @@ describe("/api/v1/loen", () => {
     expect(body.beskaeftigelsesfradrag).toBe(61_200);
   });
 
+  it("converts a monthly salary to a year and the net pay back to a month", async () => {
+    // 40,000 × 12 = 480,000, calculated by hand in skattefordeling.test.ts:
+    // net 319,464.77 ÷ 12 = 26,622.06, and tax 160,535.23 ÷ 480,000 = 33.4%.
+    const { body } = await hent("brutto=40000&periode=maaned&kommuneskat=23.39");
+    expect(body).toMatchObject({
+      input: { brutto_aarlig: 480_000 },
+      am_bidrag: 38_400,
+      loen_efter_am: 441_600,
+      skattepligtig_indkomst: 323_200,
+      netto_aarlig: 319_465,
+      netto_maanedlig: 26_622,
+      effektiv_skatteprocent: 33.4,
+    });
+  });
+
   it("bruger 2026-gennemsnit som standard", async () => {
     const { body } = await hent("brutto=500000&kirkeskat=true");
     expect(body.input.kommuneskat_pct).toBe(25.049);
