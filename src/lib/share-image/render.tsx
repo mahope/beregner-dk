@@ -66,7 +66,6 @@ export async function renderShareImage({
             style={{
               display: "block",
               lineClamp: 5,
-              textWrap: "balance",
               fontSize: titleSize(title),
               fontWeight: 700,
               lineHeight: 1.1,
