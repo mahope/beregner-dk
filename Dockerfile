@@ -1,6 +1,6 @@
 FROM node:26-alpine AS base
 
-# Cache bust arg - change this to force full rebuild
+# Pass a new value to force a full rebuild, e.g. for a new build date (see README)
 ARG CACHE_BUST=2026-02-13-v2
 
 FROM base AS toolchain

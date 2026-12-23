@@ -24,11 +24,14 @@ en midlertidig kopi med en indsat lækage.
 Dockerfilen gemmer Turbopacks cache i et cache-mount (`beregner-dk-next`), så et
 build efter en kodeændring kun kompilerer det ændrede. Datacachen
 (`.next/cache/fetch-cache`) slettes før hvert build, så kurser og priser altid
-hentes på ny. `.dockerignore` udelader docs, tests og fixtures.
+hentes på ny. `.dockerignore` udelader docs, tests, fixtures og scripts.
 
 Commits, der kun ændrer de udeladte filer, genbruger derfor det cachede build og
-får ikke ny byggedato. Skal sitet bygges om uden en kodeændring (fx efter
-15. januar), så giv `SATS_DATO=ÅÅÅÅ-MM-DD` som build-argument, eller byg uden cache.
+får ikke ny byggedato. Det samme gælder et redeploy af samme commit. Skal sitet
+bygges om uden en kodeændring (fx ved årsskiftet), så giv build-argumentet
+`CACHE_BUST` en ny værdi, fx dagens dato, eller byg uden cache. Værdien må gerne
+blive stående. Brug ikke `SATS_DATO` til det: bliver den stående, låser den
+byggedatoen for alle senere deploys. Datoerne står i `docs/satser-aarsskifte.md`.
 
 ## Rendering og caching
 
