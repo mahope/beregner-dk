@@ -1,7 +1,7 @@
 /**
- * Barsels- and sygedagpenge read the cap of the selected year. The real 2027
- * cap repeats 2026 until the ministry publishes it, so this test raises the
- * 2027 cap to 5.300 kr. and checks that the calculators follow it.
+ * Barsels- and sygedagpenge read the cap of the selected year. This test sets
+ * the 2027 cap to 5.300 kr. and checks that the calculators follow the rate
+ * file. The official 2027 values are checked in `satser.test.ts`.
  */
 import { describe, expect, test, vi } from "vitest";
 

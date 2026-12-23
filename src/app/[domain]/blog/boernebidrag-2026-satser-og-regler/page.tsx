@@ -10,6 +10,7 @@ import {
   BOERNEBIDRAG_AAR,
   BOERNEBIDRAG_2026,
   BOERNEBIDRAG_KILDE,
+  BOERNEBIDRAG_KILDE_URL,
   FRADRAGSVAERDI_PCT,
   INDKOMSTNIVEUER_2026,
   MAX_ANTAL_BOERN,
@@ -341,7 +342,7 @@ export default function BoernebidragBlogPage() {
         <ul>
           <li>
             Normalbidragets størrelse og procentsatsen ved forhøjet bidrag:{" "}
-            <a href={BOERNEBIDRAG_KILDE.beregning} className="underline" rel="noopener noreferrer">
+            <a href={BOERNEBIDRAG_KILDE_URL.beregning} className="underline" rel="noopener noreferrer">
               familieretshuset.dk
             </a>
             .
@@ -349,14 +350,14 @@ export default function BoernebidragBlogPage() {
           <li>
             De vejledende indkomstbeløb for {BOERNEBIDRAG_AAR}: indkomstoversigten
             fra Social- og Boligministeriet,{" "}
-            <a href={BOERNEBIDRAG_KILDE.indkomstoversigt} className="underline" rel="noopener noreferrer">
+            <a href={BOERNEBIDRAG_KILDE_URL.indkomstoversigt} className="underline" rel="noopener noreferrer">
               retsinformation.dk
             </a>
             .
           </li>
           <li>
             Skattefradrag for børnebidrag:{" "}
-            <a href={BOERNEBIDRAG_KILDE.skat} className="underline" rel="noopener noreferrer">
+            <a href={BOERNEBIDRAG_KILDE_URL.skat} className="underline" rel="noopener noreferrer">
               skat.dk
             </a>
             .

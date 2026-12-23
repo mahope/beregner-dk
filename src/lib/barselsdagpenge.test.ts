@@ -291,8 +291,9 @@ describe("beregnBarselsdagpenge: skatten følger satsåret", () => {
     const input = { monthlyIncome: 50000, weeklyHours: 37, weeks: 24 };
     const r2026 = beregnBarselsdagpenge({ ...input, aar: 2026 })!;
     const r2027 = beregnBarselsdagpenge({ ...input, aar: 2027 })!;
-    // Same weekly maximum in both years (provisional), so only the tax differs.
-    expect(r2027.monthlyAmount).toBe(r2026.monthlyAmount);
+    // 5.085 kr. a week in 2026 and 5.195 kr. in 2027, × 52 / 12.
+    expect(r2026.monthlyAmount).toBeCloseTo((5085 * 52) / 12, 6);
+    expect(r2027.monthlyAmount).toBeCloseTo((5195 * 52) / 12, 6);
     expect(r2027.monthlyAfterTax).toBe(
       estimerNettoMaaned({ loen: 0, ydelse: r2027.monthlyAmount, aar: 2027 }).netto,
     );

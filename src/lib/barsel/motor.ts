@@ -6,6 +6,8 @@
  * Pure TypeScript, no React. See docs/barsel/regler-2026.md for the rules.
  */
 
+import { AKTIVT_AAR } from "../aktivt-aar";
+import { satserFor } from "../satser";
 import { addDays, addMonths, formatDato, weekEnd, weekStart } from "./dato";
 import { celleFor, orlovsandel, type UgeCelle } from "./perioder";
 import {
@@ -468,7 +470,7 @@ export function analyserPlan(plan: BarselsPlan, idag?: string): Analyse {
         niveau: "info",
         titel: `${navn} er selvstændig`,
         tekst:
-          "Satsen beregnes af overskuddet (fuld sats kræver ca. 264.420 kr. om året i 2026). Du kan arbejde op til 3,5 timer om ugen uden at miste dagpenge, og de 9 uger er ikke øremærkede for selvstændige.",
+          `Satsen beregnes af overskuddet (fuld sats kræver ca. ${satserFor(AKTIVT_AAR).barsel.selfEmployedProfitForMaxRate.toLocaleString("da-DK")} kr. om året i ${AKTIVT_AAR}). Du kan arbejde op til 3,5 timer om ugen uden at miste dagpenge, og de 9 uger er ikke øremærkede for selvstændige.`,
         foraelder: f.id,
       });
     }

@@ -1367,7 +1367,7 @@ const tvTal = (n: number, dec = 1) =>
  * værktøjet (`boernebidrag.ts`), så satser og regneeksempel ikke kan glide fra
  * det, beregneren viser (punkt 11).
  */
-const BOERNEBIDRAG_FAKTA = boernebidragEksempel();
+const BOERNEBIDRAG_FAKTA = boernebidragEksempel(AKTIVT_AAR);
 const boernebidragKr = (n: number) => n.toLocaleString("da-DK");
 const BOERNEBIDRAG_NORMAL_TEKST = `${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned)} kr. i grundbeløb + ${boernebidragKr(BOERNEBIDRAG_VIST.tillaegMaaned)} kr. i tillæg = ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned`;
 const BOERNEBIDRAG_HUNDREDE_TEKST = `${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned)} + ${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned)} + ${boernebidragKr(BOERNEBIDRAG_VIST.tillaegMaaned)} = ${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned * 2 + BOERNEBIDRAG_VIST.tillaegMaaned)} kr.`;
@@ -4933,7 +4933,7 @@ faqItems: kalorierFaqItems("da"),
       title: `Børnebidrag ${AKTIVT_AAR}: beregn hvad du skal betale`,
       description: `Beregn børnebidraget for ${AKTIVT_AAR} ud fra antal børn og din årlige indkomst. Normalbidraget er ${BOERNEBIDRAG_NORMAL_TEKST}, og et forhøjet bidrag lægger op til 300 % af grundbeløbet oveni.`,
       metaTitle: `Børnebidrag ${AKTIVT_AAR} – normalbidrag ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned`,
-      metaDescription: `Beregn dit børnebidrag for ${AKTIVT_AAR}. Normalbidraget er ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned pr. barn, og et forhøjet bidrag lægger op til 100 % af grundbeløbet oveni.`,
+      metaDescription: `Beregn dit børnebidrag for ${AKTIVT_AAR}. Normalbidraget er ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned pr. barn, og et forhøjet bidrag lægger op til 300 % af grundbeløbet oveni.`,
       keywords: ["børnebidrag", `børnebidrag ${AKTIVT_AAR}`, "beregn børnebidrag", "børnebidrag beregner", `normalbidrag ${AKTIVT_AAR}`, "forhøjet børnebidrag", "børnebidrag indkomstgrænser", "fradrag børnebidrag"],
       ogTitle: `Børnebidrag ${AKTIVT_AAR} – normalbidrag ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned`,
       ogDescription: `Beregn børnebidraget for ${AKTIVT_AAR} ud fra antal børn og indkomst. Normalbidraget er ${BOERNEBIDRAG_NORMAL_TEKST}, og et forhøjet bidrag regnes af grundbeløbet.`,

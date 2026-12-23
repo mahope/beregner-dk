@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { analyserPlan, blokBeskrivelse, blokke } from "./motor";
-import { beregnOekonomi, ugesats } from "./oekonomi";
+import { beregnOekonomi, ugeindkomster, ugesats } from "./oekonomi";
 import { rettigheder } from "./regler";
 import {
   anvendSkabelon,
@@ -345,6 +345,25 @@ describe("økonomi", () => {
     expect(ugesats(hoej)).toBe(5085);
     expect(ugesats({ ...hoej, beskaeftigelse: "studerende" })).toBe(0);
     expect(ugesats({ ...hoej, beskaeftigelse: "ledig", ydelseMaaned: 20000 })).toBeCloseTo((20000 * 12) / 52, 5);
+  });
+
+  test("each week uses the cap of its own rate year (2027 from Monday 4 January)", () => {
+    const hoej = (dato: string) => {
+      const p = medPerioder(plan("mor-far", { dato }), [{ start: 0, slut: 10, type: "orlov" }]);
+      p.foraeldre[0] = { ...p.foraeldre[0], maanedsloen: 60000, loenUnderBarsel: [] };
+      const a = analyserPlan(p, IDAG);
+      return { o: beregnOekonomi(p, a).foraeldre[0], uger: ugeindkomster(p.foraeldre[0], a.foraeldre[0], p.dato) };
+    };
+    // Born Monday 7/12-2026: week 3 starts 28/12, week 4 starts 4/1-2027.
+    const skifte = hoej("2026-12-07");
+    expect(skifte.uger.get(3)!.dagpenge).toBeCloseTo(5085, 6);
+    expect(skifte.uger.get(4)!.dagpenge).toBeCloseTo(5195, 6);
+    expect(skifte.o.ugesats).toBeCloseTo(5085, 6);
+    expect(skifte.o.nyUgesats).toEqual({ fra: "2027-01-04", ugesats: 5195 });
+    // A plan inside 2027 has one rate.
+    const inde = hoej("2027-03-01");
+    expect(inde.o.ugesats).toBeCloseTo(5195, 6);
+    expect(inde.o.nyUgesats).toBeUndefined();
   });
 
   test("salary during leave replaces benefits for the paid weeks", () => {

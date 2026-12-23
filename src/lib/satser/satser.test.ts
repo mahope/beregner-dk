@@ -87,10 +87,8 @@ describe("foreløbige satser", () => {
     const ikke = SATSER_2027_DATA.foreloebige.filter((f) => f.art === "ikke-offentliggjort");
     expect(ikke.map((f) => f.sti)).toEqual(
       expect.arrayContaining([
-        "barsel.maxWeeklyRate",
-        "sygedagpenge.maxUgeSats",
         "su.loan.afterGraduationRate",
-        "boernebidrag.indkomstniveauer",
+        "boligstoette.maximumMonthly.nonPensioner.noChildren",
       ])
     );
     for (const f of ikke) {
@@ -107,6 +105,17 @@ describe("foreløbige satser", () => {
     expect(SATSER_2027_DATA.skat.askLoft).toBe(179300);
   });
 
+  test("barsels- og sygedagpenge for 2027 er endelige (VEJ 10379 af 11/12-2026 og borger.dk)", () => {
+    expect(SATSER_2027_DATA.barsel.maxWeeklyRate).toBe(5195);
+    expect(SATSER_2027_DATA.barsel.maxHourlyRate).toBe(140.41);
+    expect(SATSER_2027_DATA.sygedagpenge.maxUgeSats).toBe(5195);
+    expect(SATSER_2027_DATA.sygedagpenge.maxTimeSats).toBe(140.41);
+    // The official annual profit is the weekly maximum × 52, and 5.195 / 37 rounds to 140,41.
+    expect(SATSER_2027_DATA.barsel.selfEmployedProfitForMaxRate).toBe(5195 * 52);
+    expect(Math.round((5195 / 37) * 100) / 100).toBe(140.41);
+    for (const sti of ["barsel", "sygedagpenge", "boernebidrag"]) expect(erForeloebig(2027, sti), sti).toBe(false);
+  });
+
   test("2026 har ingen foreløbige satser", () => {
     expect(SATSER_2026_DATA.foreloebige).toEqual([]);
     expect(erForeloebig(2026, "barsel.maxWeeklyRate")).toBe(false);
@@ -116,7 +125,7 @@ describe("foreløbige satser", () => {
     expect(foreloebigFelt(2027, "boligstoette.maximumMonthly")?.sti).toBe(
       "boligstoette.maximumMonthly.nonPensioner.noChildren"
     );
-    expect(erForeloebig(2027, "boernebidrag.indkomstniveauer.100")).toBe(true);
+    expect(erForeloebig(2027, "su.loan")).toBe(true);
     expect(erForeloebig(2027, "skat.personfradrag")).toBe(false);
   });
   /**
@@ -172,8 +181,6 @@ describe("foreløbige satser", () => {
       const navne = brugere.map((b) => b.fil);
       expect(navne).toEqual(
         expect.arrayContaining([
-          "components/BarselBeregner.tsx",
-          "components/SygedagpengeBeregner.tsx",
           "components/LoenBeregner.tsx",
           "components/TopskatBeregner.tsx",
         ])
@@ -245,7 +252,8 @@ describe("hvilket år gælder", () => {
   });
 
   test("foreloebigMarkering følger året og feltet", () => {
-    expect(foreloebigMarkering(2027, "barsel.maxWeeklyRate")).toBe(" (foreløbig sats)");
+    expect(foreloebigMarkering(2027, "skat.askLoft")).toBe(" (foreløbig sats)");
+    expect(foreloebigMarkering(2027, "barsel.maxWeeklyRate")).toBe("");
     expect(foreloebigMarkering(2027, "skat.personfradrag", "skat.mellemskatGraense")).toBe(" (foreløbig sats)");
     expect(foreloebigMarkering(2027, "skat.personfradrag")).toBe("");
     expect(foreloebigMarkering(2026, "barsel.maxWeeklyRate")).toBe("");

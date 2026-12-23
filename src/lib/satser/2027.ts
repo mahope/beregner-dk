@@ -1,8 +1,8 @@
 /**
  * Danish tax and benefit rates for 2027.
  *
- * Every value was read in the official source on 2026-11-28 (see the
- * `source`/`verifiedAt` fields and `docs/satser-aarsskifte.md`). Values the
+ * Every value was read in the official source on the date in its `verifiedAt`
+ * field (2026-11-28 or 2026-12-22, see `docs/satser-aarsskifte.md`). Values the
  * ministries have not published yet repeat the 2026 value and are listed in
  * `foreloebige`; the calculators that show them render `ForeloebigSats`.
  */
@@ -15,6 +15,8 @@ const VERIFICERET = "2026-11-28";
 const VEJ_A_KASSE = "https://www.retsinformation.dk/eli/retsinfo/2026/10295";
 /** VEJ nr. 10334 af 25/11-2026, regulering pr. 1/1-2027 (boligstøtte, folkepension, børnetilskud, børnebidrag). */
 const VEJ_BM = "https://www.retsinformation.dk/eli/retsinfo/2026/10334";
+/** Rates published in December 2026 were read on this date. */
+const VERIFICERET_DECEMBER = "2026-12-22";
 
 const REFORM =
   "Skattereformaftalen af 12/11-2026 vil ændre beløbet, men loven var ikke vedtaget 28/11-2026. Tallet er gældende lov (PSL § 20-listen).";
@@ -64,9 +66,17 @@ export const SATSER_2027_DATA: DanskeSatser = {
     befordring: "https://www.retsinformation.dk/eli/lta/2026/1008",
     koerselsfradrag: "https://skat.dk/borger/fradrag/koerselsfradrag/beregn-dit-koerselsfradrag",
   },
-  // Barsels- og sygedagpengenes højeste sats reguleres første mandag i januar,
-  // og 2027-satsen var ikke offentliggjort 28/11-2026 (borger.dk viser 2026).
-  barsel: { ...F.barsel, verifiedAt: VERIFICERET },
+  // VEJ nr. 10379 af 11/12-2026, tabel 2 (ugesats, fra mandag den 4/1-2027):
+  // https://www.retsinformation.dk/eli/retsinfo/2026/10379. Timesatsen og
+  // overskudskravet for selvstændige står på borger.dk (F.barsel.source og
+  // F.barsel.sourceSelfEmployed, 2027-tallene).
+  barsel: {
+    ...F.barsel,
+    verifiedAt: VERIFICERET_DECEMBER,
+    maxWeeklyRate: 5195,
+    maxHourlyRate: 140.41,
+    selfEmployedProfitForMaxRate: 270140,
+  },
   su: {
     ...F.su,
     verifiedAt: VERIFICERET,
@@ -152,7 +162,13 @@ export const SATSER_2027_DATA: DanskeSatser = {
     indkomstkrav: 294948,
     efterloenPraemiePortion: { full: 16211, part: 10807 },
   },
-  sygedagpenge: { ...F.sygedagpenge, verifiedAt: VERIFICERET },
+  // VEJ nr. 10379 af 11/12-2026, tabel 1 (almindelig sats, fra 4/1-2027), og borger.dk.
+  sygedagpenge: {
+    ...F.sygedagpenge,
+    verifiedAt: VERIFICERET_DECEMBER,
+    maxUgeSats: 5195,
+    maxTimeSats: 140.41,
+  },
   folkepension: {
     source: VEJ_BM,
     verifiedAt: VERIFICERET,
@@ -196,6 +212,13 @@ export const SATSER_2027_DATA: DanskeSatser = {
     // VEJ 10334 tabel 18.
     grundbeloebMaaned: 1522,
     tillaegMaaned: 197,
+    // SKR nr. 10378 af 7/12-2026, pkt. 2.2 (læst 2026-12-22):
+    // https://www.retsinformation.dk/eli/retsinfo/2026/10378
+    indkomstniveauer: {
+      100: [610_000, 710_000, 810_000, 930_000, 1_100_000],
+      200: [900_000, 1_000_000, 1_200_000, 1_400_000, 1_500_000],
+      300: [1_600_000, 1_900_000, 2_300_000, 2_500_000, 2_700_000],
+    },
   },
   boligsikring: {
     source: VEJ_BM,
@@ -246,39 +269,9 @@ export const SATSER_2027_DATA: DanskeSatser = {
     { sti: "skat.aktieProgressionsgraense", art: "afventer-lov", grund: REFORM },
     { sti: "skat.askLoft", art: "afventer-lov", grund: REFORM },
     {
-      sti: "barsel.maxWeeklyRate",
-      art: "ikke-offentliggjort",
-      grund: "Beskæftigelsesministeriet offentliggør 2027-satsen i december 2026. Den gælder fra 4/1-2027.",
-    },
-    {
-      sti: "barsel.maxHourlyRate",
-      art: "ikke-offentliggjort",
-      grund: "Beskæftigelsesministeriet offentliggør 2027-satsen i december 2026. Den gælder fra 4/1-2027.",
-    },
-    {
-      sti: "barsel.selfEmployedProfitForMaxRate",
-      art: "ikke-offentliggjort",
-      grund: "Følger den højeste ugesats, som offentliggøres i december 2026.",
-    },
-    {
-      sti: "sygedagpenge.maxUgeSats",
-      art: "ikke-offentliggjort",
-      grund: "Beskæftigelsesministeriet offentliggør 2027-satsen i december 2026. Den gælder fra 4/1-2027.",
-    },
-    {
-      sti: "sygedagpenge.maxTimeSats",
-      art: "ikke-offentliggjort",
-      grund: "Beskæftigelsesministeriet offentliggør 2027-satsen i december 2026. Den gælder fra 4/1-2027.",
-    },
-    {
       sti: "su.loan.afterGraduationRate",
       art: "ikke-offentliggjort",
       grund: "Renten efter studiet følger diskontoen, og tillægget for 2027 fastsættes på finansloven.",
-    },
-    {
-      sti: "boernebidrag.indkomstniveauer",
-      art: "ikke-offentliggjort",
-      grund: "Familieretshusets vejledende indkomstbeløb for 2027 udkommer ved årsskiftet.",
     },
     {
       sti: "boligstoette.maximumMonthly.nonPensioner.noChildren",
