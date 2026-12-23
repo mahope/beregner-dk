@@ -4,7 +4,7 @@ Next.js-beregnere til minberegner.dk, beraknare.se og beregner.no.
 
 ## Udvikling
 
-Projektet bruger Node.js 26 LTS, Next.js 16.4, React 19.3, TypeScript 7 og
+Projektet bruger Node.js 26 LTS, Next.js 16.5, React 19.3, TypeScript 7 og
 Tailwind CSS 4.3. Kør `nvm use`, installér pnpm-versionen fra `package.json`,
 og kør `pnpm install --frozen-lockfile` efterfulgt af `pnpm run dev`.
 pnpm bruger den låste Node 26-runtime til projektscripts, også hvis
