@@ -18,10 +18,9 @@ WORKDIR /app
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
-# Rebuild the source code only when needed
-FROM toolchain AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+# Rebuild the source code only when needed. Continues from deps, because copying
+# node_modules between stages takes longer than installing it.
+FROM deps AS builder
 COPY . .
 
 ARG NEXT_PUBLIC_ADSENSE_ENABLED=0
@@ -37,7 +36,10 @@ ARG NEXT_PUBLIC_FEJLSPOR_RELEASE
 ARG NEXT_PUBLIC_FEJLSPOR_COOKIE_FREE_INGEST
 # Optional: build the rate pages as of another date (YYYY-MM-DD). Defaults to the build date.
 ARG SATS_DATO
-RUN pnpm run typecheck:app && pnpm run build
+# Keep Turbopack's compile cache between builds, but drop the data cache, so
+# every build prerenders with freshly fetched rates and prices.
+RUN --mount=type=cache,id=beregner-dk-next,target=/app/.next/cache,sharing=locked \
+    rm -rf .next/cache/fetch-cache && pnpm run typecheck:app && pnpm run build
 
 # Production image, copy all the files and run next
 FROM base AS runner

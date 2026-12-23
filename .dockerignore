@@ -4,3 +4,20 @@ node_modules
 .env*
 *.log
 tsconfig*.tsbuildinfo
+
+# Not used by the build. Leaving these out lets commits that only touch docs or
+# tests reuse the cached build, and keeps Tailwind from scanning them for classes.
+/*.md
+/.claude
+/.codex
+/.echo-backlog-ci
+/.github
+/.husky
+/.loop
+/docs
+/planning
+Dockerfile
+.dockerignore
+**/*.test.ts
+**/*.test.tsx
+**/__fixtures__
