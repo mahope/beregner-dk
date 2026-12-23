@@ -7,7 +7,9 @@ build:
 lint:
 	[ -f package.json ] && pnpm run lint || true
 seo:
-	[ -x scripts/seo-check.sh ] && scripts/seo-check.sh || echo "No SEO script"
+	pnpm run build
+	cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/
+	node scripts/seo-crawl.mjs
 links:
 	[ -x scripts/affiliate-validate.sh ] && scripts/affiliate-validate.sh || echo "No affiliate validator"
 

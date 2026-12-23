@@ -102,6 +102,8 @@ cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/
 node scripts/seo-crawl.mjs
 ```
 
+`make seo` kører de samme tre trin.
+
 Scriptet slutter med antallet af fund og exitkode 1, hvis der er nogen. Linjer
 med `info_` er valg eller tekstspørgsmål og tæller ikke med. `IMAGES=1` henter
 også alle delebilleder. En side med live-data kan give ét fund til eller fra: blokken
