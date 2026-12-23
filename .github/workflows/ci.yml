@@ -8,13 +8,10 @@ on:
     branches: [ master, main ]
   pull_request:
 jobs:
-  checks:
-    name: ${{ matrix.check }}
+  # Lint and typecheck take seconds, so they share one checkout and install.
+  static:
+    name: lint and typecheck
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        check: [lint, typecheck, test]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -23,24 +20,25 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Forgejo only accepts a literal bool in step continue-on-error, so lint stays
-      # non-blocking through the shell instead.
-      - run: pnpm run "$CHECK" || test "$CHECK" = lint
-        env:
-          CHECK: ${{ matrix.check }}
+      # Lint is non-blocking: report the findings, but never fail the job. It runs
+      # first, so a type error does not hide them.
+      - run: pnpm run lint || true
+      - run: pnpm run typecheck
 
-  # The rate year follows the date (SATS_DATO, see src/lib/satser/index.ts):
-  # the shown year switches on 1 December, barsel and sygedagpenge on the first
-  # Monday in January. Run the suite on those days too, so CI cannot turn red by
-  # itself when the date passes. The whole suite runs, because the year-dependent
-  # tests span page data, pages and components and cannot be listed reliably.
-  test_dates:
-    name: test (SATS_DATO=${{ matrix.sats_dato }})
+  # The rate year follows the date (SATS_DATO, see src/lib/satser/index.ts).
+  # Run the suite today (empty SATS_DATO) and on the coming switch dates, so CI
+  # cannot turn red by itself when they pass: 1 December (shown year) and the
+  # first Monday in January (barsel and sygedagpenge). Add both in November and
+  # remove each once it has passed (docs/satser-aarsskifte.md, step 11).
+  # The whole suite runs, because the year-dependent tests span page data, pages
+  # and components and cannot be listed reliably.
+  test:
+    name: test (${{ matrix.sats_dato || 'today' }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        sats_dato: ["2026-12-01", "2027-01-04"]
+        sats_dato: ["", "2027-01-04"]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -78,7 +76,8 @@ jobs:
         run: |
           cp -a public .next/standalone/
           cp -a .next/static .next/standalone/.next/
-          tar -czf standalone.tar.gz -C .next/standalone .
+          # Level 1 packs in under half the time for a slightly larger file.
+          tar -I 'gzip -1' -cf standalone.tar.gz -C .next/standalone .
       - name: Upload standalone server
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v3
@@ -90,15 +89,15 @@ jobs:
   build:
     # Preserve the existing required check name and make typecheck part of it.
     if: always()
-    needs: [checks, test_dates, compile]
+    needs: [static, test, compile]
     runs-on: ubuntu-latest
     steps:
       - name: Require checks and build
         env:
-          CHECKS_RESULT: ${{ needs.checks.result }}
-          TEST_DATES_RESULT: ${{ needs.test_dates.result }}
+          STATIC_RESULT: ${{ needs.static.result }}
+          TEST_RESULT: ${{ needs.test.result }}
           COMPILE_RESULT: ${{ needs.compile.result }}
-        run: test "$CHECKS_RESULT" = success && test "$TEST_DATES_RESULT" = success && test "$COMPILE_RESULT" = success
+        run: test "$STATIC_RESULT" = success && test "$TEST_RESULT" = success && test "$COMPILE_RESULT" = success
 
   lhci:
     if: github.event_name == 'pull_request' && (github.base_ref == 'master' || github.base_ref == 'main')

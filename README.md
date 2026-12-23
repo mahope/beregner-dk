@@ -356,8 +356,10 @@ har `satserFor(aar)` og vælger året ud fra datoen:
 - Testene kører med dagens dato og skal være grønne på enhver dato. En test,
   der dømmer et beløb, låser sit år (`satserFor(2026)` eller en mock af
   `@/lib/aktivt-aar`) eller regner forventningen ud fra `satserFor(AKTIVT_AAR)`.
-  CI kører desuden hele suiten med `SATS_DATO=2026-12-01` og `2027-01-04`
-  (jobbet `test_dates`). Lokalt: `SATS_DATO=2027-01-04 pnpm test`.
+  CI kører hele suiten med dagens dato og med de kommende skiftedatoer, 1/12 og
+  første mandag i januar (jobbet `test` i `.github/workflows/ci.yml`). Lige nu er
+  det kun satsskiftet for barsel og sygedagpenge, `2027-01-04`; 1/1 og 16/1 er
+  ikke dækket. Lokalt: `SATS_DATO=2027-01-04 pnpm test`.
 - `/api/health` viser `satser.foraeldet: true`, når bygget er ældre end et
   årsskifte (1/12, 1/1 og 16/1, hvor titlerne slipper det gamle år), så overvågningen kan bede
   om et nyt deploy. Se `docs/satser-aarsskifte.md`.
