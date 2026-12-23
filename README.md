@@ -19,6 +19,17 @@ Locale-scannerens fixtures bruger sidernes fulde importgraf og scanner kun
 den ændrede fil. CLI-testene kører den fulde scanning på arbejdsområdet og på
 en midlertidig kopi med en indsat lækage.
 
+## Docker-build og cache
+
+Dockerfilen gemmer Turbopacks cache i et cache-mount (`beregner-dk-next`), så et
+build efter en kodeændring kun kompilerer det ændrede. Datacachen
+(`.next/cache/fetch-cache`) slettes før hvert build, så kurser og priser altid
+hentes på ny. `.dockerignore` udelader docs, tests og fixtures.
+
+Commits, der kun ændrer de udeladte filer, genbruger derfor det cachede build og
+får ikke ny byggedato. Skal sitet bygges om uden en kodeændring (fx efter
+15. januar), så giv `SATS_DATO=ÅÅÅÅ-MM-DD` som build-argument, eller byg uden cache.
+
 ## Rendering og caching
 
 Siderne er statiske. `src/proxy.ts` omskriver værten og stien til et internt
