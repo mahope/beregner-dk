@@ -109,6 +109,9 @@ describe("Header", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     // The search box is loaded on first use (next/dynamic).
     expect((await screen.findAllByRole("combobox")).length).toBeGreaterThan(0);
+    // Opening it also loads the search index. An import still running when the
+    // file ends fails the whole run with an unhandled rejection.
+    await act(() => vi.dynamicImportSettled());
   });
 
   test("desktop category menus expose aria-expanded and close on Escape", () => {
