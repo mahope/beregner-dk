@@ -266,7 +266,6 @@ export const MAANEDSNAVNE = [
   "juli", "august", "september", "oktober", "november", "december",
 ] as const;
 
-export const UGEDAGE_KORT = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"] as const;
 export const UGEDAGE = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"] as const;
 
 interface HelligdagInfo {

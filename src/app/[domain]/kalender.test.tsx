@@ -2,6 +2,7 @@
  * `/kalender` og `/kalender/[aar]`: siden skal vise de tal, `kalender.ts`
  * regner, kun på dansk, med én kanonisk URL pr. år.
  */
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
@@ -13,6 +14,7 @@ import { kalenderFaq, kalenderMetaTekst } from "@/components/kalender/KalenderSi
 import { buildSitemap } from "../sitemap";
 import KalenderAarPage, { generateMetadata as aarMetadata } from "./kalender/[aar]/page";
 import { generateMetadata as kalenderMetadata } from "./kalender/page";
+import * as kalenderPage from "./kalender/page";
 
 vi.mock("@/components/Breadcrumbs", () => ({ default: () => null }));
 vi.mock("@/components/RelatedCalculators", () => ({ default: () => null }));
@@ -61,6 +63,21 @@ describe("kalendersiden", () => {
   test("ukendte år giver 404", async () => {
     await expect(side("2031")).rejects.toThrow();
     await expect(side("abc")).rejects.toThrow();
+  });
+});
+
+describe("ydelse", () => {
+  test("/kalender caches og genopbygges som de andre dagssider", () => {
+    expect(kalenderPage).toHaveProperty("revalidate", 300);
+    expect(kalenderPage).not.toHaveProperty("dynamic");
+  });
+
+  test("gitteret er en klientkomponent, der kun henter typer fra kalender.ts", () => {
+    // Værdier derfra trækker hele dage-til.ts med ud i browseren, og uden
+    // "use client" ligger hver celles markup også i RSC-payloaden.
+    const kilde = readFileSync("src/components/kalender/KalenderGitter.tsx", "utf8");
+    expect(kilde).toMatch(/^"use client";/);
+    expect(kilde).not.toMatch(/^import (?!type\b).*@\/lib\//m);
   });
 });
 
