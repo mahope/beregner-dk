@@ -35,6 +35,8 @@ describe("kalendersiden", () => {
     expect(html).toContain("Kalender 2027 med ugenumre");
     expect(html).toContain(`2027 har ${f.isoUger} uger og ${f.officielleHelligdage} helligdage`);
     expect(html).toContain('dateTime="2027-03-28"');
+    // Datoteksten i månedsvisningens liste over mærkedage.
+    expect(html).toMatch(/<time dateTime="2027-03-28"[^>]*>28\. marts<\/time>/);
     expect(html).toContain("Påskedag");
     expect(html).toContain("Dronning Marys fødselsdag");
     expect(html).toContain("Vinterferie (uge 7)");
@@ -77,7 +79,8 @@ describe("ydelse", () => {
     // "use client" ligger hver celles markup også i RSC-payloaden.
     const kilde = readFileSync("src/components/kalender/KalenderGitter.tsx", "utf8");
     expect(kilde).toMatch(/^"use client";/);
-    expect(kilde).not.toMatch(/^import (?!type\b).*@\/lib\//m);
+    // [^;] også over linjeskift, så flerlinjede imports fanges.
+    expect(kilde).not.toMatch(/^import(?!\s+type\b)[^;]*?["']@\/lib\//m);
   });
 });
 
