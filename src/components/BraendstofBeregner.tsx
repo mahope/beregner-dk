@@ -547,7 +547,7 @@ export default function BraendstofBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center">
         <CopyResultButton text={`${formatKr(beregning.prisPrKm)}/km – ${formatNumber(beregning.forbrugPr100km, 1)} ${beregning.enhed}/100km`} />
         <ShareCalculation
           getShareableLink={getShareableLink}

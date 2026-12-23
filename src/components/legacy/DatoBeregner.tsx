@@ -724,7 +724,7 @@ export default function DatoBeregner({ resultAd }: { resultAd?: ReactNode }) {
         </>
       )}
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center">
         <CopyResultButton text={resultatTekst} />
         <ShareCalculation
           getShareableLink={getShareableLink}

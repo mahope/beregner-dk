@@ -821,7 +821,7 @@ export default function BoligstoetteBeregner({
         )}
 
         {resultat && resultat.screeningHighMonthly > 0 && (
-          <div className="flex justify-center">
+          <div className="flex flex-wrap justify-center">
             <CopyResultButton
               text={`Standardinterval: 0–${screeningHighLabel} kr/md — ikke en ansøgningsberegning`}
             />

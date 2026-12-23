@@ -454,7 +454,7 @@ export default function TidszoneBeregner() {
       </div>
 
       {/* Share button */}
-      <div className="flex justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
         <CopyResultButton text={deltTekst()} />
         <ShareCalculation
           getShareableLink={getShareableLink}

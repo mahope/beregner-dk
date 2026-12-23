@@ -487,7 +487,7 @@ export default function SolcelleBeregner({ spotGennemsnit = null }: Props = {}) 
           <div className="bg-gradient-to-br from-yellow-50 to-amber-100 dark:from-yellow-900/30 dark:to-amber-800/30 rounded-2xl p-6">
             <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
               <h3 className="text-lg font-semibold text-amber-900 dark:text-amber-200">{l.dinSolcellebesparelse}</h3>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <CopyResultButton text={`Solceller ${anlaegStr} kWp: ${formatLocaleNumber(resultat.aarligProduktion)} kWh/år, besparelse ${formatKr(resultat.aarligBesparelse)}/år, tilbagebetalt på ${resultat.tilbagebetalingsAar ?? "–"} år.`} />
                 <ShareCalculation getShareableLink={getShareableLink} calculatorName="Solceller" />
               </div>

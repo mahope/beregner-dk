@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback, useId } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
@@ -41,6 +41,7 @@ function todayISO(): string {
 }
 
 export default function AegloesningBeregner() {
+  const fieldId = useId();
   const { locale } = useLocale();
   const l = labels[locale as keyof typeof labels] || labels.da;
   const localeTag = locale === "se" ? "sv-SE" : locale === "no" ? "nb-NO" : "da-DK";
@@ -101,14 +102,14 @@ export default function AegloesningBeregner() {
       <div className="grid md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
-            <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.lastPeriod}</label>
-            <input type="date" value={lastPeriod} onChange={(e) => setLastPeriod(e.target.value)}
+            <label htmlFor={`${fieldId}-lastPeriod`} className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.lastPeriod}</label>
+            <input id={`${fieldId}-lastPeriod`} type="date" value={lastPeriod} onChange={(e) => setLastPeriod(e.target.value)}
               className="w-full px-4 py-2.5 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
           </div>
           <div>
-            <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.cycle}</label>
+            <label htmlFor={`${fieldId}-cycle`} className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.cycle}</label>
             <div className="relative">
-              <input type="number" min="20" max="45" step="1" value={cycle} onChange={(e) => setCycle(Number(e.target.value))}
+              <input id={`${fieldId}-cycle`} type="number" min="20" max="45" step="1" value={cycle} onChange={(e) => setCycle(Number(e.target.value))}
                 className="w-full px-4 py-2.5 pr-14 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">{l.days}</span>
             </div>
@@ -143,7 +144,7 @@ export default function AegloesningBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={r ? `${l.ovulation}: ${fmtDate(r.aegloesning)}` : l.name} />
         <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.name}
           resultSummary={r ? `${l.ovulation}: ${fmtDate(r.aegloesning)}` : l.name} />

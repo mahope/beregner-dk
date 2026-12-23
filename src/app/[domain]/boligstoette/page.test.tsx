@@ -69,7 +69,7 @@ describe("boligstoette page", () => {
      expect(html).toContain("Folkepensionister og førtidspensionister før 2003");
      expect(html).toContain("Pensionsrækkerne er en ordningsafklaring");
      expect(html).toContain('scope="row"');
-     expect(html).toContain('tabindex="-1"');
+     expect(html).toContain('tabindex="0"');
      expect(html).toContain("bredbånd");
      expect(html).toContain("indskud og afdrag på indskud");
      expect(html).toContain("fællesantenne");

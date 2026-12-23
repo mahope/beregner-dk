@@ -108,11 +108,11 @@ export default function DelRegningBeregner() {
             <label htmlFor="delregning-personer" className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.people}</label>
             <div role="group" aria-label={l.people} className="flex items-center gap-2">
               <button type="button" aria-label={l.færre} onClick={() => setPeople(Math.max(1, people - 1))}
-                className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 text-lg font-bold">−</button>
+                className="w-10 h-10 shrink-0 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 text-lg font-bold">−</button>
               <input id="delregning-personer" type="number" min="1" value={people} onChange={(e) => setPeople(Math.max(1, Number(e.target.value)))}
-                className="flex-1 text-center px-4 py-2.5 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+                className="min-w-0 flex-1 text-center px-4 py-2.5 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
               <button type="button" aria-label={l.flere} onClick={() => setPeople(people + 1)}
-                className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 text-lg font-bold">+</button>
+                className="w-10 h-10 shrink-0 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 text-lg font-bold">+</button>
             </div>
           </div>
           <div>
@@ -161,7 +161,7 @@ export default function DelRegningBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={`${l.perPerson}: ${r ? fmt(r.prPerson) : "0,00"} kr`} />
         <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.name}
           resultSummary={`${l.perPerson}: ${r ? fmt(r.prPerson) : "0,00"} kr`} />

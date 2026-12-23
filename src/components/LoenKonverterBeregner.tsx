@@ -150,7 +150,7 @@ export default function LoenKonverterBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={`${l.hourly}: ${r ? fmt(r.time) : 0} ${l.perHour} · ${l.monthly}: ${r ? fmt(r.maaned) : 0} kr · ${l.yearly}: ${r ? fmt(r.aar) : 0} kr`} />
         <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.name}
           resultSummary={`${l.monthly}: ${r ? fmt(r.maaned) : 0} kr`} />

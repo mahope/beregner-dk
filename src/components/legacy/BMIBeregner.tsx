@@ -669,7 +669,7 @@ export default function BMIBeregner() {
           </div>
 
           {/* Share and Print buttons */}
-          <div className="mt-4 flex justify-center gap-3">
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
             <CopyResultButton text={`BMI ${resultat.bmiFormatted} - ${resultat.kategori}`} />
             <ShareCalculation
               getShareableLink={getShareableLink}

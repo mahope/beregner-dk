@@ -225,7 +225,7 @@ export default function BoernebidragBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton
           text={`${resultat.antalBorn} ${resultat.antalBorn === 1 ? "barn" : "børn"} = ${kr(
             resultat.bidragSamletMaaned,

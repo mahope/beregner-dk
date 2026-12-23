@@ -266,7 +266,7 @@ export default function StudielaanBeregner() {
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 rounded-2xl p-6">
             <div className="flex justify-between items-start mb-4">
               <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-200">Hypotetisk månedsplan</h3>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <CopyResultButton text={`SU-lån: ${formatKr(resultat.totalYdelse)}/md i ${resultat.faktiskAar} år${resultat.faktiskMdr > 0 ? ` og ${resultat.faktiskMdr} mdr.` : ""}. Total rente: ${formatKr(resultat.totalRenteMedEkstra)}.`} />
                 <ShareCalculation getShareableLink={getShareableLink} calculatorName="Studielån" />
               </div>

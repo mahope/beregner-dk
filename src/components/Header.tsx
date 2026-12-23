@@ -326,7 +326,6 @@ export default function Header() {
             <button
               type="button"
               onClick={() => setDesktopSearch(true)}
-              onFocus={() => setDesktopSearch(true)}
               className="flex min-h-11 w-full items-center gap-2 rounded-md border border-line bg-surface px-3 text-left text-base text-ink-3 hover:border-line-strong"
             >
               <Search aria-hidden="true" className="h-[18px] w-[18px]" />

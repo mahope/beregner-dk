@@ -191,7 +191,7 @@ export default function BudgetBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={`${l.disposable}: ${fmt(disposable)} ${currency} ${l.perMonth}`} />
         <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.name}
           resultSummary={`${l.disposable}: ${fmt(disposable)} ${currency}`} />

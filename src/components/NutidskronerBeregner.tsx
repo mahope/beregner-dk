@@ -161,7 +161,7 @@ export default function NutidskronerBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton
           text={`${fmtKr(beloeb)} kr. i ${fraAar} svarer til ${r ? fmtKr(r.beloeb) : "—"} kr. ${aarLabel(tilAar)}`}
         />

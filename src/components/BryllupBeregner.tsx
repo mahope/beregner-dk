@@ -290,7 +290,7 @@ export default function BryllupBeregner() {
                   venue === key ? "bg-blue-600 text-white" : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
                 }`}>
                 {venueLabels[key]}
-                <span className={`block text-xs mt-0.5 ${venue === key ? "text-blue-200" : "text-gray-400"}`}>
+                <span className={`block text-xs mt-0.5 ${venue === key ? "text-blue-100" : "text-gray-400"}`}>
                   {VENUES_DATA[key].pris === 0 ? l.free : formatKr(VENUES_DATA[key].pris)}
                 </span>
               </button>
@@ -307,7 +307,7 @@ export default function BryllupBeregner() {
                   madNiveau === key ? "bg-blue-600 text-white" : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
                 }`}>
                 {madLabels[key]}
-                <span className={`block text-xs mt-0.5 ${madNiveau === key ? "text-blue-200" : "text-gray-400"}`}>
+                <span className={`block text-xs mt-0.5 ${madNiveau === key ? "text-blue-100" : "text-gray-400"}`}>
                   {formatKr(MAD_DATA[key].prisPrPerson)}{l.perPerson}
                 </span>
               </button>
@@ -354,9 +354,9 @@ export default function BryllupBeregner() {
       {resultat && (
         <div className="animate-fade-in space-y-4">
           <div className="bg-gradient-to-br from-pink-50 to-rose-100 dark:from-pink-900/30 dark:to-rose-800/30 rounded-2xl p-6">
-            <div className="flex justify-between items-start mb-4">
+            <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
               <h3 className="text-lg font-semibold text-rose-900 dark:text-rose-200">{l.totalBudget}</h3>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <CopyResultButton text={`${l.totalBudget}: ${formatKr(resultat.total)} (${formatKr(resultat.prGaest)}/${l.perGuest}, ${antalGaester} ${l.numGuests}).`} />
                 <ShareCalculation getShareableLink={getShareableLink} calculatorName="Bryllup" />
               </div>

@@ -223,7 +223,7 @@ export default function LaanekapacitetBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton
           text={`Med ${kr(resultat.husstandsindkomst)} kr. i indkomst og ${kr(resultat.udbetaling)} kr. i udbetaling kan du købe bolig for op til ${kr(resultat.maksBoligpris)} kr.`}
         />

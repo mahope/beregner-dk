@@ -477,7 +477,7 @@ export default function BilBeregner() {
       </div>
 
       {/* Share button */}
-      <div className="flex justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
         <CopyResultButton text={`${formatKr(resultat.maanedligt)}/md - ${resultat.prKm} kr/km (${formatKr(resultat.aarligt)}/\u00e5r)`} />
         <ShareCalculation
           getShareableLink={getShareableLink}

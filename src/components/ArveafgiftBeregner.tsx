@@ -367,7 +367,7 @@ export default function ArveafgiftBeregner({
     </div>
 
       {resultat && (
-        <div className="flex justify-center gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
           <CopyResultButton text={relation === "aegtefaelle"
             ? `Ingen afgift - ${formatKr(resultat.arvebeloeb)} arves afgiftsfrit`
             : `Afgift: ${formatKr(resultat.samletAfgift)} (${formatPct(resultat.effektivSats)} %) - Arv efter afgift: ${formatKr(resultat.arvEfterAfgift)}`} />

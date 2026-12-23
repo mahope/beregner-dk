@@ -421,7 +421,7 @@ export default function GaeldsfriBeregner() {
       )}
 
       {/* Share */}
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={result ? `${l.gaeldsfriOm} ${result.aar} ${l.aar} ${result.mdr} ${l.mdr} \u2014 ${l.samletRente}: ${formatKr(result.valgt.totalRente)} kr.` : ''} />
         <ShareCalculation
           getShareableLink={getShareableLink}

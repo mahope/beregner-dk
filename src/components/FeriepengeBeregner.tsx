@@ -230,7 +230,7 @@ export default function FeriepengeBeregner() {
         </p>
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center">
         <CopyResultButton text={`${formatKr(beregning.udbetalingNetto)} netto for ${feriedage} feriedage`} />
         <ShareCalculation
           getShareableLink={getShareableLink}

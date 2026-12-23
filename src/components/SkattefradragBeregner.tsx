@@ -271,7 +271,7 @@ export default function SkattefradragBeregner({
           <div className="bg-gradient-to-br from-green-50 to-emerald-100 dark:from-green-900/30 dark:to-emerald-800/30 rounded-2xl p-6">
             <div className="flex justify-between items-start mb-4">
               <h3 className="text-lg font-semibold text-green-900 dark:text-green-200">Din skattebesparelse</h3>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <CopyResultButton text={`Skattefradrag: ${formatKr(resultat.samletFradrag)} i fradrag giver ca. ${formatKr(resultat.totalBesparelse)} i skattebesparelse (${formatKr(resultat.besparelsePrMd)}/md).`} />
                 <ShareCalculation getShareableLink={getShareableLink} calculatorName="Skattefradrag" />
               </div>

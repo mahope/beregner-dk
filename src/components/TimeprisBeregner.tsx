@@ -432,7 +432,7 @@ export default function TimeprisBeregner() {
             </div>
           </div>
 
-          <div className="flex justify-center">
+          <div className="flex flex-wrap justify-center">
             <CopyResultButton text={l.kopierAnbefalet.replace("{pris}", formatKr(beregningFraLoen.beregnetTimepris))} />
             <ShareCalculation
               getShareableLink={getShareableLink}
@@ -526,7 +526,7 @@ export default function TimeprisBeregner() {
             </div>
           </div>
 
-          <div className="flex justify-center">
+          <div className="flex flex-wrap justify-center">
             <CopyResultButton text={l.kopierNetto.replace("{netto}", formatKr(beregningFraTimepris.nettoLoenMaaned)).replace("{pris}", formatKr(timepris))} />
             <ShareCalculation
               getShareableLink={getShareableLink}

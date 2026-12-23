@@ -264,7 +264,7 @@ export default function BlogPage() {
                   </h2>
                   <p className="text-gray-600 dark:text-gray-300 mt-2">{post.description}</p>
                 </div>
-                <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                <div className="flex flex-wrap items-center gap-x-4 text-sm text-gray-500 dark:text-gray-400 md:flex-nowrap md:whitespace-nowrap">
                   <span>
                     <time dateTime={artikel.publiceret}>
                       {formatBlogDato(blogSynligDato(artikel))}

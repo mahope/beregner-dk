@@ -501,7 +501,7 @@ export default function HuslejeBudgetBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center">
         <CopyResultButton text={`Max husleje: ${formatKr(beregning.anbefaletHusleje)}/måned`} />
         <ShareCalculation
           getShareableLink={getShareableLink}

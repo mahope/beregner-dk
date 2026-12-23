@@ -226,7 +226,7 @@ export default function SoevnbehovBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center">
         <CopyResultButton text={`${l.shareSummary}: ${interval} ${l.timerEnhed}`} />
       </div>
     </div>

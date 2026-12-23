@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback, useId } from "react";
 import { Circle, CircleDot, Droplets, Eclipse, Globe, Mars, Moon, Orbit, Sun, Venus, type LucideIcon } from "lucide-react";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { CopyResultButton, ResetButton } from "@/components/ui";
@@ -48,6 +48,7 @@ const labels = {
 } as const;
 
 export default function PlanetVaegtBeregner() {
+  const fieldId = useId();
   const { locale } = useLocale();
   const lang = (locale === "se" ? "se" : "da") as "da" | "se";
   const l = labels[lang];
@@ -95,9 +96,9 @@ export default function PlanetVaegtBeregner() {
       <div className="grid md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
-            <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.weight}</label>
+            <label htmlFor={`${fieldId}-weight`} className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{l.weight}</label>
             <div className="relative">
-              <input type="number" min="0" step="0.5" value={weight} onChange={(e) => setWeight(Number(e.target.value))}
+              <input id={`${fieldId}-weight`} type="number" min="0" step="0.5" value={weight} onChange={(e) => setWeight(Number(e.target.value))}
                 className="w-full px-4 py-2.5 pr-12 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">kg</span>
             </div>
@@ -122,7 +123,7 @@ export default function PlanetVaegtBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-3">
+      <div className="flex flex-wrap justify-center mt-6 gap-3">
         <CopyResultButton text={r ? r.map((x) => `${NAVN[x.id][lang]}: ${fmt(x.vaegt)} kg`).join(" · ") : l.name} />
         <ShareCalculation getShareableLink={getShareableLink} calculatorName={l.name}
           resultSummary={r ? `${NAVN.maane[lang]}: ${fmt(r.find((x) => x.id === "maane")!.vaegt)} kg` : l.name} />

@@ -227,7 +227,7 @@ export default function ArealBeregner() {
         </div>
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center">
         <CopyResultButton text={`${l.resultLabel}: ${kvm} ${l.kvadratmeter} (${kcm} cm²)`} />
       </div>
     </div>
