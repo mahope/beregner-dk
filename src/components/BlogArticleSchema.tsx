@@ -1,4 +1,4 @@
-import { ArticleSchema } from "@/components/StructuredData";
+import { ArticleSchema, BreadcrumbSchema } from "@/components/StructuredData";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { blogArtikel } from "@/lib/blog-artikler";
 
@@ -35,13 +35,23 @@ export default function BlogArticleSchema({
   const artikel = blogArtikel(slug);
 
   return (
-    <ArticleSchema
-      title={title}
-      description={description}
-      url={`${domainConfig.baseUrl}/blog/${slug}`}
-      datePublished={artikel.publiceret}
-      dateModified={artikel.opdateret}
-      category={category}
-    />
+    <>
+      <ArticleSchema
+        title={title}
+        description={description}
+        url={`${domainConfig.baseUrl}/blog/${slug}`}
+        datePublished={artikel.publiceret}
+        dateModified={artikel.opdateret}
+        category={category}
+      />
+      {/* Every post shows its own "Blog / …" trail, so only the schema is added here. */}
+      <BreadcrumbSchema
+        items={[
+          { name: "Forside", url: domainConfig.baseUrl },
+          { name: "Blog", url: `${domainConfig.baseUrl}/blog` },
+          { name: title },
+        ]}
+      />
+    </>
   );
 }

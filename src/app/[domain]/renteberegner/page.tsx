@@ -493,8 +493,7 @@ export default async function RenteberegnerPage() {
           Vill du hellre räkna på serielånet i stället? Där är det
           amorteringen som är fast, så varje månadsbetalning är olika.{" "}
           <Link href={localizedPath("/laaneberegner", locale)}>Lånekalkylatorn</Link> räknar båda
-          sorterna, och <Link href="/rentefradrag">rentefradraget</Link> visar
-          hur mycket av räntan som blir kvar.
+          sorterna.
         </p>
 
         <h2>Annuitetslån kontra rak amortering</h2>

@@ -1,5 +1,6 @@
 import { describe, test, expect } from "vitest";
 import { getPageData, getAvailableSlugs } from "./page-data";
+import { getAllCategorySlugs } from "./categories";
 import { AKTIVT_AAR } from "./aktivt-aar";
 import { getCalculatorHrefs, isCalculatorAvailable } from "./calculator-list";
 import { beregnPromille, PROMILLEGRANSE, PROMILLEGRANSE_UDLAND } from "./promille";
@@ -1733,5 +1734,21 @@ describe("procentens egne eksempler i FAQ og metadata", () => {
 test("danske beregneroverskrifter har ingen domænesuffiks", () => {
   for (const slug of getAvailableSlugs("da")) {
     expect(getPageData(slug, "da")?.title, slug).not.toMatch(/\|\s*MinBeregner\.dk$/i);
+  }
+});
+
+test.each(["da", "se"] as const)("no page text on %s contains a failed calculation", (locale) => {
+  const slugs = getAvailableSlugs(locale);
+  expect(slugs.length).toBeGreaterThan(50);
+  for (const slug of slugs) {
+    expect(JSON.stringify(getPageData(slug, locale)), slug).not.toMatch(/\bNaN\b|\bundefined\b/);
+  }
+});
+
+test("every Danish breadcrumb category is a category page that exists", () => {
+  const paths = new Set(getAllCategorySlugs().map((slug) => `/kategori/${slug}`));
+  for (const slug of getAvailableSlugs("da")) {
+    const href = getPageData(slug, "da")?.breadcrumbCategoryHref;
+    if (href?.startsWith("/kategori/")) expect(paths.has(href), `${slug} -> ${href}`).toBe(true);
   }
 });

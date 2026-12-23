@@ -117,7 +117,7 @@ Der er ikke fundet en commit, der gav beraknare.se canonical til minberegner.dk.
 - **Sitemap er i orden.** 125 URL'er og ingen af de omdøbte danske slugs. 56 URL'er har dagens dato som `lastmod`, fordi den sættes ved hver hentning. minberegner.dk har 274 URL'er.
 - **Sproget er rigtigt.** 10 af 10 sider har `lang="sv"`, selvrefererende canonical, svensk title og h1 og ingen ord med æ eller ø. Ingen har `noindex`.
 - **Teksten ligger i HTML'en.** `/datum` har ca. 2.000 ord i hovedindholdet uden JavaScript.
-- **robots.txt blokerer `/_next/` på beraknare.se, men ikke på minberegner.dk.** Google kan derfor ikke hente CSS og JavaScript. Reglen er fra 1/2-2026 (`43a054db`) og kan ikke have udløst faldet.
+- **robots.txt blokerer `/_next/` på beraknare.se, men ikke på minberegner.dk.** Google kan derfor ikke hente CSS og JavaScript. Reglen er fra 1/2-2026 (`43a054db`) og kan ikke have udløst faldet. Fjernet i koden 23/12-2026.
 - **`/dagar-till/*` ligner hinanden.** Halloween og 1. advent har 321 og 317 ord og deler 40 % af alle fireordsfølger. De sendes desuden med `no-store`, mens den danske udgave caches.
 - **Stavefejl i titel.** `/leasing` viser "Fåretagsleasing" i stedet for "Företagsleasing" (`src/lib/page-data.ts:6936`).
 - **Breadcrumbs.** Kun sidste led på `/leasing` mangler `item`, hvilket Google tillader. Fejlen i URL-inspektionen kan stamme fra en crawl før `f96fc425`, men crawldatoen er ikke set.

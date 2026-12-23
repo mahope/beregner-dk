@@ -599,6 +599,8 @@ export default async function DatoPage() {
           tillsammans med hur många dagar som är kvar av året.
           Om du vill veta hur många dagar som är i en viss månad står det på{" "}
           <Link href="/dagar-i-manaden">en sida för varje månad</Link>.
+          Se också <Link href="/veckor-i-aret">hur många veckor det är på ett år</Link>{" "}
+          och <Link href="/veckodag">vilken veckodag ett datum är</Link>.
         </p>
 
         <h2>Så räknar du ut dagar mellan två datum i Excel</h2>
@@ -648,7 +650,7 @@ export default async function DatoPage() {
         <p>
           Vill du räkna till ett bestämt datum i stället för till årsskiftet
           finns <a href="/dagar-till/1-december">dagarna till 1 december</a> och{" "}
-          <a href="/dagar-till/nyarsafton">nyårsafton</a> — olika frågor med
+          <a href="/dagar-till/31-december">nyårsafton</a> — olika frågor med
           olika siffror.
         </p>
 

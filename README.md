@@ -89,6 +89,23 @@ browseren tegner 404-siden med header og footer, når JavaScript kører.
 Lokalt: start `next start` med `-H localhost`, ikke `-H 127.0.0.1`. Ellers ser
 Next proxyens rewrite som ekstern og sender den rundt i ring.
 
+## Teknisk SEO-tjek
+
+`scripts/seo-crawl.mjs` crawler begge live-domæner på et lokalt produktionsbuild
+og tæller tekniske SEO-fejl: døde links og links gennem redirects, forældreløse
+sider, title/description, canonical, hreflang, Open Graph, JSON-LD, overskrifter,
+billed-alt, sitemap og robots. Det tager ca. 15 sekunder efter buildet.
+
+```bash
+pnpm run build
+cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/
+node scripts/seo-crawl.mjs
+```
+
+Scriptet slutter med antallet af fund og exitkode 1, hvis der er nogen. Linjer
+med `info_` er valg eller tekstspørgsmål og tæller ikke med. `IMAGES=1` henter
+også alle delebilleder.
+
 ## Fejlrapportering
 
 Produktionsbuilds sender JavaScript-fejl til fejlspor. De bruger projekt 22 som

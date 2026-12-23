@@ -143,8 +143,8 @@ describe("blog articles in the sitemap", () => {
 });
 
 describe("host-aware robots", () => {
-  test("allows crawlers to fetch Danish rendering assets", () => {
-    expect(buildRobots(getDomainConfigByLocale("da")).rules).toEqual([
+  test.each(["da", "se"] as const)("allows crawlers to fetch rendering assets on %s", (locale) => {
+    expect(buildRobots(getDomainConfigByLocale(locale)).rules).toEqual([
       { userAgent: "*", allow: "/", disallow: ["/api/", "/embed/", "/design-system"] },
     ]);
   });

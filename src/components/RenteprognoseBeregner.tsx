@@ -172,9 +172,9 @@ export default function RenteprognoseBeregner() {
       ) : (
         <>
           <div className="rounded-lg border border-gray-200 bg-gray-50 p-5">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">
               År {aaret?.aar ?? 0} — {pct(aaret?.rente ?? 0)}
-            </h3>
+            </h2>
             <dl className="grid gap-4 sm:grid-cols-2">
               <div>
                 <dt className="text-sm text-gray-600">Månedlig ydelse</dt>
@@ -210,9 +210,9 @@ export default function RenteprognoseBeregner() {
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <h2 className="text-lg font-semibold text-gray-900 mb-2">
               Hvad koster det, hvis rentesvingningen er en anden?
-            </h3>
+            </h2>
             <p className="text-sm text-gray-600 mb-3">
               Her er det samme lån, men rentesættet ligger{' '}
               {RENTEUDVIKLINGER.find((u) => u.værdi === result.input.renteudvikling)?.label.toLowerCase() ??

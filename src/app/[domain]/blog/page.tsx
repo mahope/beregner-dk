@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getHomeCalculatorCount } from "@/lib/home-data";
 import { shareImage } from "@/lib/share-image/url";
@@ -240,6 +241,7 @@ const blogPosts = [
 export default function BlogPage() {
   return (
     <div className="max-w-4xl mx-auto">
+      <Breadcrumbs items={[{ name: "Blog", href: "/blog" }]} />
       <div className="mb-8">
         <h1 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900 dark:text-white">Blog</h1>
         <p className="text-lg text-gray-600 dark:text-gray-300">
