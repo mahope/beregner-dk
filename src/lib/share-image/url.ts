@@ -8,8 +8,8 @@ const MAX_TITLE_LENGTH = 140;
  * A short checksum of the path's content (cyrb53). The image route draws the
  * title it finds in the URL, so without a check anyone could make the site
  * render any sentence under its own logo, and fill the cache doing it. This
- * stops that; it guards no data, so a plain hash is enough and it also runs in
- * the browser bundle.
+ * stops that; it guards no data, so a plain hash is enough. Server only: the
+ * browser's `Buffer` has no base64url.
  */
 function seal(value: string): string {
   const input = `minberegner-share-v1|${value}`;

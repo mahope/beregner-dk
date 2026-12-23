@@ -14,8 +14,8 @@ function parts(url: string): [string, string] {
   return [key, file];
 }
 
-function get(key: string, file: string) {
-  return GET(new Request("https://minberegner.dk/og/x/y.png"), { params: Promise.resolve({ key, file }) });
+function get(key: string, file: string, search = "") {
+  return GET(new Request(`https://minberegner.dk/og/${key}/${file}${search}`), { params: Promise.resolve({ key, file }) });
 }
 
 describe("share image URL", () => {
@@ -87,6 +87,22 @@ describe("share image route", () => {
     }
     expect([...drawn].sort()).toEqual([...MOTIFS].sort());
   }, 30_000);
+
+  test("sends an address with a query string to the one that is cached", async () => {
+    const url = shareImageUrl("Dato", "/dato");
+    const response = await get(...parts(url), "?x=1");
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe(url);
+  });
+
+  test("the font has every character the titles use", async () => {
+    // A missing character makes the renderer fetch a font from Google.
+    const network = vi.spyOn(globalThis, "fetch");
+    const [key, file] = parts(shareImageUrl("Promille ‰ ÆØÅ æøå äöüé ²³ µ ° × ÷ – — « » ½ − → €", "/promille"));
+    await (await get(key, file)).arrayBuffer();
+    expect(network).not.toHaveBeenCalled();
+    network.mockRestore();
+  });
 
   test("answers 404 to an address the site did not write", async () => {
     expect((await get("money-abc", "QQ.png")).status).toBe(404);

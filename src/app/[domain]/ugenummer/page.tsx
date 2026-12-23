@@ -27,12 +27,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
   const title = `Uge ${uge.uge}: hvilken uge er vi i? Ugenummer ${uge.isoAar}`;
   const description = `Vi er i uge ${uge.uge} i ${uge.isoAar}. Find ugenummeret for enhver dato, også ved årsskiftet, og se ugedagen og antal uger i året.`;
+  const images = shareImage(title, "/ugenummer");
   return {
     ...metadata,
     title: { absolute: title },
     description,
-    openGraph: { ...metadata.openGraph, title, description, images: shareImage(title, "/ugenummer") },
-    twitter: { ...metadata.twitter, title, description },
+    openGraph: { ...metadata.openGraph, title, description, images },
+    twitter: { ...metadata.twitter, title, description, images },
   };
 }
 
