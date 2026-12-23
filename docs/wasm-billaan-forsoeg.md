@@ -92,24 +92,32 @@ Afvigelserne har to årsager:
 ## Den tungeste beregner
 
 138 danske beregnersider blev målt ved at ændre op til otte felter på hver og
-aflæse CPU-tiden pr. opdatering (uden kunstigt langsom CPU). Otte sider har
-ingen felter, der kunne styres på den måde. De seks tungeste blev målt igen én
-ad gangen:
+aflæse script-tiden (CPU) pr. opdatering for det tungeste felt, uden kunstigt
+langsom CPU. Otte sider har ingen felter, der kunne styres på den måde. Alle 18
+sider over 10 ms blev derefter målt igen én ad gangen i tre runder. `/billaan`
+er med til sammenligning:
 
-| Side | Script pr. opdatering |
+| Side | Script pr. opdatering, median (mindste-største) |
 |---|---|
-| `/renteberegner` | 76 ms |
-| `/skatteprocent` | 24 ms |
-| `/barselsplanlaegger` | 22 ms |
-| `/opsparing` | 18 ms |
-| `/dato` | 17 ms |
-| `/loen-efter-skat` | 10 ms |
+| `/renteberegner` | 72 ms (72-80) |
+| `/barselsplanlaegger` | 27 ms (22-28) |
+| `/skatteprocent` | 19 ms (18-21) |
+| `/dato` | 19 ms (18-20) |
+| `/opsparing` | 18 ms (17-19) |
+| `/forbrugslaan` | 17 ms (16-17) |
+| `/loen-efter-skat` | 12 ms (10-14) |
+| `/kalorier` | 12 ms (11-12) |
+| Ti sider af typen `/…-i-madvarer` (kalium, fedt, sukker, fiber, jern, kulhydrater, protein, calcium, salt, magnesium) | 11-13 ms |
+| `/billaan` | 8 ms (8-8) |
 
-På `/renteberegner` går cirka 61 af de 76 ms til `formatNumber` i
-`src/lib/format.ts`. Kun cirka 5 ms er beregning, nemlig ÅOP, som findes ved at
-prøve sig frem med mange potenser. Potenser var ikke hurtigere i WASM
-ovenfor, og selv en gratis beregning ville kun fjerne 5 af 76 ms. **WASM ville
-ikke kunne mærkes.**
+`/renteberegner` er klart tungest. Rækkefølgen mellem sider med få
+millisekunders forskel er usikker.
+
+I en profilering af `/renteberegner` (76 ms pr. opdatering) gik cirka 61 ms til
+`formatNumber` i `src/lib/format.ts`. Kun cirka 5 ms var beregning, nemlig ÅOP,
+som findes ved at prøve sig frem med mange potenser. Potenser var ikke hurtigere
+i WASM ovenfor, og selv en gratis beregning ville kun fjerne 5 af 76 ms. **WASM
+ville ikke kunne mærkes.**
 
 Årsagen til de 61 ms er, at `formatNumber` opretter en ny `Intl.NumberFormat`
 for hvert tal i afdragstabellen. Det koster 47,8 µs pr. tal mod 0,8 µs, hvis den
@@ -131,10 +139,32 @@ ikke gjort her, fordi filen også bruges af de frosne sites.
   base64 og startet synkront, så der ikke skulle ventes på en ekstra fil.
 - Kun Chrome og Node er målt. Safari og Firefox er ikke afprøvet.
 
-Gentag sidemålingen med `scripts/maal-side.mjs`. Prototypen, Blood-koden med
-property-tests og sammenligningen ligger i commit `d6419dc4` på grenen
-`feat/wasm-billaan-forsoeg`. Compileren var Blood 0.0.19 med SHA-256
-`1ed9c1a2…b9c8` og Clang 19.1.1.
+### Hvad kan gentages
+
+`scripts/maal-side.mjs` gentager vægt, requests i alt, LCP, TBT, script-tid og
+svartid. Vægten er de JavaScript-filer, der er nævnt i den HTML, serveren
+sender. Filer, som siden selv henter senere, tæller kun med i "Requests" og
+"Overført".
+
+Resten blev målt med engangsscripts, som ikke er i repoet:
+
+- **Lighthouse:** Lighthouse 13.8 med standardindstillingerne (mobil), kun
+  kategorien "performance" og annoncer og statistik blokeret, skiftevis mod de
+  to builds.
+- **"Overført i alt, gzip" og antal JavaScript-requests:** talt i browseren
+  under samme kørsler som resten af tabellen.
+- **Tid pr. kald og de 100.000 input i Chrome:** modulet og `beregnBillaan` kørt
+  i en tom side, median af 7 gennemløb.
+- **CPU-gennemgangen:** hvert felt ændret 6 gange med en optegning imellem,
+  aflæst som `ScriptDuration` i Chromes `Performance.getMetrics` med
+  `timeDomain: "threadTicks"`. Første gennemgang målte fire sider ad gangen.
+
+Prototypen, Blood-koden med property-tests og sammenligningen i Node
+(`wasm/sammenlign.mjs`) ligger kun i commit `d6419dc4` på grenen
+`feat/wasm-billaan-forsoeg`. Flet derfor med merge-commit, eller behold grenen:
+ved squash og sletning af grenen kan koden forsvinde. Compileren var Blood
+0.0.19 og Clang 19.1.1. SHA-256 for Bloods arkiv til Linux x86-64:
+`1ed9c1a22f26a5de04901a0cd2ac4e5dc86fc74dc1151231d30cc01f88a1b9c8`.
 
 ## De andre landes sider
 
@@ -149,15 +179,48 @@ byggetidspunktet.
 
 Ingen fejl i compileren og ingen mulige sikkerhedshuller. To observationer:
 
-1. **`blood lint` melder om kode i afhængigheder.** En pakke med
-   `test_deps: [Dep { name: "verify", source: .Blood, caps: [] }]` og én test,
-   der bruger `verify.property`. Kommando: `blood pkg fetch && blood lint`.
-   Forventet: kun råd om egen kode. Faktisk: 12 af 13 linjer handler om pakken
-   `verify` under `.blood/pkgs/`, som man ikke kan rette. Exitkode 0. Eksempel:
+1. **`blood lint` melder om kode i afhængigheder.** Mindste eksempel, fire filer:
 
    ```text
-   .blood/pkgs/bb86ae2a…/run.blood:47:5: advice lint[reverse_pop_drain] (verify.push_unique_ids): `s.reverse()` followed by popping in a loop reverses the buffer in place to consume elements in order
+   # workspace.blood
+   Workspace {
+       members: ["demo"]
+   }
+
+   # demo/package.blood
+   Package {
+       name: "demo"
+       version: "0.1.0"
+       caps: []
+       test_deps: [Dep { name: "verify", source: .Blood, caps: [] }]
+   }
+
+   # demo/lib.blood
+   namespace demo
+
+   pub fn double(x: u64) -> u64 { x * 2 }
+
+   # demo/lib_tests.blood
+   namespace demo
+
+   test "double is even" (seed: u64) {
+       verify.property(seed: seed, trials: 10) { mut t =>
+           demo.double(t.uint_span(1, 100)) % 2 == 0
+       }
+   }
    ```
+
+   Kommando: `blood pkg lock && blood pkg fetch && blood lint`. Forventet: ingen
+   linjer, for der er intet at sige om egen kode. Faktisk: 12 linjer, som alle
+   handler om pakken `verify`, som man ikke kan rette. Exitkode 0. Én af
+   linjerne i fuld længde:
+
+   ```text
+   .blood/pkgs/bb86ae2aaf9c1f2d3bfd1e104877c48ea7acab8fa62a836935cc54aeada63147/run.blood:47:5: advice lint[reverse_pop_drain] (verify.push_unique_ids): `s.reverse()` followed by popping in a loop reverses the buffer in place to consume elements in order | fix: when draining all elements in order, iterate with `for x in move s` (or an index loop) instead of reversing and popping
+   ```
+
+   De andre er af typerne `reverse_pop_drain` (7), `swappable_str_params` (2),
+   `unmarked_copy` (1) og `manual_for_else` (1).
 
 2. **`std.f64.pow` følger C, ikke JavaScript**, ved `pow(1, NaN)` og
    `pow(±1, ±inf)`. Det er dokumenteret og ikke en fejl, men en fælde, når

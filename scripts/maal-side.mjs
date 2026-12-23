@@ -49,7 +49,8 @@ async function measure({ url, dir }) {
     observe("longtask", {}, (e) => { window.__m.tbt += Math.max(0, e.duration - 50); });
     observe("event", { durationThreshold: 16 }, (e) => { if (e.interactionId) window.__m.events.push(e.duration); });
   });
-  await page.goto(url, { waitUntil: "load" });
+  // Weight counts the chunks named in the served HTML, not the ones the page fetches later on its own.
+  const html = await (await page.goto(url, { waitUntil: "load" })).text();
   await page.waitForTimeout(1200);
   const scriptLoadMs = await script();
   const { lcp, tbt } = await page.evaluate(() => window.__m);
@@ -61,7 +62,6 @@ async function measure({ url, dir }) {
   const scriptPerUpdateMs = ((await script()) - before) / UPDATES;
   await page.waitForTimeout(100);
   const events = (await page.evaluate(() => window.__m.events)).sort((a, b) => a - b);
-  const html = await page.content();
   await context.close();
   const chunks = [...new Set(html.match(/\/_next\/static\/chunks\/[^"\\ ?]+\.js/g))].map((f) => readFileSync(`${dir}/.next${f.slice("/_next".length)}`));
   const sum = (f) => chunks.reduce((total, chunk) => total + f(chunk), 0);
