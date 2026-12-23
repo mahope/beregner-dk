@@ -368,6 +368,7 @@ export default function AldersopsparingsBeregner({
                   label="Forskel"
                   vaerdi={`${resultat.fri.forskel >= 0 ? '+' : '-'} ${kr(Math.abs(resultat.fri.forskel))}`}
                   fremhaevet
+                  advarsel={resultat.fri.forskel < 0}
                 />
               </dl>
               <p className="text-sm text-gray-700 mt-3">
