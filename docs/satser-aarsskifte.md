@@ -85,6 +85,8 @@ is passed. Use current law and mark the field `art: "afventer-lov"`.
    year instead of renaming a slug.
 10. Run the gates (`pnpm run lint`, `pnpm run typecheck`, `pnpm test`,
     `pnpm run build`) and deploy on or after 1 December.
+11. Set `sats_dato` in the `test` job (`.github/workflows/ci.yml`) to the next
+    switch date. A date that has passed only repeats the run for today.
 
 ## After deploy
 

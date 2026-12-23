@@ -1,8 +1,22 @@
 name: Link Check
+concurrency:
+  group: link-check-${{ github.ref }}
+  cancel-in-progress: true
+# Only runs when the checked files change; the weekly run catches links that die.
 on:
   push:
     branches: [ master, main ]
+    paths:
+      - "**/*.md"
+      - "**/*.mdx"
+      - .lychee.toml
+      - .github/workflows/link-check.yml
   pull_request:
+    paths:
+      - "**/*.md"
+      - "**/*.mdx"
+      - .lychee.toml
+      - .github/workflows/link-check.yml
   schedule:
     - cron: '30 3 * * 1' # Weekly Monday 03:30 UTC
 jobs:
