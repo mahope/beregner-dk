@@ -18,11 +18,11 @@ const VEJ_BM = "https://www.retsinformation.dk/eli/retsinfo/2026/10334";
 /** Rates published in December 2026 were read on this date. */
 const VERIFICERET_DECEMBER = "2026-12-22";
 
-/** Førtidspension, tidlig pension, fleksjob and fratrædelse were read on this day. */
-const JOB_YDELSER_VERIFICERET = "2026-12-24";
+/** Values read again in the official source on 24 December 2026. */
+const VERIFICERET_24_DECEMBER = "2026-12-24";
 
 const REFORM =
-  "Skattereformaftalen af 12/11-2026 vil ændre beløbet, men loven var ikke vedtaget 28/11-2026. Tallet er gældende lov (PSL § 20-listen).";
+  "Skattereformaftalen af 12/11-2026 vil ændre beløbet, men loven var ikke vedtaget 24/12-2026. Tallet er gældende lov (PSL § 20-listen).";
 
 export const SATSER_2027_DATA: DanskeSatser = {
   aar: 2027,
@@ -61,7 +61,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
     aldersopsparingMax: 10200,
   },
   skatKilder: {
-    verifiedAt: VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     personskatteloven: `${SVMN}/satser-og-beloebsgraenser-i-lovgivningen/personskatteloven`,
     beloebsgraenser: `${SVMN}/regulering-af-beloebsgraenser/beloebsgraenser-i-skattelovgivningen-der-reguleres-efter-personskattelovens-20-2026-2027`,
     ligningsloven: `${SVMN}/satser-og-beloebsgraenser-i-lovgivningen/ligningsloven`,
@@ -82,7 +82,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
   },
   su: {
     ...F.su,
-    verifiedAt: VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     // su.dk's 2027-satser (offentliggjort 3/11-2026).
     parentalIncomeYear: 2025,
     udeboende: 7608,
@@ -101,7 +101,8 @@ export const SATSER_2027_DATA: DanskeSatser = {
     singleParentSupplementSharedHome: 3039,
     disabilitySupplement: { videregaaende: 10821, erhverv: 6786 },
     freeAllowance: {
-      youthWithSu: 15741,
+      // 15.741 kr. in November; the page now shows the raised amount (SU agreement of April 2025).
+      youthWithSu: 16926,
       videregaaendeWithSu: 21351,
       enrolledWithoutSu: 24282,
       notStudying: 46737,
@@ -110,6 +111,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
     },
     loan: {
       ...F.su.loan,
+      afterGraduationRateVerifiedAt: VERIFICERET_24_DECEMBER,
       ordinaryMonthly: 3892,
       parentMonthly: 1947,
       combinedMonthly: 5839,
@@ -152,7 +154,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
   dagpenge: {
     ...F.dagpenge,
     source: VEJ_A_KASSE,
-    verifiedAt: VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     fuldtid: 22515,
     deltid: 15010,
     dimittendFuldtidMedForsorgerpligt: 18462,
@@ -174,7 +176,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
   },
   folkepension: {
     source: VEJ_BM,
-    verifiedAt: VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     // VEJ 10334 tabel 12.
     grundbeloeb: 7729,
     tillaeg: { enlig: 8943, samlevende: 4576 },
@@ -208,7 +210,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
   },
   boerneydelse: {
     ...F.boerneydelse,
-    verifiedAt: VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     alder0til2: 5478,
     alder3til6: 4332,
     alder7til14: 3408,
@@ -217,7 +219,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
   },
   barnetilskud: {
     source: VEJ_BM,
-    verifiedAt: VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     // VEJ 10334 tabel 17, kr. pr. kvartal.
     ordinaert: 1786,
     ekstra: 1820,
@@ -255,7 +257,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
   },
   aldersopsparing: {
     source: `${SVMN}/regulering-af-beloebsgraenser/beloebsgraenser-i-skattelovgivningen-der-reguleres-efter-personskattelovens-20-2026-2027`,
-    verifiedAt: VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     grundbeloeb: 10200,
     hoejtBeloeb: 66000,
   },
@@ -265,7 +267,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
   foertidspension: {
     ...F.foertidspension,
     source: VEJ_BM,
-    verifiedAt: JOB_YDELSER_VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     fuldEnlig: 270_324,
     fuldSamlevende: 229_776,
     fradragPartnerIkkePensionist: 306_084,
@@ -280,7 +282,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
   tidligPension: {
     ...F.tidligPension,
     source: VEJ_BM,
-    verifiedAt: JOB_YDELSER_VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     maanedsbeloeb: 19_148,
     bundfradragArbejde: 29_000,
     bundfradragPensionsformue: 121_200,
@@ -289,11 +291,11 @@ export const SATSER_2027_DATA: DanskeSatser = {
   fleksjob: {
     ...F.fleksjob,
     source: "https://www.retsinformation.dk/eli/retsinfo/2026/10379",
-    verifiedAt: JOB_YDELSER_VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     maksTilskudMaaned: 22_065,
     loenindtaegtsGraense: 18_131,
   },
-  fratraedelse: { ...F.fratraedelse, verifiedAt: JOB_YDELSER_VERIFICERET },
+  fratraedelse: { ...F.fratraedelse, verifiedAt: VERIFICERET_24_DECEMBER },
   // svmn.dk, "Kommuneskatteændringer i 2027" (26/10-2026). Alle andre kommuner er uændrede.
   kommuneAendringer: {
     source: `${SVMN}/statistik-i-kommunerne/kommuneskatteaendringer-i-2027`,

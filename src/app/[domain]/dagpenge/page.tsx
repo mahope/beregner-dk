@@ -7,6 +7,7 @@ import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { FAQ } from "@/components/FAQ";
 import { RelatedCalculators } from "@/components/RelatedCalculators";
+import RelateredeArtikler from "@/components/RelateredeArtikler";
 import Sidebar from "@/components/Sidebar";
 import { formatNumber } from "@/lib/format";
 import { satserFor, valgbareAar } from "@/lib/satser";
@@ -165,6 +166,7 @@ export default async function DagpengePage() {
       {/* Related */}
       <section className="mt-12">
         <RelatedCalculators current="/dagpenge" />
+        <RelateredeArtikler current="/dagpenge" locale={locale} />
       </section>
       </div>
       <Sidebar currentHref="/dagpenge" />

@@ -329,6 +329,10 @@ describe("hver ydelse regnet for 2026 og 2027 med officielle tal", () => {
     expect(m27).toBeCloseTo((700_000 - 659_900) * 0.075, 2);
   });
 
+  test("SU: laveste månedsfribeløb på ungdomsuddannelser er hævet til 16.926 kr. i 2027 (su.dk, læst 24/12-2026)", () => {
+    expect(satserFor(2027).su.freeAllowance.youthWithSu).toBe(16926);
+  });
+
   test("SU: udeboende 7.426 kr. (2026) og 7.608 kr. (2027) pr. måned, su.dk", () => {
     expect(beregnSu(DEFAULT_SU_INPUT, 2026)!.basisSU).toBe(7426);
     expect(beregnSu(DEFAULT_SU_INPUT, 2027)!.basisSU).toBe(7608);

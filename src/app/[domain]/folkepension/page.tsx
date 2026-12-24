@@ -2,6 +2,7 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FolkepensionBeregner from "@/components/FolkepensionBeregner";
 import RelatedCalculators from "@/components/RelatedCalculators";
+import RelateredeArtikler from "@/components/RelateredeArtikler";
 import { CalculatorShell, ContentSection, FaqSection } from "@/components/shell/CalculatorShell";
 import { PopularRail } from "@/components/shell/PopularRail";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
@@ -202,6 +203,7 @@ export default async function FolkepensionPage() {
 
             <FaqSection items={pageData.faqItems} />
             <RelatedCalculators current="/folkepension" />
+            <RelateredeArtikler current="/folkepension" locale="da" />
           </>
         }
         sources={{

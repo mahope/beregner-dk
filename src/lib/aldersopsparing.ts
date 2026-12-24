@@ -62,6 +62,10 @@ export const ALDERSOPSPARING_2026 = {
   palSats: 0.153,
   /** Afgift af indbetaling over den grænse, du er omfattet af. */
   afgiftOverGraense: 0.2,
+  /** Afgift over grundbeløbet, når 10-års-reglen har taget retten til den høje grænse (PBL § 25 A). */
+  afgiftTiAarsReglen: 0.4,
+  /** Afgift, når det overskydende flyttes til fx en ratepension senest året efter (PBL § 25 A, stk. 8). */
+  afgiftVedOverfoersel: 0.04,
 
   /** År efter pensionsudbetalingsalderen, hvor udbetaling senest skal begynde. */
   senesteUdbetalingEfterAlderAar: 20,
