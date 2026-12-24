@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
   FOLKEPENSION_2026,
-  beregnFolkepension2026,
+  beregnFolkepension,
+  beregnSamletFolkepension,
   folkepensionMedFormel,
   folkepensionsalder,
   folkepensionsalderForAlder,
@@ -10,6 +11,7 @@ import {
   formatFolkepensionsalder,
 } from "./folkepension";
 import { parseIsoDato } from "./lokal-dato";
+import { satserFor } from "./satser";
 
 describe("FOLKEPENSION_2026", () => {
   it("har beløbene fra borger.dk (2026, før skat)", () => {
@@ -32,10 +34,10 @@ describe("FOLKEPENSION_2026", () => {
 });
 
 describe("folkepensionMedFormel", () => {
-  it("giver præcis samme svar som beregnFolkepension2026 for enlige", () => {
+  it("giver præcis samme svar som beregnFolkepension for enlige", () => {
     for (const indkomst of [0, 50000, 99200, 110000, 127449, 150000, 438190, 438200, 600000]) {
       expect(folkepensionMedFormel("enlig", indkomst).iAlt).toBeCloseTo(
-        beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: indkomst, samleverErPensionist: false }).iAlt,
+        beregnFolkepension({ samliv: "enlig", aarligIndkomst: indkomst, samleverErPensionist: false }).iAlt,
         6,
       );
     }
@@ -45,7 +47,7 @@ describe("folkepensionMedFormel", () => {
     for (const samleverErPensionist of [true, false]) {
       for (const indkomst of [0, 198800, 212759, 250000, 366400, 533800, 600000]) {
         expect(folkepensionMedFormel("samlevende", indkomst, samleverErPensionist).iAlt).toBeCloseTo(
-          beregnFolkepension2026({ samliv: "samlevende", aarligIndkomst: indkomst, samleverErPensionist }).iAlt,
+          beregnFolkepension({ samliv: "samlevende", aarligIndkomst: indkomst, samleverErPensionist }).iAlt,
           6,
         );
       }
@@ -93,9 +95,9 @@ describe("folkepensionMedFormel", () => {
   });
 });
 
-describe("beregnFolkepension2026", () => {
+describe("beregnFolkepension", () => {
   it("giver fuld pensionstillæg uden anden indkomst", () => {
-    const result = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 0, samleverErPensionist: false });
+    const result = beregnFolkepension({ samliv: "enlig", aarligIndkomst: 0, samleverErPensionist: false });
     expect(result.tillaeg).toBe(8729);
     expect(result.iAlt).toBe(16273);
     expect(result.nedsatMed).toBe(0);
@@ -103,24 +105,24 @@ describe("beregnFolkepension2026", () => {
   });
 
   it("giver lavere grundsum til gifte/samlevende", () => {
-    const result = beregnFolkepension2026({ samliv: "samlevende", aarligIndkomst: 0, samleverErPensionist: true });
+    const result = beregnFolkepension({ samliv: "samlevende", aarligIndkomst: 0, samleverErPensionist: true });
     expect(result.tillaeg).toBe(4467);
     expect(result.iAlt).toBe(12011);
   });
 
   it("lader grundbeløbet være upåvirket af indkomst", () => {
-    const result = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 300000, samleverErPensionist: false });
+    const result = beregnFolkepension({ samliv: "enlig", aarligIndkomst: 300000, samleverErPensionist: false });
     expect(result.grundbeloeb).toBe(7544);
   });
 
   it("sætter ikke tillægget ned under indkomstgrænsen", () => {
-    const result = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 99200, samleverErPensionist: false });
+    const result = beregnFolkepension({ samliv: "enlig", aarligIndkomst: 99200, samleverErPensionist: false });
     expect(result.tillaeg).toBe(8729);
     expect(result.nedsatMed).toBe(0);
   });
 
   it("nedsætter tillægget med 30,9 % af indkomsten over grænsen", () => {
-    const result = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 119200, samleverErPensionist: false });
+    const result = beregnFolkepension({ samliv: "enlig", aarligIndkomst: 119200, samleverErPensionist: false });
     expect(result.nedsatMed).toBeCloseTo((20000 * 0.309) / 12, 6);
     expect(result.tillaeg).toBeCloseTo(8729 - (20000 * 0.309) / 12, 6);
     expect(result.iAlt).toBe(7544 + result.tillaeg);
@@ -129,29 +131,29 @@ describe("beregnFolkepension2026", () => {
   it("lader pensionstillægget aldrig blive negativt", () => {
     // 438.195 kr: nedsættelsen (438.195 − 99.200) × 30,9 % / 12 overstiger
     // tillægget, men indkomsten er stadig under bortfaldsgrænsen.
-    const result = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 438195, samleverErPensionist: false });
+    const result = beregnFolkepension({ samliv: "enlig", aarligIndkomst: 438195, samleverErPensionist: false });
     expect(result.tillaeg).toBe(0);
     expect(result.iAlt).toBe(7544);
     expect(result.bortfaldet).toBe(false);
     // 300.000 kr giver stadig et tillæg (den gamle fejl gav 0 kr allerede ved 127.449 kr).
-    const midt = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 300000, samleverErPensionist: false });
+    const midt = beregnFolkepension({ samliv: "enlig", aarligIndkomst: 300000, samleverErPensionist: false });
     expect(midt.tillaeg).toBeCloseTo(8729 - ((300000 - 99200) * 0.309) / 12, 6);
   });
 
   it("fjerner pensionstillægget over bortfaldsgrænsen", () => {
-    const over = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 438200, samleverErPensionist: false });
+    const over = beregnFolkepension({ samliv: "enlig", aarligIndkomst: 438200, samleverErPensionist: false });
     expect(over.tillaeg).toBe(0);
     expect(over.bortfaldet).toBe(false);
 
-    const ligeOver = beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: 438201, samleverErPensionist: false });
+    const ligeOver = beregnFolkepension({ samliv: "enlig", aarligIndkomst: 438201, samleverErPensionist: false });
     expect(ligeOver.tillaeg).toBe(0);
     expect(ligeOver.bortfaldet).toBe(true);
     expect(ligeOver.iAlt).toBe(7544);
   });
 
   it("bruger forskellige grænser for samlevende med og uden pensionist", () => {
-    const medPensionist = beregnFolkepension2026({ samliv: "samlevende", aarligIndkomst: 220000, samleverErPensionist: true });
-    const udenPensionist = beregnFolkepension2026({ samliv: "samlevende", aarligIndkomst: 400000, samleverErPensionist: false });
+    const medPensionist = beregnFolkepension({ samliv: "samlevende", aarligIndkomst: 220000, samleverErPensionist: true });
+    const udenPensionist = beregnFolkepension({ samliv: "samlevende", aarligIndkomst: 400000, samleverErPensionist: false });
     expect(udenPensionist.tillaeg).toBe(0);
     expect(udenPensionist.bortfaldet).toBe(true);
     expect(medPensionist.bortfaldet).toBe(false);
@@ -159,14 +161,14 @@ describe("beregnFolkepension2026", () => {
   });
 
   it("behandler negativ og ugyldig indkomst som nul", () => {
-    expect(beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: -5000, samleverErPensionist: false }).iAlt).toBe(16273);
+    expect(beregnFolkepension({ samliv: "enlig", aarligIndkomst: -5000, samleverErPensionist: false }).iAlt).toBe(16273);
     expect(
-      beregnFolkepension2026({ samliv: "enlig", aarligIndkomst: Number.NaN, samleverErPensionist: false }).iAlt,
+      beregnFolkepension({ samliv: "enlig", aarligIndkomst: Number.NaN, samleverErPensionist: false }).iAlt,
     ).toBe(16273);
   });
 
   it("regner kun 46 % af samleverens indkomst med, når samleveren ikke er pensionist", () => {
-    const result = beregnFolkepension2026({
+    const result = beregnFolkepension({
       samliv: "samlevende",
       aarligIndkomst: 0,
       samleverErPensionist: false,
@@ -178,7 +180,7 @@ describe("beregnFolkepension2026", () => {
   });
 
   it("regner hele samleverens indkomst med, når samleveren er pensionist", () => {
-    const result = beregnFolkepension2026({
+    const result = beregnFolkepension({
       samliv: "samlevende",
       aarligIndkomst: 0,
       samleverErPensionist: true,
@@ -190,7 +192,7 @@ describe("beregnFolkepension2026", () => {
   });
 
   it("lægger egen og samleverens indkomst sammen i grundlaget", () => {
-    const result = beregnFolkepension2026({
+    const result = beregnFolkepension({
       samliv: "samlevende",
       aarligIndkomst: 200000,
       samleverErPensionist: true,
@@ -202,7 +204,7 @@ describe("beregnFolkepension2026", () => {
   });
 
   it("ignorerer samleverens indkomst for enlige", () => {
-    const result = beregnFolkepension2026({
+    const result = beregnFolkepension({
       samliv: "enlig",
       aarligIndkomst: 0,
       samleverErPensionist: false,
@@ -216,16 +218,16 @@ describe("beregnFolkepension2026", () => {
   it("behandler negativ eller ugyldig samleverindkomst som nul", () => {
     const base = { samliv: "samlevende" as const, aarligIndkomst: 0, samleverErPensionist: false };
     expect(
-      beregnFolkepension2026({ ...base, aarligSamleverIndkomst: -100000 }).indkomstGrundlag,
+      beregnFolkepension({ ...base, aarligSamleverIndkomst: -100000 }).indkomstGrundlag,
     ).toBe(0);
     expect(
-      beregnFolkepension2026({ ...base, aarligSamleverIndkomst: Number.NaN }).indkomstGrundlag,
+      beregnFolkepension({ ...base, aarligSamleverIndkomst: Number.NaN }).indkomstGrundlag,
     ).toBe(0);
-    expect(beregnFolkepension2026(base).indkomstGrundlag).toBe(0);
+    expect(beregnFolkepension(base).indkomstGrundlag).toBe(0);
   });
 
   it("bortfalder på den kombinerede indkomst af dig og din samlever", () => {
-    const result = beregnFolkepension2026({
+    const result = beregnFolkepension({
       samliv: "samlevende",
       aarligIndkomst: 300000,
       samleverErPensionist: true,
@@ -264,6 +266,12 @@ describe("folkepensionsalder", () => {
 
   it("accepterer Date-objekter", () => {
     expect(folkepensionsalder(new Date("1969-05-05T00:00:00Z"))).toBe(69);
+  });
+
+  it("læser et Date-objekt som lokal dato, ikke UTC (1. januar 1954 er 65 ½ år)", () => {
+    // Lokal midnat 1/1-1954 er 31/12-1953 kl. 23 i UTC; toISOString gav 65 år.
+    expect(folkepensionsalder(new Date(1954, 0, 1))).toBe(65.5);
+    expect(folkepensionsalder(new Date(1963, 0, 1))).toBe(68);
   });
 
   it("skriver halve år med ½", () => {
@@ -387,5 +395,94 @@ describe("folkepensionsdatoer", () => {
   it("går aldrig forude: søgdatoen ligger seks måneder før alderdatoen, aldrig efter", () => {
     expect(folkepensionsdatoer("1990-03-15")!.soegDato).toBe("2059-09-15");
     expect(folkepensionsdatoer("1954-08-31")!.soegDato).toBe("2020-02-29");
+  });
+});
+
+describe("folkepension 2027 (borger.dk)", () => {
+  const S = satserFor(2027).folkepension;
+
+  it("har borger.dk's tabel: 7.729 + 8.943 = 16.672 kr. og 7.729 + 4.576 = 12.305 kr.", () => {
+    expect(beregnFolkepension({ samliv: "enlig", aarligIndkomst: 0, samleverErPensionist: false }, S).iAlt).toBe(16672);
+    expect(beregnFolkepension({ samliv: "samlevende", aarligIndkomst: 0, samleverErPensionist: true }, S).iAlt).toBe(12305);
+  });
+
+  it("nedsætter tillægget over 100.800 kr. og fjerner det ved 448.100 kr. (enlig)", () => {
+    expect(beregnFolkepension({ samliv: "enlig", aarligIndkomst: 100800, samleverErPensionist: false }, S).tillaeg).toBe(8943);
+    const ved = beregnFolkepension({ samliv: "enlig", aarligIndkomst: 448100, samleverErPensionist: false }, S);
+    expect(ved.tillaeg).toBeCloseTo(0, 0);
+    expect(beregnFolkepension({ samliv: "enlig", aarligIndkomst: 448101, samleverErPensionist: false }, S).bortfaldet).toBe(true);
+  });
+
+  it("borger.dk's eksempel: en samlever uden pension med 200.000 kr. tæller med 92.000 kr.", () => {
+    const r = beregnFolkepension(
+      { samliv: "samlevende", aarligIndkomst: 0, samleverErPensionist: false, aarligSamleverIndkomst: 200000 },
+      S,
+    );
+    expect(r.indkomstGrundlag).toBeCloseTo(92000, 6);
+    expect(r.tillaeg).toBe(4576);
+  });
+
+  it("bortfaldsgrænserne passer med procentsatserne for samlevende", () => {
+    for (const [k, fuld] of [["samlevendeMedPensionist", 4576], ["samlevendeUdenPensionist", 4576]] as const) {
+      const g = S.indkomstgraenser[k];
+      expect(g.nedsaetningOver + (fuld * 12) / g.pct).toBeCloseTo(g.bortfaldOver, -2);
+    }
+  });
+});
+
+describe("beregnSamletFolkepension", () => {
+  it("lægger folkepension for 12 måneder og ældrecheck sammen (enlig, 2027)", () => {
+    const r = beregnSamletFolkepension(
+      { samliv: "enlig", samleverErPensionist: false, egenAndenIndkomst: 0, formue: 50000 },
+      2027,
+    );
+    expect(r.aar).toBe(2027);
+    expect(r.folkepension.iAlt).toBe(16672);
+    expect(r.aeldrecheck.beloeb).toBe(27700);
+    expect(r.aarligIAlt).toBe(16672 * 12 + 27700);
+    expect(r.gennemsnitPrMaaned).toBeCloseTo((16672 * 12 + 27700) / 12, 6);
+  });
+
+  it("bruger 2026-satserne, når året er 2026", () => {
+    const r = beregnSamletFolkepension(
+      { samliv: "enlig", samleverErPensionist: false, egenAndenIndkomst: 0, formue: 0 },
+      2026,
+    );
+    expect(r.folkepension.iAlt).toBe(16273);
+    expect(r.aeldrecheck.beloeb).toBe(26900);
+  });
+
+  it("modregner pensionstillægget med 46 %-reglen, men tillægsprocenten med hele samleverens indkomst", () => {
+    const r = beregnSamletFolkepension(
+      { samliv: "samlevende", samleverErPensionist: false, egenAndenIndkomst: 0, samleverAndenIndkomst: 200000, formue: 0 },
+      2027,
+    );
+    // 92.000 kr. er under 201.900 kr.: fuldt pensionstillæg.
+    expect(r.folkepension.tillaeg).toBe(4576);
+    // 200.000 - 70.000 = 130.000; / 1.319 = 98,6 -> 99 -> 1 %.
+    expect(r.aeldrecheck.tillaegsprocent.procent).toBe(1);
+    expect(r.aeldrecheck.beloeb).toBe(277);
+  });
+
+  it("lader arbejdsindkomst være uden betydning for folkepensionen", () => {
+    const uden = beregnSamletFolkepension(
+      { samliv: "enlig", samleverErPensionist: false, egenAndenIndkomst: 0, formue: 0 },
+      2027,
+    );
+    const med = beregnSamletFolkepension(
+      { samliv: "enlig", samleverErPensionist: false, egenAndenIndkomst: 0, egenArbejdsindkomst: 400000, formue: 0 },
+      2027,
+    );
+    expect(med.folkepension.iAlt).toBe(uden.folkepension.iAlt);
+    expect(med.aeldrecheck.beloeb).toBe(0);
+  });
+
+  it("ignorerer samleverens indkomst og pensionistflaget for enlige", () => {
+    const r = beregnSamletFolkepension(
+      { samliv: "enlig", samleverErPensionist: true, egenAndenIndkomst: 0, samleverAndenIndkomst: 900000, formue: 0 },
+      2027,
+    );
+    expect(r.folkepension.iAlt).toBe(16672);
+    expect(r.aeldrecheck.beloeb).toBe(27700);
   });
 });

@@ -185,6 +185,23 @@ export const SATSER_2027_DATA: DanskeSatser = {
       samlevendeUdenPensionist: { nedsaetningOver: 201900, bortfaldOver: 373500, pct: 0.32 },
     },
     samleverAndelMedRegel: 0.46,
+    // borger.dk (indkomstgrænser 2027): aktieudbytte op til 5.000 kr. tæller ikke.
+    aktieudbytteFritaget: 5000,
+  },
+  pensionstillaeg: {
+    ...F.pensionstillaeg,
+    verifiedAt: "2026-12-24",
+    // borger.dk, personlig tillægsprocent (2027): 100 % op til 35.500 / 70.000 kr.,
+    // minus ét procentpoint pr. 653 / 1.319 kr. over (0 % ved 100.800 / 201.900 kr.).
+    tillaegsprocent: {
+      enlig: { fradrag: 35500, kronerPrProcentpoint: 653 },
+      samlevende: { fradrag: 70000, kronerPrProcentpoint: 1319 },
+      arbejdsindkomstBundfradrag: 122004,
+    },
+    // borger.dk, ældrecheck: op til 27.700 kr. før skat og formue under 111.100 kr. (2027).
+    aeldrecheck: { maksBeloeb: 27700, formuegraense: 111100, mindsteUdbetaling: 200 },
+    // borger.dk, helbredstillæg, og VEJ 10334 (§ 48, stk. 1, nr. 15): 111.100 kr. (2027).
+    helbredstillaeg: { maksDaekning: 0.85, formuegraense: 111100 },
   },
   boerneydelse: {
     ...F.boerneydelse,

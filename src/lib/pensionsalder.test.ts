@@ -161,6 +161,8 @@ describe("eksempel og skematabellen", () => {
 
   it("har en verificerbar kilde og -dato", () => {
     expect(PENSIONSALDER_KILDE.skema).toContain("borger.dk");
+    expect(PENSIONSALDER_KILDE.udbetalingUrl).toMatch(/^https:\/\/www\.borger\.dk\/\S+$/);
+    expect(PENSIONSALDER_KILDE.udbetaling.startsWith(`${PENSIONSALDER_KILDE.udbetalingUrl} `)).toBe(true);
     expect(PENSIONSALDER_KILDE.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
