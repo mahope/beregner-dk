@@ -3831,7 +3831,7 @@ faqItems: kalorierFaqItems("da"),
         {
           question: "Hvad er min folkepensionsalder, hvis jeg er født i 1967?",
           answer:
-            "Hvis du er født i 1967 eller senere i perioden frem til 1970, er din folkepensionsalder 69 år — uanset hvilken dag i året du er født. Folkepension kan udbetales fra den første dag i den måned, du fylder 69 år.",
+            "Hvis du er født i 1967 eller senere i perioden frem til 1970, er din folkepensionsalder 69 år — uanset hvilken dag i året du er født. Folkepension kan udbetales fra den 1. i måneden efter, at du fylder 69 år.",
         },
         {
           question: "Hvad gælder der, hvis jeg er født i 1971 eller senere?",
@@ -3841,12 +3841,12 @@ faqItems: kalorierFaqItems("da"),
         {
           question: "Får jeg udbetalt på min fødselsdag?",
           answer:
-            "Nej, en måned før eller senere: folkepension udbetales fra den første dag i den måned, du fylder din folkepensionsalder. Er du født den 15. i en måned, kan du altså få udbetalt allerede den 1. i samme måned, i det år du fylder.",
+            "Nej. Du har ret til folkepension fra den 1. i måneden efter, at du når folkepensionsalderen, og den udbetales bagud. Når du alderen den 15. marts, har du altså ret til pension fra 1. april.",
         },
         {
           question: "Kan jeg gå på pension før folkepensionsalderen?",
           answer:
-            "Ja, hvis du opfylder kravene til tidlig pension: du kan gå op til 3 år før, hvis du har været på arbejdsmarkedet i 42-44 år, fra du fyldte 16. Retten afhænger af din anciennitet, og beregneren til folkepensionsalder viser kun, hvornår folkepensionen kan indgå.",
+            "Ja, hvis du opfylder kravene til tidlig pension: du kan gå op til 3 år før, hvis du har været længe nok på arbejdsmarkedet, fra du fyldte 16. Er du født i 1963, 1964 eller 1965, kan du fra 2027 gå op til 4 år før. Retten afhænger af din anciennitet, og beregneren til folkepensionsalder viser kun, hvornår folkepensionen kan indgå.",
         },
         {
           question: "Er folkepensionsalderen det samme for alle i min familie?",

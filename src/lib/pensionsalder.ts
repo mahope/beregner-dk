@@ -8,8 +8,8 @@
  * så en fødselsdato altid rammer én kohort.
  *
  * To regler afgør udbetalingen i praksis:
- *   1. Folkepension udbetales fra den **første dag i den måned**, du fylder
- *      folkepensionsalderen — ikke på fødselsdagen.
+ *   1. Folkepension udbetales fra den **1. i måneden efter**, at du når
+ *      folkepensionsalderen (lov om social pension § 33, stk. 1).
  *   2. Tallene er vejledende. Folketingsflertallet tilpasser alderen til den
  *      gennemsnitlige levealder, så årgange fra 1971 kan komme til at vente
  *      længere end 70 år.
@@ -20,14 +20,14 @@
 export const PENSIONSALDER_KILDE = {
   skema:
     "https://www.borger.dk/pension-og-efterloen/Folkepension-oversigt/foer-du-gaar-paa-folkepension — «Se din folkepensionsalder» (Udbetaling Danmark): folkepensionsalder pr. fødselsdato, 65 år ved fødsel inden 1954 til 70 år ved fødsel i 1971 eller senere",
-  udbetalingUrl: "https://www.borger.dk/pension-og-efterloen/Folkepension-oversigt/naar-du-er-paa-folkepension",
+  udbetalingUrl: "https://www.borger.dk/pension-og-efterloen/Folkepension-oversigt/foer-du-gaar-paa-folkepension",
   udbetaling:
-    "https://www.borger.dk/pension-og-efterloen/Folkepension-oversigt/naar-du-er-paa-folkepension — folkepension udbetales fra den første dag i den måned, du fylder din folkepensionsalder",
+    "https://www.borger.dk/pension-og-efterloen/Folkepension-oversigt/foer-du-gaar-paa-folkepension — du har ret til folkepension fra den 1. i måneden efter, at du når folkepensionsalderen",
   vejledende:
     "https://www.borger.dk/Handlingsside?selfserviceId=8557b9eb-947a-48cb-bef2-2f37aa5c9d32 — «Tallet er kun vejledende. Din folkepensionsalder kan løbende blive forhøjet, fordi den bliver tilpasset ud fra den gennemsnitlige levealder» (borger.dk selvbetjening)",
   tidligPension:
-    "https://www.borger.dk/pension-og-efterloen/tidlig-pension/om-tidlig-pension — anciennitet opgøres 6 år før folkepensionsalderen, for fødselsårgangene 1963, 1964, 1967 og 1968 dog 7 år",
-  verifiedAt: "2026-10-09",
+    "https://www.borger.dk/pension-og-efterloen/tidlig-pension/om-tidlig-pension — anciennitet opgøres 6 år før folkepensionsalderen, for fødselsårgangene 1963-1965, 1967 og 1968 dog 7 år",
+  verifiedAt: "2026-12-24",
 } as const;
 
 /** Én kohort i skemaet: et interval af fødselsdatoer med én folkepensionsalder. */
@@ -155,7 +155,7 @@ export interface PensionsalderResultat {
   alderTekst: string;
   /** Dagen du fylder folkepensionsalderen (fødselsdag + alder). */
   alderFyldesDato: Date;
-  /** Første dag folkepension kan udbetales: den 1. i samme måned. */
+  /** Første dag folkepension kan udbetales: den 1. i måneden efter. */
   foerstePensionsdag: Date;
   /** Om folkepensionsalderen allerede er nået pr. denne dato. */
   alderNaaet: boolean;
@@ -198,7 +198,7 @@ export function beregnPensionsalder(foedselsdato: Date, iDag: Date = new Date())
     foedselsdatoNormaliseret.getDate(),
     0, 0, 0, 0,
   );
-  const foerstePensionsdag = new Date(alderAar, alderMaaned, 1, 0, 0, 0, 0);
+  const foerstePensionsdag = new Date(alderAar, alderMaaned + 1, 1, 0, 0, 0, 0);
 
   // Sammenlignes på datoer, ikke klokkeslæt: et lokalt midnat er før
   // udbetalingstidspunktet samme dag.
@@ -220,8 +220,8 @@ export function beregnPensionsalder(foedselsdato: Date, iDag: Date = new Date())
  * Eksemplet værktøjet og titlen regner på: født 15. marts 1968.
  *
  * Årstallet ligger i kohorten 1967-1970, så alderen er 69 år — og fordi
- * fødselsdagen er 15. marts, kan folkepensionen udbetales allerede fra
- * 1. marts 2037.
+ * fødselsdagen er 15. marts, kan folkepensionen udbetales fra
+ * 1. april 2037.
  */
 export const PENSIONSALDER_EKSEMPEL: Date = new Date(1968, 2, 15, 0, 0, 0, 0);
 
