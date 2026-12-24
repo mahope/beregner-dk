@@ -7,6 +7,7 @@ import { erSatsAar, foreloebigMarkering, satserFor } from "./satser";
 import { boligsikringSatserFor } from "./boligsikring";
 import { formatKurs, KURS_FAKTA, VALUTAER } from "./valuta";
 import { KOERSEL_AAR, KOERSELSGODTGOERELSE } from "./satser-koerselsgodtgoerelse";
+import { TILFAELDIG_PAGES } from "./page-data-tilfaeldig";
 import { SOLCELLE_LEVETID_AAR_MAX, SOLCELLE_LEVETID_AAR_MIN } from "./energi/solceller";
 import { BRAENDSTOF_EGENT_FORBRUG, BRAENDSTOF_EKSEMPEL_KM, BRAENDSTOF_FORUDSETNINGER, BRAENDSTOF_FORUDSETNINGER_SE, besparelseProcent, braendstofEksempelRækker, breakEvenKwhPris, elbilSammenligning, heleKroner, literPr100km, literPrMil, prisPrKm, prisPrMil, procent1Decimals } from "./braendstof";
 import { ELPRIS_SATSER, datoTekst, elafgiftFor, oereTekst, procentTekst } from "./energi/elpris-satser";
@@ -7191,7 +7192,8 @@ const sePages: Record<string, PageData> = {
 
 // ─── LOOKUP FUNCTIONS ────────────────────────────────────────────────────────
 
-const allPages: Record<Locale, Record<string, PageData>> = { da: daPages, no: noPages, se: sePages };
+// /lommeregner and the random tools live in their own module (Danish only).
+const allPages: Record<Locale, Record<string, PageData>> = { da: { ...daPages, ...TILFAELDIG_PAGES }, no: noPages, se: sePages };
 
 /**
  * Sider, hvis tekst afhænger af dagens dato, og derfor må regnes **ved

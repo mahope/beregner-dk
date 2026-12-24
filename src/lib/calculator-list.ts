@@ -70,6 +70,7 @@ const calculatorDefs: CalculatorDef[] = [
   // Moms & Procent
   { href: "/moms", titles: { da: "Moms", no: "Moms", se: "Moms" }, descriptions: { da: "Beregn moms til/fra", no: "Beregn moms til/fra", se: "Beräkna moms till/från" } },
   { href: "/procent", titles: { da: "Procent", no: "Prosent", se: "Procent" }, descriptions: { da: "Beregn procent nemt", no: "Beregn prosent enkelt", se: "Beräkna procent enkelt" } },
+  { href: "/lommeregner", daOnly: true, titles: { da: "Lommeregner", no: "Kalkulator", se: "Miniräknare" }, descriptions: { da: "Online lommeregner med procent og videnskabelig tilstand", no: "Online kalkulator", se: "Miniräknare online" } },
   // Sundhed
   { href: "/bmi", titles: { da: "BMI Beregner for voksne", no: "BMI Kalkulator for voksne", se: "BMI Kalkylator för vuxna" }, descriptions: { da: "Beregn BMI for voksne", no: "Beregn BMI for voksne", se: "Beräkna BMI för vuxna" } },
   { href: "/kalorier", titles: { da: "Kalorieberegner", no: "Kaloriekalkulator", se: "Kalorikalkylator" }, descriptions: { da: "Beregn kaloriebehov", no: "Beregn kaloribehovet ditt", se: "Beräkna ditt kaloribehov" } },
@@ -172,6 +173,12 @@ const calculatorDefs: CalculatorDef[] = [
   { href: "/kalender", daOnly: true, titles: { da: "Kalender med ugenumre", no: "Kalender med ukenumre", se: "Kalender med veckonummer" }, descriptions: { da: "Ugenumre, helligdage og flagdage", no: "Ukenumre, helligdager og flaggdager", se: "Veckonummer, helgdagar och flaggdagar" } },
   { href: "/flyttebudget", daOnly: true, titles: { da: "Flyttebudget", no: "Flyttebudsjett", se: "Flyttbudget" }, descriptions: { da: "Beregn dit samlede flyttebudget", no: "Beregn flyttebudsjettet ditt", se: "Beräkna din flyttbudget" } },
   { href: "/boligsalg", daOnly: true, titles: { da: "Boligsalg", no: "Boligsalg", se: "Bostadsförsäljning" }, descriptions: { da: "Beregn nettoprovenu ved salg af bolig", no: "Beregn nettoproveny ved boligsalg", se: "Beräkna netto vid bostadsförsäljning" } },
+  // Tilfældige værktøjer (Danish only)
+  { href: "/tilfaeldig", daOnly: true, titles: { da: "Tilfældige værktøjer", no: "Tilfeldige verktøy", se: "Slumpverktyg" }, descriptions: { da: "Lykkehjul, terning, mønt og lodtrækning", no: "Lykkehjul, terning og mynt", se: "Lyckohjul, tärning och mynt" } },
+  { href: "/lykkehjul", daOnly: true, titles: { da: "Lykkehjul", no: "Lykkehjul", se: "Lyckohjul" }, descriptions: { da: "Lav dit eget hjul og drej", no: "Lag ditt eget hjul", se: "Gör ditt eget hjul" } },
+  { href: "/plat-eller-krone", daOnly: true, titles: { da: "Plat eller krone", no: "Kron eller mynt", se: "Krona eller klave" }, descriptions: { da: "Kast en mønt online", no: "Kast en mynt", se: "Singla slant" } },
+  { href: "/terning", daOnly: true, titles: { da: "Terning", no: "Terning", se: "Tärning" }, descriptions: { da: "Slå med 1-6 terninger og se summen", no: "Kast terninger", se: "Kasta tärning" } },
+  { href: "/lodtraekning", daOnly: true, titles: { da: "Lodtrækning", no: "Loddtrekning", se: "Lottdragning" }, descriptions: { da: "Træk navne eller et tilfældigt tal", no: "Trekk navn", se: "Dra namn" } },
 ];
 
 const calculatorDefsByHref = new Map(
@@ -256,11 +263,11 @@ const relatedMap: Record<string, string[]> = {
   "/porto": ["/brokost", "/rejsebudget", "/flyttebudget", "/del-regning", "/enhedspris"],
   "/brokost": ["/bil", "/braendstof", "/rejsebudget", "/budget", "/tidsberegner"],
   "/temperatur": ["/procent", "/kvadratmeter", "/gennemsnit", "/valuta", "/tidszone"],
-  "/gennemsnit": ["/procent", "/temperatur", "/kvadratmeter", "/moms", "/dato"],
+  "/gennemsnit": ["/procent", "/temperatur", "/kvadratmeter", "/moms", "/dato", "/lommeregner"],
   "/fart": ["/tidsberegner", "/braendstof", "/kalorier", "/temperatur", "/dato"],
   "/hjerterytme": ["/motion-kalorier", "/pace", "/kalorier", "/vaegttab", "/skridt", "/soevnbehov"],
   "/enheder": ["/temperatur", "/kvadratmeter", "/procent", "/gennemsnit", "/valuta", "/tv-storrelse"],
-  "/del-regning": ["/procent", "/rabat", "/budget", "/rejsebudget", "/enhedspris"],
+  "/del-regning": ["/procent", "/rabat", "/budget", "/rejsebudget", "/enhedspris", "/lodtraekning"],
   "/boliglaan": ["/renteberegner", "/renteprognose", "/laaneberegner", "/andelsbolig", "/rentefradrag", "/byggepris"],
   "/renteberegner": ["/boliglaan", "/renteprognose", "/laaneberegner", "/opsparing", "/procent", "/rentefradrag"],
   "/husleje": ["/boligstoette", "/boliglaan", "/ejendomsvaerdiskat", "/loen-efter-skat", "/kvadratmeter", "/flyttebudget"],
@@ -292,11 +299,17 @@ const relatedMap: Record<string, string[]> = {
   "/kalorier-i-opskrift": ["/kalorier", "/portioner", "/gram-til-dl", "/protein-i-madvarer", "/kulhydrater-i-madvarer", "/fedt-i-madvarer"],
   "/tv-storrelse": ["/enheder", "/kvadratmeter", "/rumfang", "/procent", "/maling", "/fliser"],
   "/aegloesning": ["/termin", "/nedtaelling", "/dato", "/alder", "/bmi"],
-  "/brok": ["/procent", "/gennemsnit", "/kvadratmeter", "/temperatur", "/enheder"],
+  "/brok": ["/procent", "/gennemsnit", "/kvadratmeter", "/temperatur", "/enheder", "/lommeregner"],
   "/nedtaelling": ["/dato", "/timer", "/alder", "/tidsberegner", "/termin", "/ugenummer"],
   "/stopur": ["/timer", "/pomodoro", "/nedtaelling", "/pace", "/tidsberegner"],
   "/timer": ["/stopur", "/pomodoro", "/nedtaelling", "/tidsberegner", "/dato"],
   "/pomodoro": ["/timer", "/stopur", "/timepris", "/tidsberegner", "/nedtaelling"],
+  "/lommeregner": ["/procent", "/brok", "/gennemsnit", "/moms", "/enheder", "/retvinklet-trekant"],
+  "/tilfaeldig": ["/lykkehjul", "/plat-eller-krone", "/terning", "/lodtraekning", "/lommeregner"],
+  "/lykkehjul": ["/lodtraekning", "/plat-eller-krone", "/terning", "/tilfaeldig", "/del-regning"],
+  "/plat-eller-krone": ["/terning", "/lykkehjul", "/lodtraekning", "/tilfaeldig"],
+  "/terning": ["/plat-eller-krone", "/lykkehjul", "/lodtraekning", "/tilfaeldig"],
+  "/lodtraekning": ["/lykkehjul", "/plat-eller-krone", "/terning", "/tilfaeldig", "/del-regning"],
   "/rentefradrag": ["/boliglaan", "/renteberegner", "/renteprognose", "/laaneberegner", "/skattefradrag"],
   "/renteprognose": ["/renteberegner", "/boliglaan", "/rentefradrag", "/laaneberegner", "/opsparing"],
   "/billaan": ["/bil", "/laaneberegner", "/renteberegner", "/forbrugslaan", "/braendstof"],
