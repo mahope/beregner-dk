@@ -75,6 +75,7 @@ Revalidering (ISR) og cache-headers:
 |---|---|---|
 | Alle sider (layoutets standard) | 3600 s | `s-maxage=3600, stale-while-revalidate=3600` |
 | Dansk forside og dagssider (`/dato`, `/alder`, `/dage-til/*`, `/ugenummer`, `/helligdage`, `/kalender` osv.) | 300 s | `s-maxage=300, stale-while-revalidate=6900` |
+| `/elpris-i-dag` (spotpriser og prisen lige nu) | 300 s | `s-maxage=300, stale-while-revalidate=6900` |
 | `/elberegner`, `/elbil` (spotpriser) | 900 s | `s-maxage=900, stale-while-revalidate=6300` |
 | `/klokken-i/*` (klokken lige nu) og de frosne svenske dagssider | dynamisk | `private, no-cache, no-store` |
 
@@ -320,6 +321,28 @@ Tests: `src/lib/koerselsgodtgoerelse.test.ts`, `src/components/Koerselsgodtgoere
 
 Skærmbilleder (390×844 lys og mørk, 1440×900, før og efter for `/valuta`):
 [docs/screenshots/valuta-koersel/](docs/screenshots/valuta-koersel/).
+
+## Elpris i dag
+
+`/elpris-i-dag` viser dagens og morgendagens spotpris for DK1 og DK2 pr. time og
+pr. kvarter, prisen med og uden afgifter og de billigste sammenhængende 1, 2 og 3
+timer fra nu. Prisområdet står i URL'en (`?omraade=DK1`), ikke i en cookie. Siden er
+statisk med `revalidate = 300`, så browseren læser området og skifter til sit eget ur
+efter mount.
+
+- Kilde: Energi Data Service, datasættet `DayAheadPrices` (15-minutters priser fra
+  1/10-2025; `Elspotprices` slutter 30/9-2025). `start`/`end` i API'et er dansk
+  dato. Tider regnes på `TimeUTC`, så 23- og 25-timersdøgn ved sommertid/vintertid
+  bliver rigtige.
+- Hentes kun på serveren: [`src/lib/energi/elpris-i-dag-server.ts`](src/lib/energi/elpris-i-dag-server.ts)
+  (`unstable_cache`, 15 min, og 5-minutters nøgler kl. 12:45-15:00). Fejler kilden,
+  vises sidste gode hentning med tidsstempel; uden den en tom tilstand, aldrig 500.
+- Satser med kilde og `verifiedAt`: `ELPRIS_SATSER` i
+  [`src/lib/energi/elpris-satser.ts`](src/lib/energi/elpris-satser.ts) (elafgift, moms,
+  Energinets tariffer og en typisk C-kundes nettarif som fallback, med sommer- og vintertarif pr. periode). Nettarif og
+  Energinets tariffer hentes live fra `DatahubPricelist`, elafgiften altid fra satsfilen.
+- Logik og tests: `src/lib/energi/elpris-i-dag.ts`, `elpris-i-dag-hent.ts` med fixtures
+  i `src/lib/energi/__fixtures__/`.
 
 ## Skatteberegning (én fælles motor)
 

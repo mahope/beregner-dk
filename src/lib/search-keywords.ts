@@ -28,6 +28,7 @@ const danishCalculatorKeywords: Record<string, readonly string[]> = {
   "/boligstoette": ["boligstøtte", "boligstøtte screening", "boligstøtte formue", "husleje", "tilskud"],
   "/ejendomsvaerdiskat": ["ejendomsskat", "grundskyld", "ejendomsværdiskat", "boligskat"],
   "/elberegner": ["el", "strøm", "elforbrug", "kwh", "elpris"],
+  "/elpris-i-dag": ["elpris", "elpris i dag", "elpris i morgen", "strømpris", "kwh pris", "spotpris", "billigste strøm"],
   "/kalorier": ["kalorier", "kalorie", "kcal", "mad", "kost", "diæt"],
   "/vaegttab": ["vægttab", "tabe sig", "slankekur", "kalorieunderskud"],
   "/valuta": ["valuta", "valutaomregner", "valutakurs", "valutakurser", "dollar", "euro", "krone", "svenske kroner", "norske kroner", "pund", "veksle"],

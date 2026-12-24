@@ -25,7 +25,7 @@ import { buildPvgisUrl, type PvgisResultat, parsePvgis } from "./solceller";
 
 const EDS = "https://api.energidataservice.dk/dataset";
 
-async function fetchJson(url: string, timeoutMs: number): Promise<unknown> {
+export async function fetchJson(url: string, timeoutMs: number): Promise<unknown> {
   const res = await fetch(url, {
     signal: AbortSignal.timeout(timeoutMs),
     cache: "no-store",

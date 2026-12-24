@@ -176,6 +176,7 @@ const calculatorIcons: Record<string, LucideIcon> = {
   "/efterloen": Armchair,
   "/ejendomsvaerdiskat": Home,
   "/elberegner": Zap,
+  "/elpris-i-dag": BarChart3,
   "/elbil": Plug,
   "/enheder": Ruler,
   "/enhedspris": Tag,
