@@ -116,3 +116,13 @@ test("abonnenter får besked ved skift i fanen og fra andre faner", () => {
   hideAds();
   expect(onChange).toHaveBeenCalledTimes(3);
 });
+
+test("et skift i en anden fane flytter også attributten, som CSS skjuler annoncerne med", () => {
+  const unsubscribe = subscribeAdPreference(() => {});
+  hideAds();
+  expect(document.documentElement.hasAttribute(ADS_HIDDEN_ATTRIBUTE)).toBe(true);
+  localStorage.removeItem(AD_PREFERENCE_STORAGE_KEY);
+  window.dispatchEvent(new StorageEvent("storage", { key: AD_PREFERENCE_STORAGE_KEY }));
+  expect(document.documentElement.hasAttribute(ADS_HIDDEN_ATTRIBUTE)).toBe(false);
+  unsubscribe();
+});

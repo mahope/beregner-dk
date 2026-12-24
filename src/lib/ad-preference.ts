@@ -110,7 +110,11 @@ export function getAdsHiddenServerSnapshot() {
 
 export function subscribeAdPreference(onChange: () => void) {
   const onStorage = (event: StorageEvent) => {
-    if (event.key === null || event.key === AD_PREFERENCE_STORAGE_KEY) onChange();
+    if (event.key === null || event.key === AD_PREFERENCE_STORAGE_KEY) {
+      // Another tab changed the choice: the CSS that hides the slots must follow.
+      syncRootAttribute(getAdsHiddenSnapshot());
+      onChange();
+    }
   };
   window.addEventListener(CHANGE_EVENT, onChange);
   window.addEventListener("storage", onStorage);

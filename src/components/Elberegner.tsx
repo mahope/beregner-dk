@@ -286,6 +286,10 @@ export default function Elberegner({ elprisData = null, nu }: Props = {}) {
       gennemsnitKwh,
       forskelPct,
       prisAndele: { elspot: elspotAndel, transport: transportAndel, afgift: afgiftAndel, moms: momsAndel },
+      // The amounts in the legend follow the bar on the Danish site.
+      prisDele: da
+        ? { elspot: (elspotAndel * elpris) / 100, transport: (transportAndel * elpris) / 100, elafgift: STANDARD_TARIFFER.elafgift }
+        : ELPRIS_KOMPONENTER,
     };
   }, [apparater, elpris, husstandType, l.unavngivet, locale]);
 
@@ -586,15 +590,15 @@ export default function Elberegner({ elprisData = null, nu }: Props = {}) {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
           <div className="flex items-center gap-1">
             <span className="w-3 h-3 rounded-sm bg-blue-500 inline-block" />
-            <span className="dark:text-gray-300">{l.spotpris} ({formatNumber(ELPRIS_KOMPONENTER.elspot, locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {getCurrencySuffix(locale)})</span>
+            <span className="dark:text-gray-300">{l.spotpris} ({formatNumber(beregninger.prisDele.elspot, locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {getCurrencySuffix(locale)})</span>
           </div>
           <div className="flex items-center gap-1">
             <span className="w-3 h-3 rounded-sm bg-yellow-500 inline-block" />
-            <span className="dark:text-gray-300">{l.transportLabel} ({formatNumber(ELPRIS_KOMPONENTER.transport, locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {getCurrencySuffix(locale)})</span>
+            <span className="dark:text-gray-300">{l.transportLabel} ({formatNumber(beregninger.prisDele.transport, locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {getCurrencySuffix(locale)})</span>
           </div>
           <div className="flex items-center gap-1">
             <span className="w-3 h-3 rounded-sm bg-red-400 inline-block" />
-            <span className="dark:text-gray-300">{l.elafgift} ({formatNumber(ELPRIS_KOMPONENTER.elafgift, locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })} {getCurrencySuffix(locale)})</span>
+            <span className="dark:text-gray-300">{l.elafgift} ({formatNumber(beregninger.prisDele.elafgift, locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })} {getCurrencySuffix(locale)})</span>
           </div>
           <div className="flex items-center gap-1">
             <span className="w-3 h-3 rounded-sm bg-purple-400 inline-block" />

@@ -65,7 +65,7 @@ const faq: FaqPunkt[] = [
   },
   {
     question: `Får jeg mere i løn efter skat i ${BLOG_AAR}?`,
-    answer: `Med en løn på ${kr(EKSEMPLER.skat.bruttoloen)} om året og gennemsnitlig kommuneskat får du ${forskelKr(almindelig.nettoAar, almindeligFoer.nettoAar)} mere udbetalt om året end med samme løn i ${FORRIGE_AAR}, fordi fradrag og grænser er reguleret op.`,
+    answer: `Med en løn på ${kr(EKSEMPLER.skat.bruttoloen)} om året og gennemsnitlig kommuneskat får du ${kr(almindelig.nettoAar - almindeligFoer.nettoAar)} mere udbetalt om året end med samme løn i ${FORRIGE_AAR}, fordi fradrag og grænser er reguleret op.`,
   },
   {
     question: `Hvad er den gennemsnitlige kommuneskat i ${BLOG_AAR}?`,
@@ -207,7 +207,7 @@ export default function Skat2027Page() {
             </tbody>
           </RulleTabel>
         <p>
-          Du får altså {forskelKr(almindelig.nettoMaaned, almindeligFoer.nettoMaaned)} mere om måneden for samme løn,
+          Du får altså {kr(almindelig.nettoMaaned - almindeligFoer.nettoMaaned)} mere om måneden for samme løn,
           fordi personfradraget og beskæftigelsesfradraget er reguleret op. Din egen kommune kan trække lidt op eller
           ned.
         </p>
@@ -216,7 +216,7 @@ export default function Skat2027Page() {
         <p>
           Ved en løn på {kr(EKSEMPLER.skat.hoejLoen)} betaler du både mellemskat og topskat. Fordi grænserne stiger,
           betaler du {kr(hoejFoer.mellemOgTop - hoej.mellemOgTop)} mindre i mellem- og topskat i {BLOG_AAR} end i{" "}
-          {FORRIGE_AAR}, og du får {forskelKr(hoej.nettoAar, hoejFoer.nettoAar)} mere udbetalt om året.
+          {FORRIGE_AAR}, og du får {kr(hoej.nettoAar - hoejFoer.nettoAar)} mere udbetalt om året.
         </p>
 
         <h2>Skattereformen: de foreløbige tal</h2>
