@@ -53,9 +53,13 @@ across 1 December and 1 January. Written 28/11-2026 while adding 2027.
 | Ekstra kørselsfradrag (maks., aftrapning) | skat.dk, "Beregn dit kørselsfradrag", and svmn.dk Ligningsloven § 9 C | November |
 | Kommuneskat og kirkeskat, landsgennemsnit | svmn.dk, "Kommuneskatteændringer i <år>" and "gennemsnitsprocenten i <år>" | late October |
 | Dagpenge, beskæftigelsestillæg, indkomstkrav, G-dage, efterlønspræmie | BM, "Vejledning om satser … arbejdsløshedsforsikringens område <år>" (VEJ 10295 af 16/11-2026) | mid November |
-| Folkepension, boligsikring/boligydelse, børnetilskud, normalbidrag | BM, "Vejledning om regulering pr. 1. januar <år> af satser" (VEJ 10334 af 25/11-2026) | late November |
+| Folkepension, førtidspension (tabel 5-6), tidlig pension (tabel 20-21, undtagen månedsbeløbet for 2027), boligsikring/boligydelse, børnetilskud, normalbidrag | BM, "Vejledning om regulering pr. 1. januar <år> af satser" (VEJ 10334 af 25/11-2026) | late November |
+| Ældrecheck (beløb, formuegrænse), personlig tillægsprocent, helbredstillæg (`pensionstillaeg`; used by /folkepension and /aeldrecheck) | borger.dk, "Ældrecheck", "Din personlige tillægsprocent" and "Helbredstillæg"; the wealth limits are also in VEJ 10334, tabel 12 | late November |
 | Børne- og ungeydelse | svmn.dk, Børne- og ungeydelsesloven rate sheet | August-November |
 | SU, fribeløb, SU-lån | su.dk/satser | early November |
+| Tidlig pension, månedsbeløb | borger.dk, "Om tidlig pension". L 98 (vedtaget 18/12-2026) raised the 2027 amount from 15.986 (VEJ 10334) to 19.148 kr. and gave the 1963-1965 cohorts up to four years | December |
+| Fleksløntilskud: maksimum og lønindtægtsgrænse | STAR, "Vejledning om satser m.v. <år>" (VEJ 10379 af 11/12-2026 for 2027), tabel 9 | first half of December |
+| Fratrædelsesgodtgørelse, skattefri del (LL § 7 U) | Den juridiske vejledning C.A.3.5.1; 8.000 kr., reguleres ikke | (fast) |
 | Barsels- og sygedagpenge, max uge- og timesats | BM, "Vejledning om satser m.v. <år>" (VEJ 10379 af 11/12-2026), and borger.dk (hourly rate, profit needed for the full rate) | first half of December |
 | SU-lånerente efter studiet | su.dk, "Renter på dit SU-lån" (diskonto + tillæg fra finansloven) | January |
 | Børnebidrag, vejledende indkomstniveauer | retsinformation.dk, "Indkomstoversigt for fastsættelse af børne- og ægtefællebidrag i <år>" (SKR 10378 af 7/12-2026) | early December |
@@ -89,7 +93,11 @@ is passed. Use current law and mark the field `art: "afventer-lov"`.
    when no page or blog post still reads it.
 9. Blog posts with year slugs (`-2026-`) keep their URL. They show
    `<SatsAarNote />` ("Satserne gælder for 2026"). Write a new post for the new
-   year instead of renaming a slug.
+   year instead of renaming a slug. The 2027 posts show the pattern: copy
+   `src/lib/blog-2027.ts` and `blog-2027-meta.ts` for the new year (new
+   slugs, `BLOG_AAR`), register the posts in `blog-artikler.ts` and
+   `blog-kobling.ts`, and set `forgaenger` so the old post shows
+   `<NyereUdgave />`. `blog-2027.test.ts` fails on any hand-written number.
 10. Run the gates (`pnpm run lint`, `pnpm run typecheck`, `pnpm test`,
     `pnpm run build`) and deploy on or after 1 December.
 11. In November, set `sats_dato` in the `test` job (`.github/workflows/ci.yml`)

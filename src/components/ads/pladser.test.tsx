@@ -177,12 +177,12 @@ describe.each(PAGES)("$path", (page) => {
 });
 
 describe.each([
-  { page: RENTEFRADRAG, path: "/rentefradrag", title: "Køber du bolig?", subid: "mb.rentefradrag.boligforsikring" },
+  { page: RENTEFRADRAG, path: "/rentefradrag", title: "Køber du bolig?", subid: "uid=mb.rentefradrag.boligforsikring" },
   {
     page: AFSTAND,
     path: "/afstand-mellem-adresser",
     title: "Sammenlign bilforsikringer",
-    subid: "mb.afstand-mellem-adresser.bilforsikring",
+    subid: "epi=mb.afstand-mellem-adresser.bilforsikring",
   },
 ])("affiliate på $path", ({ page, title, subid }) => {
   test("vises én gang på dansk med sub-id, under værktøjet og fri af annoncerne", async () => {
@@ -190,7 +190,7 @@ describe.each([
     const boxes = affiliateBoxes(doc);
     expect(boxes).toHaveLength(1);
     expect(boxes[0].querySelector("p")?.textContent).toBe(title);
-    for (const link of boxes[0].querySelectorAll("a")) expect(link.href).toContain(`uid=${subid}`);
+    for (const link of boxes[0].querySelectorAll("a")) expect(link.href).toContain(subid);
     const found = slots(doc);
     expect(found).toHaveLength(2);
     expect(found[0].compareDocumentPosition(boxes[0]) & FOLLOWING).toBeTruthy();

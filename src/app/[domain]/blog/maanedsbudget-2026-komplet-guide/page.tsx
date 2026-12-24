@@ -375,6 +375,8 @@ export default function MaanedsbudgetGuidePage() {
             <Link href="/sparemaal" className="text-blue-600 hover:underline">Sparemålsberegner</Link>
             {' · '}
             <Link href="/husleje" className="text-blue-600 hover:underline">Huslejeberegner</Link>
+            {' · '}
+            <Link href="/billaan" className="text-blue-600 hover:underline">Billånsberegner</Link>
           </p>
         </div>
 

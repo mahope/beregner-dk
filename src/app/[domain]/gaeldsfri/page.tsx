@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import GaeldsfriBeregner from "@/components/GaeldsfriBeregner";
 import FAQ from "@/components/FAQ";
@@ -49,6 +50,17 @@ export default async function GaeldsfriPage() {
           </p>
           <p>
             <strong>Snebold-metoden</strong> retter ekstra afdrag mod den mindste gæld. Når den er betalt ud, går alle penge videre til den næstmindste. De hyppige &quot;sejre&quot; kan motivere dig til at holde fast — og den bedste metode er den du faktisk følger.
+          </p>
+
+          <h2>Næste skridt, når planen er lagt</h2>
+          <p>
+            Har du flere lån, kan du se, hvad hvert enkelt koster i{" "}
+            <Link href="/laaneberegner">låneberegneren</Link> og{" "}
+            <Link href="/renteberegner">renteberegneren</Link>. Er det et{" "}
+            <Link href="/forbrugslaan">forbrugslån</Link> eller et <Link href="/billaan">billån</Link>,
+            der trækker, kan du sammenligne ydelsen dér. Brug <Link href="/budget">budgetberegneren</Link>{" "}
+            til at finde det beløb, du kan afsætte ekstra, og <Link href="/opsparing">opsparingsberegneren</Link>{" "}
+            til nødfonden, når gælden er væk.
           </p>
 
           <h2>Tips til gældsafvikling</h2>

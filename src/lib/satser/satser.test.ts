@@ -5,7 +5,7 @@ import { beregnBoligsikring } from "../boligsikring";
 import { beregnBoernebidrag } from "../boernebidrag";
 import { boerneSatserFor, aarligBelob, beregnAftrapning } from "../borneungeydelse";
 import { barnetilskudSats, enligtilskudPrKvartal } from "../barnetilskud";
-import { beregnFolkepension2026 } from "../folkepension";
+import { beregnFolkepension } from "../folkepension";
 import { beregnGaveafgift } from "../gaveafgift";
 import { kommunerFor } from "../kommuner";
 import { beregnSkat } from "../skattefordeling";
@@ -151,6 +151,7 @@ describe("foreløbige satser", () => {
     /** Token that shows a file reads the field. Defaults to the last path segment. */
     const SPOR: Record<string, string> = {
       "boligstoette.maximumMonthly.nonPensioner.noChildren": "maximumMonthly",
+      "pensionstillaeg.helbredstillaeg.formuegraense": "helbredstillaeg",
     };
     const spor = (sti: string) => SPOR[sti] ?? sti.split(".").at(-1)!;
     const laeser = (kilde: string, sti: string) => new RegExp(`\\.${spor(sti)}\\b`).test(kilde);
@@ -216,6 +217,14 @@ describe("regulerede beløb ændrer sig fra 2026 til 2027", () => {
     "folkepension.grundbeloeb", "folkepension.tillaeg.enlig", "boerneydelse.alder0til2",
     "barnetilskud.ordinaert", "boernebidrag.grundbeloebMaaned", "boligsikring.maksBoligsikring",
     "aldersopsparing.hoejtBeloeb", "barsel.maxWeeklyRate", "sygedagpenge.maxUgeSats",
+    "pensionstillaeg.aeldrecheck.maksBeloeb", "pensionstillaeg.aeldrecheck.formuegraense",
+    "pensionstillaeg.helbredstillaeg.formuegraense",
+    "pensionstillaeg.tillaegsprocent.enlig.fradrag", "pensionstillaeg.tillaegsprocent.samlevende.kronerPrProcentpoint",
+    "foertidspension.fuldEnlig", "foertidspension.fuldSamlevende", "foertidspension.fradragEnlig",
+    "foertidspension.fradragSamlevende", "foertidspension.fradragPartnerIkkePensionist",
+    "foertidspension.maksPartnerPensionist", "foertidspension.maksPartnerIkkePensionist",
+    "tidligPension.maanedsbeloeb", "tidligPension.bundfradragArbejde", "tidligPension.bundfradragPensionsformue",
+    "fleksjob.maksTilskudMaaned", "fleksjob.loenindtaegtsGraense",
   ];
   test.each(REGULERES)("%s", (sti) => {
     const nu = vaerdiVedSti(SATSER_2027_DATA, sti);
@@ -320,6 +329,10 @@ describe("hver ydelse regnet for 2026 og 2027 med officielle tal", () => {
     expect(m27).toBeCloseTo((700_000 - 659_900) * 0.075, 2);
   });
 
+  test("SU: laveste månedsfribeløb på ungdomsuddannelser er hævet til 16.926 kr. i 2027 (su.dk, læst 24/12-2026)", () => {
+    expect(satserFor(2027).su.freeAllowance.youthWithSu).toBe(16926);
+  });
+
   test("SU: udeboende 7.426 kr. (2026) og 7.608 kr. (2027) pr. måned, su.dk", () => {
     expect(beregnSu(DEFAULT_SU_INPUT, 2026)!.basisSU).toBe(7426);
     expect(beregnSu(DEFAULT_SU_INPUT, 2027)!.basisSU).toBe(7608);
@@ -335,10 +348,10 @@ describe("hver ydelse regnet for 2026 og 2027 med officielle tal", () => {
 
   test("folkepension: enlig uden indkomst 16.273 kr. (2026) og 16.672 kr. (2027), VEJ 10334", () => {
     const input = { samliv: "enlig" as const, aarligIndkomst: 0, samleverErPensionist: false };
-    expect(beregnFolkepension2026(input, satserFor(2026).folkepension).iAlt).toBe(16273);
-    expect(beregnFolkepension2026(input, satserFor(2027).folkepension).iAlt).toBe(16672);
+    expect(beregnFolkepension(input, satserFor(2026).folkepension).iAlt).toBe(16273);
+    expect(beregnFolkepension(input, satserFor(2027).folkepension).iAlt).toBe(16672);
     // Over den nye grænse på 100.800 kr. sættes tillægget ned med 30,9 % pr. år.
-    const r = beregnFolkepension2026({ ...input, aarligIndkomst: 110_800 }, satserFor(2027).folkepension);
+    const r = beregnFolkepension({ ...input, aarligIndkomst: 110_800 }, satserFor(2027).folkepension);
     expect(r.nedsatMed).toBeCloseTo((10_000 * 0.309) / 12, 6);
   });
 

@@ -9,6 +9,7 @@ import NaesteUdbetalingsdato from "@/components/NaesteUdbetalingsdato";
 import Boernepenge2027 from "@/components/Boernepenge2027";
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
+import RelateredeArtikler from "@/components/RelateredeArtikler";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Link from "next/link";
@@ -225,6 +226,7 @@ export default async function BoernepengePage() {
       <AdSlot position="bottom" />
 
       <RelatedCalculators current="/boernepenge" />
+      <RelateredeArtikler current="/boernepenge" locale={locale} />
     </div>
   );
 }

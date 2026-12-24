@@ -142,3 +142,9 @@ describe("Elberegner — apparatnavne pr. domæne", () => {
     },
   );
 });
+
+test("elafgiften i figuren er den nedsatte på dansk (0,8 øre), ikke 76,1 øre", () => {
+  const { container } = renderIn("da");
+  expect(container.textContent).toContain("Elafgift (0,008");
+  expect(container.textContent).not.toContain("0,761");
+});

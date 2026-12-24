@@ -130,7 +130,7 @@ export default function PensionsalderBeregner() {
               Folketingsflertallet lægger alderen op i fødselårgange: 67 år for dem
               født 1955-1962, 68 år for 1963-1966, 69 år for 1967-1970 og 70 år fra
               1971. Tallene tilpasses den gennemsnitlige levealder, og
-              folkepension udbetales fra den første dag i den måned, du fylder alderen.
+              folkepension udbetales fra den 1. i måneden efter, at du når alderen.
             </p>
           </div>
 

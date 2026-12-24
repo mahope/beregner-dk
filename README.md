@@ -75,6 +75,7 @@ Revalidering (ISR) og cache-headers:
 |---|---|---|
 | Alle sider (layoutets standard) | 3600 s | `s-maxage=3600, stale-while-revalidate=3600` |
 | Dansk forside og dagssider (`/dato`, `/alder`, `/dage-til/*`, `/ugenummer`, `/helligdage`, `/kalender` osv.) | 300 s | `s-maxage=300, stale-while-revalidate=6900` |
+| `/elpris-i-dag` (spotpriser og prisen lige nu) | 300 s | `s-maxage=300, stale-while-revalidate=6900` |
 | `/elberegner`, `/elbil` (spotpriser) | 900 s | `s-maxage=900, stale-while-revalidate=6300` |
 | `/klokken-i/*` (klokken lige nu) og de frosne svenske dagssider | dynamisk | `private, no-cache, no-store` |
 
@@ -254,6 +255,8 @@ danske domæne, højst to pr. beregnerside via `CalculatorShell`, og aldrig på
 `/embed/*` eller siderne i `AD_FREE_PATHS`. Samtykket styres af Googles egen
 CMP fra AdSense, og **Annonceindstillinger** i sidefoden åbner den igen.
 Scriptet indlæses først, når browseren er ledig eller ved første interaktion.
+**Skjul annoncer** (mobilmenu, sidefod og ved hver plads) slår annoncer og
+Googles CMP fra i 30 dage på enheden (`localStorage`, ingen cookie).
 Sæt flaget til `0` og byg igen for at fjerne pladser, script og link.
 
 Se [.env.example](.env.example) og [annonceopsætningen](docs/annoncer.md)
@@ -321,6 +324,28 @@ Tests: `src/lib/koerselsgodtgoerelse.test.ts`, `src/components/Koerselsgodtgoere
 Skærmbilleder (390×844 lys og mørk, 1440×900, før og efter for `/valuta`):
 [docs/screenshots/valuta-koersel/](docs/screenshots/valuta-koersel/).
 
+## Elpris i dag
+
+`/elpris-i-dag` viser dagens og morgendagens spotpris for DK1 og DK2 pr. time og
+pr. kvarter, prisen med og uden afgifter og de billigste sammenhængende 1, 2 og 3
+timer fra nu. Prisområdet står i URL'en (`?omraade=DK1`), ikke i en cookie. Siden er
+statisk med `revalidate = 300`, så browseren læser området og skifter til sit eget ur
+efter mount.
+
+- Kilde: Energi Data Service, datasættet `DayAheadPrices` (15-minutters priser fra
+  1/10-2025; `Elspotprices` slutter 30/9-2025). `start`/`end` i API'et er dansk
+  dato. Tider regnes på `TimeUTC`, så 23- og 25-timersdøgn ved sommertid/vintertid
+  bliver rigtige.
+- Hentes kun på serveren: [`src/lib/energi/elpris-i-dag-server.ts`](src/lib/energi/elpris-i-dag-server.ts)
+  (`unstable_cache`, 15 min, og 5-minutters nøgler kl. 12:45-15:00). Fejler kilden,
+  vises sidste gode hentning med tidsstempel; uden den en tom tilstand, aldrig 500.
+- Satser med kilde og `verifiedAt`: `ELPRIS_SATSER` i
+  [`src/lib/energi/elpris-satser.ts`](src/lib/energi/elpris-satser.ts) (elafgift, moms,
+  Energinets tariffer og en typisk C-kundes nettarif som fallback, med sommer- og vintertarif pr. periode). Nettarif og
+  Energinets tariffer hentes live fra `DatahubPricelist`, elafgiften altid fra satsfilen.
+- Logik og tests: `src/lib/energi/elpris-i-dag.ts`, `elpris-i-dag-hent.ts` med fixtures
+  i `src/lib/energi/__fixtures__/`.
+
 ## Skatteberegning (én fælles motor)
 
 Al indkomstskat regnes af `beregnSkat(input, satser)` i
@@ -371,6 +396,8 @@ i `foreloebige`, og beregneren viser "Foreløbig sats, opdateres når ministerie
 offentliggør 2027-satsen" (`ForeloebigSats`). Titler, FAQ og schema skriver
 "(foreløbig sats)" efter et foreløbigt beløb (`foreloebigMarkering`). Skat-, løn-,
 fradrags-, arve-, gave-, pensions- og ydelsesberegnerne har en årsvælger (`AarVaelger`).
+Et link med `?aar=2027` forvælger året i årsvælgeren én gang efter indlæsning
+(`src/lib/aar-fra-url.ts`); et år uden satsfil ignoreres.
 Fra 2027 hører søskende til den nærmeste familie ved arv og gave.
 De gamle `*_2026`-navne i `src/lib/satser-2026.ts` er tynde aliaser.
 
@@ -378,6 +405,69 @@ Tjeklisten til næste årsskifte: [docs/satser-aarsskifte.md](docs/satser-aarssk
 Tests: `src/lib/satser/satser.test.ts` (felter, foreløbige satser, officielle
 eksempler for begge år) og `src/lib/satser/visning-2027.test.ts` (ingen
 2026-beløb på satssiderne, når året er 2027).
+
+### Blogindlæg om næste års satser
+
+De otte 2027-indlæg (alle `/blog/`-slugs med `2027`) bygges af `src/lib/blog-2027.ts`
+(satser, formattering, eksempelinput og kalenderhjælpere) og
+`src/lib/blog-2027-meta.ts` (titel, beskrivelse, beregner, relaterede indlæg og
+det 2026-indlæg, der linker videre). Siderne bruger rammen i
+`src/components/blog/Artikel2027.tsx` på designsystemets tokens. Ingen tal må
+skrives i hånden i indlæggene: `src/lib/blog-2027.test.ts` scanner kilden for
+cifre og låser titel (under 60 tegn), beskrivelse (under 155), links begge veje
+(`blog-kobling.ts`), sitemap og blogoversigt. Knappen til beregneren sender
+`?aar=2027` med. 2026-indlæg om samme emne viser `<NyereUdgave />` øverst.
+
+## Job og ydelser (opsigelse, fratrædelse, fleksjob, førtidspension, tidlig pension)
+
+Fem sider i `CalculatorShell`: `/opsigelsesvarsel`, `/fratraedelsesgodtgoerelse`,
+`/fleksjob`, `/foertidspension` og `/tidlig-pension`. Titler, beskrivelser og FAQ
+står i `src/lib/job-ydelser-sider.ts` (spredt ind i `page-data.ts`), så alle
+beløb læses fra satsfilen for det viste år.
+
+- Logik med tests: `opsigelse.ts` (funktionærloven § 2, § 2 a og § 5, stk. 2;
+  prøvetidens 14 dage gælder, når opsigelsen gives inden prøvetidens udløb; datoer som ISO-tekst i UTC, så server og browser er enige), `fratraedelse.ts`
+  (LL § 7 U, skat via den fælles motor; den gamle pensionsundtagelse i
+  § 2 a, stk. 3 er ophævet og indgår ikke), `fleksjob.ts` (§ 123 og
+  vejledningens eksempler), `foertidspension.ts` (§§ 32 a og 32 c) og
+  `tidlig-pension.ts` (§§ 26 h, 32 e og 32 h; genbruger `pensionsalder.ts`).
+- Satser: `foertidspension`, `tidligPension`, `fleksjob` og `fratraedelse` i
+  `src/lib/satser/<år>.ts`. Tidlig pension følger reglerne fra 1/1-2027:
+  højere månedsbeløb for alle og op til 4 år for årgang 1963-1965.
+- Standarddatoer i formularerne kommer fra `SATS_DATO` (`standardDatoIso()`),
+  aldrig fra `new Date()` under render.
+
+## Lommeregner og tilfældige værktøjer (29/11-2026)
+
+Seks danske sider (daOnly) i `CalculatorShell`: `/lommeregner`, hubben
+`/tilfaeldig`, `/lykkehjul`, `/plat-eller-krone`, `/terning` og
+`/lodtraekning` (inkl. tilfældigt tal i et interval, ankeret `#tal`).
+
+- Udtryk regnes af `evaluateExpression` i
+  [`src/lib/lommeregner.ts`](src/lib/lommeregner.ts): rekursiv nedstigning,
+  aldrig `eval`/`Function`, og fejlinput giver `{ ok: false }` i stedet for en
+  exception. Procent følger lommeregner-reglen (`200+10%` = 220), og visningen
+  rundes til 12 betydende cifre (`0,1+0,2` = 0,3). Historikken ligger kun i
+  komponentens state.
+- Tilfældighed kommer fra `crypto.getRandomValues` via
+  [`src/lib/tilfaeldig.ts`](src/lib/tilfaeldig.ts) med rejection sampling
+  (`randomInt`), Fisher-Yates til vindere og Floyds algoritme til tal uden
+  gentagelser. Der trækkes kun ved klik, så server-HTML'en er deterministisk.
+  Testene injicerer en seedet kilde (`seededSource`) og kører chi-i-anden.
+- Lykkehjulet deler felterne i URL-fragmentet (`#n=…`), som hverken sendes til
+  serveren eller med i Referer. Et analytics-script kan læse `location.href` med
+  fragment, så et inline-script (kun på det danske site) i `<head>`
+  ([`src/lib/lykkehjul-fragment-privacy.ts`](src/lib/lykkehjul-fragment-privacy.ts))
+  flytter fragmentet ud af adressen, før analytics indlæses. "Del hjulet"
+  kopierer linket uden at lægge det i adresselinjen.
+  Animationen springes over ved `prefers-reduced-motion`, og vinderen står i
+  `ResultCard`s `aria-live`-region.
+- Metadata og FAQ står i `src/lib/page-data-tilfaeldig.ts`, og alle tal i
+  teksten regnes af de samme funktioner (`regn()`, `diceSumTable`,
+  `TILFAELDIG_FAKTA` med kilde og `verifiedAt`).
+- Tests: `src/lib/lommeregner.test.ts`, `src/lib/tilfaeldig.test.ts`,
+  `src/lib/page-data-tilfaeldig.test.ts`, `src/components/LommeregnerBeregner.test.tsx`,
+  `src/components/TilfaeldigeVaerktoejer.test.tsx` og `src/app/[domain]/tilfaeldige-sider.test.tsx`.
 
 ## Titler og direkte svar (GSC-løft, 21/11-2026)
 
@@ -421,6 +511,12 @@ Undtagelse: påske, påskeferie, vinterferie, sommerferie og efterårsferie har
 `metaTitle` i `src/lib/dage-til.ts` med `{aar}`, så titlen nævner det år,
 nedtællingen går til («Påske 2027: …»). Siderne viser også en årstabel for
 2026-2028 fra `dageTilAarsTabel()` i `src/lib/kalender.ts`.
+
+`/dage-til/1-december` har en fast titel uden dagtal («Hvor mange dage er der til
+1. december? Dagens tal») og et valgfrit `links`-felt i `DageTilCopy`, som
+`DageTilPage` viser som «Se også». `/gaeldsfri` regner med `simulerAfvikling()` i
+`src/lib/gaeldsfri.ts`, og `/aegloesning` og `/brok` regner deres eksempeltabeller
+med beregnernes egne funktioner (`aegloesning.ts`, `decimalTilBrok()` i `brok.ts`).
 
 ## Kalender og helligdage (28/11-2026)
 

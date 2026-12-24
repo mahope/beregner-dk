@@ -11,7 +11,7 @@ import { useLocale } from '@/components/LocaleProvider';
 import { formatCurrency } from '@/lib/format';
 import { erSatsAar, satserFor } from '@/lib/satser';
 import { parseIsoDato } from '@/lib/lokal-dato';
-import { beregnFolkepension2026, formatFolkepensionsalder, folkepensionsalderForAlder, type FolkepensionSamliv } from '@/lib/folkepension';
+import { beregnFolkepension, formatFolkepensionsalder, folkepensionsalderForAlder, type FolkepensionSamliv } from '@/lib/folkepension';
 
 interface AarData {
   aar: number;
@@ -163,7 +163,7 @@ export default function PensionBeregner({
 
     // Folkepension for the selected year: grundbeløb + pensionstillæg, nedsat af andre indkomster
     // Satser: src/lib/satser/<år>.ts (folkepension), regnereglen står i src/lib/folkepension.ts
-    const folkepension = beregnFolkepension2026(
+    const folkepension = beregnFolkepension(
       {
         samliv,
         aarligIndkomst,

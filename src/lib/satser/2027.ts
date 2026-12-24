@@ -18,8 +18,11 @@ const VEJ_BM = "https://www.retsinformation.dk/eli/retsinfo/2026/10334";
 /** Rates published in December 2026 were read on this date. */
 const VERIFICERET_DECEMBER = "2026-12-22";
 
+/** Values read again in the official source on 24 December 2026. */
+const VERIFICERET_24_DECEMBER = "2026-12-24";
+
 const REFORM =
-  "Skattereformaftalen af 12/11-2026 vil ændre beløbet, men loven var ikke vedtaget 28/11-2026. Tallet er gældende lov (PSL § 20-listen).";
+  "Skattereformaftalen af 12/11-2026 vil ændre beløbet, men loven var ikke vedtaget 24/12-2026. Tallet er gældende lov (PSL § 20-listen).";
 
 export const SATSER_2027_DATA: DanskeSatser = {
   aar: 2027,
@@ -58,7 +61,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
     aldersopsparingMax: 10200,
   },
   skatKilder: {
-    verifiedAt: VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     personskatteloven: `${SVMN}/satser-og-beloebsgraenser-i-lovgivningen/personskatteloven`,
     beloebsgraenser: `${SVMN}/regulering-af-beloebsgraenser/beloebsgraenser-i-skattelovgivningen-der-reguleres-efter-personskattelovens-20-2026-2027`,
     ligningsloven: `${SVMN}/satser-og-beloebsgraenser-i-lovgivningen/ligningsloven`,
@@ -79,7 +82,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
   },
   su: {
     ...F.su,
-    verifiedAt: VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     // su.dk's 2027-satser (offentliggjort 3/11-2026).
     parentalIncomeYear: 2025,
     udeboende: 7608,
@@ -98,7 +101,8 @@ export const SATSER_2027_DATA: DanskeSatser = {
     singleParentSupplementSharedHome: 3039,
     disabilitySupplement: { videregaaende: 10821, erhverv: 6786 },
     freeAllowance: {
-      youthWithSu: 15741,
+      // 15.741 kr. in November; the page now shows the raised amount (SU agreement of April 2025).
+      youthWithSu: 16926,
       videregaaendeWithSu: 21351,
       enrolledWithoutSu: 24282,
       notStudying: 46737,
@@ -107,6 +111,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
     },
     loan: {
       ...F.su.loan,
+      afterGraduationRateVerifiedAt: VERIFICERET_24_DECEMBER,
       ordinaryMonthly: 3892,
       parentMonthly: 1947,
       combinedMonthly: 5839,
@@ -149,7 +154,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
   dagpenge: {
     ...F.dagpenge,
     source: VEJ_A_KASSE,
-    verifiedAt: VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     fuldtid: 22515,
     deltid: 15010,
     dimittendFuldtidMedForsorgerpligt: 18462,
@@ -171,7 +176,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
   },
   folkepension: {
     source: VEJ_BM,
-    verifiedAt: VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     // VEJ 10334 tabel 12.
     grundbeloeb: 7729,
     tillaeg: { enlig: 8943, samlevende: 4576 },
@@ -185,10 +190,27 @@ export const SATSER_2027_DATA: DanskeSatser = {
       samlevendeUdenPensionist: { nedsaetningOver: 201900, bortfaldOver: 373500, pct: 0.32 },
     },
     samleverAndelMedRegel: 0.46,
+    // borger.dk (indkomstgrænser 2027): aktieudbytte op til 5.000 kr. tæller ikke.
+    aktieudbytteFritaget: 5000,
+  },
+  pensionstillaeg: {
+    ...F.pensionstillaeg,
+    verifiedAt: "2026-12-24",
+    // borger.dk, personlig tillægsprocent (2027): 100 % op til 35.500 / 70.000 kr.,
+    // minus ét procentpoint pr. 653 / 1.319 kr. over (0 % ved 100.800 / 201.900 kr.).
+    tillaegsprocent: {
+      enlig: { fradrag: 35500, kronerPrProcentpoint: 653 },
+      samlevende: { fradrag: 70000, kronerPrProcentpoint: 1319 },
+      arbejdsindkomstBundfradrag: 122004,
+    },
+    // borger.dk, ældrecheck: op til 27.700 kr. før skat og formue under 111.100 kr. (2027).
+    aeldrecheck: { maksBeloeb: 27700, formuegraense: 111100, mindsteUdbetaling: 200 },
+    // borger.dk, helbredstillæg, og VEJ 10334 (§ 48, stk. 1, nr. 15): 111.100 kr. (2027).
+    helbredstillaeg: { maksDaekning: 0.85, formuegraense: 111100 },
   },
   boerneydelse: {
     ...F.boerneydelse,
-    verifiedAt: VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     alder0til2: 5478,
     alder3til6: 4332,
     alder7til14: 3408,
@@ -197,7 +219,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
   },
   barnetilskud: {
     source: VEJ_BM,
-    verifiedAt: VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     // VEJ 10334 tabel 17, kr. pr. kvartal.
     ordinaert: 1786,
     ekstra: 1820,
@@ -235,12 +257,45 @@ export const SATSER_2027_DATA: DanskeSatser = {
   },
   aldersopsparing: {
     source: `${SVMN}/regulering-af-beloebsgraenser/beloebsgraenser-i-skattelovgivningen-der-reguleres-efter-personskattelovens-20-2026-2027`,
-    verifiedAt: VERIFICERET,
+    verifiedAt: VERIFICERET_24_DECEMBER,
     grundbeloeb: 10200,
     hoejtBeloeb: 66000,
   },
   // Elafgiften er 0,8 øre/kWh til og med 31/12-2027 (lov nr. 1775 af 29/12-2025).
   energi: { ...F.energi, verifiedAt: VERIFICERET },
+  // VEJ 10334 tabel 5 og 6.
+  foertidspension: {
+    ...F.foertidspension,
+    source: VEJ_BM,
+    verifiedAt: VERIFICERET_24_DECEMBER,
+    fuldEnlig: 270_324,
+    fuldSamlevende: 229_776,
+    fradragPartnerIkkePensionist: 306_084,
+    maksPartnerPensionist: 474_800,
+    maksPartnerIkkePensionist: 314_000,
+    fradragEnlig: 96_500,
+    fradragSamlevende: 153_300,
+  },
+  // Månedsbeløbet: borger.dk, "Om tidlig pension". L 98 (vedtaget 18/12-2026)
+  // hævede det med 3.162 kr. fra de 15.986 kr. i VEJ 10334 tabel 20.
+  // Bundfradragene: VEJ 10334 tabel 21.
+  tidligPension: {
+    ...F.tidligPension,
+    source: VEJ_BM,
+    verifiedAt: VERIFICERET_24_DECEMBER,
+    maanedsbeloeb: 19_148,
+    bundfradragArbejde: 29_000,
+    bundfradragPensionsformue: 121_200,
+  },
+  // VEJ nr. 10379 af 11/12-2026 (satser m.v. 2027), tabel 9, § 123, stk. 1 og 2.
+  fleksjob: {
+    ...F.fleksjob,
+    source: "https://www.retsinformation.dk/eli/retsinfo/2026/10379",
+    verifiedAt: VERIFICERET_24_DECEMBER,
+    maksTilskudMaaned: 22_065,
+    loenindtaegtsGraense: 18_131,
+  },
+  fratraedelse: { ...F.fratraedelse, verifiedAt: VERIFICERET_24_DECEMBER },
   // svmn.dk, "Kommuneskatteændringer i 2027" (26/10-2026). Alle andre kommuner er uændrede.
   kommuneAendringer: {
     source: `${SVMN}/statistik-i-kommunerne/kommuneskatteaendringer-i-2027`,

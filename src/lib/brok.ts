@@ -46,6 +46,19 @@ export function forkortBrok(taeller: number, naevner: number): BrokResultat | nu
   };
 }
 
+/**
+ * A decimal with at most three decimals as a reduced fraction: 0.125 is
+ * 125/1000, which reduces to 1/8. Returns null for more precision than that,
+ * so a rounded value is never presented as exact.
+ */
+export function decimalTilBrok(decimal: number): BrokResultat | null {
+  if (!Number.isFinite(decimal)) return null;
+  const tusindedele = Math.round(decimal * 1000);
+  if (Math.abs(decimal * 1000 - tusindedele) > 1e-9) return null;
+  if (!Number.isSafeInteger(tusindedele)) return null;
+  return forkortBrok(tusindedele, 1000);
+}
+
 /** The four operations the school rules for fractions cover. */
 export type BrokOperation = "plus" | "minus" | "gange" | "dele";
 

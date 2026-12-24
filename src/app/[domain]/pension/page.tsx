@@ -2,6 +2,7 @@ import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 const PensionBeregner = dynamic(() => import("@/components/PensionBeregner"));
 const FolkepensionsalderBeregner = dynamic(() => import("@/components/FolkepensionsalderBeregner"));
 import FAQ from "@/components/FAQ";
@@ -156,6 +157,9 @@ export default async function PensionPage() {
           {" "}<a href="https://www.borger.dk/pension-og-efterloen/folkepension/foer-du-gaar-paa-folkepension" target="_blank" rel="noreferrer noopener">Udbetaling Danmarks folkepensionsside</a>
           {" "}eller se alle dine ordninger samlet på
           {" "}<a href="https://www.pensionsinfo.dk" target="_blank" rel="noreferrer noopener">PensionsInfo.dk</a>.
+          {" "}Vil du kun se folkepensionen med ældrecheck, så brug{" "}
+          <a href="/folkepension">folkepensionsberegneren</a> eller{" "}
+          <a href="/aeldrecheck">ældrecheck-beregneren</a>.
         </p>
         <p className="text-sm text-gray-500">
           Kilde: borger.dk, verificeret {verificeret}. Folkepensionsalderen kan hæves,
@@ -166,6 +170,7 @@ export default async function PensionPage() {
         <p>
           Folkepensionsalderen afhænger af dit fødselsår. Du kan søge om folkepension
           6 måneder inden, du har ret til den, og du skal selv søge — den udbetales ikke automatisk.
+          Se også <Link href="/pensionsalder">pensionsalder-beregneren</Link>.
         </p>
         <FolkepensionsalderBeregner />
         <table>

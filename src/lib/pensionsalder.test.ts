@@ -78,42 +78,42 @@ describe("kohortForFoedselsdato", () => {
 });
 
 describe("beregnPensionsalder", () => {
-  it("regner alderen fra fødselsdagen og udbetaling fra 1. i samme måned", () => {
-    // Født 15. marts 1968 -> 69 år 15. marts 2037 -> pension fra 1. marts 2037.
+  it("regner alderen fra fødselsdagen og udbetaling fra den 1. i måneden efter", () => {
+    // Født 15. marts 1968 -> 69 år 15. marts 2037 -> pension fra 1. april 2037.
     const resultat = beregnPensionsalder(dato(1968, 3, 15), dato(2026, 10, 9));
     expect(resultat.alderTekst).toBe("69 år");
     expect(resultat.alderFyldesDato).toEqual(dato(2037, 3, 15));
-    expect(resultat.foerstePensionsdag).toEqual(dato(2037, 3, 1));
+    expect(resultat.foerstePensionsdag).toEqual(dato(2037, 4, 1));
     expect(resultat.alderNaaet).toBe(false);
   });
 
   it("lægger halve år på som seks måneder", () => {
-    // Født 1. januar 1954 -> 65 ½ år 1. juli 2019 -> pension fra 1. juli 2019.
+    // Født 1. januar 1954 -> 65 ½ år 1. juli 2019 -> pension fra 1. august 2019.
     const jan = beregnPensionsalder(dato(1954, 1, 1), dato(2026, 10, 9));
     expect(jan.alderTekst).toBe("65 ½ år");
     expect(jan.alderFyldesDato).toEqual(dato(2019, 7, 1));
-    expect(jan.foerstePensionsdag).toEqual(dato(2019, 7, 1));
+    expect(jan.foerstePensionsdag).toEqual(dato(2019, 8, 1));
     expect(jan.alderNaaet).toBe(true);
 
     // Født 30. juni 1954 -> 65 ½ år 31. december 2019.
     const juni = beregnPensionsalder(dato(1954, 6, 30), dato(2026, 10, 9));
     expect(juni.alderFyldesDato).toEqual(dato(2019, 12, 30));
-    expect(juni.foerstePensionsdag).toEqual(dato(2019, 12, 1));
+    expect(juni.foerstePensionsdag).toEqual(dato(2020, 1, 1));
   });
 
   it("giver 67 år til hele 1955-1962-kohorten", () => {
     const resultat = beregnPensionsalder(dato(1962, 12, 31), dato(2026, 10, 9));
     expect(resultat.alderTekst).toBe("67 år");
     expect(resultat.alderFyldesDato).toEqual(dato(2029, 12, 31));
-    expect(resultat.foerstePensionsdag).toEqual(dato(2029, 12, 1));
+    expect(resultat.foerstePensionsdag).toEqual(dato(2030, 1, 1));
   });
 
   it("regner 29. februar-køre helt frem med 28. februar", () => {
-    // Født 29/2 1964 -> 68 år 28/2 2032 -> pension fra 1. februar 2032.
+    // Født 29/2 1964 -> 68 år 28/2 2032 -> pension fra 1. marts 2032.
     const resultat = beregnPensionsalder(dato(1964, 2, 29), dato(2026, 10, 9));
     expect(resultat.alderTekst).toBe("68 år");
     expect(resultat.alderFyldesDato).toEqual(dato(2032, 2, 28));
-    expect(resultat.foerstePensionsdag).toEqual(dato(2032, 2, 1));
+    expect(resultat.foerstePensionsdag).toEqual(dato(2032, 3, 1));
   });
 
   it("kalder alderen nået først på dagens dato", () => {
@@ -133,15 +133,15 @@ describe("beregnPensionsalder", () => {
     const resultat = beregnPensionsalder(dato(1970, 12, 31), dato(2026, 10, 9));
     expect(resultat.alderFyldesDato.getHours()).toBe(0);
     expect(resultat.alderFyldesDato.getFullYear()).toBe(2039);
-    expect(resultat.foerstePensionsdag.getMonth()).toBe(11); // december
+    expect(resultat.foerstePensionsdag).toEqual(dato(2040, 1, 1));
   });
 });
 
 describe("eksempel og skematabellen", () => {
-  it("eksemplet er 1968-kohorten: 69 år fra 1. marts 2037", () => {
+  it("eksemplet er 1968-kohorten: 69 år, pension fra 1. april 2037", () => {
     const eksempel = pensionsalderEksempel();
     expect(eksempel.alderTekst).toBe("69 år");
-    expect(eksempel.foerstePensionsdag).toEqual(dato(2037, 3, 1));
+    expect(eksempel.foerstePensionsdag).toEqual(dato(2037, 4, 1));
   });
 
   it("tabellen har én række pr. kohort", () => {
@@ -161,6 +161,8 @@ describe("eksempel og skematabellen", () => {
 
   it("har en verificerbar kilde og -dato", () => {
     expect(PENSIONSALDER_KILDE.skema).toContain("borger.dk");
+    expect(PENSIONSALDER_KILDE.udbetalingUrl).toMatch(/^https:\/\/www\.borger\.dk\/\S+$/);
+    expect(PENSIONSALDER_KILDE.udbetaling.startsWith(`${PENSIONSALDER_KILDE.udbetalingUrl} `)).toBe(true);
     expect(PENSIONSALDER_KILDE.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

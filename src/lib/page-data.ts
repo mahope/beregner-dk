@@ -1,3 +1,4 @@
+import { JOB_YDELSER_SIDER } from "./job-ydelser-sider";
 import { AKTIVT_AAR } from "./aktivt-aar";
 import { AARSTAL_OVERGANG } from "./aarstal-overgang";
 import { befordringsfradragFaq, koerselsTal } from "./befordringsfradrag-tekst";
@@ -6,8 +7,10 @@ import { erSatsAar, foreloebigMarkering, satserFor } from "./satser";
 import { boligsikringSatserFor } from "./boligsikring";
 import { formatKurs, KURS_FAKTA, VALUTAER } from "./valuta";
 import { KOERSEL_AAR, KOERSELSGODTGOERELSE } from "./satser-koerselsgodtgoerelse";
+import { TILFAELDIG_PAGES } from "./page-data-tilfaeldig";
 import { SOLCELLE_LEVETID_AAR_MAX, SOLCELLE_LEVETID_AAR_MIN } from "./energi/solceller";
 import { BRAENDSTOF_EGENT_FORBRUG, BRAENDSTOF_EKSEMPEL_KM, BRAENDSTOF_FORUDSETNINGER, BRAENDSTOF_FORUDSETNINGER_SE, besparelseProcent, braendstofEksempelRækker, breakEvenKwhPris, elbilSammenligning, heleKroner, literPr100km, literPrMil, prisPrKm, prisPrMil, procent1Decimals } from "./braendstof";
+import { ELPRIS_SATSER, datoTekst, elafgiftFor, oereTekst, procentTekst } from "./energi/elpris-satser";
 import { beregnElbilLading, elbilLadingStandard } from "./elbil-lading";
 import { HUSLEJE_EKSEMPEL, HUSLEJE_STANDARD } from "./husleje";
 import {
@@ -576,6 +579,7 @@ import {
 } from "./aktieskat-eksempler";
 import { vaegttabFaqItems, vaegttabOverskrifter } from "./vaegttab-eksempler";
 import { pensionFaqItems, pensionOverskrifter } from "./pension-eksempler";
+import { aeldrecheckSideTekst, folkepensionSideTekst } from "./folkepension-tekst";
 import { annuitetsEksempel, hovedEksempel } from "./rente-eksempler";
 import { beregnLaaneplan, FORBRUGSLAAN_EKSEMPEL, sammenlign as sammenlignLaan } from "./laaneplan";
 import { eksempelBarnFor } from "./arveafgift";
@@ -2145,10 +2149,10 @@ const daPages: Record<string, PageData> = {
       slug: "aegloesning",
       title: "Ægløsningsberegner - find dine frugtbare dage",
       description: "Beregn hvornår du har ægløsning og hvornår dit frugtbare vindue er, ud fra din sidste menstruation og cykluslængde.",
-      metaTitle: "Ægløsningsberegner - Beregn frugtbare dage og ægløsning",
-      metaDescription: "Gratis ægløsningsberegner. Find dine frugtbare dage og din ægløsning ud fra sidste menstruation og cykluslængde. Se også hvornår næste menstruation forventes.",
-      keywords: ["ægløsningsberegner", "frugtbare dage", "beregn ægløsning", "ægløsning beregner", "frugtbarhedsberegner"],
-      ogTitle: "Ægløsningsberegner - Find dine frugtbare dage",
+      metaTitle: "Ægløsningsberegner: find dine frugtbare dage",
+      metaDescription: "Beregn din ægløsning og dine frugtbare dage. Indtast første dag i sidste menstruation og cykluslængde, og se datoerne med regneeksempel.",
+      keywords: ["ægløsningsberegner", "frugtbare dage", "beregn ægløsning", "ægløsning beregner", "frugtbarhedsberegner", "hvornår har jeg ægløsning"],
+      ogTitle: "Ægløsningsberegner: find dine frugtbare dage",
       ogDescription: "Beregn hvornår du har ægløsning og hvornår dit frugtbare vindue er.",
       category: "Familie",
       breadcrumbCategory: "Familie",
@@ -2157,9 +2161,13 @@ const daPages: Record<string, PageData> = {
       schemaDescription: "Beregn ægløsning og frugtbart vindue ud fra sidste menstruation og cykluslængde.",
       schemaCategory: "HealthApplication",
       faqItems: [
-        { question: "Hvornår har man ægløsning?", answer: "Ægløsningen sker typisk omkring 14 dage før næste menstruation. Ved en 28-dages cyklus er det cirka på dag 14, men det varierer med cykluslængden." },
-        { question: "Hvad er det frugtbare vindue?", answer: "Det frugtbare vindue er dagene, hvor du har størst chance for at blive gravid — cirka fem dage før ægløsning plus selve ægløsningsdagen, fordi sædceller kan overleve op til 5 dage." },
+        { question: "Hvordan regner beregneren ægløsningen ud?", answer: "Beregneren regner med, at ægløsningen sker 14 dage før næste menstruation. Ved en cyklus på 28 dage er det cyklusdag 15, når dag 1 er første blødningsdag. Ved en kortere eller længere cyklus ligger dagen tidligere eller senere." },
+        { question: "Hvad er det frugtbare vindue?", answer: "I beregneren går det frugtbare vindue fra fem dage før den beregnede ægløsning til dagen efter. Det er et forenklet estimat og ikke medicinsk vejledning, så spørg din læge eller jordemoder, hvis du har brug for sikker rådgivning." },
         { question: "Er beregneren sikker som prævention?", answer: "Nej. Beregneren er et estimat til familieplanlægning og bør ikke bruges som prævention, da cyklusser varierer fra måned til måned." },
+        { question: "Hvilken cyklusdag har jeg ægløsning ved en 28-dages cyklus?", answer: "Ved en cyklus på 28 dage starter næste menstruation på dag 29, og ægløsningen beregnes 14 dage før, altså på cyklusdag 15. I beregnerens model er det frugtbare vindue dag 10 til og med dag 16. Dag 1 er første dag med menstruationsblødning." },
+        { question: "Hvornår har jeg ægløsning, hvis min cyklus er længere eller kortere?", answer: "Beregneren trækker 14 dage fra cyklussens længde. Med en cyklus på 32 dage er ægløsningen cyklusdag 19, og med 26 dage er den dag 13. Det er en forenklet antagelse i beregneren, ikke en fast regel." },
+        { question: "Kan jeg bruge beregneren, hvis min cyklus er uregelmæssig?", answer: "Kun som et groft estimat. Brug din typiske cykluslængde og prøv dig frem med den korteste og længste cyklus, du har haft de seneste måneder, så ser du, hvor stort spændet bliver. Er cyklussen meget uregelmæssig, kan din læge hjælpe." },
+        { question: "Hvad er sidste menstruation i beregneren?", answer: "Det er den første dag med rigtig menstruationsblødning i din seneste cyklus, ikke den sidste. Indtast den dato og din cykluslængde i dage, så regner beregneren resten ud." },
       ],
     },
     "planetvaegt": {
@@ -2434,8 +2442,8 @@ const daPages: Record<string, PageData> = {
       slug: "kropsfedt",
       title: "Kropsfedtprocent - beregn med U.S. Navy-metoden",
       description: "Estimer din kropsfedtprocent ud fra dine kropsmål. Et mere nuanceret mål end BMI, der skelner mellem fedt og muskler.",
-      metaTitle: "Kropsfedtprocent beregner - U.S. Navy-metoden",
-      metaDescription: "Gratis beregner til kropsfedtprocent. Estimer dit kropsfedt ud fra højde, talje, hals (og hofte) med U.S. Navy-metoden. Se om du er i et sundt niveau.",
+      metaTitle: "Kropsfedtprocent beregner: sundt niveau for dig",
+      metaDescription: "Kropsfedtprocent beregner: estimer din fedtprocent ud fra højde, talje og hals med U.S. Navy-metoden, og se om du ligger i et sundt niveau.",
       keywords: ["kropsfedtprocent", "beregn kropsfedt", "fedtprocent beregner", "body fat beregner", "navy metoden"],
       ogTitle: "Kropsfedtprocent - Beregn med U.S. Navy-metoden",
       ogDescription: "Estimer din kropsfedtprocent ud fra dine kropsmål.",
@@ -2503,10 +2511,10 @@ const daPages: Record<string, PageData> = {
       slug: "brok",
       title: "Brøkberegner - forkort brøk til decimaltal og procent",
       description: "6/8 forkortet = 3/4 = 0,75 = 75 %. Brøkberegneren finder største fælles divisor og viser brøk, decimaltal og procent.",
-      metaTitle: "Brøkberegner: forkort 6/8 til 3/4 = 0,75 = 75 %",
-      metaDescription: "Forkort brøk til enkleste form og se den som decimaltal og procent. Eksempel: 6/8 = 3/4 = 0,75 = 75 %. Indtast tæller og nævner.",
-      keywords: ["brøkberegner", "forkort brøk", "brøk til decimaltal", "brøk til procent", "forkorte brøk"],
-      ogTitle: "Brøkberegner: forkort 6/8 til 3/4 = 0,75 = 75 %",
+      metaTitle: "Brøkberegner: forkort brøk, brøk til decimaltal",
+      metaDescription: "Forkort brøker og omskriv brøk til decimaltal og procent, eller 0,25 til 1/4. Eksempel: 6/8 = 3/4 = 0,75 = 75 %. Indtast tæller og nævner.",
+      keywords: ["brøkberegner", "brøk lommeregner", "forkort brøk", "forkort brøker", "brøk til decimaltal", "brøk til procent", "procent til brøk", "forkorte brøk", "0,25 i brøk"],
+      ogTitle: "Brøkberegner: forkort brøk, brøk til decimaltal",
       ogDescription: "Største fælles divisor finder den enkleste form. Eksempel: 6/8 = 3/4 = 0,75 = 75 %.",
       category: "Matematik",
       breadcrumbCategory: "Matematik",
@@ -2518,6 +2526,8 @@ const daPages: Record<string, PageData> = {
         { question: "Hvordan forkorter man en brøk?", answer: "Divider både tæller og nævner med deres største fælles divisor. Fx bliver 6/8 til 3/4, fordi begge tal kan divideres med 2. Beregneren gør det automatisk." },
         { question: "Hvad er 6/8 som decimaltal og procent?", answer: "6/8 = 0,75 = 75 %. Tælleren 6 divideres med nævneren 8, og resultatet ganges med 100 for at give procent. Forkortet er brøken 3/4." },
         { question: "Hvordan laver jeg en brøk om til procent?", answer: "Divider tæller med nævner og gang med 100. Fx er 3/4 = 0,75 = 75 %. Beregneren viser både decimaltal og procent samtidig." },
+        { question: "Hvordan laver jeg et decimaltal til en brøk?", answer: "Skriv decimaltallet som en brøk med 10, 100 eller 1000 i nævneren, og forkort. 0,25 er 25/100 = 1/4, og 0,125 er 125/1000 = 1/8. Indtast tæller og nævner i beregneren, så forkorter den for dig." },
+        { question: "Hvordan laver jeg procent til en brøk?", answer: "Sæt procenttallet over 100 og forkort. 60 % er 60/100 = 3/5, og 25 % er 25/100 = 1/4." },
         { question: "Kan beregneren håndtere uægte brøker?", answer: "Ja. En uægte brøk, hvor tælleren er større end nævneren (fx 10/4), forkortes og vises også som decimaltal (2,5) og procent (250 %)." },
         { question: "Hvad er regnereglerne for brøker?", answer: "Plus og minus kræver ens nævnere: 1/2 + 1/3 = 3/6 + 2/6 = 5/6. Gange kræver tæller ganges med tæller og nævner med nævner: 1/2 × 2/3 = 2/6 = 1/3. Dele er at bytte om og vende nævneren op og ned: 1/2 ÷ 2/3 = 1/2 × 3/2 = 3/4. Forkort altid til sidst." },
         { question: "Hvad er en brøkdel af et tal?", answer: "En brøkdel af et tal er tælleren gange med tallet, divideret med nævneren. 3/4 af 200 kr. er (3 × 200) ÷ 4 = 150 kr. Samme svar får du via procent: 3/4 er 75 %, og 75 % af 200 er 150 kr." },
@@ -3408,11 +3418,11 @@ faqItems: kalorierFaqItems("da"),
       slug: "billaan",
       title: "Billånsberegner",
       description: "Beregn dit billån. Se månedlig ydelse og ÅOP.",
-      metaTitle: "Billånsberegner: beregn månedsydelse og ÅOP",
-      metaDescription: "Beregn dit billån. Se månedlig ydelse og ÅOP. Gratis beregner.",
-      keywords: ["billaan", "billånsberegner", "beregner", "gratis", "2026"],
-      ogTitle: "Billånsberegner: beregn månedsydelse og ÅOP",
-      ogDescription: "Beregn dit billån. Se månedlig ydelse og ÅOP.",
+      metaTitle: "Billånsberegner: månedsydelse, ÅOP og samlet pris",
+      metaDescription: "Billånsberegner: se månedlig ydelse, ÅOP og samlet pris for dit billån, og sammenlign med leasing. Gratis og uden tilmelding.",
+      keywords: ["billånsberegner", "billån", "billån beregner", "månedsydelse billån", "ÅOP billån"],
+      ogTitle: "Billånsberegner: månedsydelse, ÅOP og samlet pris",
+      ogDescription: "Beregn månedsydelse, ÅOP og samlet pris for dit billån.",
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
@@ -3429,21 +3439,22 @@ faqItems: kalorierFaqItems("da"),
       slug: "leasing",
       title: "Leasing Beregner",
       description: "Beregn leasingydelse og sammenlign leasing vs. billån.",
-      metaTitle: "Leasing Beregner: leasingydelse mod billån",
-      metaDescription: "Beregn leasingydelse og sammenlign leasing vs. billån. Gratis beregner.",
-      keywords: ["leasing", "leasing beregner", "beregner", "gratis", "2026"],
-      ogTitle: "Leasing Beregner: leasingydelse mod billån",
-      ogDescription: "Beregn leasingydelse og sammenlign leasing vs. billån.",
+      metaTitle: "Leasing beregner: leasingydelse og leasing vs. billån",
+      metaDescription: "Leasing beregner: regn månedlig ydelse ud og se, om leasing eller billån er billigst, når du medregner bilens restværdi. Gratis og uden tilmelding.",
+      keywords: ["leasing beregner", "leasing af bil", "leasingydelse", "leasing vs billån", "restværdi leasing", "privatleasing"],
+      ogTitle: "Leasing beregner: leasingydelse og leasing vs. billån",
+      ogDescription: "Beregn leasingydelsen og se, om leasing eller billån er billigst, når restværdien regnes med.",
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
       schemaName: "Leasing Beregner",
-      schemaDescription: "Gratis leasing beregner. Beregn leasingydelse og sammenlign leasing vs. billån.",
+      schemaDescription: "Gratis leasing beregner. Beregn leasingydelse og sammenlign leasing vs. billån med restværdien regnet med.",
       schemaCategory: "FinanceApplication",
       faqItems: [
-      { question: "Hvordan bruger jeg denne beregner?", answer: "Indtast dine data og se resultatet med det samme. Leasing Beregner er gratis og nem at bruge." },
-      { question: "Er resultaterne præcise?", answer: "Beregneren giver et godt estimat. Individuelle forhold kan påvirke det endelige resultat." },
-      { question: "Kan jeg bruge beregneren på mobil?", answer: "Ja, beregneren er fuldt responsiv og fungerer på alle enheder." },
+      { question: "Hvordan beregnes leasingydelsen?", answer: "Ydelsen er afskrivningen plus renter af den gennemsnitlige gæld. Afskrivningen er bilprisen minus udbetaling og restværdi, delt med antal måneder. Renten beregnes af gennemsnittet af (bilpris minus udbetaling) og restværdien." },
+      { question: "Er leasing billigere end et billån?", answer: leasingSammenlignFaqSvar(LEASING_SAMMENLIGN, "da") },
+      { question: "Hvorfor skal restværdien med i sammenligningen?", answer: "Med billån ejer du bilen, når lånet er betalt. Sammenligner du kun de samlede betalinger, ser leasing billigere ud, fordi du ikke har en bil at sælge bagefter. Beregneren trækker derfor bilens restværdi fra billånets udgift, så de to kan sammenlignes på prisen for at bruge bilen." },
+      { question: "Hvad regner beregneren ikke med?", answer: "Skat, leasingselskabets gebyrer, forsikring og overkørsel ud over den aftalte kilometergrænse. Priser og vilkår står i tilbuddet fra leasingselskabet, og det er dem, der gælder." },
       ],
     },
     "forbrugslaan": {
@@ -3475,10 +3486,10 @@ faqItems: kalorierFaqItems("da"),
       slug: "gaeldsfri",
       title: "Gældsfri Beregner",
       description: "Beregn din vej ud af gæld. Sammenlign lavine- og snebold-metoden.",
-      metaTitle: "Gældsfri Beregner: lavine- eller snebold-metoden",
-      metaDescription: "Beregn din vej ud af gæld. Sammenlign lavine- og snebold-metoden. Gratis beregner.",
-      keywords: ["gaeldsfri", "gældsfri beregner", "beregner", "gratis", "2026"],
-      ogTitle: "Gældsfri Beregner: lavine- eller snebold-metoden",
+      metaTitle: "Gældsfri beregner: lavine eller snebold, hvad er billigst?",
+      metaDescription: "Se hvornår du er gældsfri, og om lavine eller snebold er billigst for din gæld. Regn med dine egne tal.",
+      keywords: ["gaeldsfri", "gældsfri beregner", "gældsafvikling", "lavine metoden gæld", "snebold metoden gæld", "gratis", "2026"],
+      ogTitle: "Gældsfri beregner: lavine eller snebold, hvad er billigst?",
       ogDescription: "Beregn din vej ud af gæld. Sammenlign lavine- og snebold-metoden.",
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
@@ -3487,9 +3498,11 @@ faqItems: kalorierFaqItems("da"),
       schemaDescription: "Gratis gældsfri beregner. Beregn din vej ud af gæld. Sammenlign lavine- og snebold-metoden.",
       schemaCategory: "FinanceApplication",
       faqItems: [
-      { question: "Hvordan bruger jeg denne beregner?", answer: "Indtast dine data og se resultatet med det samme. Gældsfri Beregner er gratis og nem at bruge." },
-      { question: "Er resultaterne præcise?", answer: "Beregneren giver et godt estimat. Individuelle forhold kan påvirke det endelige resultat." },
-      { question: "Kan jeg bruge beregneren på mobil?", answer: "Ja, beregneren er fuldt responsiv og fungerer på alle enheder." },
+      { question: "Hvordan bruger jeg gældsfri beregneren?", answer: "Skriv hver gæld ind med restgæld, årlig rente og minimumsafdrag pr. måned. Tilføj det ekstra beløb, du kan afsætte pr. måned, og vælg lavine eller snebold. Beregneren viser, hvornår du er gældsfri, og hvad det koster i renter." },
+      { question: "Hvad er forskellen på lavine og snebold?", answer: "Lavine lægger det ekstra afdrag på gælden med den højeste rente og giver de laveste renteomkostninger. Snebold lægger det på den mindste gæld først, så du får hurtigere delsejre." },
+      { question: "Hvor meget gør et ekstra afdrag?", answer: "Renten løber kun af den restgæld, du stadig skylder, så hvert ekstra afdrag gør både tiden og renten kortere. Prøv beregneren med og uden et ekstra beløb, og sammenlign." },
+      { question: "Hvilken metode skal jeg vælge?", answer: "Vil du betale mindst muligt i renter, så vælg lavine. Har du brug for motivation fra hurtige delsejre, så vælg snebold." },
+      { question: "Er resultaterne præcise?", answer: "Beregneren lægger månedens rente (årsrenten delt med 12) til restgælden, trækker minimumsafdraget og bruger resten af det ekstra beløb efter den valgte metode. Gebyrer, rentesatser der ændrer sig, og nye lån er ikke med, så tallene er et estimat." },
       ],
     },
     "boliglaan": {
@@ -3537,6 +3550,31 @@ faqItems: kalorierFaqItems("da"),
       { question: "Hvor stor er elafgiften i 2026?", answer: "Elafgiften er midlertidigt sat ned til EU's minimum på 0,8 øre pr. kWh ekskl. moms i 2026 og 2027 (Den juridiske vejledning E.A.4.3.6.1). Tidligere lå den på omkring 72 øre." },
       { question: "Største strømslugere?", answer: "Tørretumblere (3000W), ovne (2500W), elkedler (2000W)." },
       { question: "Spare strøm?", answer: "Sluk standby, vælg A+++-mærkede apparater, LED-pærer." },
+      ],
+    },
+    "elpris-i-dag": {
+      slug: "elpris-i-dag",
+      title: "Elpris i dag",
+      description: "Dagens og morgendagens elpris time for time i Vest- og Østdanmark, med og uden afgifter.",
+      metaTitle: "Elpris i dag time for time: DK1 og DK2 inkl. afgifter",
+      metaDescription: "Se elprisen lige nu og time for time i dag og i morgen for DK1 og DK2, med og uden afgifter. Find de billigste timer til opvask, vask og elbil.",
+      keywords: ["elpris i dag", "elpris", "strømpris", "kwh pris", "elpris time for time", "elpris i morgen", "spotpris"],
+      ogTitle: "Elpris i dag time for time: DK1 og DK2 inkl. afgifter",
+      ogDescription: "Elprisen lige nu, time for time i dag og i morgen, og de billigste timer til opvask, vask og elbil.",
+      category: "Bolig",
+      breadcrumbCategory: "Bolig",
+      breadcrumbCategoryHref: "/kategori/bolig",
+      schemaName: "Elpris i dag",
+      schemaDescription: "Dagens og morgendagens elpris time for time og kvarter for kvarter for DK1 og DK2, med og uden afgifter, og de billigste sammenhængende timer.",
+      schemaCategory: "UtilitiesApplication",
+      faqItems: [
+      { question: "Hvad koster strøm i dag?", answer: `Prisen skifter hvert kvarter. Øverst på siden står prisen lige nu for dit prisområde med spotpris, nettarif, Energinets tariffer, elafgift og ${procentTekst(ELPRIS_SATSER.moms)} moms. Elselskabets eget tillæg og abonnement kommer oveni, og dem kender kun din elaftale.` },
+      { question: "Hvornår kommer morgendagens elpriser?", answer: `Spotpriserne for næste døgn fastsættes på elbørsen og offentliggøres normalt ca. kl. ${ELPRIS_SATSER.offentliggoerelseTime}. Før det viser siden kun dagens priser. Siden henter nye priser oftere omkring det tidspunkt.` },
+      { question: "Hvornår er strømmen billigst?", answer: `Som regel om natten og midt på dagen, når der er meget vind- og solstrøm. Nettariffen er højest kl. ${ELPRIS_SATSER.tarifTimer.spidsFra}-${ELPRIS_SATSER.tarifTimer.spidsTil} og lavest kl. ${ELPRIS_SATSER.tarifTimer.lavFra}-${ELPRIS_SATSER.tarifTimer.lavTil}, så aftenen er næsten altid dyrest med afgifter. Siden viser de billigste sammenhængende 1, 2 og 3 timer fra nu.` },
+      { question: "Hvor stor er elafgiften?", answer: `Elafgiften er midlertidigt sat ned til EU's minimum på ${oereTekst(elafgiftFor(`${AKTIVT_AAR}-01-01`))} øre pr. kWh ekskl. moms for ${ELPRIS_SATSER.elafgift[0].fra.slice(0, 4)} og ${Number(ELPRIS_SATSER.elafgift[0].til.slice(0, 4)) - 1}. I ${ELPRIS_SATSER.elafgiftFoerNedsaettelse.aar} var den ca. ${oereTekst(ELPRIS_SATSER.elafgiftFoerNedsaettelse.krPrKwh)} øre.` },
+      { question: "Hvad er forskellen på DK1 og DK2?", answer: "Danmark er delt i to prisområder ved Storebælt. DK1 (Vestdanmark) er Jylland og Fyn, DK2 (Østdanmark) er Sjælland, øerne og Bornholm. Priserne er ofte ens, men kan skille, når forbindelserne til nabolandene er fyldt op." },
+      { question: "Hvorfor er der priser pr. kvarter?", answer: `Elbørsen har handlet strøm til næste dag i kvarterer siden ${datoTekst(ELPRIS_SATSER.kvarterpriserFra)}. Timeprisen på siden er gennemsnittet af de fire kvarterer. Har du en elaftale med kvartersafregning, betaler du kvarterets pris.` },
+      { question: "Er spotprisen det samme som det, jeg betaler?", answer: "Nej. Spotprisen er kun råvaren. Oveni kommer nettarif til dit netselskab, Energinets tariffer, elafgift, moms og elselskabets tillæg. Vælg Med afgifter og moms for at se prisen pr. kWh uden elselskabets tillæg." },
       ],
     },
     "solceller": {
@@ -3776,6 +3814,22 @@ faqItems: kalorierFaqItems("da"),
       schemaCategory: "FinanceApplication",
       faqItems: pensionFaqItems(),
     },
+    "folkepension": {
+      slug: "folkepension",
+      ...folkepensionSideTekst(AKTIVT_AAR),
+      category: "Økonomi",
+      breadcrumbCategory: "Økonomi",
+      breadcrumbCategoryHref: "/kategori/oekonomi",
+      schemaCategory: "FinanceApplication",
+    },
+    "aeldrecheck": {
+      slug: "aeldrecheck",
+      ...aeldrecheckSideTekst(AKTIVT_AAR),
+      category: "Økonomi",
+      breadcrumbCategory: "Økonomi",
+      breadcrumbCategoryHref: "/kategori/oekonomi",
+      schemaCategory: "FinanceApplication",
+    },
     "pensionsalder": {
       slug: "pensionsalder",
       title: "Beregn din folkepensionsalder",
@@ -3813,7 +3867,7 @@ faqItems: kalorierFaqItems("da"),
         {
           question: "Hvad er min folkepensionsalder, hvis jeg er født i 1967?",
           answer:
-            "Hvis du er født i 1967 eller senere i perioden frem til 1970, er din folkepensionsalder 69 år — uanset hvilken dag i året du er født. Folkepension kan udbetales fra den første dag i den måned, du fylder 69 år.",
+            "Hvis du er født i 1967 eller senere i perioden frem til 1970, er din folkepensionsalder 69 år — uanset hvilken dag i året du er født. Folkepension kan udbetales fra den 1. i måneden efter, at du fylder 69 år.",
         },
         {
           question: "Hvad gælder der, hvis jeg er født i 1971 eller senere?",
@@ -3823,12 +3877,12 @@ faqItems: kalorierFaqItems("da"),
         {
           question: "Får jeg udbetalt på min fødselsdag?",
           answer:
-            "Nej, en måned før eller senere: folkepension udbetales fra den første dag i den måned, du fylder din folkepensionsalder. Er du født den 15. i en måned, kan du altså få udbetalt allerede den 1. i samme måned, i det år du fylder.",
+            "Nej. Du har ret til folkepension fra den 1. i måneden efter, at du når folkepensionsalderen, og den udbetales bagud. Når du alderen den 15. marts, har du altså ret til pension fra 1. april.",
         },
         {
           question: "Kan jeg gå på pension før folkepensionsalderen?",
           answer:
-            "Ja, hvis du opfylder kravene til tidlig pension: du kan gå op til 3 år før, hvis du har været på arbejdsmarkedet i 42-44 år, fra du fyldte 16. Retten afhænger af din anciennitet, og beregneren til folkepensionsalder viser kun, hvornår folkepensionen kan indgå.",
+            "Ja, hvis du opfylder kravene til tidlig pension: du kan gå op til 3 år før, hvis du har været længe nok på arbejdsmarkedet, fra du fyldte 16. Er du født i 1963, 1964 eller 1965, kan du fra 2027 gå op til 4 år før. Retten afhænger af din anciennitet, og beregneren til folkepensionsalder viser kun, hvornår folkepensionen kan indgå.",
         },
         {
           question: "Er folkepensionsalderen det samme for alle i min familie?",
@@ -4394,7 +4448,7 @@ faqItems: kalorierFaqItems("da"),
       description: "Beregn prisen efter rabat og se, hvor mange procent du sparer. Indtast originalpris og rabatprocent, eller find rabatprocent ud fra tilbudspris.",
       metaTitle: "Rabatberegner - Beregn pris efter rabat & besparelse",
       metaDescription: "Gratis rabatberegner. Beregn pris efter rabat, find rabatprocent og se hvor meget du sparer. Perfekt til tilbud, udsalg og danske prissammenligninger.",
-      keywords: ["rabatberegner", "beregn rabat", "pris efter rabat", "rabatprocent", "besparelse beregner", "tilbudspris beregner"],
+      keywords: ["rabatberegner", "beregn rabat", "pris efter rabat", "rabatprocent", "beregn rabat i procent", "beregn pris", "besparelse beregner", "tilbudspris beregner"],
       ogTitle: "Rabatberegner - Beregn pris efter rabat",
       ogDescription: "Beregn pris efter rabat og se, hvor mange procent du sparer. Indtast originalpris og rabatprocent.",
       category: "Hverdag",
@@ -4408,6 +4462,10 @@ faqItems: kalorierFaqItems("da"),
         { question: "Hvordan finder man rabatprocenten?", answer: "Rabatprocent = (originalpris − tilbudspris) / originalpris × 100. Hvis en vare er sat ned fra 400 kr til 300 kr, er rabatprocenten 25 %. Beregneren regner det ud med det samme." },
         { question: "Hvad er forskellen på rabat og procent?", answer: "Rabat er et afslag i prisen, typisk angivet i procent. Det er det samme som procentregning: 'x% rabat' betyder, at du betaler (100 − x)% af originalprisen. Vores procentberegner kan også hjælpe med andre procentberegninger." },
         { question: "Kan beregneren håndtere decimaltal?", answer: "Ja, du kan indtaste priser og procenter med decimaler. Beregneren viser resultatet med to decimaler, så du får et præcist billede af, hvad du sparer." },
+        { question: "Hvad koster en vare med 65 % rabat?", answer: "Du betaler 35 % af originalprisen, så du ganger prisen med 0,35." },
+        { question: "Hvor mange procent rabat er det, når en vare er sat ned med et beløb?", answer: "Divider nedsættelsen med den normale pris, og gang med 100." },
+        { question: "Hvordan regner jeg billigste vare gratis ud?", answer: "Læg alle varernes priser sammen, divider den billigste med summen, og gang med 100. Så har du rabatten i procent på hele købet." },
+        { question: "Hvad er 25 % af 400?", answer: "25 % af 400 er 100: 400 × 25 ÷ 100. På samme måde er 15 % af 600 det samme som 90. Brug procentberegneren til andre procentstykker." },
       ],
     },
     "befordringsfradrag": {
@@ -4951,6 +5009,7 @@ faqItems: kalorierFaqItems("da"),
         { question: "Er det beløb, beregneren viser, det endelige?", answer: "Nej. Tallene er vejledende: det er Familieretshuset eller en aftale mellem forældrene, der fastsætter det endelige bidrag, og samvær, hjemmetilskud og andre forhold kan ændre det. Brug beregneren til at forstå størrelsen, ikke som en afgørelse." },
       ],
     },
+    ...JOB_YDELSER_SIDER,
 };
 
 // ─── NORWEGIAN (no) PAGE DATA ──────────────────────────────────────────────
@@ -7145,7 +7204,8 @@ const sePages: Record<string, PageData> = {
 
 // ─── LOOKUP FUNCTIONS ────────────────────────────────────────────────────────
 
-const allPages: Record<Locale, Record<string, PageData>> = { da: daPages, no: noPages, se: sePages };
+// /lommeregner and the random tools live in their own module (Danish only).
+const allPages: Record<Locale, Record<string, PageData>> = { da: { ...daPages, ...TILFAELDIG_PAGES }, no: noPages, se: sePages };
 
 /**
  * Sider, hvis tekst afhænger af dagens dato, og derfor må regnes **ved

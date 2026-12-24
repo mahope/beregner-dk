@@ -14,7 +14,10 @@ import { ScrollRegions } from "@/components/ScrollRegions";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { calculationStatePrivacyScript } from "@/lib/calculation-state-privacy";
+import { lykkehjulFragmentPrivacyScript } from "@/lib/lykkehjul-fragment-privacy";
 import { themeInitScript } from "@/lib/theme-script";
+import { adPreferenceInitScript } from "@/lib/ad-preference";
+import { showsAdSettings } from "@/lib/ads";
 import { getSiteTranslations } from "@/lib/site-translations";
 import { OG_IMAGE } from "@/lib/page-helpers";
 import { notFound } from "next/navigation";
@@ -132,6 +135,10 @@ export default async function RootLayout({
         {/* Must run before first paint: sets the dark class so there is no theme flash. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: calculationStatePrivacyScript }} />
+        {/* Before analytics: moves a shared wheel's names out of the address. /lykkehjul is Danish only. */}
+        {locale === "da" && <script dangerouslySetInnerHTML={{ __html: lykkehjulFragmentPrivacyScript }} />}
+        {/* "Skjul annoncer": hides the slots before first paint (Danish site with ads only). */}
+        {showsAdSettings(locale) && <script dangerouslySetInnerHTML={{ __html: adPreferenceInitScript }} />}
 
         <AnalyticsScripts domainConfig={domainConfig} />
 

@@ -97,4 +97,19 @@ describe("dage-til: fakta og FAQ uden markdownrester", () => {
       "<strong>nedtællingen følger den første skoledag</strong>"
     );
   });
+
+  test("1. december rendrer «Se også»-linkene til emnets undersider", async () => {
+    const html = await renderRoute("da", "1-december");
+    expect(html).toContain("<h2>Se også</h2>");
+    for (const href of [
+      "/dage-til/1-advent",
+      "/dage-til/24-december",
+      "/dage-til/2-juledag",
+      "/dage-til/31-december",
+      "/dage-til",
+      "/dato",
+    ]) {
+      expect(html, href).toContain(`href="${href}"`);
+    }
+  });
 });

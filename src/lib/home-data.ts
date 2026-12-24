@@ -196,6 +196,8 @@ const daCalculators: HomeCalculator[] = [
   { title: "Børnepenge", description: "Se hvad du kan få i børne- og ungeydelse 2026", href: "/boernepenge", popular: true, category: "Familie" },
   { title: "Børnebidrag", description: "Beregn børnebidrag ud fra antal børn og din indkomst", href: "/boernebidrag", popular: false, category: "Familie" },
   { title: "Pensionsberegner", description: "Beregn din fremtidige pension og folkepension", href: "/pension", popular: true, category: "Økonomi" },
+  { title: "Folkepension", description: "Beregn folkepension, pensionstillæg og ældrecheck", href: "/folkepension", popular: false, category: "Økonomi" },
+  { title: "Ældrecheck", description: "Beregn ældrecheck ud fra indkomst og formue", href: "/aeldrecheck", popular: false, category: "Økonomi" },
   { title: "Folkepensionsalder", description: "Se hvornår du kan gå på folkepension", href: "/pensionsalder", popular: false, category: "Økonomi" },
   // /procent, /tidszone og /moms stod i den ikke-populære halvdel, selv om de er
   // de tre danske sider med mest uopfyldt søgning: Search Console 5/10 (28 dage)
@@ -207,6 +209,7 @@ const daCalculators: HomeCalculator[] = [
   // ~120 kalkulatorsider. Rækkefølgen er visninger, de tre har hver 0,1-0,4 %
   // CTR.
   { title: "Procentberegner", description: "Beregn procent af et tal, stigning, fald og mere", href: "/procent", popular: true, category: "Matematik" },
+  { title: "Lommeregner", description: "Online lommeregner med procent, parenteser og videnskabelig tilstand", href: "/lommeregner", popular: false, category: "Matematik" },
   { title: "Tidszoneberegner", description: "Se hvad klokken er i andre lande", href: "/tidszone", popular: true, category: "Hverdag" },
   { title: "Momsberegner", description: "Tillæg eller fratræk 25 % moms nemt og hurtigt", href: "/moms", popular: true, category: "Økonomi" },
   { title: "Løn efter skat", description: "Se hvad du får udbetalt efter skat, AM-bidrag og pension", href: "/loen-efter-skat", popular: true, category: "Økonomi" },
@@ -221,6 +224,11 @@ const daCalculators: HomeCalculator[] = [
   { title: "SU Beregner", description: "Beregn din SU og fribeløb baseret på din situation", href: "/su", popular: false, category: "Uddannelse" },
   { title: "Dagpengeberegner", description: "Beregn hvad du kan få i dagpenge ved ledighed", href: "/dagpenge", popular: false, category: "Økonomi" },
   { title: "Efterløn", description: "Beregn din efterløn og se hvornår du kan gå", href: "/efterloen", popular: false, category: "Økonomi" },
+  { title: "Opsigelsesvarsel", description: "Beregn varsel og sidste arbejdsdag efter funktionærloven", href: "/opsigelsesvarsel", popular: false, category: "Økonomi" },
+  { title: "Fratrædelsesgodtgørelse", description: "Beregn godtgørelse efter 12 og 17 år og skatten af den", href: "/fratraedelsesgodtgoerelse", popular: false, category: "Økonomi" },
+  { title: "Fleksjob", description: "Beregn løn og fleksløntilskud i fleksjob", href: "/fleksjob", popular: false, category: "Økonomi" },
+  { title: "Førtidspension", description: "Se satser og beregn modregning af indkomst", href: "/foertidspension", popular: false, category: "Økonomi" },
+  { title: "Tidlig pension", description: "Se om du kan gå på Arne-pension, og hvad du får", href: "/tidlig-pension", popular: false, category: "Økonomi" },
   { title: "Aldersopsparing", description: "Se hvor meget du må indbetale i 2026", href: "/aldersopsparing", popular: false, category: "Økonomi" },
   { title: "Barselsplanlægger", description: "Planlæg barsel uge for uge med kalender og økonomi", href: "/barselsplanlaegger", popular: false, category: "Familie" },
   { title: "Terminsdato Beregner", description: "Beregn terminsdato og se graviditetsuge", href: "/termin", popular: false, category: "Familie" },
@@ -236,6 +244,7 @@ const daCalculators: HomeCalculator[] = [
   { title: "Afstand mellem adresser", description: "Beregn kørselsafstanden mellem to adresser", href: "/afstand-mellem-adresser", popular: false, category: "Hverdag" },
   { title: "Studielån", description: "Beregn tilbagebetaling af SU-lån", href: "/studielaan", popular: false, category: "Uddannelse" },
   { title: "Solcelle Beregner", description: "Beregn besparelse og tilbagebetalingstid for solceller", href: "/solceller", popular: false, category: "Bolig" },
+  { title: "Elpris i dag", description: "Se elprisen time for time i dag og i morgen og find de billigste timer", href: "/elpris-i-dag", popular: false, category: "Bolig" },
   { title: "Bryllupsbudget", description: "Beregn komplet bryllupsbudget", href: "/bryllup", popular: false, category: "Familie" },
   { title: "Skattefradrag", description: "Beregn alle skattefradrag samlet", href: "/skattefradrag", popular: false, category: "Økonomi" },
   { title: "Forbrugslån", description: "Beregn ydelse og ÅOP på forbrugslån", href: "/forbrugslaan", popular: false, category: "Lån" },
@@ -316,6 +325,11 @@ const daCalculators: HomeCalculator[] = [
   { title: "Fartberegner", description: "Beregn fart, distance og tid — plus tempo i min/km", href: "/fart", popular: false, category: "Hverdag" },
   { title: "Løbetidsberegner", description: "Beregn tempo i min/km og holdtider pr. kilometer", href: "/pace", popular: false, category: "Hverdag" },
   { title: "Del regningen", description: "Fordel regningen ligeligt mellem flere personer", href: "/del-regning", popular: false, category: "Hverdag" },
+  { title: "Tilfældige værktøjer", description: "Lykkehjul, plat eller krone, terning og lodtrækning samlet", href: "/tilfaeldig", popular: false, category: "Hverdag" },
+  { title: "Lykkehjul", description: "Lav dit eget lykkehjul med navne eller valg, og drej", href: "/lykkehjul", popular: false, category: "Hverdag" },
+  { title: "Plat eller krone", description: "Kast en mønt online med præcis 50/50-chance", href: "/plat-eller-krone", popular: false, category: "Hverdag" },
+  { title: "Terning", description: "Slå med 1 til 6 terninger og se summen", href: "/terning", popular: false, category: "Hverdag" },
+  { title: "Lodtrækning", description: "Træk vindere blandt navne, eller et tilfældigt tal", href: "/lodtraekning", popular: false, category: "Hverdag" },
   { title: "Nedtælling", description: "Tæl dage til en fødselsdag, ferie eller jul", href: "/nedtaelling", popular: false, category: "Hverdag" },
   { title: "Stopur", description: "Stopur online med omgangstider og hundrededele", href: "/stopur", popular: false, category: "Hverdag" },
   { title: "Timer", description: "Nedtælling på minutter med alarm og notifikation", href: "/timer", popular: false, category: "Hverdag" },

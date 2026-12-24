@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
@@ -67,6 +68,29 @@ export default async function RabatPage() {
               Rabat betyder, at du får et afslag i prisen — oftest angivet som en procentdel af
               den oprindelige pris. I Danmark er det almindeligt at se tilbud som "25% rabat" eller
               "Køb 3, betal for 2". Beregneren hjælper dig med at gennemskue, hvad du reelt sparer.
+            </p>
+            <h2>Sådan regnes prisen og rabatprocenten</h2>
+            <p>
+              Prisen efter rabat er originalprisen gange (100 − rabatprocenten) ÷ 100. En rabat på
+              65 % betyder altså, at du betaler 35 % af prisen.
+            </p>
+            <p>
+              Kender du begge priser, er rabatprocenten besparelsen delt med normalprisen, ganget med
+              100. Det bruges, når en vare er sat ned med et beløb, eller når et tilbud skal
+              sammenlignes med normalprisen.
+            </p>
+            <h2>Tilbud med flere varer</h2>
+            <p>
+              Ved &quot;to for&quot; eller &quot;billigste gratis&quot; skal du først finde, hvad varerne koster
+              hver for sig, og så sammenligne. Regn tilbuddet om til en pris pr. stk. i{" "}
+              <Link href="/enhedspris">enhedsprisberegneren</Link>, og find derefter rabatten her. Er
+              der moms i prisen, kan du trække den ud i <Link href="/moms">momsberegneren</Link>.
+              Andre procentstykker, som &quot;hvad er 25 % af 400&quot;, regner du i{" "}
+              <Link href="/procent">procentberegneren</Link>.
+            </p>
+            <p>
+              Gælder et tilbud kun i et par timer, kan <Link href="/tidsberegner">tidsberegneren</Link>{" "}
+              hurtigt vise, hvor lang tid der er tilbage, til det udløber.
             </p>
           </div>
         )}

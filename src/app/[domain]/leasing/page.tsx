@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -63,6 +64,11 @@ export default async function LeasingPage() {
             <li><strong>Billån:</strong> Du ejer bilen og opbygger egenkapital, men højere ydelse</li>
             <li><strong>Kontantkøb:</strong> Ingen renter, men kræver stor opsparing</li>
           </ul>
+          <p>
+            Sammenligningen i beregneren trækker bilens restværdi fra billånets udgift. Ellers ser leasing billigere ud, end den er, fordi du ikke har en bil at sælge bagefter. Se også{" "}
+            <Link href="/billaan">billånsberegneren</Link> og vores{" "}
+            <Link href="/blog/leasing-af-bil-2026-pris-og-guide">guide til leasing af bil</Link> med fordele, ulemper og km-grænser.
+          </p>
 
           <h2>Hvad påvirker leasingydelsen?</h2>
           <ul>

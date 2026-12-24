@@ -1,6 +1,7 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
+import { aarFraSoegning } from "@/lib/aar-fra-url";
 
 export interface AarVaelgerProps {
   /** The selected rate year. */
@@ -15,9 +16,21 @@ export interface AarVaelgerProps {
 /**
  * Small segmented control for choosing the rate year ("2026 / 2027").
  * Renders nothing when only one year is available.
+ *
+ * A link with `?aar=2027` selects that year once after mount, so a blog
+ * article about 2027 opens the calculator on 2027 even before the site's own
+ * default switches on 1 December. It runs after hydration, so the server
+ * render and the first client render still agree.
  */
 export function AarVaelger({ aar, valg, onChange, label = "Satser for" }: AarVaelgerProps) {
   const name = useId();
+  const anvendt = useRef(false);
+  useEffect(() => {
+    if (anvendt.current) return;
+    anvendt.current = true;
+    const fraUrl = aarFraSoegning(window.location.search, valg);
+    if (fraUrl !== undefined && fraUrl !== aar) onChange(fraUrl);
+  }, [aar, valg, onChange]);
   if (valg.length < 2) return null;
   return (
     <fieldset className="mb-4 flex flex-wrap items-center gap-3" data-testid="aar-vaelger">

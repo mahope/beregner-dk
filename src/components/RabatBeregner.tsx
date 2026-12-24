@@ -192,6 +192,11 @@ export default function RabatBeregner() {
           <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-4">
             {l.besparelse}: {fmt(resultat.besparelseProcent)} %
           </p>
+          {locale === "da" && (
+            <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-1">
+              Du betaler {fmt(100 - resultat.besparelseProcent)} % af originalprisen
+            </p>
+          )}
 
           <div className="flex flex-wrap justify-center mt-4 gap-3">
             <CopyResultButton

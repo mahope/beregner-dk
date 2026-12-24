@@ -16,6 +16,7 @@ import {
 import { BARNETILSKUD_2026, BARNETILSKUD_2026_KILDE, barnetilskudSats } from "@/lib/barnetilskud";
 import { shareImage } from "@/lib/share-image/url";
 import { SatsAarNote } from "@/components/SatsAarNote";
+import { NyereUdgave } from "@/components/blog/Artikel2027";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -176,6 +177,7 @@ export default function Boernepenge2026Page() {
         <span>Børnepenge 2026</span>
       </nav>
 
+      <NyereUdgave slug="boernepenge-2026-satser-og-regler" />
       <article className="prose prose-lg dark:prose-invert max-w-none">
         <header className="not-prose mb-8">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Familie & Økonomi</span>
@@ -517,6 +519,16 @@ export default function Boernepenge2026Page() {
             <Link href="/budget" className="text-blue-600 hover:underline">Budgetberegner</Link>
             {' · '}
             <Link href="/loen-efter-skat" className="text-blue-600 hover:underline">Løn efter skat</Link>
+            {' · '}
+            <Link href="/boernebidrag" className="text-blue-600 hover:underline">Børnebidrag</Link>
+          </p>
+          <p className="text-gray-700 dark:text-gray-300 mt-2">
+            <strong>Læs også:</strong>{' '}
+            <Link href="/blog/boernebidrag-2026-satser-og-regler" className="text-blue-600 hover:underline">Børnebidrag 2026</Link>
+            {' · '}
+            <Link href="/blog/bmi-for-boern-saadan-tjekker-du" className="text-blue-600 hover:underline">BMI for børn</Link>
+            {' · '}
+            <Link href="/blog/arveafgift-regler-og-satser" className="text-blue-600 hover:underline">Arveafgift: regler og satser</Link>
           </p>
         </div>
 

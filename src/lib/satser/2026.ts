@@ -310,6 +310,27 @@ export const SATSER_2026_DATA: DanskeSatser = {
       samlevendeUdenPensionist: { nedsaetningOver: 198800, bortfaldOver: 366400, pct: 0.32 },
     },
     samleverAndelMedRegel: 0.46,
+    // borger.dk: aktieindkomst tæller, "bortset fra aktieudbytte op til 5.000 kr."
+    aktieudbytteFritaget: 5000,
+  },
+  pensionstillaeg: {
+    source: "https://www.borger.dk/pension-og-efterloen/folkepension-oversigt/folkepension-aeldrecheck",
+    sourceTillaegsprocent:
+      "https://www.borger.dk/pension-og-efterloen/tillaeg-til-folke--og-foertidspension/personlig-tillaegsprocent",
+    sourceHelbredstillaeg:
+      "https://www.borger.dk/pension-og-efterloen/tillaeg-til-folke--og-foertidspension/helbredstillaeg",
+    verifiedAt: "2026-12-24",
+    // borger.dk, personlig tillægsprocent: 100 % op til 35.700 / 70.600 kr.,
+    // minus ét procentpoint pr. 635 / 1.282 kr. over (0 % ved 99.200 / 198.800 kr.).
+    tillaegsprocent: {
+      enlig: { fradrag: 35700, kronerPrProcentpoint: 635 },
+      samlevende: { fradrag: 70600, kronerPrProcentpoint: 1282 },
+      arbejdsindkomstBundfradrag: 122004,
+    },
+    // borger.dk, ældrecheck: op til 26.900 kr. om året, formue under 108.000 kr.
+    aeldrecheck: { maksBeloeb: 26900, formuegraense: 108000, mindsteUdbetaling: 200 },
+    // borger.dk, helbredstillæg: op til 85 % af egenbetalingen, formue højst 108.000 kr.
+    helbredstillaeg: { maksDaekning: 0.85, formuegraense: 108000 },
   },
   boerneydelse: {
     source: `${SVMN}/satser-og-beloebsgraenser-i-lovgivningen/boerne-og-ungeydelsesloven`,
@@ -364,6 +385,53 @@ export const SATSER_2026_DATA: DanskeSatser = {
       "https://skat.dk/erhverv/afgifter-paa-varer-og-ydelser-punktafgifter/nyhedsbrev-afgifter/midlertidig-nedsaettelse-af-elafgiften-i-2026-og-2027",
     verifiedAt: "2026-11-28",
     elafgift: 0.008,
+  },
+  // VEJ nr. 9336, regulering pr. 1/1-2026, tabel 5 og 6.
+  foertidspension: {
+    source: "https://www.retsinformation.dk/eli/retsinfo/2026/9336",
+    borgerSource: "https://www.borger.dk/pension-og-efterloen/foertidspension-oversigt/foertidspension-nye-regler",
+    verifiedAt: "2026-11-29",
+    fuldEnlig: 264_636,
+    fuldSamlevende: 224_940,
+    fradragPartnerIkkePensionist: 298_332,
+    maksPartnerPensionist: 462_800,
+    maksPartnerIkkePensionist: 306_000,
+    fradragEnlig: 94_100,
+    fradragSamlevende: 149_400,
+    nedsaettelsePct: 0.3,
+    nedsaettelsePctPartnerPension: 0.15,
+  },
+  // VEJ nr. 9336, tabel 21 og 22; procenterne står i lov om social pension §§ 32 e og 32 h.
+  tidligPension: {
+    source: "https://www.retsinformation.dk/eli/retsinfo/2026/9336",
+    borgerSource: "https://www.borger.dk/pension-og-efterloen/tidlig-pension/om-tidlig-pension",
+    verifiedAt: "2026-11-29",
+    maanedsbeloeb: 15_650,
+    bundfradragArbejde: 28_300,
+    arbejdeNedsaettelsePct: 0.64,
+    bundfradragPensionsformue: 118_100,
+    depotAfkastPct: 0.05,
+    livsvarigAndel: 0.8,
+  },
+  // VEJ nr. 10246 af 12/12-2025 (satser m.v. 2026), tabel 9; metode og ATP-bidrag
+  // fra VEJ nr. 9258 af 24/4-2024 om fleksløntilskud.
+  fleksjob: {
+    source: "https://www.retsinformation.dk/eli/retsinfo/2025/10246",
+    vejledningSource: "https://www.retsinformation.dk/eli/retsinfo/2024/9258",
+    verifiedAt: "2026-11-29",
+    maksTilskudMaaned: 21_600,
+    maksTilskudAndelAfDagpenge: 0.98,
+    loenindtaegtsGraense: 17_672,
+    nedsaettelseLav: 0.3,
+    nedsaettelseHoej: 0.55,
+    atpPct: 0.05,
+    atpMaks: 500,
+  },
+  fratraedelse: {
+    source: "https://info.skat.dk/data.aspx?oid=1976813",
+    lovSource: "https://www.retsinformation.dk/eli/lta/2017/1002",
+    verifiedAt: "2026-11-29",
+    skattefriBundgraense: 8000,
   },
   kommuneAendringer: {
     source: `${SVMN}/statistik-i-kommunerne/kommuneskatteprocenter-siden-1977`,

@@ -43,6 +43,8 @@ export const EVENT_SCHEMA = {
   sticky_resultat: {},
   tema_skiftet: { tema: ["light", "dark", "system"] },
   mobilmenu_aabnet: {},
+  annoncer_skjult: { kilde: ["menu", "sidefod", "annonceplads"] },
+  annoncer_vist: { kilde: ["menu", "sidefod", "annonceplads"] },
   soegning: { soeg: "i", match: ["ja", "nej"], resultater: "c", laengde: "c" },
   soegeresultat_valgt: { til: "p", position: "c" },
   embed_visning: { vaert: "h" },

@@ -30,6 +30,7 @@ const navigationData: Record<Locale, NavItem[]> = {
         { name: "Sygedagpenge", href: "/sygedagpenge" },
         { name: "Pension", href: "/pension" },
         { name: "Efterløn", href: "/efterloen" },
+        { name: "Tidlig pension", href: "/tidlig-pension" },
         { name: "Topskat", href: "/topskat" },
         { name: "Skattefradrag", href: "/skattefradrag" },
         { name: "Aktieskat", href: "/aktieskat" },
@@ -46,6 +47,7 @@ const navigationData: Record<Locale, NavItem[]> = {
         { name: "Husleje", href: "/husleje" },
         { name: "Andelsbolig", href: "/andelsbolig" },
         { name: "Rentefradrag", href: "/rentefradrag" },
+        { name: "Elpris i dag", href: "/elpris-i-dag" },
         { name: "Elberegner", href: "/elberegner" },
         { name: "Solceller", href: "/solceller" },
         { name: "Rumfang", href: "/rumfang" },
@@ -89,6 +91,7 @@ const navigationData: Record<Locale, NavItem[]> = {
     {
       name: "Værktøjer",
       children: [
+        { name: "Lommeregner", href: "/lommeregner" },
         { name: "Procent", href: "/procent" },
         { name: "Bil (værdtab)", href: "/bil" },
         { name: "Brændstof", href: "/braendstof" },
@@ -97,6 +100,7 @@ const navigationData: Record<Locale, NavItem[]> = {
         { name: "Tidsberegner", href: "/tidsberegner" },
         { name: "Dato", href: "/dato" },
         { name: "Tidszone", href: "/tidszone" },
+        { name: "Lykkehjul og terning", href: "/tilfaeldig" },
       ],
     },
     { name: "Blog", href: "/blog" },

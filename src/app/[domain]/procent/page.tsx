@@ -411,6 +411,10 @@ export default async function ProcentPage() {
           <Link href={localizedPath("/loenstigning", locale)} className="text-blue-700 underline">
             lønstigning i procent
           </Link>
+          . Vil du se en procentdel i en sundhedsmåling, kan du bruge{" "}
+          <Link href={localizedPath("/kropsfedt", locale)} className="text-blue-700 underline">
+            kropsfedtprocent-beregneren
+          </Link>
           .
         </p>
 
