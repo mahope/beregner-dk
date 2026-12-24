@@ -92,10 +92,10 @@ export default async function PensionsalderPage() {
           <h2>Hvornår kan du få udbetalt?</h2>
           <p>
             Du fylder din folkepensionsalder på din fødselsdag — med halvt år hvis din
-            kohort har det. Men folkepension udbetales fra den <strong>første dag i den
-            måned</strong>, hvor du fylder alderen, ikke på dagen selv. Har du fødselsdag
-            den 15. marts, kan du altså få udbetalt allerede fra 1. marts i det år, du
-            fylder.
+            kohort har det. Men du har ret til folkepension fra den <strong>1. i måneden
+            efter</strong>, ikke fra dagen selv. Har du fødselsdag den 15. marts, er det altså
+            fra 1. april i det år, du når alderen. Søg senest den sidste dag i den måned, du når
+            alderen.
           </p>
           <p>
             Beregnerens eksempel er født den 15. marts 1968, som ligger i kohorten
@@ -108,7 +108,7 @@ export default async function PensionsalderPage() {
           <p>
             Folkepensionsalderen er én ting; retten til at gå før er noget andet.
             Beregneren siger intet om <strong>tidlig pension</strong> — du kan gå op til
-            3 år før, hvis du har været 42-44 år på arbejdsmarkedet — eller{" "}
+            3 år før (4 år for årgang 1963-1965), hvis du har været længe nok på arbejdsmarkedet — eller{" "}
             <strong>efterløn</strong>, som begge afhænger af, hvor længe du har været på
             arbejdsmarkedet. Den tager heller ikke højde for ældrecheck, seniorpension
             eller udskudt pension. Til det skal du bruge beregnerne for{" "}
@@ -127,8 +127,8 @@ export default async function PensionsalderPage() {
           </div>
 
           <p className="text-sm text-gray-500 dark:text-gray-400 not-prose">
-            Skema og halvårskohorter: {PENSIONSALDER_KILDE.skema}. Udbetaling fra første
-            dag i måneden: {PENSIONSALDER_KILDE.udbetaling}. Tidlig pension:{" "}
+            Skema og halvårskohorter: {PENSIONSALDER_KILDE.skema}. Udbetaling fra den 1.
+            i måneden efter: {PENSIONSALDER_KILDE.udbetaling}. Tidlig pension:{" "}
             {PENSIONSALDER_KILDE.tidligPension}. Verificeret {PENSIONSALDER_KILDE.verifiedAt}.
           </p>
         </div>
