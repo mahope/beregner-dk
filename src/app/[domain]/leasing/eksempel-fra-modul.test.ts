@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { getPageData } from "@/lib/page-data";
-import { LEASING_EKSEMPEL, beregnLeasing } from "@/lib/leasing";
+import { LEASING_EKSEMPEL, beregnLeasing, beregnLeasingSammenlign, leasingSammenlignFaqSvar } from "@/lib/leasing";
 import { leasingSeEksempelTekster } from "@/lib/leasing-eksempler";
 import { formatBelob } from "@/lib/format";
 
@@ -94,14 +94,31 @@ describe("/leasing svenske side læser strengene fra leasing-eksempler", () => {
     vi.resetModules();
   });
 
-  test("dansk og norsk /leasing har ingen beløb og er uændrede", () => {
-    for (const locale of ["da", "no"] as const) {
-      const data = getPageData("leasing", locale)!;
-      const alt = [data.title, data.description, data.metaDescription, data.schemaDescription]
-        .concat(data.faqItems.flatMap((f) => [f.question, f.answer]))
-        .join(" ");
-      expect(alt, locale).not.toMatch(/\d[\d.,]*\s*kr/);
-      expect(alt, locale).not.toMatch(/\d\.\d{3}/);
-    }
+  test("norsk /leasing har ingen beløb og er uændret", () => {
+    const data = getPageData("leasing", "no")!;
+    const alt = [data.title, data.description, data.metaDescription, data.schemaDescription]
+      .concat(data.faqItems.flatMap((f) => [f.question, f.answer]))
+      .join(" ");
+    expect(alt).not.toMatch(/\d[\d.,]*\s*kr/);
+    expect(alt).not.toMatch(/\d\.\d{3}/);
+  });
+
+  test("dansk /leasing har kun beløb i FAQ-svaret, og det er modulets eget", () => {
+    const data = getPageData("leasing", "da")!;
+    const udenSammenligning = [data.title, data.description, data.metaDescription, data.schemaDescription]
+      .join(" ");
+    expect(udenSammenligning).not.toMatch(/\d[\d.,]*\s*kr/);
+
+    const svar = data.faqItems.find((f) => f.question === "Er leasing billigere end et billån?")!;
+    const sammenlign = beregnLeasingSammenlign(LEASING_EKSEMPEL)!;
+    expect(svar.answer).toBe(leasingSammenlignFaqSvar(sammenlign, "da"));
+    expect(svar.answer).toContain(formatBelob(sammenlign.leasing.nettoOmkostning, "da"));
+  });
+
+  test("dansk /leasing holder title og description inden for grænserne", () => {
+    const data = getPageData("leasing", "da")!;
+    expect(data.metaTitle.length).toBeLessThanOrEqual(60);
+    expect(data.metaDescription.length).toBeLessThanOrEqual(155);
+    expect(data.metaDescription.toLowerCase()).toContain("leasing beregner");
   });
 });

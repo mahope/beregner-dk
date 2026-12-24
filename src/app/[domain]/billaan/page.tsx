@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -209,6 +210,12 @@ export default async function BillaanPage() {
             afhængigt af din økonomi og kreditvurdering.
           </p>
         </div>
+
+        <p>
+          Overvejer du leasing i stedet? Se{" "}
+          <Link href="/leasing">leasingberegneren</Link>, som sammenligner med et billån. Passer ydelsen ind i din økonomi, kan du tjekke det i{" "}
+          <Link href="/blog/maanedsbudget-2026-komplet-guide">guiden til månedsbudget</Link>.
+        </p>
       </div>
       )}
 
