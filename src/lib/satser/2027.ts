@@ -18,6 +18,9 @@ const VEJ_BM = "https://www.retsinformation.dk/eli/retsinfo/2026/10334";
 /** Rates published in December 2026 were read on this date. */
 const VERIFICERET_DECEMBER = "2026-12-22";
 
+/** Førtidspension, tidlig pension, fleksjob and fratrædelse were read on this day. */
+const JOB_YDELSER_VERIFICERET = "2026-12-24";
+
 const REFORM =
   "Skattereformaftalen af 12/11-2026 vil ændre beløbet, men loven var ikke vedtaget 28/11-2026. Tallet er gældende lov (PSL § 20-listen).";
 
@@ -258,6 +261,39 @@ export const SATSER_2027_DATA: DanskeSatser = {
   },
   // Elafgiften er 0,8 øre/kWh til og med 31/12-2027 (lov nr. 1775 af 29/12-2025).
   energi: { ...F.energi, verifiedAt: VERIFICERET },
+  // VEJ 10334 tabel 5 og 6.
+  foertidspension: {
+    ...F.foertidspension,
+    source: VEJ_BM,
+    verifiedAt: JOB_YDELSER_VERIFICERET,
+    fuldEnlig: 270_324,
+    fuldSamlevende: 229_776,
+    fradragPartnerIkkePensionist: 306_084,
+    maksPartnerPensionist: 474_800,
+    maksPartnerIkkePensionist: 314_000,
+    fradragEnlig: 96_500,
+    fradragSamlevende: 153_300,
+  },
+  // Månedsbeløbet: borger.dk, "Om tidlig pension". L 98 (vedtaget 18/12-2026)
+  // hævede det med 3.162 kr. fra de 15.986 kr. i VEJ 10334 tabel 20.
+  // Bundfradragene: VEJ 10334 tabel 21.
+  tidligPension: {
+    ...F.tidligPension,
+    source: VEJ_BM,
+    verifiedAt: JOB_YDELSER_VERIFICERET,
+    maanedsbeloeb: 19_148,
+    bundfradragArbejde: 29_000,
+    bundfradragPensionsformue: 121_200,
+  },
+  // VEJ nr. 10379 af 11/12-2026 (satser m.v. 2027), tabel 9, § 123, stk. 1 og 2.
+  fleksjob: {
+    ...F.fleksjob,
+    source: "https://www.retsinformation.dk/eli/retsinfo/2026/10379",
+    verifiedAt: JOB_YDELSER_VERIFICERET,
+    maksTilskudMaaned: 22_065,
+    loenindtaegtsGraense: 18_131,
+  },
+  fratraedelse: { ...F.fratraedelse, verifiedAt: JOB_YDELSER_VERIFICERET },
   // svmn.dk, "Kommuneskatteændringer i 2027" (26/10-2026). Alle andre kommuner er uændrede.
   kommuneAendringer: {
     source: `${SVMN}/statistik-i-kommunerne/kommuneskatteaendringer-i-2027`,

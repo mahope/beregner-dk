@@ -53,10 +53,13 @@ across 1 December and 1 January. Written 28/11-2026 while adding 2027.
 | Ekstra kørselsfradrag (maks., aftrapning) | skat.dk, "Beregn dit kørselsfradrag", and svmn.dk Ligningsloven § 9 C | November |
 | Kommuneskat og kirkeskat, landsgennemsnit | svmn.dk, "Kommuneskatteændringer i <år>" and "gennemsnitsprocenten i <år>" | late October |
 | Dagpenge, beskæftigelsestillæg, indkomstkrav, G-dage, efterlønspræmie | BM, "Vejledning om satser … arbejdsløshedsforsikringens område <år>" (VEJ 10295 af 16/11-2026) | mid November |
-| Folkepension, boligsikring/boligydelse, børnetilskud, normalbidrag | BM, "Vejledning om regulering pr. 1. januar <år> af satser" (VEJ 10334 af 25/11-2026) | late November |
-| Ældrecheck (beløb, formuegrænse), personlig tillægsprocent, helbredstillæg (`pensionstillaeg`; used by /folkepension and /aeldrecheck) | borger.dk, "Ældrecheck", "Din personlige tillægsprocent" and "Helbredstillæg" (Udbetaling Danmark shows both years side by side; the helbredstillæg page still showed only 2026 on 29/11-2026, so `helbredstillaeg.formuegraense` 2027 is provisional) | late November |
+| Folkepension, førtidspension (tabel 5-6), tidlig pension (tabel 20-21, undtagen månedsbeløbet for 2027), boligsikring/boligydelse, børnetilskud, normalbidrag | BM, "Vejledning om regulering pr. 1. januar <år> af satser" (VEJ 10334 af 25/11-2026) | late November |
+| Ældrecheck (beløb, formuegrænse), personlig tillægsprocent, helbredstillæg (`pensionstillaeg`; used by /folkepension and /aeldrecheck) | borger.dk, "Ældrecheck", "Din personlige tillægsprocent" and "Helbredstillæg"; the wealth limits are also in VEJ 10334, tabel 12 | late November |
 | Børne- og ungeydelse | svmn.dk, Børne- og ungeydelsesloven rate sheet | August-November |
 | SU, fribeløb, SU-lån | su.dk/satser | early November |
+| Tidlig pension, månedsbeløb | borger.dk, "Om tidlig pension". L 98 (vedtaget 18/12-2026) raised the 2027 amount from 15.986 (VEJ 10334) to 19.148 kr. and gave the 1963-1965 cohorts up to four years | December |
+| Fleksløntilskud: maksimum og lønindtægtsgrænse | STAR, "Vejledning om satser m.v. <år>" (VEJ 10379 af 11/12-2026 for 2027), tabel 9 | first half of December |
+| Fratrædelsesgodtgørelse, skattefri del (LL § 7 U) | Den juridiske vejledning C.A.3.5.1; 8.000 kr., reguleres ikke | (fast) |
 | Barsels- og sygedagpenge, max uge- og timesats | BM, "Vejledning om satser m.v. <år>" (VEJ 10379 af 11/12-2026), and borger.dk (hourly rate, profit needed for the full rate) | first half of December |
 | SU-lånerente efter studiet | su.dk, "Renter på dit SU-lån" (diskonto + tillæg fra finansloven) | January |
 | Børnebidrag, vejledende indkomstniveauer | retsinformation.dk, "Indkomstoversigt for fastsættelse af børne- og ægtefællebidrag i <år>" (SKR 10378 af 7/12-2026) | early December |

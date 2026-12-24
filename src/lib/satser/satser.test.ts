@@ -220,6 +220,11 @@ describe("regulerede beløb ændrer sig fra 2026 til 2027", () => {
     "pensionstillaeg.aeldrecheck.maksBeloeb", "pensionstillaeg.aeldrecheck.formuegraense",
     "pensionstillaeg.helbredstillaeg.formuegraense",
     "pensionstillaeg.tillaegsprocent.enlig.fradrag", "pensionstillaeg.tillaegsprocent.samlevende.kronerPrProcentpoint",
+    "foertidspension.fuldEnlig", "foertidspension.fuldSamlevende", "foertidspension.fradragEnlig",
+    "foertidspension.fradragSamlevende", "foertidspension.fradragPartnerIkkePensionist",
+    "foertidspension.maksPartnerPensionist", "foertidspension.maksPartnerIkkePensionist",
+    "tidligPension.maanedsbeloeb", "tidligPension.bundfradragArbejde", "tidligPension.bundfradragPensionsformue",
+    "fleksjob.maksTilskudMaaned", "fleksjob.loenindtaegtsGraense",
   ];
   test.each(REGULERES)("%s", (sti) => {
     const nu = vaerdiVedSti(SATSER_2027_DATA, sti);

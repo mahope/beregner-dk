@@ -379,6 +379,25 @@ Tests: `src/lib/satser/satser.test.ts` (felter, foreløbige satser, officielle
 eksempler for begge år) og `src/lib/satser/visning-2027.test.ts` (ingen
 2026-beløb på satssiderne, når året er 2027).
 
+## Job og ydelser (opsigelse, fratrædelse, fleksjob, førtidspension, tidlig pension)
+
+Fem sider i `CalculatorShell`: `/opsigelsesvarsel`, `/fratraedelsesgodtgoerelse`,
+`/fleksjob`, `/foertidspension` og `/tidlig-pension`. Titler, beskrivelser og FAQ
+står i `src/lib/job-ydelser-sider.ts` (spredt ind i `page-data.ts`), så alle
+beløb læses fra satsfilen for det viste år.
+
+- Logik med tests: `opsigelse.ts` (funktionærloven § 2, § 2 a og § 5, stk. 2;
+  prøvetidens 14 dage gælder, når opsigelsen gives inden prøvetidens udløb; datoer som ISO-tekst i UTC, så server og browser er enige), `fratraedelse.ts`
+  (LL § 7 U, skat via den fælles motor; den gamle pensionsundtagelse i
+  § 2 a, stk. 3 er ophævet og indgår ikke), `fleksjob.ts` (§ 123 og
+  vejledningens eksempler), `foertidspension.ts` (§§ 32 a og 32 c) og
+  `tidlig-pension.ts` (§§ 26 h, 32 e og 32 h; genbruger `pensionsalder.ts`).
+- Satser: `foertidspension`, `tidligPension`, `fleksjob` og `fratraedelse` i
+  `src/lib/satser/<år>.ts`. Tidlig pension følger reglerne fra 1/1-2027:
+  højere månedsbeløb for alle og op til 4 år for årgang 1963-1965.
+- Standarddatoer i formularerne kommer fra `SATS_DATO` (`standardDatoIso()`),
+  aldrig fra `new Date()` under render.
+
 ## Titler og direkte svar (GSC-løft, 21/11-2026)
 
 Sider med høj placering og lav CTR har fået en titel, der matcher søgningen, og et
