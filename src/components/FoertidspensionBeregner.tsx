@@ -115,7 +115,7 @@ export default function FoertidspensionBeregner({
                 ...(samlevende ? [{ label: "Partnerens indkomst, der tæller", value: kr(r.partnerMedregnet) }] : []),
                 { label: "Samlet indkomst (rundet ned til 100 kr.)", value: kr(r.samletIndkomst) },
                 { label: "Fradrag", value: `-${kr(r.fradrag)}` },
-                { label: `Nedsættelse (${pct})`, value: `-${kr(r.nedsaettelse)}` },
+                { label: `Nedsættelse (${pct})`, value: r.nedsaettelse > 0 ? `-${kr(r.nedsaettelse)}` : kr(0) },
                 { label: "Førtidspension pr. år", value: kr(r.pensionAar), total: true },
               ]
             : undefined

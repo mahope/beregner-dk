@@ -81,8 +81,8 @@ export default function PlatEllerKroneBeregner() {
           }`
         }
         breakdown={[
-          { label: "Plat", value: `${plat.toLocaleString("da-DK")} gange` },
-          { label: "Krone", value: `${krone.toLocaleString("da-DK")} gange` },
+          { label: "Plat", value: `${plat.toLocaleString("da-DK")} ${plat === 1 ? "gang" : "gange"}` },
+          { label: "Krone", value: `${krone.toLocaleString("da-DK")} ${krone === 1 ? "gang" : "gange"}` },
           { label: "Kast i alt", value: history.length.toLocaleString("da-DK"), total: true },
         ]}
         actions={
