@@ -665,7 +665,9 @@ export default async function TidsberegnerPage() {
           minutterne fra, får du et negativt tal, som ikke er noget klokkeslæt.
           Skal du regne på en bestemt dato, skal du bruge datofelterne i{" "}
           <a href={localizedPath("/dato", locale)}>dato-værktøjet</a> — her er der kun klokkeslæt, og
-          det er derfor svaret er det samme uanset sommer- eller vintertid.
+          det er derfor svaret er det samme uanset sommer- eller vintertid. Gælder et tilbud kun
+          i et givet tidsrum, kan du regne varigheden her og selve prisen ud i{" "}
+          <a href={localizedPath("/rabat", locale)}>rabatberegneren</a>.
         </p>
             </ContentSection>
             <ContentSection title={<>Tips til præcis timeregistrering</>}>

@@ -736,6 +736,32 @@ describe("slug-opløsning", () => {
     }
   });
 
+  // 1. december er emnets hub: dens "Se også"-links må ikke pege på sider, der
+  // ikke findes, og tallene i faktaene skal passe med datoafstandene.
+  test("december-1's links peger på eksisterende sider og dag-tallene passer", () => {
+    const copy = armOf(eventById("december-1"), "da").copy;
+    const slugs = new Set(getDageTilSlugs("da"));
+    for (const { href } of copy.links ?? []) {
+      if (href.startsWith("/dage-til/")) {
+        expect(slugs.has(href.slice("/dage-til/".length)), href).toBe(true);
+      }
+    }
+    expect((copy.links ?? []).map((l) => l.href)).toEqual([
+      "/dage-til/1-advent",
+      "/dage-til/24-december",
+      "/dage-til/2-juledag",
+      "/dage-til/31-december",
+      "/dage-til",
+      "/dato",
+    ]);
+    expect(copy.facts.join(" ")).toContain("kan ligge både før, på og efter 1. december");
+    const fra = iso("2026-12-01");
+    const tilDec = (id: string) => getDageTilAnswer(eventById(id), "da", fra).days;
+    expect(tilDec("juledag-2")).toBe(25);
+    expect(tilDec("nytaarsaften")).toBe(30);
+    expect(copy.facts.join(" ")).toContain("25 dage fra 1. december til 2. juledag og 30 dage til nytårsaften");
+  });
+
   test("ukendte slugs giver undefined", () => {
     expect(resolveDageTilSlug("tacohoedag", "da")).toBeUndefined();
     expect(getDageTilEventBySlug("tacohoedag", "da")).toBeUndefined();  });

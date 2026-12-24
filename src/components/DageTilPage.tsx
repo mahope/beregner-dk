@@ -145,8 +145,8 @@ const metadataCopy = {
   da: {
     title: (question: string) =>
       `${question.replace("Hvor mange dage er der til ", "Dage til ")} Nedtælling og uger`,
-    description: (headline: string, target: string) =>
-      `${headline.replace(" — ", ", ")}. ${target}. Se nedtællingen i dage og uger.`,
+    description: (headline: string, target: string, tail = "Se nedtællingen i dage og uger.") =>
+      `${headline.replace(" — ", ", ")}. ${target}. ${tail}`,
   },
 };
 
@@ -184,7 +184,7 @@ export async function buildDageTilMetadata(
   }
   languages["x-default"] = languages.da;
 
-  const { question, metaTitle } = dageTilArm(event, dageLocale).copy;
+  const { question, metaTitle, metaDescriptionTail } = dageTilArm(event, dageLocale).copy;
   const targetYear = getDageTilAnswer(event, dageLocale, today).targetDate.getUTCFullYear();
   const titleText = dageLocale === "da"
     ? metaTitle
@@ -198,7 +198,7 @@ export async function buildDageTilMetadata(
       dageLocale === "da"
         ? event.id === "paaskeferien"
           ? `Se nedtællingen til skolens påskeferie. ${target}. Tæl weekenderne med, og find første skoledag efter påske.`
-          : metadataCopy.da.description(headline, target)
+          : metadataCopy.da.description(headline, target, metaDescriptionTail)
         : `${headline}. ${target}. ${equivalent} Gratis nedräkning som uppdateras varje dag.`,
     openGraph: {
       title: titleText,
@@ -360,6 +360,18 @@ export async function DageTilRoute({
           ))}
         </ul>
         {event.id === "paaskeferien" && c.schoolEasterExample}
+        {dageLocale === "da" && eventCopy.links && eventCopy.links.length > 0 && (
+          <>
+            <h2>Se også</h2>
+            <ul>
+              {eventCopy.links.map((link) => (
+                <li key={link.href}>
+                  <Link href={localizedPath(link.href, locale)}>{link.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
 
       <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-8 not-prose">

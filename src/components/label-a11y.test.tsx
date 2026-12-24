@@ -306,7 +306,8 @@ describe("Feltnavn for skærmlæsere — de fire mest besøgte beregnere", () =>
         // "Tæller (øverst)" — two fields a screen reader announces the same.
         // So the assertion is now that every name is *distinct*, which is the
         // property that actually mattered.
-        expect(container.querySelectorAll("input").length).toBe(6);
+        // The Danish page adds the decimal-to-fraction field.
+        expect(container.querySelectorAll("input").length).toBe(locale === "da" ? 7 : 6);
         const names = Array.from(container.querySelectorAll("label")).map(
           (lab) => lab.textContent?.trim() ?? ""
         );

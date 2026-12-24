@@ -288,6 +288,16 @@ export async function DageTilbageIAaretRoute({ prefix }: { prefix: string }) {
         )}
       </div>
 
+      {locale === "da" && (
+        <p className="mb-8 text-sm text-gray-600 dark:text-gray-400">
+          Tæller du dage i en cyklus i stedet for i kalenderåret? Se{" "}
+          <Link href="/aegloesning" className="underline hover:no-underline">
+            ægløsningsberegneren
+          </Link>
+          , der regner cyklusdage og datoer ud fra sidste menstruation.
+        </p>
+      )}
+
       <FAQ items={faq} />
     </div>
   );
