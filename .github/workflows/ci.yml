@@ -85,6 +85,8 @@ jobs:
           name: standalone
           path: standalone.tar.gz
           if-no-files-found: error
+          # Only handed to the next job. At ~80 MB per run, the 90 day default filled the git server.
+          retention-days: 3
 
   build:
     # Preserve the existing required check name and make typecheck part of it.
