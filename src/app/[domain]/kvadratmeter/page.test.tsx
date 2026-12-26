@@ -84,7 +84,9 @@ describe("kvadratmeter page", () => {
 
     const html = renderToStaticMarkup(await KvadratmeterPage());
 
-    expect(html).toContain(`<h1 class="text-3xl md:text-4xl font-bold mb-4">${heading}</h1>`);
+    // The Danish heading holds a <wbr>, so read the text the reader sees.
+    const h1 = [...html.matchAll(/<h1[^>]*>(.*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]*>/g, ""));
+    expect(h1).toEqual([heading]);
     expect(html).toContain(answer);
     expect(html).toContain("Arealværktøj");
   });

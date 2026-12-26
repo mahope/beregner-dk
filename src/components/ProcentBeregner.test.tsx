@@ -127,7 +127,7 @@ describe("ProcentBeregner", () => {
     fireEvent.click(screen.getByRole("radio", { name: /Forskel mellem to tal/ }));
 
     expect(container.textContent).toContain("Resultat");
-    expect(screen.getByText("9,52 %")).toBeDefined();
+    expect(container.querySelector("[data-result-value]")?.textContent).toBe("9,52 %");
     expect(screen.getByText("10 %")).toBeDefined();
   });
 
@@ -139,7 +139,7 @@ test("kun procenttilstandene får procenttegn på hovedtallet", () => {
     // Kun procenttegnet må ses her: hovedtallet animerer fra sin forrige værdi,
     // så selve tallet er ikke fastlåst i det øjeblik, testen læser.
     const { container } = renderProcent("da");
-    const harProcenttegn = () => container.querySelector(".text-5xl")?.textContent?.endsWith(" %");
+    const harProcenttegn = () => container.querySelector("[data-result-value]")?.textContent?.endsWith(" %");
 
     fireEvent.click(screen.getByRole("radio", { name: /Find resultat/ }));
     fireEvent.change(screen.getByLabelText("Procent"), { target: { value: 10 } });
@@ -330,5 +330,44 @@ test("de to felter i forskel-tilstanden har hver sit navn", () => {
     expect(screen.getByRole("button", { name: "Dra av" })).toBeDefined();
     expect(screen.getByLabelText("Belopp (kr)")).toBeDefined();
     expect(screen.getByLabelText("Procent (%)")).toBeDefined();
+  });
+
+  test("the Danish result shows the calculation behind the number", () => {
+    renderProcent("da");
+    const kort = () => screen.getByRole("region", { name: "Resultat" });
+    expect(kort()).toHaveTextContent("25 ÷ 100 × 100 = 25 %");
+
+    fireEvent.click(screen.getByRole("radio", { name: /Find resultat/ }));
+    expect(kort()).toHaveTextContent("200 × 25 ÷ 100 = 50");
+
+    fireEvent.click(screen.getByRole("radio", { name: /Procentvis ændring/ }));
+    expect(kort()).toHaveTextContent("(125 − 100) ÷ 100 × 100 = 25 %");
+  });
+
+  test("the Danish calculation keeps the user's own decimals", () => {
+    const { container } = renderProcent("da");
+    fireEvent.change(screen.getByLabelText("Del-tal (tælleren)"), { target: { value: "0,004" } });
+    fireEvent.change(screen.getByLabelText("Heltal (nævneren)"), { target: { value: "2" } });
+    expect(container).toHaveTextContent("0,004 er hvor mange procent af 2?");
+    expect(screen.getByRole("region", { name: "Resultat" })).toHaveTextContent("0,004 ÷ 2 × 100 = 0,2 %");
+  });
+
+  test("the Danish fields have visible labels", () => {
+    const { container } = renderProcent("da");
+    const labels = [...container.querySelectorAll("label")].map((l) => l.textContent);
+    expect(labels).toEqual(["Del-tal (tælleren)", "Heltal (nævneren)"]);
+  });
+
+  test("a zero denominator leaves an explanation where the result was", () => {
+    const { container } = renderProcent("da");
+    fireEvent.change(screen.getByLabelText("Heltal (nævneren)"), { target: { value: "0" } });
+    expect(container.querySelector("[data-result-value]")).toBeNull();
+    expect(screen.getByRole("region", { name: "Resultat" })).toHaveTextContent("ikke være 0");
+  });
+
+  test("the Swedish page keeps its own result box", () => {
+    const { container } = renderProcent("se");
+    expect(container.querySelector("[data-result-value]")).toBeNull();
+    expect(container.querySelector(".text-5xl")).not.toBeNull();
   });
 });

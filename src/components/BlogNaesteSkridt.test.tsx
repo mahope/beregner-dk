@@ -1,4 +1,7 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
+
+// The feriepenge guide renders an AffiliateBox, which needs LocaleProvider and the router.
+vi.mock("@/components/AffiliateBox", () => ({ AffiliateBox: () => null }));
 import { renderToStaticMarkup } from "react-dom/server";
 import { NaesteSkridt } from "./BlogNaesteSkridt";
 import { isCalculatorAvailable } from "@/lib/calculator-list";

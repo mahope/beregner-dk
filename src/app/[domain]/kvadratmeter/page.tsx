@@ -1,18 +1,24 @@
+import Link from "next/link";
+import ArealOmregner from "@/components/ArealOmregner";
 import { AdSlot } from "@/components/ads/AdBanner";
 import BoligOpslag from "@/components/BoligOpslag";
-import KvadratmeterBeregner from "@/components/KvadratmeterBeregner";
-import ArealOmregner from "@/components/ArealOmregner";
-import { generatePageMetadata } from "@/lib/page-helpers";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import FAQ from "@/components/FAQ";
+import KvadratmeterBeregner from "@/components/KvadratmeterBeregner";
+import { CalculatorArea } from "@/components/shell/CalculatorArea";
+import RelatedCalculators from "@/components/RelatedCalculators";
+import RelateredeArtikler from "@/components/RelateredeArtikler";
 import {
   CalculatorSchema,
   FAQSchema,
 } from "@/components/StructuredData";
-import Breadcrumbs from "@/components/Breadcrumbs";
-import RelatedCalculators from "@/components/RelatedCalculators";
-import RelateredeArtikler from "@/components/RelateredeArtikler";
-import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
-import { getPageData } from "@/lib/page-data";
+import {
+  KVADRATALEN_I_M2,
+  KVADRATALEN_PR_TONDE_LAND,
+  omregnAreal,
+  TONDE_LAND_I_M2,
+} from "@/lib/areal-omregner";
+import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import {
   kvadratmeterFacit,
   kvadratmeterOmregninger,
@@ -22,12 +28,8 @@ import {
   kvadratmeterPrisPrM2,
   kvadratmeterUdtryk,
 } from "@/lib/kvadratmeter-eksempler";
-import {
-  KVADRATALEN_I_M2,
-  KVADRATALEN_PR_TONDE_LAND,
-  TONDE_LAND_I_M2,
-  omregnAreal,
-} from "@/lib/areal-omregner";
+import { getPageData } from "@/lib/page-data";
+import { generatePageMetadata } from "@/lib/page-helpers";
 
 export async function generateMetadata() {
   return generatePageMetadata("kvadratmeter");
@@ -64,8 +66,9 @@ export default async function KvadratmeterPage() {
 
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl md:text-4xl font-bold mb-4">
-          {pageData.title}
+        <h1 className={`${locale === "da" ? "text-2xl leading-tight sm:text-3xl" : "text-3xl"} md:text-4xl font-bold mb-4`}>
+          {/* The one long word may only break between its two parts on narrow phones. */}
+          {locale === "da" ? <>Kvadratmeter<wbr />beregner</> : pageData.title}
         </h1>
         <p className="text-lg text-gray-600">
           {pageData.description}
@@ -73,8 +76,14 @@ export default async function KvadratmeterPage() {
       </div>
 
       {/* Calculator */}
-      <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 mb-8">
-        <KvadratmeterBeregner />
+      <div className={`bg-white rounded-2xl shadow-sm ${locale === "da" ? "p-4 sm:p-6" : "p-6"} md:p-8 mb-8`}>
+        {locale === "da" ? (
+          <CalculatorArea>
+            <KvadratmeterBeregner />
+          </CalculatorArea>
+        ) : (
+          <KvadratmeterBeregner />
+        )}
       </div>
 
       {/* BBR lookup: Danish register, Danish locale only */}
@@ -380,6 +389,23 @@ export default async function KvadratmeterPage() {
           (verifierad 25 september 2026).
         </p>
       </div>
+      )}
+
+      {locale === "da" && (
+        <div className="mb-8 prose max-w-none">
+          <h2>Se også</h2>
+          <ul>
+            <li>
+              <Link href="/areal">Arealberegner</Link>: areal af flere former.
+            </li>
+            <li>
+              <Link href="/maling">Malingberegner</Link>: hvor meget maling der skal til til væggene.
+            </li>
+            <li>
+              <Link href="/kategori/matematik">Matematikberegnere</Link>: procent, brøk og gennemsnit.
+            </li>
+          </ul>
+        </div>
       )}
 
       {/* FAQ */}

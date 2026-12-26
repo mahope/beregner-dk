@@ -129,6 +129,7 @@ describe("bloggens artikelschema og datoer", () => {
     expect(med).toEqual([
       "biloekonomi-2026-hvad-koster-det-at-eje-bil",
       "boligstoette-2026-nye-regler",
+      "guide-feriepenge-hvornaar-og-hvor-meget",
       "privatoekonomi-for-unge",
       "skat-2026-alt-du-skal-vide",
       "su-2026-satser-og-regler",

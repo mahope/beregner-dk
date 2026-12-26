@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -124,24 +125,31 @@ export default async function FeriepengePage() {
           <p className="text-blue-700">
             Log ind på{" "}
             <a
-              href="https://www.feriekonto.dk"
+              href="https://www.borger.dk/feriepenge"
               target="_blank"
               rel="noopener noreferrer"
               className="underline"
             >
-              feriekonto.dk
+              borger.dk/feriepenge
             </a>{" "}
             med MitID for at se din præcise feriepengeopsparing og anmode om
             udbetaling.
           </p>
         </div>
 
+        <p>
+          Vil du vide, hvornår pengene udbetales, og hvad der sker ved jobskifte eller fratræden? Læs{" "}
+          <Link href="/blog/guide-feriepenge-hvornaar-og-hvor-meget">
+            guiden: Feriepenge, hvornår udbetales de, og hvor meget får du?
+          </Link>
+        </p>
+
         <div className="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 dark:border-yellow-500 p-4 my-6 not-prose">
           <p className="font-medium text-yellow-800">Bemærk</p>
           <p className="text-yellow-700">
             Denne beregner giver et estimat. Din faktiske udbetaling afhænger af
             dit skattekort og præcise lønforhold. For eksakt beløb, se
-            feriekonto.dk.
+            borger.dk/feriepenge.
           </p>
         </div>
       </div>
