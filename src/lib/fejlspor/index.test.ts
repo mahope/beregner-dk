@@ -42,7 +42,7 @@ test("uses a three-line envelope with a byte-counted event item", () => {
 test("reports technical context without request state or arbitrary exception text", async () => {
   const fetchMock = vi.fn().mockResolvedValue(new Response());
   vi.stubGlobal("fetch", fetchMock);
-  const client = createClient({ dsn, environment: "production", release: "abc123" });
+  const client = createClient({ app: "test", dsn, environment: "production", release: "abc123" });
   const error = new TypeError("input-value");
   error.stack = `TypeError: input-value\n    at broken (${filename}?input-value#input-value:8:2)`;
   await client.captureException(error, { url: "https://example.com/dato?s=input-value#input-value", locale: "da" });
@@ -65,7 +65,7 @@ test("reports technical context without request state or arbitrary exception tex
 test("deduplicates browser errors and limits each page to ten events", async () => {
   const fetchMock = vi.fn().mockResolvedValue(new Response());
   vi.stubGlobal("fetch", fetchMock);
-  const client = createClient({ dsn, environment: "production", browser: true });
+  const client = createClient({ app: "test", dsn, environment: "production", browser: true });
   for (let index = 0; index < 12; index++) {
     const error = new Error(`error ${index}`);
     error.stack = `Error: error ${index}\n    at broken (${filename}:${index}:2)`;
@@ -86,7 +86,7 @@ test.each([{ environment: "test", dsn }, { environment: "development", dsn }, { 
   async (config) => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    await createClient(config).captureException(new Error("test"));
+    await createClient({ app: "test", ...config }).captureException(new Error("test"));
     expect(fetchMock).not.toHaveBeenCalled();
   },
 );
@@ -94,7 +94,7 @@ test.each([{ environment: "test", dsn }, { environment: "development", dsn }, { 
 test("ignores known browser noise", async () => {
   const fetchMock = vi.fn();
   vi.stubGlobal("fetch", fetchMock);
-  const client = createClient({ dsn, environment: "production", browser: true });
+  const client = createClient({ app: "test", dsn, environment: "production", browser: true });
   const extension = new Error("extension failure");
   extension.stack = "Error: extension failure\n    at something (moz-extension://id/app.js:1:2)";
   for (const error of ["Script error.", "ResizeObserver loop limit exceeded", extension]) {
@@ -108,7 +108,7 @@ test.each([true, false])("flushes pending events once on pagehide (beacon opt-in
   const fetchMock = vi.fn().mockResolvedValue(new Response());
   vi.stubGlobal("navigator", { sendBeacon });
   vi.stubGlobal("fetch", fetchMock);
-  const client = createClient({ dsn, environment: "production", browser: true, beacon });
+  const client = createClient({ app: "test", dsn, environment: "production", browser: true, beacon });
   const capture = client.captureException(new Error("pending"));
   client.flush();
   await capture;
@@ -120,7 +120,7 @@ test.each([true, false])("flushes pending events once on pagehide (beacon opt-in
 test("canonical metadata can arrive without resetting browser deduplication", async () => {
   const fetchMock = vi.fn().mockResolvedValue(new Response());
   vi.stubGlobal("fetch", fetchMock);
-  const client = createClient({ dsn, environment: "production", browser: true });
+  const client = createClient({ app: "test", dsn, environment: "production", browser: true });
   const error = new Error("same error");
 
   await client.captureException(error);
@@ -197,6 +197,8 @@ test("never sends input-like text from a cached stack as a function name", async
 test.each([
   ["inner", true], ["Object.foo", true], ["new Foo", true], ["async run", true], ["<anonymous>", true], ["a1", true],
   ["500001", false], ["abc123456", false], ["12 kr", false], ["", false],
+  ["get value", true], ["Object.foo [as bar]", true], ["async Promise.all (index 0)", true], ["global code", true],
+  ["Opdigt Testsen", false], ["new Opdigt Testsen", false], ["Testvej 12", false], ["a@b.dk", false],
 ])("isSafeFunctionName(%s) is %s", (name, safe) => {
   expect(isSafeFunctionName(name)).toBe(safe);
 });

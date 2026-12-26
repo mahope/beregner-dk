@@ -6,6 +6,8 @@ interface Frame {
 }
 
 interface ClientOptions {
+  // Sent alone with the kind of error and the time when nothing else can be.
+  app: string;
   dsn: string;
   environment: string;
   release?: string;
@@ -14,7 +16,11 @@ interface ClientOptions {
   beacon?: boolean;
   frameFilename?: (filename: string) => string;
   ignoreError?: (message: string) => boolean;
+  // Last step before sending. Anything it does not return is not sent.
+  clean?: (event: FejlsporEvent) => Promise<{ event_id: string }>;
 }
+
+export type FejlsporEvent = ReturnType<typeof buildEvent>;
 
 interface ErrorContext {
   url?: string;
@@ -78,6 +84,18 @@ export function buildEnvelope<T extends { event_id: string }>(event: T): string 
   ].join("\n");
 }
 
+/** Sent when the event cannot be built or cleaned: the kind of error, the app and the time. */
+function buildBareEvent(app: string, type: string) {
+  return {
+    event_id: crypto.randomUUID().replaceAll("-", ""),
+    timestamp: Date.now() / 1000,
+    platform: "javascript",
+    level: "error",
+    tags: { app },
+    exception: { values: [{ type }] },
+  };
+}
+
 const ERROR_TYPES = new Set([
   "Error", "TypeError", "ReferenceError", "SyntaxError", "RangeError",
   "URIError", "EvalError", "AggregateError", "DOMException", "AbortError",
@@ -88,11 +106,50 @@ const stackIncludesErrorHeading = new Error("fejlspor").stack?.startsWith("Error
 /**
  * A frame's function name is only sent when it looks like code, never like input.
  * Message lines that mimic a stack frame (e.g. "at 500001 (https://…:1:2)") can
- * survive in a cached V8 stack, so names must start like an identifier and may
- * not contain a run of three or more digits, which calculator input always has.
+ * survive in a cached V8 stack, so a name must be one identifier path, with only
+ * the words and suffixes that engines add around it. It may not contain a run of
+ * three or more digits, which calculator input always has.
  */
 export function isSafeFunctionName(name: string): boolean {
-  return /^(?:(?:new|async) )?[A-Za-z_$<][\w.$<> [\]-]{0,119}$/.test(name) && !/\d{3}/.test(name);
+  return name.length <= 120 && !/\d{3}/.test(name) &&
+    (/^(?:global|eval|module) code$/.test(name) ||
+      /^(?:(?:new|async|get|set) )*[A-Za-z_$<][\w.$<>-]*(?: \[as [\w$.<>]+\])?(?: \(index \d+\))?$/.test(name));
+}
+
+/** Builds the event from a fixed list of technical fields. Nothing else about the error is read into it. */
+function buildEvent(options: ClientOptions, type: string, error: Error | undefined, context: ErrorContext) {
+  const url = context.url && stripUrlState(context.url);
+  const stack = error?.stack ?? "";
+  const heading = error && Error.prototype.toString.call(error);
+  // V8 can cache a stack before the exception's name or message changes.
+  const frames = (stackIncludesErrorHeading && heading !== undefined &&
+    !stack.startsWith(`${heading}\n`) ? [] : parseStack(stack, heading)).map((frame) => {
+    const filename = options.frameFilename?.(frame.filename) ?? frame.filename;
+    return {
+      ...frame,
+      filename,
+      function: filename !== "[redacted]" && isSafeFunctionName(frame.function)
+        ? frame.function : "?",
+    };
+  });
+  return {
+    event_id: crypto.randomUUID().replaceAll("-", ""),
+    timestamp: Date.now() / 1000,
+    platform: "javascript",
+    level: "error",
+    environment: options.environment,
+    release: options.release || undefined,
+    request: url ? { url } : undefined,
+    tags: { page: context.page ?? url?.replace(/^https?:\/\/[^/]+/i, ""), locale: context.locale },
+    exception: {
+      values: [{
+        type,
+        value: error ? "Unhandled exception" : "Non-Error rejection",
+        stacktrace: { frames },
+      }],
+    },
+    sdk: { name: "fejlspor.js", version: "0.1.0" },
+  };
 }
 
 export function createClient(options: ClientOptions) {
@@ -138,8 +195,6 @@ export function createClient(options: ClientOptions) {
           /(?:chrome|moz)-extension:\/\//i.test(stack) ||
           (!stack && /^script error\.?$/i.test(message))) return;
 
-      const url = context.url && stripUrlState(context.url);
-      const currentPage = context.page ?? url?.replace(/^https?:\/\/[^/]+/i, "");
       const type = error && ERROR_TYPES.has(error.name) ? error.name : "Error";
       if (options.browser) {
         const key = JSON.stringify([type, message.slice(0, 512), stack.slice(0, 4096)]);
@@ -147,36 +202,13 @@ export function createClient(options: ClientOptions) {
         seen.add(key);
       }
 
-      const heading = error && Error.prototype.toString.call(error);
-      // V8 can cache a stack before the exception's name or message changes.
-      const frames = (stackIncludesErrorHeading && heading !== undefined &&
-        !stack.startsWith(`${heading}\n`) ? [] : parseStack(stack, heading)).map((frame) => {
-        const filename = options.frameFilename?.(frame.filename) ?? frame.filename;
-        return {
-          ...frame,
-          filename,
-          function: filename !== "[redacted]" && isSafeFunctionName(frame.function)
-            ? frame.function : "?",
-        };
-      });
-      const event = {
-        event_id: crypto.randomUUID().replaceAll("-", ""),
-        timestamp: Date.now() / 1000,
-        platform: "javascript",
-        level: "error",
-        environment: options.environment,
-        release: options.release || undefined,
-        request: url ? { url } : undefined,
-        tags: { page: currentPage, locale: context.locale },
-        exception: {
-          values: [{
-            type,
-            value: error ? "Unhandled exception" : "Non-Error rejection",
-            stacktrace: { frames },
-          }],
-        },
-        sdk: { name: "fejlspor.js", version: "0.1.0" },
-      };
+      let event: { event_id: string };
+      try {
+        const built = buildEvent(options, type, error, context);
+        event = options.clean ? await options.clean(built) : built;
+      } catch {
+        event = buildBareEvent(options.app, type);
+      }
       const envelope = buildEnvelope(event);
       if (!options.browser) return await send(envelope);
       pending.add(envelope);
