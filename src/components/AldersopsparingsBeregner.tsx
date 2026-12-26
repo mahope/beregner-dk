@@ -50,6 +50,13 @@ export default function AldersopsparingsBeregner({
   const hasLoadedUrl = useRef(false);
   const hasTracked = useRef(false);
 
+  // The untouched default amount follows the chosen year; a typed amount is kept.
+  const skiftAar = (aar: number) => {
+    const standard = (a: number) => String(satserFor(a).aldersopsparing.grundbeloeb);
+    setAarligIndbetaling((v) => (v === standard(satsAar) ? standard(aar) : v));
+    setSatsAar(aar);
+  };
+
   useEffect(() => {
     if (hasLoadedUrl.current) return;
     hasLoadedUrl.current = true;
@@ -139,7 +146,7 @@ export default function AldersopsparingsBeregner({
           <h2 className="text-lg font-semibold text-gray-900">Beregn din aldersopsparing</h2>
         </div>
 
-        <AarVaelger aar={satsAar} valg={valgbareAar} onChange={setSatsAar} />
+        <AarVaelger aar={satsAar} valg={valgbareAar} onChange={skiftAar} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>

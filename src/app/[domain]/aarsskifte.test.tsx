@@ -370,3 +370,13 @@ describe("alle danske sider 1/1-2027", () => {
     expect([...new Set(fund)]).toEqual([]);
   }, 180_000);
 });
+
+test.each([
+  [DEC, true],
+  [JAN, false],
+])("kørselsgodtgørelse bygget %s nævner kun forhøjelsen i 2026", async (dato, forhoejet) => {
+  byg(dato);
+  const tekst = (await visSide("koerselsgodtgoerelse")).textContent ?? "";
+  expect(tekst.includes("men forhøjelsen gælder ikke godtgørelsen")).toBe(forhoejet);
+  expect(tekst).not.toContain("den sats gælder ikke godtgørelsen");
+});

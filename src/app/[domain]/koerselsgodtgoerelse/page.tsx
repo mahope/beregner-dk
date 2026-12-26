@@ -154,8 +154,7 @@ export default async function KoerselsgodtgoerelsePage() {
                 </table>
               </ScrollTabel>
               <p className="mt-4">
-                I {AKTIVT_SATS_AAR} er kørselsfradraget{AKTIVT_SATS_AAR === 2026 && " midlertidigt forhøjet til"} {kr2(FRADRAG.koerselSatsLav)} kr. pr. km for {fradragFra}-{FRADRAG.koerselHoejGraense} km,{" "}
-                {AKTIVT_SATS_AAR === 2026 ? "men forhøjelsen gælder ikke godtgørelsen" : "og den sats gælder ikke godtgørelsen"}. Regn dit fradrag ud på{" "}
+                I {AKTIVT_SATS_AAR} er kørselsfradraget{AKTIVT_SATS_AAR === 2026 && " midlertidigt forhøjet til"} {kr2(FRADRAG.koerselSatsLav)} kr. pr. km for {fradragFra}-{FRADRAG.koerselHoejGraense} km{AKTIVT_SATS_AAR === 2026 && ", men forhøjelsen gælder ikke godtgørelsen"}. Regn dit fradrag ud på{" "}
                 <Link href="/befordringsfradrag" className="font-medium text-accent underline underline-offset-2">
                   befordringsfradrag
                 </Link>
