@@ -42,7 +42,7 @@ export default function AldersopsparingsBeregner({
 }: AldersopsparingsBeregnerProps = {}) {
   const [satsAar, setSatsAar] = useState<number>(standardAar);
   const [foedselAar, setFoedselAar] = useState<string>('1970');
-  const [aarligIndbetaling, setAarligIndbetaling] = useState<string>('9900');
+  const [aarligIndbetaling, setAarligIndbetaling] = useState<string>(String(satserFor(standardAar).aldersopsparing.grundbeloeb));
   const [antalAar, setAntalAar] = useState<string>(String(STANDARD_AAR));
   const [afkastPct, setAfkastPct] = useState<string>(String(STANDARD_AFKAST));
   const [marginalskatPct, setMarginalskatPct] = useState<string>(String(STANDARD_MARGINALSKAT));

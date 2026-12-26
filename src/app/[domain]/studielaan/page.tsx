@@ -7,7 +7,11 @@ import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import Sidebar from "@/components/Sidebar";
-import { SU_2026 } from "@/lib/satser-2026";
+import { ForeloebigSats } from "@/components/ui";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { satserFor } from "@/lib/satser";
+
+const SU = satserFor(AKTIVT_AAR).su;
 
 export async function generateMetadata() {
   return generatePageMetadata("studielaan");
@@ -44,23 +48,24 @@ export default async function StudielaanPage() {
           <h2>Tilbagebetaling af SU-lån</h2>
           <p>
             Tilbagebetalingen starter 1. januar året efter det år, hvor uddannelsen slutter.
-            Almindelig SU-gæld betales typisk hver {SU_2026.loan.repaymentFrequencyMonths}. måned.
-            Den officielle løbetid følger lånets størrelse: {SU_2026.loan.repaymentMinYears} år
-            op til {SU_2026.loan.repaymentFirstBandMaxDebt.toLocaleString("da-DK")} kr. og op til{" "}
-            {SU_2026.loan.repaymentMaxYears} år fra{" "}
-            {SU_2026.loan.repaymentLastBandMinDebt.toLocaleString("da-DK")} kr. Se{" "}
-            <a href={SU_2026.sources.loanRepayment} target="_blank" rel="noopener noreferrer" className="underline">Udbetaling Danmarks oversigt over løn, løbetid og betalinger</a>.
+            Almindelig SU-gæld betales typisk hver {SU.loan.repaymentFrequencyMonths}. måned.
+            Den officielle løbetid følger lånets størrelse: {SU.loan.repaymentMinYears} år
+            op til {SU.loan.repaymentFirstBandMaxDebt.toLocaleString("da-DK")} kr. og op til{" "}
+            {SU.loan.repaymentMaxYears} år fra{" "}
+            {SU.loan.repaymentLastBandMinDebt.toLocaleString("da-DK")} kr. Se{" "}
+            <a href={SU.sources.loanRepayment} target="_blank" rel="noopener noreferrer" className="underline">Udbetaling Danmarks oversigt over løn, løbetid og betalinger</a>.
           </p>
           <p>
             Værktøjet viser et <strong>hypotetisk månedsscenario</strong> med annuity og
-            brugerflere valgfri løbetid på {SU_2026.loan.repaymentMinYears}-{SU_2026.loan.repaymentMaxYears}
+            brugerflere valgfri løbetid på {SU.loan.repaymentMinYears}-{SU.loan.repaymentMaxYears}
             år. Det er ikke Udbetaling Danmarks endelige afdragsplan, som betales hver anden måned
             og afhænger af den oprindelige gæld.
           </p>
+          <ForeloebigSats aar={AKTIVT_AAR} felter={["su.loan.afterGraduationRate"]} />
           <p>
-            Pr. {SU_2026.loan.afterGraduationRateVerifiedAt} er renten {(SU_2026.loan.duringStudyRate * 100).toLocaleString("da-DK")} % under studiet og {(SU_2026.loan.afterGraduationRate * 100).toLocaleString("da-DK")} % fra {SU_2026.loan.afterGraduationRateFrom} efter uddannelsen. Se{" "}
-            <a href={SU_2026.sources.loanInterest} target="_blank" rel="noopener noreferrer" className="underline">de officielle rentesatser</a> og{" "}
-            <a href={SU_2026.sources.loan} target="_blank" rel="noopener noreferrer" className="underline">SU-lånssatserne</a>.
+            Pr. {SU.loan.afterGraduationRateVerifiedAt} er renten {(SU.loan.duringStudyRate * 100).toLocaleString("da-DK")} % under studiet og {(SU.loan.afterGraduationRate * 100).toLocaleString("da-DK")} % fra {SU.loan.afterGraduationRateFrom} efter uddannelsen. Se{" "}
+            <a href={SU.sources.loanInterest} target="_blank" rel="noopener noreferrer" className="underline">de officielle rentesatser</a> og{" "}
+            <a href={SU.sources.loan} target="_blank" rel="noopener noreferrer" className="underline">SU-lånssatserne</a>.
           </p>
 
           <h2>Fordele ved ekstra afdrag</h2>

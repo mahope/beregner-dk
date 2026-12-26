@@ -10,6 +10,7 @@ import {
   type DageTilLocale,
 } from "./dage-til";
 import type { Locale } from "./i18n";
+import { AKTIVT_SATS_AAR } from "./satser";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -79,7 +80,7 @@ const daPageData: HomePageData = {
   meta: {
     title: "MinBeregner.dk - Gratis online beregnere til danskere",
     description:
-      "Danmarks samling af gratis beregnere. Beregn løn efter skat, moms, lån, pension, feriepenge og BMI. {count} beregnere med 2026-satser — gratis og uden login.",
+      `Danmarks samling af gratis beregnere. Beregn løn efter skat, moms, lån, pension, feriepenge og BMI. {count} beregnere med ${AKTIVT_SATS_AAR}-satser — gratis og uden login.`,
     keywords: [
       "beregner",
       "online beregner",
@@ -100,11 +101,11 @@ const daPageData: HomePageData = {
   hero: {
     title: "Gratis Online Beregnere",
     subtitle:
-      "{count}+ gratis beregnere til økonomi, bolig, skat, sundhed og hverdag. Opdateret med 2026-satser — helt gratis og uden login.",
+      `{count}+ gratis beregnere til økonomi, bolig, skat, sundhed og hverdag. Opdateret med ${AKTIVT_SATS_AAR}-satser — helt gratis og uden login.`,
   },
   trustSignals: {
     calculators: "{count}+|Gratis beregnere",
-    rates: "2026|Opdaterede satser",
+    rates: `${AKTIVT_SATS_AAR}|Opdaterede satser`,
     price: "0 kr.|Ingen login eller betaling",
     privacy: "Lokalt|Ingen input gemmes i database",
   },
@@ -127,7 +128,7 @@ const daPageData: HomePageData = {
       local: {
         title: "Danske Satser",
         description:
-          "Opdateret med de nyeste danske satser og regler for 2026.",
+          `Opdateret med de nyeste danske satser og regler for ${AKTIVT_SATS_AAR}.`,
       },
     },
   },
@@ -193,7 +194,7 @@ const daCalculators: HomeCalculator[] = [
   { title: "Promilleberegner", description: "Anslå din alkoholpromille med Widmark-formlen", href: "/promille", popular: true, category: "Sundhed" },
   { title: "Lånetype", description: "Sammenlign annuitetslån, serielån og stående lån", href: "/laantype", popular: false, category: "Økonomi" },
   { title: "Renteberegner", description: "Beregn ydelse, rente og tilbagebetaling på lån", href: "/renteberegner", popular: true, category: "Økonomi" },
-  { title: "Børnepenge", description: "Se hvad du kan få i børne- og ungeydelse 2026", href: "/boernepenge", popular: true, category: "Familie" },
+  { title: "Børnepenge", description: `Se hvad du kan få i børne- og ungeydelse ${AKTIVT_SATS_AAR}`, href: "/boernepenge", popular: true, category: "Familie" },
   { title: "Børnebidrag", description: "Beregn børnebidrag ud fra antal børn og din indkomst", href: "/boernebidrag", popular: false, category: "Familie" },
   { title: "Pensionsberegner", description: "Beregn din fremtidige pension og folkepension", href: "/pension", popular: true, category: "Økonomi" },
   { title: "Folkepension", description: "Beregn folkepension, pensionstillæg og ældrecheck", href: "/folkepension", popular: false, category: "Økonomi" },
@@ -229,7 +230,7 @@ const daCalculators: HomeCalculator[] = [
   { title: "Fleksjob", description: "Beregn løn og fleksløntilskud i fleksjob", href: "/fleksjob", popular: false, category: "Økonomi" },
   { title: "Førtidspension", description: "Se satser og beregn modregning af indkomst", href: "/foertidspension", popular: false, category: "Økonomi" },
   { title: "Tidlig pension", description: "Se om du kan gå på Arne-pension, og hvad du får", href: "/tidlig-pension", popular: false, category: "Økonomi" },
-  { title: "Aldersopsparing", description: "Se hvor meget du må indbetale i 2026", href: "/aldersopsparing", popular: false, category: "Økonomi" },
+  { title: "Aldersopsparing", description: `Se hvor meget du må indbetale i ${AKTIVT_SATS_AAR}`, href: "/aldersopsparing", popular: false, category: "Økonomi" },
   { title: "Barselsplanlægger", description: "Planlæg barsel uge for uge med kalender og økonomi", href: "/barselsplanlaegger", popular: false, category: "Familie" },
   { title: "Terminsdato Beregner", description: "Beregn terminsdato og se graviditetsuge", href: "/termin", popular: false, category: "Familie" },
   { title: "Boliglån", description: "Beregn ydelse og omkostninger på dit boliglån", href: "/boliglaan", popular: false, category: "Bolig" },
@@ -248,7 +249,7 @@ const daCalculators: HomeCalculator[] = [
   { title: "Bryllupsbudget", description: "Beregn komplet bryllupsbudget", href: "/bryllup", popular: false, category: "Familie" },
   { title: "Skattefradrag", description: "Beregn alle skattefradrag samlet", href: "/skattefradrag", popular: false, category: "Økonomi" },
   { title: "Forbrugslån", description: "Beregn ydelse og ÅOP på forbrugslån", href: "/forbrugslaan", popular: false, category: "Lån" },
-  { title: "Ejendomsværdiskat", description: "Beregn ejendomsværdiskat og grundskyld 2026", href: "/ejendomsvaerdiskat", popular: false, category: "Bolig" },
+  { title: "Ejendomsværdiskat", description: `Beregn ejendomsværdiskat og grundskyld ${AKTIVT_SATS_AAR}`, href: "/ejendomsvaerdiskat", popular: false, category: "Bolig" },
   { title: "Arveafgift", description: "Beregn bo- og tillægsafgift ved arv", href: "/arveafgift", popular: false, category: "Økonomi" },
   { title: "Gaveafgift", description: "Se hvor meget du må give afgiftsfrit, og beregn gaveafgiften", href: "/gaveafgift", popular: false, category: "Økonomi" },
   { title: "Kirkeskat", description: "Beregn din kirkeskat, og se hvad du sparer ved at melde dig ud", href: "/kirkeskat", popular: false, category: "Økonomi" },
@@ -270,7 +271,7 @@ const daCalculators: HomeCalculator[] = [
   { title: "Afkastberegner", description: "Beregn ROI og årligt afkast (CAGR)", href: "/afkast", popular: false, category: "Økonomi" },
   { title: "Sparemål", description: "Hvor meget skal du spare op om måneden?", href: "/sparemaal", popular: false, category: "Økonomi" },
   { title: "Lønstigning", description: "Beregn lønstigning i procent og kroner", href: "/loenstigning", popular: false, category: "Økonomi" },
-  { title: "Befordringsfradrag", description: "Beregn dit kørselsfradrag 2026 og se skattebesparelsen", href: "/befordringsfradrag", popular: false, category: "Økonomi" },
+  { title: "Befordringsfradrag", description: `Beregn dit kørselsfradrag ${AKTIVT_SATS_AAR} og se skattebesparelsen`, href: "/befordringsfradrag", popular: false, category: "Økonomi" },
   { title: "Kørselsgodtgørelse", description: "Beregn skattefri kilometerpenge med statens takst", href: "/koerselsgodtgoerelse", popular: false, category: "Økonomi" },
 
   // Bolig

@@ -9,7 +9,7 @@ import { PERSON_DOT, harEksempelLoen, kr } from "./farver";
 import { Segment, TalFelt, inputKlasse, labelKlasse } from "./Felter";
 import InfoTip from "./InfoTip";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
-import { satserFor } from "@/lib/satser";
+import { AKTIVE_SATSER, AKTIVT_SATS_AAR, satserFor } from "@/lib/satser";
 
 const { barsel: BARSEL_VIST, su: SU_VIST } = satserFor(AKTIVT_AAR);
 
@@ -217,7 +217,7 @@ export default function Opsaetning({ plan, opdater }: Props) {
                 step={0.01}
                 suffix="%"
                 onChange={(v) => opdater((p) => ({ ...p, kommuneskatPct: v }))}
-                hjaelp="Gennemsnittet i 2026 er ca. 25 %. Kirkeskat er ikke medregnet."
+                hjaelp={`Gennemsnittet i ${AKTIVT_SATS_AAR} er ca. ${Math.round(AKTIVE_SATSER.skat.kommuneskatSnit * 100)} %. Kirkeskat er ikke medregnet.`}
               />
             </div>
           </details>

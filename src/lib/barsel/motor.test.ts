@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { analyserPlan, blokBeskrivelse, blokke } from "./motor";
+import { estimerNettoMaaned } from "./netto";
 import { beregnOekonomi, ugeindkomster, ugesats } from "./oekonomi";
 import { rettigheder } from "./regler";
 import {
@@ -364,6 +365,20 @@ describe("økonomi", () => {
     const inde = hoej("2027-03-01");
     expect(inde.o.ugesats).toBeCloseTo(5195, 6);
     expect(inde.o.nyUgesats).toBeUndefined();
+  });
+
+  test("each month is taxed with the rates of its own year", () => {
+    const p = medPerioder(plan("mor-far", { dato: "2026-12-07" }), [{ start: 0, slut: 10, type: "orlov" }]);
+    p.foraeldre[0] = { ...p.foraeldre[0], maanedsloen: 60000 };
+    const { maaneder } = beregnOekonomi(p, analyserPlan(p, IDAG)).foraeldre[0];
+    const netto = (maaned: string, aar: number) => {
+      const { loen, ydelse } = maaneder.find((m) => m.maaned === maaned)!;
+      return estimerNettoMaaned({ loen, ydelse, kommuneskat: p.kommuneskatPct / 100, aar }).netto;
+    };
+    const vist = (maaned: string) => maaneder.find((m) => m.maaned === maaned)!.netto;
+    expect(vist("2026-12")).toBeCloseTo(netto("2026-12", 2026), 6);
+    expect(vist("2027-01")).toBeCloseTo(netto("2027-01", 2027), 6);
+    expect(vist("2027-01")).not.toBeCloseTo(netto("2027-01", 2026), 0);
   });
 
   test("salary during leave replaces benefits for the paid weeks", () => {

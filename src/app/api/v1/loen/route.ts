@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SATSER_2026 } from "@/lib/satser-2026";
+import { AKTIVE_SATSER, AKTIVT_SATS_AAR } from "@/lib/satser";
 import { beregnSkat } from "@/lib/skattefordeling";
 
 // Standardværdier i procent, som API'et altid har taget dem. Afledt af
-// satser-2026.ts, så API'et og beregnerne på sitet bruger samme satser.
+// satserne for det gældende år (skifter 1. januar), så API'et og sitet følges ad.
+const SATSER = AKTIVE_SATSER.skat;
 const LOEN_API_STANDARD = {
-  kommuneskatPct: Math.round(SATSER_2026.kommuneskatSnit * 100 * 1000) / 1000,
-  // Kirkeskat for medlemmer af folkekirken (gennemsnit 2026).
-  kirkeskatPct: Math.round(SATSER_2026.kirkeskatSnitMedlemmer * 100 * 1000) / 1000,
+  kommuneskatPct: Math.round(SATSER.kommuneskatSnit * 100 * 1000) / 1000,
+  // Kirkeskat for medlemmer af folkekirken (gennemsnit).
+  kirkeskatPct: Math.round(SATSER.kirkeskatSnitMedlemmer * 100 * 1000) / 1000,
 } as const;
 
 /**
@@ -72,7 +73,7 @@ export async function GET(req: NextRequest) {
     bruttoloen: aarlig,
     kommuneskat: kommuneskat / 100,
     kirkeskat: kirkeskat ? kirkeskatPct / 100 : 0,
-  });
+  }, SATSER);
   if (!s) return fejl();
 
   // Afrundede tal, der hænger sammen: netto er sitets afrundede netto, total er
@@ -108,6 +109,6 @@ export async function GET(req: NextRequest) {
     netto_aarlig: nettoAarlig,
     netto_maanedlig: Math.round(s.nettoAar / 12),
     effektiv_skatteprocent: Math.round((s.samletSkat / aarlig) * 1000) / 10,
-    satser_aar: 2026,
+    satser_aar: AKTIVT_SATS_AAR,
   });
 }

@@ -13,6 +13,15 @@ across 1 December and 1 January. Written 28/11-2026 while adding 2027.
 - `visningsAarFor(dato)` gives the year **shown** (`AKTIVT_AAR`): next year from
   1 December, if its file exists. Titles, FAQ, schema and the default in the
   year selector follow it.
+- The front page, the category pages and `/api/v1` have no year selector, so they
+  follow the year **in force** (`AKTIVT_SATS_AAR`, `AKTIVT_BARSEL_AAR`), not the
+  year shown. They too only change with a rebuild.
+- The barselsplanlægger ignores the build date: it picks the benefit rate per
+  week and the tax rates per month from the dates in the plan.
+- `src/app/[domain]/aarsskifte.test.tsx` renders every Danish page as built on
+  31 December, 1 January and 4 January and compares the results with amounts
+  written out by hand. It also fails when a page shows an amount that only exists
+  in the old rate file without naming that year.
 - The date is `SATS_DATO`, set to the build date in `next.config.ts`. Static
   pages change year only when the site is rebuilt. **Deploy on or just after
   1 December and 1 January** (and after the first Monday in January for barsel),
@@ -89,6 +98,7 @@ is passed. Use current law and mark the field `art: "afventer-lov"`.
    benefit for 2028.
 7. Copy `src/lib/satser/visning-2027.test.ts` to a 2028 version (mock
    `AKTIVT_AAR` to 2028 and list the 2027-only amounts).
+   Do the same for `src/app/[domain]/aarsskifte.test.tsx` (new dates and amounts).
 8. `valgbareAar()` then offers 2027 / 2028 automatically. Remove `2026.ts` only
    when no page or blog post still reads it.
 9. Blog posts with year slugs (`-2026-`) keep their URL. They show

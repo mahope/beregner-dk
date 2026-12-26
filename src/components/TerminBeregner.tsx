@@ -6,13 +6,14 @@ import { ShareCalculation } from '@/components/ShareCalculation';
 import { CopyResultButton, ResetButton } from '@/components/ui';
 import { generateShareableLink, getStateFromUrl, CalculationState } from '@/lib/calculation-state';
 import { trackCalculation, initScrollDepthTracking } from '@/lib/analytics';
-import { BARSEL_2026 } from '@/lib/satser-2026';
+import { AKTIVT_BARSEL_AAR, satserFor } from '@/lib/satser';
 import { getIntlLocale } from '@/lib/format';
 import { useLocale } from '@/components/LocaleProvider';
 
+const BARSEL = satserFor(AKTIVT_BARSEL_AAR).barsel;
 const GRAVIDITET_DAGE = 280; // 40 uger
 const barselStartDays = {
-  da: BARSEL_2026.motherBeforeBirthWeeks * 7,
+  da: BARSEL.motherBeforeBirthWeeks * 7,
   se: 60,
 } as const;
 
@@ -31,7 +32,7 @@ const labels = {
     daysToTermin: (n: number) => `${n} dage til termin`,
     pctPregnancy: (n: number) => `${n} % af graviditeten`,
     conception: "Undfangelse (ca.)",
-     maternityStart: `Barselstart (${BARSEL_2026.motherBeforeBirthWeeks} uger før)`,
+     maternityStart: `Barselstart (${BARSEL.motherBeforeBirthWeeks} uger før)`,
     emptyState: "Vælg første dag i din sidste menstruation",
     milestonesTitle: "Milepæle i graviditeten",
     nowBadge: "Nu",
@@ -43,7 +44,7 @@ const labels = {
       "Terminsdatoen beregnes som 280 dage (40 uger) fra første dag i din sidste menstruation. Kun 5 % af børn fødes på den præcise terminsdato — de fleste fødes inden for 2 uger.",
     info2Title: "Barsel i Danmark",
     info2Desc:
-      `Mor har ret til ${BARSEL_2026.motherBeforeBirthWeeks} uger før terminen. Efter fødslen har hver forælder ${BARSEL_2026.afterBirthWeeks} uger med barselsdagpenge, hvoraf ${BARSEL_2026.earmarkedWeeks} uger er øremærkede. Far/medmor kan fordele ${BARSEL_2026.fatherAtBirthWeeks} uger fleksibelt i de første ${BARSEL_2026.firstTenWeeksAfterBirth} uger efter aftale med arbejdsgiveren, og op til ${BARSEL_2026.maxTransferableWeeks} uger kan overdrages under særlige betingelser og som udgangspunkt inden for barnets første år. Brug vores barselsdagpenge-beregner for beløb.`,
+      `Mor har ret til ${BARSEL.motherBeforeBirthWeeks} uger før terminen. Efter fødslen har hver forælder ${BARSEL.afterBirthWeeks} uger med barselsdagpenge, hvoraf ${BARSEL.earmarkedWeeks} uger er øremærkede. Far/medmor kan fordele ${BARSEL.fatherAtBirthWeeks} uger fleksibelt i de første ${BARSEL.firstTenWeeksAfterBirth} uger efter aftale med arbejdsgiveren, og op til ${BARSEL.maxTransferableWeeks} uger kan overdrages under særlige betingelser og som udgangspunkt inden for barnets første år. Brug vores barselsdagpenge-beregner for beløb.`,
     milestones: {
       4: "Positiv graviditetstest mulig",
       8: "Første lægebesøg anbefales",
@@ -54,7 +55,7 @@ const labels = {
       24: "Barnet kan overleve uden for livmoderen",
       27: "3. trimester begynder",
       32: "Forbered barselstaske",
-      36: `Barsel kan begynde (${BARSEL_2026.motherBeforeBirthWeeks} uger før termin)`,
+      36: `Barsel kan begynde (${BARSEL.motherBeforeBirthWeeks} uger før termin)`,
       37: "Barnet er fuldbårent",
       40: "Terminsdato",
     } as Record<number, string>,

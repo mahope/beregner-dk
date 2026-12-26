@@ -65,7 +65,7 @@ export default async function EfterloenPage() {
                 at du har indbetalt til <strong>efterlønsordningen</strong> gennem din a-kasse.
               </p>
 
-              <h3 className="text-xl font-semibold mt-6 mb-3">Efterlønsalder (2026)</h3>
+              <h3 className="text-xl font-semibold mt-6 mb-3">Efterlønsalder efter fødselsdato</h3>
               <table className="w-full border-collapse mt-4">
                 <thead>
                   <tr className="bg-gray-100">

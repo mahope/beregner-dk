@@ -1,7 +1,13 @@
-import { describe, it, expect } from "vitest";
+import { afterAll, describe, it, expect, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { GET } from "./route";
 import { beregnSkat } from "@/lib/skattefordeling";
+
+// The amounts below are the 2026 rates; aarsskifte.test.tsx covers the switch to 2027.
+vi.hoisted(() => vi.stubEnv("SATS_DATO", "2026-12-31"));
+afterAll(() => {
+  vi.unstubAllEnvs();
+});
 
 const hent = async (query: string) => {
   const res = await GET(new NextRequest(`https://minberegner.dk/api/v1/loen?${query}`));

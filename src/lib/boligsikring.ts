@@ -50,6 +50,8 @@ export function boligsikringSatserFor(aar: number) {
 export const BOLIGSIKRING_2026 = boligsikringSatserFor(2026);
 
 export const BOLIGSIKRING_KILDER = {
+  satser2027:
+    "Beskæftigelsesministeriets vejledning om regulering pr. 1. januar 2027 af satser, VEJ nr 10334 af 25/11/2026, Tabel 2 (boligsikring).",
   satser:
     "Beskæftigelsesministeriets vejledning om regulering pr. 1. januar 2026 af satser, VEJ nr 9336 af 24/03/2026, Tabel 2 (boligsikring).",
   lov: "Lov om individuel boligstøtte, LBK nr 995 af 1. juli 2025 med senere ændringer, §§ 8 a, 14, 22 og 23.",

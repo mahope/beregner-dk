@@ -193,8 +193,9 @@ export function beregnOekonomi(plan: BarselsPlan, analyse: Analyse): Oekonomi {
     const kommuneskat = plan.kommuneskatPct / 100;
     const rows: MaanedIndkomst[] = maaneder.map((maaned) => {
       const m = perMaaned.get(maaned)!;
-      const netto = estimerNettoMaaned({ loen: m.loen, ydelse: m.ydelse, kommuneskat }).netto;
-      const normalNetto = estimerNettoMaaned({ loen: m.normalLoen, ydelse: m.normalYdelse, kommuneskat }).netto;
+      const aar = Number(maaned.slice(0, 4));
+      const netto = estimerNettoMaaned({ loen: m.loen, ydelse: m.ydelse, kommuneskat, aar }).netto;
+      const normalNetto = estimerNettoMaaned({ loen: m.normalLoen, ydelse: m.normalYdelse, kommuneskat, aar }).netto;
       return {
         maaned,
         loen: m.loen,

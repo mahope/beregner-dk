@@ -1,4 +1,7 @@
-import { SU_2026 } from "./satser-2026";
+import { AKTIVT_AAR } from "./aktivt-aar";
+import { satserFor } from "./satser";
+
+const SU = satserFor(AKTIVT_AAR).su;
 
 export interface StudielaanInput {
   totalDebt: number;
@@ -10,8 +13,8 @@ export interface StudielaanInput {
 
 export const DEFAULT_STUDIELAAN_INPUT: StudielaanInput = {
   totalDebt: 100000,
-  annualInterestRate: SU_2026.loan.afterGraduationRate * 100,
-  repaymentYears: SU_2026.loan.repaymentMinYears,
+  annualInterestRate: SU.loan.afterGraduationRate * 100,
+  repaymentYears: SU.loan.repaymentMinYears,
   extraMonthlyPayment: 0,
   monthlyIncome: 25000,
 };
@@ -32,7 +35,7 @@ export function normaliserStudielaanInputs(
   const repaymentYears = inputs.loebetid;
   const minimumRepaymentYears = allowLegacyRepaymentYears
     ? 1
-    : SU_2026.loan.repaymentMinYears;
+    : SU.loan.repaymentMinYears;
 
   return {
     totalDebt: validNumber(inputs.samletGaeld)
@@ -46,7 +49,7 @@ export function normaliserStudielaanInputs(
       validNumber(repaymentYears) &&
       Number.isInteger(repaymentYears) &&
       repaymentYears >= minimumRepaymentYears &&
-      repaymentYears <= SU_2026.loan.repaymentMaxYears
+      repaymentYears <= SU.loan.repaymentMaxYears
         ? repaymentYears
         : DEFAULT_STUDIELAAN_INPUT.repaymentYears,
     extraMonthlyPayment: validNumber(inputs.ekstraAfdrag)

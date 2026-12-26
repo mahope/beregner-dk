@@ -3,7 +3,7 @@
  *
  * The month is annualised (x12) so personfradrag, beskæftigelsesfradrag and
  * the mellem-/topskat thresholds apply at a realistic level. It uses the
- * site-wide 2026 rates from satser-2026.ts and the average municipal tax.
+ * rates of `aar` from src/lib/satser and the average municipal tax.
  *
  * - Salary (also salary paid by the employer during leave) carries AM-bidrag
  *   and earns beskæftigelsesfradrag.
@@ -21,7 +21,7 @@ export interface NettoInput {
   loen: number;
   /** Public benefits for the month (no AM-bidrag). */
   ydelse: number;
-  /** Municipal tax rate as a decimal; defaults to the 2026 average. */
+  /** Municipal tax rate as a decimal; defaults to the average of `aar`. */
   kommuneskat?: number;
   /** Include the average church tax for members of the folkekirke. */
   kirkeskat?: boolean;

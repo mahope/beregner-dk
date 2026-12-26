@@ -1,5 +1,11 @@
-import { describe, test, expect } from "vitest";
+import { afterAll, describe, test, expect, vi } from "vitest";
 import { getCategoryBySlug, getBeregnereByCategoryName, getAllCategorySlugs, categories, beregnere } from "./categories";
+
+// The amounts below are the 2026 rates; aarsskifte.test.tsx covers the switch to 2027.
+vi.hoisted(() => vi.stubEnv("SATS_DATO", "2026-12-31"));
+afterAll(() => {
+  vi.unstubAllEnvs();
+});
 
 describe("getCategoryBySlug", () => {
   test("returns category for known slug", () => {

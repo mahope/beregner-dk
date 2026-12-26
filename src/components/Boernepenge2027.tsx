@@ -34,7 +34,7 @@ export default function Boernepenge2027() {
       <h2>Hvad ændrer sig fra 2026 til 2027?</h2>
       <p>
         Satserne stiger i alle aldersgrupper. Grænsen for, hvornår ydelsen bliver sat ned, stiger fra{" "}
-        {kr(y2026.aftrapningGraense)} til {kr(y2027.aftrapningGraense)}
+        {kr(y2026.aftrapningGraense)} i 2026 til {kr(y2027.aftrapningGraense)}
       </p>
       <div className="overflow-x-auto">
         <table>

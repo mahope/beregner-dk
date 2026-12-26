@@ -1,4 +1,5 @@
 import type { Locale } from "./i18n";
+import { AKTIVT_SATS_AAR } from "./satser";
 import { internalPathAnyLocale, localizedPath, rewriteTarget } from "./locale-slugs";
 
 export interface Calculator {
@@ -144,7 +145,7 @@ const calculatorDefs: CalculatorDef[] = [
   { href: "/rabat", daOnly: true, titles: { da: "Rabatberegner", no: "Rabattkalkulator", se: "Rabattkalkylator" }, descriptions: { da: "Beregn pris efter rabat", no: "Beregn pris etter rabatt", se: "Beräkna pris efter rabatt" } },
   { href: "/valuta", titles: { da: "Valutaomregner", no: "Valuta", se: "Valuta" }, descriptions: { da: "Omregn med Nationalbankens kurser", no: "Omregn valutaer", se: "Omvandla valutor" } },
   { href: "/koerselsgodtgoerelse", daOnly: true, titles: { da: "Kørselsgodtgørelse", no: "Kjøregodtgjørelse", se: "Milersättning" }, descriptions: { da: "Beregn kilometerpenge med statens takst", no: "Beregn kjøregodtgjørelse", se: "Beräkna milersättning" } },
-  { href: "/befordringsfradrag", daOnly: true, titles: { da: "Befordringsfradrag", no: "Befordringsfradrag", se: "Befordringsavdrag" }, descriptions: { da: "Beregn befordringsfradrag 2026", no: "Beregn befordringsfradrag", se: "Beräkna befordringsavdrag" } },
+  { href: "/befordringsfradrag", daOnly: true, titles: { da: "Befordringsfradrag", no: "Befordringsfradrag", se: "Befordringsavdrag" }, descriptions: { da: `Beregn befordringsfradrag ${AKTIVT_SATS_AAR}`, no: "Beregn befordringsfradrag", se: "Beräkna befordringsavdrag" } },
   { href: "/nutidskroner", daOnly: true, titles: { da: "Nutidskroner", no: "Nutidskroner", se: "Nutidskroner" }, descriptions: { da: "Omregn et gammelt beløb til dagens prisniveau", no: "Omregn et gammelt beløp til dagens prisnivå", se: "Räkna om ett gammalt belopp till dagens prisnivå" } },
   { href: "/isolation", daOnly: true, titles: { da: "Isolationsberegner", no: "Isolasjonskalkulator", se: "Isoleringskalkylator" }, descriptions: { da: "Beregn hvor tyk isoleringen skal være på loft, væg og gulv", no: "Beregn hvor tyk isoleringen skal være på loft, vegg og gulv", se: "Beräkna hur tjock isoleringen ska vara på vind, tak och golv" } },
   { href: "/beton", daOnly: true, titles: { da: "Betonberegner", no: "Betongkalkulator", se: "Betongkalkylator" }, descriptions: { da: "Beregn hvor meget beton du skal bruge til plade, fundament og søjler", no: "Beregn hvor mye betong du trenger til plate, fundament og søyler", se: "Beräkna hur mycket betong du behöver till platta, fundament och pelare" } },
