@@ -178,8 +178,9 @@ Alle fejl har mærket `fejlspor_filter: "1"`, som Fejlspor i Blood kræver. På
 serveren sætter filteret det, og i browseren sættes det, når fejlen er bygget
 fra den faste liste. Det er altid den samme tekst. En serverklient uden filteret
 får det ikke. Får `buildEvent` et nyt felt, skal det også være tilladt i det
-fælles filter; en prøve sammenligner de to. Kun klientens navn og adressen på en
-publiceret side må afvige, for de er faste tekster, som filteret ikke kender.
+fælles filter; en prøve sammenligner de to. Kun klientens navn og sidens adresse
+eller rutedefinition (også i `tags.page`) må afvige, for de er faste tekster, som
+filteret ikke kender.
 
 Sidestien kommer fra en publiceret side eller en rutedefinition. Query,
 fragment, cookies, request-body og traces indsamles ikke. Browseren sender højst
