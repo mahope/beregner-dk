@@ -36,16 +36,15 @@ pnpm uses the locked Node 26 runtime for project scripts.
 
 ## Deploy
 
-The app is deployed via Dokploy (`.dokploy/preview.template.json`, `Dockerfile` with `next build` → standalone) to production host `minberegner.dk`. The default branch is `master` and Dokploy has autoDeploy enabled. Flow:
+The app is deployed via Dokploy (`Dockerfile` with `next build` → standalone) to production host `minberegner.dk`. The default branch is `master`. Dokploy has autoDeploy **off**: merging does not deploy by itself. An external batch job releases `master` at 07:30, 12:30, 17:30 and 21:30 Danish time, and only when CI on `master` is green. Flow:
 
 1. Stage only the specific files you changed (never `git add .`).
-2. Commit with an English imperative message; push to `master`.
-3. Dokploy auto-deploys from `master` (autoDeploy is on).
-4. Watch the Dokploy deploy log until it finishes.
-5. Verify on production: `curl -fsI https://minberegner.dk/api/health` must return `200`.
-6. Purge the Cloudflare cache for the domains: cached HTML points at the previous build's JavaScript chunks, which are gone after the deploy. Then check that a page answers with `cf-cache-status: HIT` on the second request.
+2. Commit with an English imperative message and open a PR.
+3. Merge when CI is green. The next batch releases it, so one merge means at most one release per batch window.
+4. After the batch, verify on production: `curl -fsI https://minberegner.dk/api/health` must return `200`.
+5. Cached HTML can point at the previous build's JavaScript chunks, which are gone after a release. Load a few pages and purge the Cloudflare cache for the domains if they are broken or stale.
 
-A deploy is not done until it is verified on production.
+A release is not done until it is verified on production. To roll back, revert the merge commit and wait for green CI and the next batch.
 
 ## Observability
 
