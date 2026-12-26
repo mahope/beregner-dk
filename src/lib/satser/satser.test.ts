@@ -88,7 +88,6 @@ describe("foreløbige satser", () => {
     expect(ikke.map((f) => f.sti)).toEqual(
       expect.arrayContaining([
         "su.loan.afterGraduationRate",
-        "boligstoette.maximumMonthly.nonPensioner.noChildren",
       ])
     );
     for (const f of ikke) {
@@ -122,9 +121,7 @@ describe("foreløbige satser", () => {
   });
 
   test("en gruppe matcher foreløbige felter inde i den", () => {
-    expect(foreloebigFelt(2027, "boligstoette.maximumMonthly")?.sti).toBe(
-      "boligstoette.maximumMonthly.nonPensioner.noChildren"
-    );
+    expect(foreloebigFelt(2027, "su.loan")?.sti).toBe("su.loan.afterGraduationRate");
     expect(erForeloebig(2027, "su.loan")).toBe(true);
     expect(erForeloebig(2027, "skat.personfradrag")).toBe(false);
   });

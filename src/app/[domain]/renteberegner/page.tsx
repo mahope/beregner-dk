@@ -21,7 +21,7 @@ import {
   effektivAarsrente,
 } from "@/lib/rente-eksempler";
 import { EXCEL_FAELLOR_SE, excelRaekkerSe } from "@/lib/rente-excel";
-import { RENTEFRADRAG_2026 } from "@/lib/satser-2026";
+import { AKTIVE_SATSER, AKTIVT_SATS_AAR } from "@/lib/satser";
 import Link from "next/link";
 
 /** Fradragsværdien som dansk procenttal med ét decimal, læst fra modulet. */
@@ -120,13 +120,14 @@ function maanedligProcent(aarsrente: number): string {
 /**
  * Den reelle rente efter fradrag, for et lån til 5 % — den sats siden bruger i
  * sit eksempel. Beregnes af fradragsværdien, så den ikke kan komme ud af trit
- * med de to trin i `RENTEFRADRAG_2026`.
+ * med de to trin i `RENTEFRADRAG`.
  */
 const EKSEMPEL_RENTE = 0.05;
-const foersteProcent = fradragProcent(RENTEFRADRAG_2026.highRate);
-const overProcent = fradragProcent(RENTEFRADRAG_2026.lowRate);
-const foersteEfterSkat = fradragProcent(EKSEMPEL_RENTE * (1 - RENTEFRADRAG_2026.highRate));
-const overEfterSkat = fradragProcent(EKSEMPEL_RENTE * (1 - RENTEFRADRAG_2026.lowRate));
+const RENTEFRADRAG = AKTIVE_SATSER.rentefradrag;
+const foersteProcent = fradragProcent(RENTEFRADRAG.highRate);
+const overProcent = fradragProcent(RENTEFRADRAG.lowRate);
+const foersteEfterSkat = fradragProcent(EKSEMPEL_RENTE * (1 - RENTEFRADRAG.highRate));
+const overEfterSkat = fradragProcent(EKSEMPEL_RENTE * (1 - RENTEFRADRAG.lowRate));
 
 /** Eksemplet både formelafsnittene regner på, fra `rente-eksempler`. */
 const eksempel = annuitetsEksempel();
@@ -383,8 +384,8 @@ export default async function RenteberegnerPage() {
         <p>
           I Danmark kan du få <strong>fradrag for renteudgifter</strong> på private lån.
           Fradraget svarer til <strong>{foersteProcent} %</strong> af de første{" "}
-          {RENTEFRADRAG_2026.highRateLimitSingle.toLocaleString("da-DK")} kr. i
-          renteudgifter ({RENTEFRADRAG_2026.highRateLimitCouple.toLocaleString("da-DK")}{" "}
+          {RENTEFRADRAG.highRateLimitSingle.toLocaleString("da-DK")} kr. i
+          renteudgifter ({RENTEFRADRAG.highRateLimitCouple.toLocaleString("da-DK")}{" "}
           kr. for par) og <strong>{overProcent} %</strong> af beløbet over grænsen, hvilket
           reducerer din skattebetaling. Så længe du er under grænsen koster et lån med 5%
           rente dig reelt kun ca. <strong>{foersteEfterSkat} % efter skat</strong> — over
@@ -392,7 +393,7 @@ export default async function RenteberegnerPage() {
         </p>
         <p>
           Fradragsværdien afhænger af beløbsgrænsen og af din kommune- og kirkeskat. Se
-          2026-reglen med kilde og beregn effekten i{" "}
+          {AKTIVT_SATS_AAR}-reglen med kilde og beregn effekten i{" "}
           <Link href="/rentefradrag">vores rentefradragsberegner</Link>.
         </p>
 

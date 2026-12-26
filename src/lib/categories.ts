@@ -1,8 +1,20 @@
 import { getCalculatorsByLocale } from "./calculator-list";
 import { localizedPath } from "./locale-slugs";
 import type { Locale } from "./i18n";
-import { BARSEL_2026, SU_2026 } from "./satser-2026";
-import { BOERNE_SATSER_2026 } from "./borneungeydelse";
+import { AKTIVE_SATSER, AKTIVT_BARSEL_AAR, AKTIVT_SATS_AAR, satserFor, satsStartDato } from "./satser";
+import { boerneSatserFor } from "./borneungeydelse";
+
+/**
+ * The category copy quotes the year in force, not the shown year (`AKTIVT_AAR`):
+ * barselsdagpenge switches later than the rest, on the first Monday in January.
+ */
+const BOERNE = boerneSatserFor(AKTIVT_SATS_AAR);
+const SU = AKTIVE_SATSER.su;
+const BARSEL = satserFor(AKTIVT_BARSEL_AAR).barsel;
+const BARSEL_SKIFT =
+  AKTIVT_BARSEL_AAR < AKTIVT_SATS_AAR
+    ? ` Satserne for ${AKTIVT_SATS_AAR} gælder fra ${satsStartDato("barsel", AKTIVT_SATS_AAR).dag}. januar ${AKTIVT_SATS_AAR}.`
+    : "";
 
 export interface CategoryData {
   slug: string;
@@ -61,7 +73,7 @@ export const beregnere: BeregnerItem[] = [
   { title: "Husleje Budget", description: "Find ud af hvad du har råd til i husleje", href: "/husleje", category: "Bolig" },
   { title: "Boliglån", description: "Beregn ydelse og omkostninger på dit boliglån", href: "/boliglaan", category: "Bolig" },
   { title: "Lånekapacitet", description: "Se hvor meget du kan låne til bolig ud fra indkomst og udbetaling", href: "/laanekapacitet", category: "Bolig" },
-  { title: "Ejendomsværdiskat", description: "Beregn ejendomsværdiskat og grundskyld 2026", href: "/ejendomsvaerdiskat", category: "Bolig" },
+  { title: "Ejendomsværdiskat", description: `Beregn ejendomsværdiskat og grundskyld ${AKTIVT_SATS_AAR}`, href: "/ejendomsvaerdiskat", category: "Bolig" },
   { title: "Andelsbolig Beregner", description: "Beregn omkostninger ved køb af andelsbolig", href: "/andelsbolig", category: "Bolig" },
   { title: "Solcelle Beregner", description: "Beregn besparelse og tilbagebetalingstid for solceller", href: "/solceller", category: "Bolig" },
   { title: "Elpris i dag", description: "Se elprisen time for time i dag og i morgen og find de billigste timer", href: "/elpris-i-dag", category: "Bolig" },
@@ -100,7 +112,7 @@ export const beregnere: BeregnerItem[] = [
   { title: "Sukker i madvarer", description: "Sukker pr. 100 g i banan, æble og andre madvarer", href: "/sukker-i-madvarer", category: "Sundhed" },
   { title: "Rygestop", description: "Se hvad du sparer på at holde op med at ryge", href: "/rygestop", category: "Sundhed" },
   { title: "Alkoholenheder", description: "Beregn antal genstande ud fra mængde og alkoholprocent", href: "/alkoholenheder", category: "Sundhed" },
-  { title: "Børnepenge", description: "Se hvad du kan få i børne- og ungeydelse 2026", href: "/boernepenge", category: "Familie" },
+  { title: "Børnepenge", description: `Se hvad du kan få i børne- og ungeydelse ${AKTIVT_SATS_AAR}`, href: "/boernepenge", category: "Familie" },
   { title: "Børnebidrag", description: "Beregn børnebidrag ud fra antal børn og din indkomst", href: "/boernebidrag", category: "Familie" },
   { title: "Barselsdagpenge", description: "Beregn barselsdagpenge og se orlovsperioder", href: "/barselsdagpenge", category: "Familie" },
   { title: "Barselsplanlægger", description: "Planlæg barsel uge for uge med kalender og økonomi", href: "/barselsplanlaegger", category: "Familie" },
@@ -121,7 +133,7 @@ export const beregnere: BeregnerItem[] = [
   { title: "Brokost Storebælt og Øresund", description: "Pris for at krydse Storebæltsbroen og Øresundsbroen", href: "/brokost", category: "Hverdag" },
   { title: "Portoberegner", description: "Beregn hvad et brev koster hos dao", href: "/porto", category: "Hverdag" },
   { title: "Rabatberegner", description: "Beregn pris efter rabat og se din besparelse", href: "/rabat", category: "Hverdag" },
-  { title: "Befordringsfradrag", description: "Beregn dit kørselsfradrag 2026 og se skattebesparelsen", href: "/befordringsfradrag", category: "Økonomi" },
+  { title: "Befordringsfradrag", description: `Beregn dit kørselsfradrag ${AKTIVT_SATS_AAR} og se skattebesparelsen`, href: "/befordringsfradrag", category: "Økonomi" },
   { title: "Kørselsgodtgørelse", description: "Beregn skattefri kilometerpenge pr. tur, måned og år med statens takst", href: "/koerselsgodtgoerelse", category: "Økonomi" },
   { title: "Fartberegner", description: "Beregn fart, distance og tid — plus tempo i min/km", href: "/fart", category: "Hverdag" },
   { title: "Hjerterytme beregner", description: "Beregn max puls og dine fem træningszoner", href: "/hjerterytme", category: "Sundhed" },
@@ -171,17 +183,17 @@ export const categories: CategoryData[] = [
     slug: "oekonomi",
     name: "Økonomi",
     title: "Økonomiberegnere — Løn, Skat, Pension & Opsparing",
-    metaDescription: "Gratis økonomiberegnere til løn efter skat, feriepenge, dagpenge, pension, opsparing, moms og rentefradrag. Opdateret med 2026-satser.",
-    description: "Beregn løn efter skat, feriepenge, dagpenge, pension, opsparing og meget mere. Alle beregnere er opdateret med de nyeste 2026-satser og regler fra Skattestyrelsen og borger.dk.",
+    metaDescription: `Gratis økonomiberegnere til løn efter skat, feriepenge, dagpenge, pension, opsparing, moms og rentefradrag. Opdateret med ${AKTIVT_SATS_AAR}-satser.`,
+    description: `Beregn løn efter skat, feriepenge, dagpenge, pension, opsparing og meget mere. Alle beregnere er opdateret med de nyeste ${AKTIVT_SATS_AAR}-satser og regler fra Skattestyrelsen og borger.dk.`,
     keywords: ["økonomi beregner", "løn efter skat", "skatteberegner", "pensionsberegner", "feriepenge beregner", "dagpenge beregner", "momsberegner", "opsparingsberegner"],
     faqItems: [
       {
         question: "Hvilke økonomiberegnere har I?",
-        answer: "Vi har 12 økonomiberegnere: løn efter skat, moms, valuta, rente, opsparing, feriepenge, dagpenge, pension, efterløn, rentefradrag, arveafgift og gaveafgift. Alle er gratis og opdateret med 2026-satser.",
+        answer: `Vi har 12 økonomiberegnere: løn efter skat, moms, valuta, rente, opsparing, feriepenge, dagpenge, pension, efterløn, rentefradrag, arveafgift og gaveafgift. Alle er gratis og opdateret med ${AKTIVT_SATS_AAR}-satser.`,
       },
       {
         question: "Er beregningerne baseret på de nyeste satser?",
-        answer: "Ja, alle vores økonomiberegnere er opdateret med de gældende 2026-satser fra Skattestyrelsen, ATP og relevante myndigheder. Vi opdaterer satserne årligt.",
+        answer: `Ja, alle vores økonomiberegnere er opdateret med de gældende ${AKTIVT_SATS_AAR}-satser fra Skattestyrelsen, ATP og relevante myndigheder. Vi opdaterer satserne årligt.`,
       },
       {
         question: "Kan jeg beregne min løn efter skat?",
@@ -194,7 +206,7 @@ export const categories: CategoryData[] = [
     name: "Bolig",
     title: "Boligberegnere — Boliglån, Husleje & Ejendomsskat",
      metaDescription: "Gratis boligberegnere til boliglån, husleje-budget, boligstøtte-standardinterval og ejendomsværdiskat. Beregn hvad din bolig koster dig.",
-     description: "Find ud af hvad din bolig koster dig med vores gratis boligberegnere. Beregn boliglån, husleje-budget, se standardintervallet for boligstøtte og ejendomsværdiskat — alt opdateret med 2026-regler.",
+     description: `Find ud af hvad din bolig koster dig med vores gratis boligberegnere. Beregn boliglån, husleje-budget, se standardintervallet for boligstøtte og ejendomsværdiskat — alt opdateret med ${AKTIVT_SATS_AAR}-regler.`,
     keywords: ["boligberegner", "boliglån beregner", "husleje beregner", "boligstøtte beregner", "ejendomsværdiskat beregner", "boligudgifter"],
     faqItems: [
       {
@@ -203,7 +215,7 @@ export const categories: CategoryData[] = [
       },
       {
          question: "Hvordan kan jeg se standardintervallet for boligstøtte?",
-         answer: "Brug vores boligstøtte-side til at se standardmaksimum for 2026 og formuegrænser. Værktøjet er vejledende; Udbetaling Danmark afgør den endelige ret.",
+         answer: `Brug vores boligstøtte-side til at se standardmaksimum for ${AKTIVT_SATS_AAR} og formuegrænser. Værktøjet er vejledende; Udbetaling Danmark afgør den endelige ret.`,
       },
       {
         question: "Hvad koster et boliglån?",
@@ -255,17 +267,17 @@ export const categories: CategoryData[] = [
     slug: "familie",
     name: "Familie",
     title: "Familieberegnere — Børnepenge & Barselsdagpenge",
-    metaDescription: "Gratis familieberegnere: Beregn børnepenge (børne- og ungeydelse) og barselsdagpenge. Opdateret med 2026-satser.",
-    description: "Beregn hvad du kan få i børnepenge og barselsdagpenge med vores gratis familieberegnere. Alle satser er opdateret til 2026.",
+    metaDescription: `Gratis familieberegnere: Beregn børnepenge (børne- og ungeydelse) og barselsdagpenge. Opdateret med ${AKTIVT_SATS_AAR}-satser.`,
+    description: `Beregn hvad du kan få i børnepenge og barselsdagpenge med vores gratis familieberegnere. Alle satser er opdateret til ${AKTIVT_SATS_AAR}.`,
     keywords: ["familieberegner", "børnepenge beregner", "barselsdagpenge beregner", "børne- og ungeydelse", "barsel beregner"],
     faqItems: [
       {
         question: "Hvor meget får jeg i børnepenge?",
-        answer: `Børne- og ungeydelsen afhænger af barnets alder. I 2026 er satserne ${BOERNE_SATSER_2026[0].hel.toLocaleString("da-DK")} kr/kvartal for 0-2 år, ${BOERNE_SATSER_2026[1].hel.toLocaleString("da-DK")} kr/kvartal for 3-6 år, ${BOERNE_SATSER_2026[2].hel.toLocaleString("da-DK")} kr/kvartal for 7-14 år og ${BOERNE_SATSER_2026[3].hel.toLocaleString("da-DK")} kr/måned for 15-17 år. Brug beregneren for præcise beløb.`,
+        answer: `Børne- og ungeydelsen afhænger af barnets alder. I ${AKTIVT_SATS_AAR} er satserne ${BOERNE[0].hel.toLocaleString("da-DK")} kr/kvartal for 0-2 år, ${BOERNE[1].hel.toLocaleString("da-DK")} kr/kvartal for 3-6 år, ${BOERNE[2].hel.toLocaleString("da-DK")} kr/kvartal for 7-14 år og ${BOERNE[3].hel.toLocaleString("da-DK")} kr/måned for 15-17 år. Brug beregneren for præcise beløb.`,
       },
       {
         question: "Hvordan beregnes barselsdagpenge?",
-        answer: `Barselsdagpenge beregnes ud fra din gennemsnitlige indkomst og arbejdstid, dog maksimalt ${BARSEL_2026.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr. pr. time (${BARSEL_2026.maxWeeklyRate.toLocaleString("da-DK")} kr. pr. uge ved ${BARSEL_2026.fullTimeHours} timer). Reglerne varierer for lønmodtagere, selvstændige og ledige.`,
+        answer: `Barselsdagpenge beregnes ud fra din gennemsnitlige indkomst og arbejdstid, dog i ${AKTIVT_BARSEL_AAR} maksimalt ${BARSEL.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr. pr. time (${BARSEL.maxWeeklyRate.toLocaleString("da-DK")} kr. pr. uge ved ${BARSEL.fullTimeHours} timer).${BARSEL_SKIFT} Reglerne varierer for lønmodtagere, selvstændige og ledige.`,
       },
     ],
   },
@@ -273,17 +285,17 @@ export const categories: CategoryData[] = [
     slug: "uddannelse",
     name: "Uddannelse",
     title: "Uddannelsesberegnere — SU & Studielån",
-    metaDescription: "Gratis SU- og studielånsberegnere med officielle 2026-satser, fribeløb, renter og afdrag.",
-    description: "Beregn din SU, fribeløb og tilbagebetaling af SU-lån med vores gratis uddannelsesberegnere og officielle 2026-satser.",
+    metaDescription: `Gratis SU- og studielånsberegnere med officielle ${AKTIVT_SATS_AAR}-satser, fribeløb, renter og afdrag.`,
+    description: `Beregn din SU, fribeløb og tilbagebetaling af SU-lån med vores gratis uddannelsesberegnere og officielle ${AKTIVT_SATS_AAR}-satser.`,
     keywords: ["su beregner", "su sats", "fribeløb", "su udeboende", "su hjemmeboende", "studiestøtte"],
     faqItems: [
       {
         question: "Hvor meget får jeg i SU?",
-        answer: `Som udeboende får du ${kr(SU_2026.udeboende)} kr. pr. måned før skat. Hjemmeboende har i den aktuelle ordning en samlet sats på ${kr(SU_2026.homewardBase)}-${kr(SU_2026.homewardMaximum)} kr. Kilde: su.dk, verificeret ${SU_2026.verifiedAt}.`,
+        answer: `Som udeboende får du ${kr(SU.udeboende)} kr. pr. måned før skat. Hjemmeboende har i den aktuelle ordning en samlet sats på ${kr(SU.homewardBase)}-${kr(SU.homewardMaximum)} kr. Kilde: su.dk, verificeret ${SU.verifiedAt}.`,
       },
       {
         question: "Hvad er fribeløb?",
-        answer: `Fribeløbet er din egen indkomstgrænse efter AM-bidrag. I 2026 er den ${kr(SU_2026.freeAllowance.youthWithSu)} kr. pr. måned på ungdomsuddannelse med SU og ${kr(SU_2026.freeAllowance.videregaaendeWithSu)} kr. på videregående uddannelse med SU, dobbelt SU eller slutlån. Kilde: su.dk, verificeret ${SU_2026.verifiedAt}.`,
+        answer: `Fribeløbet er din egen indkomstgrænse efter AM-bidrag. I ${AKTIVT_SATS_AAR} er den ${kr(SU.freeAllowance.youthWithSu)} kr. pr. måned på ungdomsuddannelse med SU og ${kr(SU.freeAllowance.videregaaendeWithSu)} kr. på videregående uddannelse med SU, dobbelt SU eller slutlån. Kilde: su.dk, verificeret ${SU.verifiedAt}.`,
       },
     ],
   },

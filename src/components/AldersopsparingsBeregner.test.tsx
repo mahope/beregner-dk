@@ -62,3 +62,20 @@ test("sammenligningen med frie midler trækker afgiften fra i forskellen", () =>
   expect(screen.getByText(afgiftslinje).parentElement?.textContent).toContain("- 9.800 kr.");
   expect(forskel()).toContain("- 4.418 kr.");
 });
+
+test("det urørte standardbeløb følger året, et tastet beløb bliver stående", () => {
+  render(
+    <LocaleProvider locale="da" domainConfig={getDomainConfig("localhost")}>
+      <AldersopsparingsBeregner standardAar={2027} valgbareAar={[2026, 2027]} />
+    </LocaleProvider>,
+  );
+  const felt = () => (screen.getByLabelText("Årlig indbetaling") as HTMLInputElement).value;
+  expect(felt()).toBe("10200");
+  fireEvent.click(screen.getByLabelText("2026"));
+  expect(felt()).toBe("9900");
+  fireEvent.change(screen.getByLabelText("Årlig indbetaling"), { target: { value: "5000" } });
+  fireEvent.click(screen.getByLabelText("2027"));
+  expect(felt()).toBe("5000");
+  fireEvent.click(screen.getByRole("button", { name: /nulstil/i }));
+  expect(felt()).toBe("10200");
+});

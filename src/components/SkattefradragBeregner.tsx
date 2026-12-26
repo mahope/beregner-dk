@@ -27,6 +27,7 @@ export default function SkattefradragBeregner({
   const SATSER = satser.skat;
   const RENTEFRADRAG = satser.rentefradrag;
   const SKATTEFRADRAG = satser.skattefradrag;
+  const loftFraMyndighed = SKATTEFRADRAG.sources.haandvaerkerfradrag.startsWith("https://svmn.dk/");
   const RENTEFRADRAG_HOEJ_PCT = (RENTEFRADRAG.highRate * 100).toLocaleString('da-DK');
   const RENTEFRADRAG_LAV_PCT = (RENTEFRADRAG.lowRate * 100).toLocaleString('da-DK');
   // Kørselsfradrag
@@ -231,8 +232,14 @@ export default function SkattefradragBeregner({
         </div>
         <p className="text-xs text-gray-500 dark:text-gray-400">
           Kun arbejdsløn kan fradrages (ikke materialer), og betalingen skal ske digitalt.
-          Beløb pr. person pr. år. Loftet for {aar} er endnu ikke verificeret mod en
-          myndighedskilde, så de to felter er vejledende — tjek beløbet hos skat.dk.
+          Beløb pr. person pr. år.
+          {!loftFraMyndighed && (
+            <>
+              {" "}
+              Loftet for {aar} er endnu ikke verificeret mod en myndighedskilde, så de to felter er
+              vejledende — tjek beløbet hos skat.dk.
+            </>
+          )}
         </p>
       </div>
 

@@ -36,6 +36,8 @@ ARG NEXT_PUBLIC_FEJLSPOR_RELEASE
 ARG NEXT_PUBLIC_FEJLSPOR_COOKIE_FREE_INGEST
 # Optional: build the rate pages as of another date (YYYY-MM-DD). Defaults to the build date.
 ARG SATS_DATO
+# A new value rebuilds the pages with today's date (scripts/minb-aarsskifte.py).
+ARG CACHE_BUST
 # Keep Turbopack's compile cache between builds, but drop the data cache, so
 # every build prerenders with freshly fetched rates and prices.
 RUN --mount=type=cache,id=beregner-dk-next,target=/app/.next/cache,sharing=locked \

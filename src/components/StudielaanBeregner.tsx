@@ -8,13 +8,15 @@ import { generateShareableLink, getStateFromUrl, CalculationState, ShareableLink
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from '@/components/LocaleProvider';
 import { formatNumber as formatNum, getCurrencySuffix } from '@/lib/format';
-import { SU_2026 } from "@/lib/satser-2026";
+import { satserFor } from "@/lib/satser";
 import { normaliserStudielaanInputs } from "@/lib/studielaan";
 
+const SU = satserFor(AKTIVT_AAR).su;
+
 const SATSER = {
-  renteUnderUddannelse: SU_2026.loan.duringStudyRate * 100,
-  renteEfterUddannelse: SU_2026.loan.afterGraduationRate * 100,
-  standardLoebetid: SU_2026.loan.repaymentMinYears,
+  renteUnderUddannelse: SU.loan.duringStudyRate * 100,
+  renteEfterUddannelse: SU.loan.afterGraduationRate * 100,
+  standardLoebetid: SU.loan.repaymentMinYears,
 };
 
 export default function StudielaanBeregner() {
@@ -64,7 +66,7 @@ export default function StudielaanBeregner() {
       gaeld <= 0 ||
       !Number.isInteger(aar) ||
       aar < 1 ||
-      aar > SU_2026.loan.repaymentMaxYears ||
+      aar > SU.loan.repaymentMaxYears ||
       !Number.isFinite(r) ||
       r < 0 ||
       !Number.isFinite(ekstra) ||
@@ -155,7 +157,7 @@ export default function StudielaanBeregner() {
   const harLegacyLoebetid =
     Number.isInteger(Number(loebetid)) &&
     Number(loebetid) >= 1 &&
-    Number(loebetid) < SU_2026.loan.repaymentMinYears;
+    Number(loebetid) < SU.loan.repaymentMinYears;
 
   const handleReset = useCallback(() => {
     setSamletGaeld("");
@@ -216,14 +218,14 @@ export default function StudielaanBeregner() {
             </label>
             <div className="relative">
               <input id="loebetid" type="number" value={loebetid}
-                onChange={(e) => setLoebetid(String(Math.min(SU_2026.loan.repaymentMaxYears, Math.max(SU_2026.loan.repaymentMinYears, parseInt(e.target.value) || SU_2026.loan.repaymentMinYears))))}
-                min={SU_2026.loan.repaymentMinYears} max={SU_2026.loan.repaymentMaxYears}
+                onChange={(e) => setLoebetid(String(Math.min(SU.loan.repaymentMaxYears, Math.max(SU.loan.repaymentMinYears, parseInt(e.target.value) || SU.loan.repaymentMinYears))))}
+                min={SU.loan.repaymentMinYears} max={SU.loan.repaymentMaxYears}
                 className="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-3 px-4 pr-12 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">år</span>
             </div>
             {harLegacyLoebetid && (
               <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
-                Det indlæste delelink bruger {loebetid} år. Beregnerens valgbare interval er {SU_2026.loan.repaymentMinYears}-{SU_2026.loan.repaymentMaxYears} år, men beregningen bevarer det ældre link.
+                Det indlæste delelink bruger {loebetid} år. Beregnerens valgbare interval er {SU.loan.repaymentMinYears}-{SU.loan.repaymentMaxYears} år, men beregningen bevarer det ældre link.
               </p>
             )}
           </div>
@@ -371,8 +373,8 @@ export default function StudielaanBeregner() {
           </div>
 
           <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            Rentesatsen er variabel. Pr. {SU_2026.loan.afterGraduationRateVerifiedAt} er den {SATSER.renteUnderUddannelse} % under studiet og {SATSER.renteEfterUddannelse} % fra {SU_2026.loan.afterGraduationRateFrom} efter uddannelsen. Se{" "}
-            <a href={SU_2026.sources.loanInterest} target="_blank" rel="noopener noreferrer" className="underline">de officielle satser på su.dk</a>.
+            Rentesatsen er variabel. Pr. {SU.loan.afterGraduationRateVerifiedAt} er den {SATSER.renteUnderUddannelse} % under studiet og {SATSER.renteEfterUddannelse} % fra {SU.loan.afterGraduationRateFrom} efter uddannelsen. Se{" "}
+            <a href={SU.sources.loanInterest} target="_blank" rel="noopener noreferrer" className="underline">de officielle satser på su.dk</a>.
           </p>
         </div>
       )}

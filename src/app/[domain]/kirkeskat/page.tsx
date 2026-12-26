@@ -2,7 +2,8 @@ import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
-import { KIRKESKAT_EKSEMPLER, KIRKESKAT_SATS_EKSEMPLER, KIRKESKAT_SNIT, KIRKESKAT_EKSEMPEL_INDKOMST, beregnKirkeskat, kirkeskatSats } from "@/lib/kirkeskat";
+import { KIRKESKAT_EKSEMPLER, KIRKESKAT_SATS_EKSEMPLER, KIRKESKAT_SNIT, KIRKESKAT_EKSEMPEL_INDKOMST, KIRKESKAT_SPAEND, beregnKirkeskat, kirkeskatSats } from "@/lib/kirkeskat";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import KirkeskatBeregner from "@/components/KirkeskatBeregner";
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
@@ -50,8 +51,12 @@ export default async function KirkeskatPage() {
             <h2>Hvad er kirkeskat?</h2>
             <p>
               Kirkeskat er en skat til den danske folkekirke, som betales af medlemmer af kirken.
-              Satsen varierer kommune til kommune og ligger mellem <strong>0,42 % og 1,10 %</strong> i
-              2026. Grundlaget er din skattepligtige indkomst efter fradrag.
+              Satsen varierer kommune til kommune og ligger mellem{" "}
+              <strong>
+                {KIRKESKAT_SPAEND.lav.toLocaleString("da-DK", { minimumFractionDigits: 2 })} % og{" "}
+                {KIRKESKAT_SPAEND.hoej.toLocaleString("da-DK", { minimumFractionDigits: 2 })} %
+              </strong>{" "}
+              i {AKTIVT_AAR}. Grundlaget er din skattepligtige indkomst efter fradrag.
             </p>
             <p>
               Kirkeskat indregnes automatisk i din forskudsopgørelse, så du behøver ikke at gøre
@@ -97,7 +102,7 @@ export default async function KirkeskatPage() {
               </tbody>
             </table>
 
-            <h2>Kirkeskattesatser i 2026</h2>
+            <h2>Kirkeskattesatser i {AKTIVT_AAR}</h2>
             <p>
               Satsen varierer kommune til kommune. Her er nogle eksempler:
             </p>
@@ -115,7 +120,7 @@ export default async function KirkeskatPage() {
             <div className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 p-4 my-6 not-prose rounded">
               <p className="font-medium text-blue-800 dark:text-blue-300">Vejledende beregning</p>
               <p className="text-blue-700 dark:text-blue-400">
-                Beregneren giver et estimat med 2026-satserne. Den præcise kirkeskat afhænger af din
+                Beregneren giver et estimat med {AKTIVT_AAR}-satserne. Den præcise kirkeskat afhænger af din
                 skattepligtige indkomst og din kommune. Læs mere på{" "}
                 <a
                   href="https://www.skm.dk/satser/statistik/kommuneskatter"

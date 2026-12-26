@@ -8,15 +8,15 @@ import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { eksempelTabel, standardAar } from "@/lib/koerselsgodtgoerelse";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getPageData } from "@/lib/page-data";
-import { SATSER_2026 } from "@/lib/satser-2026";
+import { AKTIVE_SATSER, AKTIVT_SATS_AAR } from "@/lib/satser";
 import { KOERSEL_AAR, KOERSELSGODTGOERELSE, koerselSats } from "@/lib/satser-koerselsgodtgoerelse";
 
 export async function generateMetadata() {
   return generatePageMetadata("koerselsgodtgoerelse");
 }
 
-/** The year `SATSER_2026` (the kørselsfradrag rates quoted below) applies to. */
-const FRADRAG_AAR = 2026;
+/** Kørselsfradrag rates in force today, quoted below. */
+const FRADRAG = AKTIVE_SATSER.skat;
 
 const kr2 = (v: number) => v.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const kr = (v: number) => Math.round(v).toLocaleString("da-DK");
@@ -45,7 +45,7 @@ export default async function KoerselsgodtgoerelsePage() {
   const eks1 = eksempelTabel(aar1);
   const eks2 = eksempelTabel(aar2);
   const dage = KOERSELSGODTGOERELSE.hjemArbejdeDage;
-  const fradragFra = SATSER_2026.koerselBundgraense + 1;
+  const fradragFra = FRADRAG.koerselBundgraense + 1;
 
   return (
     <>
@@ -112,7 +112,7 @@ export default async function KoerselsgodtgoerelsePage() {
                 </table>
               </ScrollTabel>
               <p className="mt-4">
-                Grænsen på {graense} km gælder <strong>pr. arbejdsgiver pr. kalenderår</strong>. Har du to arbejdsgivere, har hver sin grænse. Den høje sats dækker bilens faste og variable udgifter og værditab, og den lave sats svarer til kørselsfradragets sats for {fradragFra}-{SATSER_2026.koerselHoejGraense} km om dagen.
+                Grænsen på {graense} km gælder <strong>pr. arbejdsgiver pr. kalenderår</strong>. Har du to arbejdsgivere, har hver sin grænse. Den høje sats dækker bilens faste og variable udgifter og værditab, og den lave sats svarer til kørselsfradragets sats for {fradragFra}-{FRADRAG.koerselHoejGraense} km om dagen.
               </p>
             </ContentSection>
 
@@ -138,7 +138,7 @@ export default async function KoerselsgodtgoerelsePage() {
                     <tr>
                       <td className="border border-line p-3 font-medium">Hvilken kørsel</td>
                       <td className="border border-line p-3">Erhvervsmæssig kørsel i egen bil, på MC eller cykel</td>
-                      <td className="border border-line p-3">Hjem og fast arbejdsplads, over {SATSER_2026.koerselBundgraense} km om dagen, uanset transportmiddel</td>
+                      <td className="border border-line p-3">Hjem og fast arbejdsplads, over {FRADRAG.koerselBundgraense} km om dagen, uanset transportmiddel</td>
                     </tr>
                     <tr>
                       <td className="border border-line p-3 font-medium">Værdi pr. km</td>
@@ -154,7 +154,7 @@ export default async function KoerselsgodtgoerelsePage() {
                 </table>
               </ScrollTabel>
               <p className="mt-4">
-                I {FRADRAG_AAR} er kørselsfradraget midlertidigt forhøjet til {kr2(SATSER_2026.koerselSatsLav)} kr. pr. km for {fradragFra}-{SATSER_2026.koerselHoejGraense} km, men forhøjelsen gælder ikke godtgørelsen. Regn dit fradrag ud på{" "}
+                I {AKTIVT_SATS_AAR} er kørselsfradraget{AKTIVT_SATS_AAR === 2026 && " midlertidigt forhøjet til"} {kr2(FRADRAG.koerselSatsLav)} kr. pr. km for {fradragFra}-{FRADRAG.koerselHoejGraense} km{AKTIVT_SATS_AAR === 2026 && ", men forhøjelsen gælder ikke godtgørelsen"}. Regn dit fradrag ud på{" "}
                 <Link href="/befordringsfradrag" className="font-medium text-accent underline underline-offset-2">
                   befordringsfradrag
                 </Link>

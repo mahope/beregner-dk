@@ -27,6 +27,7 @@ const serverComponentTests = [
 // escaped, or they match one of the letters d, o, m, a, i, n.
 const browserTests = [
   "src/app/\\[domain\\]/embed/moms/page.test.tsx",
+  "src/app/\\[domain\\]/aarsskifte*.test.tsx",
   "src/app/\\[domain\\]/privatlivspolitik/page.test.tsx",
   "src/lib/ad-preference.test.ts",
   "src/lib/analytics.test.ts",

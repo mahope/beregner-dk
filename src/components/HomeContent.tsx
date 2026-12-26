@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n";
 import { getHomeCalculatorCount } from "@/lib/home-data";
+import { AKTIVT_SATS_AAR } from "@/lib/satser";
 
 export function HomeContent({ locale, siteName }: { locale: Locale; siteName: string }) {
   if (locale === "no") return <HomeContentNO siteName={siteName} />;
@@ -14,7 +15,7 @@ function HomeContentDA() {
       <h2>Om MinBeregner.dk — Danmarks gratis beregnerportal</h2>
       <p>
         MinBeregner.dk samler{" "}<strong>{getHomeCalculatorCount("da")} gratis online beregnere</strong> til danskere.
-        Alle beregnere er opdateret med de nyeste satser og regler for 2026, og beregningerne
+        Alle beregnere er opdateret med de nyeste satser og regler for {AKTIVT_SATS_AAR}, og beregningerne
         sker lokalt i din browser — vi lagrer ikke dine input i nogen database. Når du vælger
         en ekstern delingstjeneste, modtager den de kodede input. Nogle delelinks bruger
         query-parametre, som kan sendes, når linket åbnes.
@@ -24,7 +25,7 @@ function HomeContentDA() {
       <p>
         Vores mest brugte beregner er <Link href="/loen-efter-skat">løn efter skat</Link>, hvor
         du kan se hvad du får udbetalt efter AM-bidrag, kommuneskat, bundskat og eventuelt topskat.
-        Beregneren er opdateret med <strong>2026-skattesatserne</strong>, herunder det nye mellemskat-trin.
+        Beregneren er opdateret med <strong>{AKTIVT_SATS_AAR}-skattesatserne</strong>, herunder mellemskat-trinnet.
       </p>
       <h3>Populære økonomi-beregnere</h3>
       <ul>
@@ -43,7 +44,7 @@ function HomeContentDA() {
       </p>
       <h3>Ydelser og offentlig støtte</h3>
       <ul>
-        <li><Link href="/efterloen"><strong>Efterløn</strong></Link> — beregn din efterlønssats baseret på 2026-reglerne</li>
+        <li><Link href="/efterloen"><strong>Efterløn</strong></Link> — beregn din efterlønssats baseret på {AKTIVT_SATS_AAR}-reglerne</li>
         <li><Link href="/dagpenge"><strong>Dagpenge</strong></Link> — se din dagpengesats ved ledighed</li>
         <li><Link href="/barselsdagpenge"><strong>Barselsdagpenge</strong></Link> — planlæg økonomi under barsel</li>
         <li><Link href="/boernepenge"><strong>Børnepenge</strong></Link> — aktuelle satser for børne- og ungeydelse</li>

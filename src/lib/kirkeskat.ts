@@ -1,17 +1,27 @@
-import { KOMMUNER } from "./kommuner";
-import { SATSER_2026 } from "./satser-2026";
+import { AKTIVT_AAR } from "./aktivt-aar";
+import { kommunerFor } from "./kommuner";
+import { satserFor } from "./satser";
+
+/** Kommunesatserne for det år, sidens titel viser. */
+const KOMMUNER_VIST = kommunerFor(AKTIVT_AAR);
+
+/** Laveste og højeste kirkeskattesats i det viste år, i procent. */
+export const KIRKESKAT_SPAEND = {
+  lav: Math.min(...KOMMUNER_VIST.map((k) => k.kirkeskat)),
+  hoej: Math.max(...KOMMUNER_VIST.map((k) => k.kirkeskat)),
+};
 
 /**
  * Kirkeskat — hvor meget du betaler i kirkeskat, og hvor meget du sparer ved
  * at melde dig ud af folkekirken.
  *
  * Kirkeskat er en skat til folkekirken, som betales af medlemmer af den
- * danske folkekirke. Satsen varierer kommune til kommune (0,38-1,30 % i 2026).
+ * danske folkekirke. Satsen varierer kommune til kommune.
  * Grundlaget er den skattepligtige indkomst efter fradrag.
  *
- * Kilde: svmn.dk's kommuneskatteregneark for 2026 (se `kommuner.ts`).
+ * Kilde: svmn.dk (se `kommuner.ts` og `kommuneAendringer` i sats-filerne).
  * Det gennemsnitlige tal for medlemmer står i
- * `SATSER_2026.kirkeskatSnitMedlemmer`, samme kilde som BruttoNettoBeregner
+ * `kirkeskatSnitMedlemmer`, samme kilde som BruttoNettoBeregner
  * og TopskatBeregner bruger, så de tre kan ikke glide fra hinanden.
  */
 
@@ -49,18 +59,18 @@ export function beregnKirkeskat(
 
 /** Kirkeskattesatsen for en kommune i procent. Ukendte kommuner får snit-satsen. */
 export function kirkeskatSats(kommune: string): number {
-  const fundet = KOMMUNER.find((k) => k.navn === kommune);
+  const fundet = KOMMUNER_VIST.find((k) => k.navn === kommune);
   return fundet?.kirkeskat ?? KIRKESKAT_SNIT;
 }
 
 /**
- * Gennemsnitlig kirkeskattesats for **medlemmer af folkekirken** i 2026
- * (svmn.dk, tabel 2: 0,867 %), i **procent**, samme enhed som
+ * Gennemsnitlig kirkeskattesats for **medlemmer af folkekirken** i det viste år
+ * (svmn.dk), i **procent**, samme enhed som
  * `KOMMUNER[].kirkeskat`, så den kan bruges som fallback i
  * {@link kirkeskatSats}. Gennemsnittet for alle skatteydere (0,639 %) er lavere,
  * fordi kun knap 75 % er medlemmer, og passer derfor ikke på et medlem.
  */
-export const KIRKESKAT_SNIT = SATSER_2026.kirkeskatSnitMedlemmer * 100;
+export const KIRKESKAT_SNIT = satserFor(AKTIVT_AAR).skat.kirkeskatSnitMedlemmer * 100;
 
 /**
  * Den skattepligtige indkomst, som sidens gennemgående eksempel bruger (i
