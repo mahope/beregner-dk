@@ -319,7 +319,7 @@ export default function BryllupBeregner() {
       {/* Detaljerede poster */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 space-y-4">
         <h2 className="text-lg font-semibold dark:text-white">{l.expensePosts}</h2>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
           {[
             { id: "fotograf", label: l.photographer, value: fotograf, set: setFotograf },
             { id: "musik", label: l.musicDJ, value: musik, set: setMusik },
@@ -361,7 +361,7 @@ export default function BryllupBeregner() {
                 <ShareCalculation getShareableLink={getShareableLink} calculatorName="Bryllup" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
               <div>
                 <p className="text-sm text-rose-700 dark:text-rose-300">{l.totalBudgetLabel}</p>
                 <p className="text-3xl font-bold text-rose-900 dark:text-rose-100">{formatKr(resultat.total)}</p>

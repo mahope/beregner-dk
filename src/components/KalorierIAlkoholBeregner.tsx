@@ -104,7 +104,7 @@ export default function KalorierIAlkoholBeregner() {
                         setTyper((prev) => ({ ...prev, [r.id]: e.target.value }));
                         setNulstillet((n) => n + 0);
                       }}
-                      className={feltCls}
+                      className={`${feltCls} min-w-16`}
                     />
                   </td>
                   <td className={celleCls}>{r.antal > 0 ? `${num(r.kcalTotal)} kcal` : "—"}</td>

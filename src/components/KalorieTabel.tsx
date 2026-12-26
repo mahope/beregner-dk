@@ -144,7 +144,7 @@ export default function KalorieTabel({ locale }: { locale: Locale }) {
                               onChange={(e) =>
                                 setGram((forrige) => ({ ...forrige, [madvare.navn]: e.target.value }))
                               }
-                              className="w-full px-2 py-2 border border-gray-300 rounded-lg text-base tabular-nums dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                              className="w-full min-w-20 px-2 py-2 border border-gray-300 rounded-lg text-base tabular-nums dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             />
                           </td>
                           <td className="py-2 px-2 tabular-nums font-medium text-gray-800 dark:text-gray-100">

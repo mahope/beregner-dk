@@ -21,7 +21,7 @@ const feltCls =
   "w-full px-4 py-3 border border-gray-300 rounded-lg text-base dark:border-gray-600 dark:bg-gray-700 dark:text-white";
 
 const talFeltCls =
-  "w-full px-2 py-2 border border-gray-300 rounded-lg text-base tabular-nums dark:border-gray-600 dark:bg-gray-700 dark:text-white";
+  "w-full min-w-20 px-2 py-2 border border-gray-300 rounded-lg text-base tabular-nums dark:border-gray-600 dark:bg-gray-700 dark:text-white";
 
 export default function SaltIMadvarerTabel() {
   const [soegning, setSoegning] = useState("");
