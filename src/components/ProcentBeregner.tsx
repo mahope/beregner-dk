@@ -8,6 +8,7 @@ import { InputField } from "@/components/InputField";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { ModeSelector, ModeOption } from "@/components/ModeSelector";
 import { AnimatedNumber, CopyResultButton, ResetButton } from "@/components/ui";
+import { ResultCard } from "@/components/ui/ResultCard";
 import { useLocale } from "@/components/LocaleProvider";
 import { formatNumber, formatSvenskText } from "@/lib/format";
 import {
@@ -213,6 +214,8 @@ function rabatTekst(tal: number, locale: Locale, decimaler: number): string {
 
 export default function ProcentBeregner() {
   const { locale } = useLocale();
+  // The Swedish page is frozen (docs/design-system.md): fields and result box stay as they were there.
+  const erDansk = locale === "da";
   const l = labels[locale as keyof typeof labels] || labels.da;
 
   const MODES: ModeOption<BeregningsMode>[] = [
@@ -460,6 +463,204 @@ export default function ProcentBeregner() {
     }
   }, [resultat]);
 
+  const n2 = (value: number) => formatNumber(value, locale as Locale, { maximumFractionDigits: 2 });
+  /** The user's own numbers keep their decimals, so the calculation shown adds up. */
+  const eget = (value: number) => formatNumber(value, locale as Locale, { maximumFractionDigits: 10 });
+
+  /** The Danish sentence modes: the question with the user's numbers, and a labelled field for each number. */
+  const danskeFelter: Partial<
+    Record<BeregningsMode, { spoergsmaal: string; felter: { label: string; value: number; onChange: (v: number) => void; ikkeNul?: boolean }[] }>
+  > = {
+    "find-procent": {
+      spoergsmaal: `${eget(deltal)} er hvor mange procent af ${eget(heltal)}?`,
+      felter: [
+        { label: l.ariaDeltalTael, value: deltal, onChange: setDeltal },
+        { label: l.ariaHeltalNaev, value: heltal, onChange: setHeltal, ikkeNul: true },
+      ],
+    },
+    "find-resultat": {
+      spoergsmaal: `Hvad er ${eget(procent)} % af ${eget(baseVal)}?`,
+      felter: [
+        { label: l.ariaProcent, value: procent, onChange: setProcent },
+        { label: l.ariaGrundvaerdi, value: baseVal, onChange: setBaseVal },
+      ],
+    },
+    "find-heltal": {
+      spoergsmaal: `${eget(deltal)} er ${eget(procent)} % af hvilket tal?`,
+      felter: [
+        { label: l.ariaDelVaerdi, value: deltal, onChange: setDeltal },
+        { label: l.ariaProcent, value: procent, onChange: setProcent, ikkeNul: true },
+      ],
+    },
+    stigning: {
+      spoergsmaal: `Hvor mange procent er der fra ${eget(fra)} til ${eget(til)}?`,
+      felter: [
+        { label: l.ariaStartvaerdi, value: fra, onChange: setFra, ikkeNul: true },
+        { label: l.ariaSlutvaerdi, value: til, onChange: setTil },
+      ],
+    },
+    forskel: {
+      spoergsmaal: `Hvor stor er forskellen på ${eget(talA)} og ${eget(talB)}?`,
+      felter: [
+        { label: l.ariaFoersteTal, value: talA, onChange: setTalA },
+        { label: l.ariaAndetTal, value: talB, onChange: setTalB },
+      ],
+    },
+  };
+  const danskeFelt = erDansk ? danskeFelter[mode] : undefined;
+
+  /** Negative numbers in parentheses, so "100 − (−20)" reads correctly. */
+  const led = (value: number) => (value < 0 ? `(${eget(value)})` : eget(value));
+
+  /** The calculation with the user's own numbers, shown under the Danish result. */
+  const regnestykke = (() => {
+    if (!erDansk || !resultat) return null;
+    switch (resultat.type) {
+      case "find-procent":
+        return `${led(deltal)} ÷ ${led(heltal)} × 100 = ${n2(resultat.resultat)} %`;
+      case "find-resultat":
+        return `${led(baseVal)} × ${led(procent)} ÷ 100 = ${n2(resultat.resultat)}`;
+      case "find-heltal":
+        return `${led(deltal)} ÷ ${led(procent)} × 100 = ${n2(resultat.resultat)}`;
+      case "stigning":
+        return `(${eget(til)} − ${led(fra)}) ÷ ${led(fra)} × 100 = ${n2(resultat.resultat)} %`;
+      default:
+        return null;
+    }
+  })();
+
+  const erProcenttal =
+    resultat?.type === "find-procent" || resultat?.type === "stigning" || resultat?.type === "forskel" || resultat?.type === "rabat";
+  const visTal = (n: number) => (erProcenttal ? `${n2(n)} %` : n2(n));
+
+  const panel = erDansk ? "bg-surface-2" : "bg-white/60 dark:bg-gray-900/30";
+  const detaljer = resultat && (
+    <>
+      {/* De to svar på «forskel mellem to tal». Begge står, fordi spørgsmålet
+          har to rigtige svar, og læseren ikke kan vide på forhånd hvilket
+          af dem den anden mener. */}
+      {resultat.type === "forskel" && (
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+          <div className={`rounded-lg p-4 ${panel}`}>
+            <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
+              {l.forskelOverskrift}
+            </h3>
+            <p className="text-2xl font-bold mt-1">
+              {formatNumber(Math.abs(resultat.aendring), locale as Locale, {
+                maximumFractionDigits: 2,
+              })}
+              {" %"}
+            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              {resultat.retning === "stigning"
+                ? l.retningStigning
+                : resultat.retning === "fald"
+                  ? l.retningFald
+                  : l.retningUaendret}
+            </p>
+          </div>
+          <div className={`rounded-lg p-4 ${panel}`}>
+            <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
+              {l.forskelDifferensOverskrift}
+            </h3>
+            <p className="text-2xl font-bold mt-1">
+              {resultat.udefineret
+                ? "—"
+                : `${formatNumber(resultat.resultat, locale as Locale, {
+                    maximumFractionDigits: 2,
+                  })} %`}
+            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              {l.forskelMiddel}: {formatNumber(resultat.middel, locale as Locale, {
+                maximumFractionDigits: 2,
+              })}
+            </p>
+          </div>
+          <p className="sm:col-span-2 text-sm text-gray-600 dark:text-gray-400">
+            {resultat.forklaringDifferens}
+          </p>
+          <p className="sm:col-span-2 text-sm text-gray-600 dark:text-gray-400">
+            {l.forskelNote}
+          </p>
+        </div>
+      )}
+
+      {/* Besparelsen i kroner. Spørgsmålet «hvor stor er rabatten?» har to
+          rigtige svar, og læseren skal have beløbet uden at regne det selv. */}
+      {resultat.type === "rabat" && (
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+          <div className={`rounded-lg p-4 ${panel}`}>
+            <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
+              {l.rabatBesparelse}
+            </h3>
+            <p className="text-2xl font-bold mt-1">
+              {formatNumber(Math.abs(resultat.besparelse), locale as Locale, {
+                maximumFractionDigits: 2,
+              })}
+              {" kr."}
+            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              {resultat.erRabat
+                ? l.rabatOverskrift + " " + formatNumber(resultat.resultat, locale as Locale, { maximumFractionDigits: 2 }) + " %"
+                : resultat.besparelse < 0
+                  ? l.rabatStigning
+                  : l.rabatUaendret}
+            </p>
+          </div>
+          <p className="sm:col-span-2 text-sm text-gray-600 dark:text-gray-400">
+            {l.rabatNote(
+              (tal) => rabatTekst(tal, locale as Locale, 0),
+              (tal) => rabatTekst(tal, locale as Locale, 1),
+            )}
+          </p>
+        </div>
+      )}
+
+      {/* Ændringen i kroner. Svaret er den nye værdi, men læseren skal
+          også se, hvor meget procenten flyttede beløbet. */}
+      {resultat.type === "tillaeg" && (
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+          <div className={`rounded-lg p-4 ${panel}`}>
+            <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
+              {l.tillaegAendringLabel}
+            </h3>
+            <p className="text-2xl font-bold mt-1">
+              {resultat.aendring >= 0 ? "+" : "−"}
+              {formatNumber(Math.abs(resultat.aendring), locale as Locale, {
+                maximumFractionDigits: 2,
+              })}
+              {" kr."}
+            </p>
+          </div>
+        </div>
+      )}
+    </>
+  );
+  const handlinger = resultat && (
+    <>
+      <CopyResultButton
+        text={
+          resultat.type === "forskel"
+            ? `${resultat.forklaring} ${resultat.forklaringDifferens}`
+            : resultat.forklaring
+        }
+      />
+      <ShareCalculation
+        getShareableLink={getShareableLink}
+        calculatorName={l.calcName}
+        resultSummary={
+          resultat.type === "forskel"
+            ? `${resultat.forklaring} ${resultat.forklaringDifferens}`
+            : resultat.forklaring
+        }
+      />
+      <PrintResult
+        calculatorName={l.calcName}
+        resultSummary={resultat.forklaring}
+      />
+    </>
+  );
+
   return (
     <div className="space-y-8 print-area">
       {/* Mode selection with keyboard navigation */}
@@ -469,11 +670,29 @@ export default function ProcentBeregner() {
         onChange={setMode}
         name={l.modeSelectorName}
         columns={7}
+        compact={erDansk}
       />
 
       {/* Input fields based on mode */}
-      <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-6">
-        {mode === "find-procent" && (
+      <div className={erDansk ? "" : "bg-gray-50 dark:bg-gray-800 rounded-xl p-6"}>
+        {danskeFelt && (
+          <>
+            <p className="mb-4 text-lg font-medium text-ink">{danskeFelt.spoergsmaal}</p>
+            <div className="grid grid-cols-2 gap-3 sm:gap-5">
+              {danskeFelt.felter.map((felt) => (
+                <InputField
+                  key={`${mode}-${felt.label}`}
+                  label={felt.label}
+                  value={felt.value}
+                  onChange={felt.onChange}
+                  customValidation={felt.ikkeNul ? validateNotZero : undefined}
+                />
+              ))}
+            </div>
+          </>
+        )}
+
+        {!erDansk && mode === "find-procent" && (
           <div className="flex flex-wrap items-center gap-4 text-lg">
             <InputField
               value={deltal}
@@ -494,7 +713,7 @@ export default function ProcentBeregner() {
           </div>
         )}
 
-        {mode === "find-resultat" && (
+        {!erDansk && mode === "find-resultat" && (
           <div className="flex flex-wrap items-center gap-4 text-lg">
             <InputField
               value={procent}
@@ -516,7 +735,7 @@ export default function ProcentBeregner() {
           </div>
         )}
 
-        {mode === "find-heltal" && (
+        {!erDansk && mode === "find-heltal" && (
           <div className="flex flex-wrap items-center gap-4 text-lg">
             <InputField
               value={deltal}
@@ -537,7 +756,7 @@ export default function ProcentBeregner() {
           </div>
         )}
 
-        {mode === "stigning" && (
+        {!erDansk && mode === "stigning" && (
           <div className="flex flex-wrap items-center gap-4 text-lg">
             <span className="text-gray-600 dark:text-gray-400">{l.wordFra}</span>
             <InputField
@@ -559,7 +778,7 @@ export default function ProcentBeregner() {
           </div>
         )}
 
-        {mode === "forskel" && (
+        {!erDansk && mode === "forskel" && (
           <div className="flex flex-wrap items-center gap-4 text-lg">
             <InputField
               value={talA}
@@ -640,12 +859,37 @@ export default function ProcentBeregner() {
         )}
       </div>
 
-      <div className="flex justify-end">
-        <ResetButton onReset={handleReset} />
-      </div>
+      {!erDansk && (
+        <div className="flex justify-end">
+          <ResetButton onReset={handleReset} />
+        </div>
+      )}
 
       {/* Result */}
-      {resultat && (
+      {erDansk && (
+        <ResultCard
+          label={l.resultHeading}
+          value={!resultat || (resultat.type === "forskel" && resultat.udefineret) ? null : visTal(resultat.resultat)}
+          emptyText={resultat?.type === "forskel" ? resultat.forklaringDifferens : "Tallet, du deler med, må ikke være 0. Ret det, så står resultatet her."}
+          explanation={
+            resultat && (
+              <>
+                {resultat.forklaring}
+                {regnestykke && <span className="mt-1 block text-[0.9375rem] tabular-nums text-ink-3">{regnestykke}</span>}
+              </>
+            )
+          }
+          actions={
+            <>
+              {handlinger}
+              <ResetButton onReset={handleReset} className="ml-auto" />
+            </>
+          }
+        >
+          {detaljer}
+        </ResultCard>
+      )}
+      {!erDansk && resultat && (
         <div className={`p-6 rounded-xl text-center ${
           resultat.type === "stigning" && !resultat.erStigning
             ? "bg-red-50 dark:bg-red-900/20"
@@ -659,140 +903,15 @@ export default function ProcentBeregner() {
           }`}>
             <AnimatedNumber
               value={resultat.resultat}
-              formatFn={(n) =>
-                resultat.type === "find-procent" ||
-                resultat.type === "stigning" ||
-                resultat.type === "forskel" ||
-                resultat.type === "rabat"
-                  ? `${formatNumber(n, locale as Locale, { maximumFractionDigits: 2 })} %`
-                  : formatNumber(n, locale as Locale, { maximumFractionDigits: 2 })
-              }
+              formatFn={visTal}
             />
           </p>
           <p className="text-gray-600 dark:text-gray-400 mt-2">{resultat.forklaring}</p>
 
-          {/* De to svar på «forskel mellem to tal». Begge står, fordi spørgsmålet
-              har to rigtige svar, og læseren ikke kan vide på forhånd hvilket
-              af dem den anden mener. */}
-          {resultat.type === "forskel" && (
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-              <div className="rounded-lg p-4 bg-white/60 dark:bg-gray-900/30">
-                <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                  {l.forskelOverskrift}
-                </h3>
-                <p className="text-2xl font-bold mt-1">
-                  {formatNumber(Math.abs(resultat.aendring), locale as Locale, {
-                    maximumFractionDigits: 2,
-                  })}
-                  {" %"}
-                </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                  {resultat.retning === "stigning"
-                    ? l.retningStigning
-                    : resultat.retning === "fald"
-                      ? l.retningFald
-                      : l.retningUaendret}
-                </p>
-              </div>
-              <div className="rounded-lg p-4 bg-white/60 dark:bg-gray-900/30">
-                <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                  {l.forskelDifferensOverskrift}
-                </h3>
-                <p className="text-2xl font-bold mt-1">
-                  {resultat.udefineret
-                    ? "—"
-                    : `${formatNumber(resultat.resultat, locale as Locale, {
-                        maximumFractionDigits: 2,
-                      })} %`}
-                </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                  {l.forskelMiddel}: {formatNumber(resultat.middel, locale as Locale, {
-                    maximumFractionDigits: 2,
-                  })}
-                </p>
-              </div>
-              <p className="sm:col-span-2 text-sm text-gray-600 dark:text-gray-400">
-                {resultat.forklaringDifferens}
-              </p>
-              <p className="sm:col-span-2 text-sm text-gray-600 dark:text-gray-400">
-                {l.forskelNote}
-              </p>
-            </div>
-          )}
-
-          {/* Besparelsen i kroner. Spørgsmålet «hvor stor er rabatten?» har to
-              rigtige svar, og læseren skal have beløbet uden at regne det selv. */}
-          {resultat.type === "rabat" && (
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-              <div className="rounded-lg p-4 bg-white/60 dark:bg-gray-900/30">
-                <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                  {l.rabatBesparelse}
-                </h3>
-                <p className="text-2xl font-bold mt-1">
-                  {formatNumber(Math.abs(resultat.besparelse), locale as Locale, {
-                    maximumFractionDigits: 2,
-                  })}
-                  {" kr."}
-                </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                  {resultat.erRabat
-                    ? l.rabatOverskrift + " " + formatNumber(resultat.resultat, locale as Locale, { maximumFractionDigits: 2 }) + " %"
-                    : resultat.besparelse < 0
-                      ? l.rabatStigning
-                      : l.rabatUaendret}
-                </p>
-              </div>
-              <p className="sm:col-span-2 text-sm text-gray-600 dark:text-gray-400">
-                {l.rabatNote(
-                  (tal) => rabatTekst(tal, locale as Locale, 0),
-                  (tal) => rabatTekst(tal, locale as Locale, 1),
-                )}
-              </p>
-            </div>
-          )}
-
-          {/* Ændringen i kroner. Svaret er den nye værdi, men læseren skal
-              også se, hvor meget procenten flyttede beløbet. */}
-          {resultat.type === "tillaeg" && (
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-              <div className="rounded-lg p-4 bg-white/60 dark:bg-gray-900/30">
-                <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                  {l.tillaegAendringLabel}
-                </h3>
-                <p className="text-2xl font-bold mt-1">
-                  {resultat.aendring >= 0 ? "+" : "−"}
-                  {formatNumber(Math.abs(resultat.aendring), locale as Locale, {
-                    maximumFractionDigits: 2,
-                  })}
-                  {" kr."}
-                </p>
-              </div>
-            </div>
-          )}
+          {detaljer}
 
           {/* Share, Copy and Print buttons */}
-          <div className="mt-4 flex flex-wrap justify-center gap-3">
-            <CopyResultButton
-              text={
-                resultat.type === "forskel"
-                  ? `${resultat.forklaring} ${resultat.forklaringDifferens}`
-                  : resultat.forklaring
-              }
-            />
-            <ShareCalculation
-              getShareableLink={getShareableLink}
-              calculatorName={l.calcName}
-              resultSummary={
-                resultat.type === "forskel"
-                  ? `${resultat.forklaring} ${resultat.forklaringDifferens}`
-                  : resultat.forklaring
-              }
-            />
-            <PrintResult
-              calculatorName={l.calcName}
-              resultSummary={resultat.forklaring}
-            />
-          </div>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">{handlinger}</div>
         </div>
       )}
 

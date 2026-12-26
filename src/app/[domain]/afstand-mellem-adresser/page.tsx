@@ -99,7 +99,8 @@ export default async function AfstandMellemAdresserPage() {
                 </ol>
                 <p>
                   Adresserne slås op hos <strong>Adressevælger fra Klimadatastyrelsen</strong>, og ruten
-                  hentes fra en OpenStreetMap-baseret ruteberegner. Vi gemmer hverken dine adresser.
+                  hentes fra en OpenStreetMap-baseret ruteberegner. Vi gemmer ikke dine adresser.
+                  {" "}
                   {ruteCacheSætning()} Der skal ikke logges ind for at bruge værktøjet.
                 </p>
               </ContentSection>
@@ -130,6 +131,18 @@ export default async function AfstandMellemAdresserPage() {
                   <li>
                     <Link href="/rejsebudget">Rejsebudgettet</Link> — planlæg turen efter hvor langt der
                     faktisk er.
+                  </li>
+                  <li>
+                    <Link href="/fart">Fartberegneren</Link> — find køretiden ud fra afstanden og din
+                    gennemsnitsfart.
+                  </li>
+                  <li>
+                    <Link href="/del-regning">Del regningen</Link> — fordel udgifterne til benzin og
+                    broer mellem dem, der kører med.
+                  </li>
+                  <li>
+                    <Link href="/tidsberegner">Tidsberegneren</Link> — regn ud, hvad klokken er ved
+                    ankomst, eller hvor lang tid turen tager mellem to klokkeslæt.
                   </li>
                 </ul>
                 <h3>Fra afstand til årlig kørsel og fradrag i {AKTIVT_AAR}</h3>

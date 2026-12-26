@@ -3,6 +3,8 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { CopyResultButton, ResetButton } from "@/components/ui";
+import { NumberInput } from "@/components/ui/NumberInput";
+import { ResultCard } from "@/components/ui/ResultCard";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { useLocale } from "@/components/LocaleProvider";
@@ -20,8 +22,78 @@ import {
 
 type FormType = "rektangel" | "cirkel" | "trekant" | "trapez";
 
+interface TalFeltProps {
+  id: string;
+  label: React.ReactNode;
+  value: number;
+  onChange: (value: number) => void;
+  unit?: string;
+  helpText?: string;
+  step?: string;
+  min?: number;
+  /** Whole numbers only. */
+  heltal?: boolean;
+  /** Show an empty field instead of 0, for optional amounts. */
+  tomVedNul?: boolean;
+  /** Classes for the frozen native field: room for the unit and its size. */
+  enhedPadding?: string;
+  enhedKlasse?: string;
+}
+
+/**
+ * Number field for this calculator. Danish pages get the shared NumberInput
+ * ("4,5" works, and a cleared field stays empty). The other locales keep the
+ * native field they had (docs/design-system.md: the Swedish site is frozen).
+ */
+function TalFelt({ id, label, value, onChange, unit, helpText, step = "0.1", min = 0, heltal, tomVedNul, enhedPadding = "", enhedKlasse = "" }: TalFeltProps) {
+  const { locale } = useLocale();
+  if (locale === "da") {
+    return (
+      <NumberInput
+        id={id}
+        label={label}
+        value={tomVedNul && value === 0 ? null : value}
+        emptyValue={min}
+        onValueChange={(v) => onChange(Math.max(min, v ?? min))}
+        decimal={!heltal}
+        unit={unit}
+        helpText={helpText}
+        placeholder={tomVedNul ? "0" : undefined}
+      />
+    );
+  }
+  const parse = (raw: string) => (heltal ? parseInt(raw, 10) : parseFloat(raw)) || min;
+  const felt = (
+    <input
+      id={id}
+      type="number"
+      min={min}
+      step={step}
+      value={tomVedNul ? value || "" : value}
+      placeholder={tomVedNul ? "0" : undefined}
+      onChange={(e) => onChange(parse(e.target.value))}
+      className={`w-full px-4 py-3 ${enhedPadding} border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white`}
+    />
+  );
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium mb-2 dark:text-gray-200">{label}</label>
+      {unit ? (
+        <div className="relative">
+          {felt}
+          <span className={`absolute right-4 top-1/2 -translate-y-1/2 ${enhedKlasse} text-gray-400`}>{unit}</span>
+        </div>
+      ) : (
+        felt
+      )}
+      {helpText && <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{helpText}</p>}
+    </div>
+  );
+}
+
 export default function KvadratmeterBeregner() {
   const { locale } = useLocale();
+  const erDansk = locale === "da";
 
   const labels = {
     da: {
@@ -64,7 +136,7 @@ export default function KvadratmeterBeregner() {
       spildPct: "Spild i procent",
       daekningPrEnhed: "D\u00e6kning pr. enhed",
       daekningPrM2: "Materialet s\u00e6lges pr. m\u00b2",
-      prisPrMaterialeM2: "Pris pr. m\u00b2 (valgfrit)",
+      prisPrMaterialeM2: "Materialets pris pr. m\u00b2 (valgfrit)",
       prisPrMaterialeEnhed: "Pris pr. enhed (valgfrit)",
       skalKobe: "Du skal k\u00f8be",
       medSpild: "inkl. spild",
@@ -288,27 +360,29 @@ export default function KvadratmeterBeregner() {
     let formel = "";
 
     const t = (n: number) => formatNumber(n);
+    // The user's own numbers keep their decimals, so the calculation shown adds up.
+    const eget = (n: number) => formatNumber(n, erDansk ? 10 : 2);
 
     switch (formType) {
       case "rektangel":
         areal = laengde * bredde;
         omkreds = 2 * (laengde + bredde);
-        formel = `${t(laengde)} \u00d7 ${t(bredde)} = ${t(areal)} m\u00b2`;
+        formel = `${eget(laengde)} \u00d7 ${eget(bredde)} = ${t(areal)} m\u00b2`;
         break;
       case "cirkel":
         areal = Math.PI * radius * radius;
         omkreds = 2 * Math.PI * radius;
-        formel = `\u03c0 \u00d7 ${t(radius)}\u00b2 = ${t(areal)} m\u00b2`;
+        formel = `\u03c0 \u00d7 ${eget(radius)}\u00b2 = ${t(areal)} m\u00b2`;
         break;
       case "trekant":
         areal = (grundlinje * hoejde) / 2;
         omkreds = 0;
-        formel = `(${t(grundlinje)} \u00d7 ${t(hoejde)}) / 2 = ${t(areal)} m\u00b2`;
+        formel = `(${eget(grundlinje)} \u00d7 ${eget(hoejde)}) / 2 = ${t(areal)} m\u00b2`;
         break;
       case "trapez":
         areal = ((side1 + side2) / 2) * trapezHoejde;
         omkreds = 0;
-        formel = `((${t(side1)} + ${t(side2)}) / 2) \u00d7 ${t(trapezHoejde)} = ${t(areal)} m\u00b2`;
+        formel = `((${eget(side1)} + ${eget(side2)}) / 2) \u00d7 ${eget(trapezHoejde)} = ${t(areal)} m\u00b2`;
         break;
     }
 
@@ -331,6 +405,35 @@ export default function KvadratmeterBeregner() {
 
   const formatKr = (amount: number) => formatCurrency(amount, locale, { maximumFractionDigits: 0, minimumFractionDigits: 0 });
 
+  // Icon beside the name on Danish phones: the four shapes take half the height.
+  const formKnap = erDansk
+    ? "flex min-h-12 items-center gap-2 px-2 py-2 text-left min-[360px]:gap-3 min-[360px]:px-3 sm:flex-col sm:justify-center sm:gap-1 sm:p-4 sm:text-center"
+    : "p-4";
+  const toFelter = erDansk ? "grid grid-cols-1 min-[360px]:grid-cols-2 gap-4" : "grid grid-cols-1 md:grid-cols-2 gap-4";
+  const formIkon = erDansk ? "text-2xl leading-none sm:text-3xl" : "text-3xl mb-2";
+
+  const prisFelt = (
+    <TalFelt
+      id="kvadratmeter-pris-m2"
+      label={l.prisPrM2}
+      value={prisPerKvm}
+      onChange={setPrisPerKvm}
+      unit={`${getCurrencySuffix(locale)}/m²`}
+      step="10"
+      tomVedNul
+      enhedPadding="pr-16"
+      enhedKlasse="text-sm"
+    />
+  );
+  const kopiTekst = erDansk ? beregning.formel : `${formatNumber(beregning.areal)} m\u00b2 (${formType})`;
+  const handlinger = (
+    <>
+      <CopyResultButton text={kopiTekst} />
+      <ShareCalculation getShareableLink={getShareableLink} calculatorName="Kvadratmeterberegner" resultSummary={kopiTekst} />
+    </>
+  );
+  const formelNavn = { rektangel: l.rektangelFormula, cirkel: l.cirkelFormula, trekant: l.trekantFormula, trapez: l.trapezFormula }[formType];
+
   return (
     <div className="space-y-8">
       {/* Form valg */}
@@ -338,244 +441,153 @@ export default function KvadratmeterBeregner() {
         <label id="kvadratmeter-form-gruppe" className="block text-sm font-medium mb-3 dark:text-gray-200">{l.vaelgForm}</label>
         <div role="group" aria-labelledby="kvadratmeter-form-gruppe" className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <button type="button"
+            aria-pressed={erDansk ? formType === "rektangel" : undefined}
             onClick={() => setFormType("rektangel")}
-            className={`p-4 rounded-lg border-2 transition-all ${
+            className={`${formKnap} rounded-lg border-2 transition-all ${
               formType === "rektangel"
                 ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-300"
                 : "border-gray-200 hover:border-gray-300 dark:border-gray-600 dark:hover:border-gray-500"
             }`}
           >
-            <div className="text-3xl mb-2">&#9645;</div>
+            <div className={formIkon} aria-hidden={erDansk || undefined}>&#9645;</div>
             <div className="font-medium text-sm dark:text-gray-200">{l.rektangel}</div>
           </button>
           <button type="button"
+            aria-pressed={erDansk ? formType === "cirkel" : undefined}
             onClick={() => setFormType("cirkel")}
-            className={`p-4 rounded-lg border-2 transition-all ${
+            className={`${formKnap} rounded-lg border-2 transition-all ${
               formType === "cirkel"
                 ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-300"
                 : "border-gray-200 hover:border-gray-300 dark:border-gray-600 dark:hover:border-gray-500"
             }`}
           >
-            <div className="text-3xl mb-2">&#9711;</div>
+            <div className={formIkon} aria-hidden={erDansk || undefined}>&#9711;</div>
             <div className="font-medium text-sm dark:text-gray-200">{l.cirkel}</div>
           </button>
           <button type="button"
+            aria-pressed={erDansk ? formType === "trekant" : undefined}
             onClick={() => setFormType("trekant")}
-            className={`p-4 rounded-lg border-2 transition-all ${
+            className={`${formKnap} rounded-lg border-2 transition-all ${
               formType === "trekant"
                 ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-300"
                 : "border-gray-200 hover:border-gray-300 dark:border-gray-600 dark:hover:border-gray-500"
             }`}
           >
-            <div className="text-3xl mb-2">&#9651;</div>
+            <div className={formIkon} aria-hidden={erDansk || undefined}>&#9651;</div>
             <div className="font-medium text-sm dark:text-gray-200">{l.trekant}</div>
           </button>
           <button type="button"
+            aria-pressed={erDansk ? formType === "trapez" : undefined}
             onClick={() => setFormType("trapez")}
-            className={`p-4 rounded-lg border-2 transition-all ${
+            className={`${formKnap} rounded-lg border-2 transition-all ${
               formType === "trapez"
                 ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-300"
                 : "border-gray-200 hover:border-gray-300 dark:border-gray-600 dark:hover:border-gray-500"
             }`}
           >
-            <div className="text-3xl mb-2">&#9186;</div>
+            <div className={formIkon} aria-hidden={erDansk || undefined}>&#9186;</div>
             <div className="font-medium text-sm dark:text-gray-200">{l.trapez}</div>
           </button>
         </div>
       </div>
 
       {/* Input baseret p\u00e5 form */}
-      <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+      <div className={`bg-gray-50 dark:bg-gray-800 rounded-lg ${erDansk ? "p-4 sm:p-6" : "p-6"}`}>
         {formType === "rektangel" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="kvadratmeter-laengde" className="block text-sm font-medium mb-2 dark:text-gray-200">{l.laengde}</label>
-              <div className="relative">
-                <input
-                  id="kvadratmeter-laengde"
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={laengde}
-                  onChange={(e) => setLaengde(parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-3 pr-12 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">m</span>
-              </div>
-            </div>
-            <div>
-              <label htmlFor="kvadratmeter-bredde" className="block text-sm font-medium mb-2 dark:text-gray-200">{l.bredde}</label>
-              <div className="relative">
-                <input
-                  id="kvadratmeter-bredde"
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={bredde}
-                  onChange={(e) => setBredde(parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-3 pr-12 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">m</span>
-              </div>
-            </div>
+          <div className={toFelter}>
+            <TalFelt id="kvadratmeter-laengde" label={l.laengde} value={laengde} onChange={setLaengde} unit="m" enhedPadding="pr-12" />
+            <TalFelt id="kvadratmeter-bredde" label={l.bredde} value={bredde} onChange={setBredde} unit="m" enhedPadding="pr-12" />
           </div>
         )}
 
         {formType === "cirkel" && (
           <div className="max-w-xs">
-            <label htmlFor="kvadratmeter-radius" className="block text-sm font-medium mb-2 dark:text-gray-200">{l.radius}</label>
-            <div className="relative">
-              <input
-                id="kvadratmeter-radius"
-                type="number"
-                min="0"
-                step="0.1"
-                value={radius}
-                onChange={(e) => setRadius(parseFloat(e.target.value) || 0)}
-                className="w-full px-4 py-3 pr-12 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              />
-              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">m</span>
-            </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{l.radiusHint}</p>
+            <TalFelt id="kvadratmeter-radius" label={l.radius} value={radius} onChange={setRadius} unit="m" enhedPadding="pr-12" helpText={l.radiusHint} />
           </div>
         )}
 
         {formType === "trekant" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="kvadratmeter-grundlinje" className="block text-sm font-medium mb-2 dark:text-gray-200">{l.grundlinje}</label>
-              <div className="relative">
-                <input
-                  id="kvadratmeter-grundlinje"
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={grundlinje}
-                  onChange={(e) => setGrundlinje(parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-3 pr-12 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">m</span>
-              </div>
-            </div>
-            <div>
-              <label htmlFor="kvadratmeter-hoejde" className="block text-sm font-medium mb-2 dark:text-gray-200">{l.hoejde}</label>
-              <div className="relative">
-                <input
-                  id="kvadratmeter-hoejde"
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={hoejde}
-                  onChange={(e) => setHoejde(parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-3 pr-12 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">m</span>
-              </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{l.hoejdeHint}</p>
-            </div>
+          <div className={toFelter}>
+            <TalFelt id="kvadratmeter-grundlinje" label={l.grundlinje} value={grundlinje} onChange={setGrundlinje} unit="m" enhedPadding="pr-12" />
+            <TalFelt id="kvadratmeter-hoejde" label={l.hoejde} value={hoejde} onChange={setHoejde} unit="m" enhedPadding="pr-12" helpText={l.hoejdeHint} />
           </div>
         )}
 
         {formType === "trapez" && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label htmlFor="kvadratmeter-oeverste-side" className="block text-sm font-medium mb-2 dark:text-gray-200">{l.oeversteSide}</label>
-              <div className="relative">
-                <input
-                  id="kvadratmeter-oeverste-side"
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={side1}
-                  onChange={(e) => setSide1(parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-3 pr-12 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">m</span>
-              </div>
-            </div>
-            <div>
-              <label htmlFor="kvadratmeter-nederste-side" className="block text-sm font-medium mb-2 dark:text-gray-200">{l.nedersteSide}</label>
-              <div className="relative">
-                <input
-                  id="kvadratmeter-nederste-side"
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={side2}
-                  onChange={(e) => setSide2(parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-3 pr-12 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">m</span>
-              </div>
-            </div>
-            <div>
-              <label htmlFor="kvadratmeter-trapez-hoejde" className="block text-sm font-medium mb-2 dark:text-gray-200">{l.hoejde}</label>
-              <div className="relative">
-                <input
-                  id="kvadratmeter-trapez-hoejde"
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={trapezHoejde}
-                  onChange={(e) => setTrapezHoejde(parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-3 pr-12 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">m</span>
-              </div>
-            </div>
+            <TalFelt id="kvadratmeter-oeverste-side" label={l.oeversteSide} value={side1} onChange={setSide1} unit="m" enhedPadding="pr-12" />
+            <TalFelt id="kvadratmeter-nederste-side" label={l.nedersteSide} value={side2} onChange={setSide2} unit="m" enhedPadding="pr-12" />
+            <TalFelt id="kvadratmeter-trapez-hoejde" label={l.hoejde} value={trapezHoejde} onChange={setTrapezHoejde} unit="m" enhedPadding="pr-12" />
           </div>
         )}
       </div>
 
-      <div className="flex justify-end">
-        <ResetButton onReset={handleReset} />
-      </div>
-
-      {/* Resultat */}
-      <div className="p-8 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl text-center text-white">
-        <p className="text-lg opacity-90 mb-2">{l.areal}</p>
-        <p className="text-5xl md:text-6xl font-bold">
-          {formatNumber(beregning.areal)} m&#178;
-        </p>
-        <p className="text-sm opacity-75 mt-2">{beregning.formel}</p>
-      </div>
-
-      {beregning.omkreds > 0 && (
-        <div className="p-4 bg-gray-100 dark:bg-gray-800 rounded-lg text-center">
-          <p className="text-gray-600 dark:text-gray-400">
-            {l.omkreds} <strong className="dark:text-gray-200">{formatNumber(beregning.omkreds)} meter</strong>
-          </p>
-        </div>
-      )}
-
-      {/* Prisberegning */}
-      <div className="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg p-6">
-        <h2 className="font-medium mb-4 dark:text-white">{l.beregnPris}</h2>
-        <div className="flex flex-col md:flex-row gap-4 items-end">
-          <div className="flex-1">
-            <label htmlFor="kvadratmeter-pris-m2" className="block text-sm font-medium mb-2 dark:text-gray-200">{l.prisPrM2}</label>
-            <div className="relative">
-              <input
-                id="kvadratmeter-pris-m2"
-                type="number"
-                min="0"
-                step="10"
-                value={prisPerKvm || ""}
-                placeholder="0"
-                onChange={(e) => setPrisPerKvm(parseFloat(e.target.value) || 0)}
-                className="w-full px-4 py-3 pr-16 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              />
-              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400">{getCurrencySuffix(locale)}/m&#178;</span>
-            </div>
+      {erDansk ? (
+        <>
+          <div className="max-w-xs">{prisFelt}</div>
+          <ResultCard
+            label={l.areal}
+            value={beregning.areal > 0 ? formatNumber(beregning.areal) : null}
+            unit="m²"
+            emptyText="Skriv alle mål, så står arealet her."
+            explanation={
+              <>
+                {formelNavn}
+                <span className="block tabular-nums">{beregning.formel}</span>
+              </>
+            }
+            breakdown={[
+              ...(beregning.omkreds > 0 ? [{ label: "Omkreds", value: `${formatNumber(beregning.omkreds)} meter` }] : []),
+              ...(beregning.totalPris > 0 ? [{ label: l.samletPris, value: formatKr(beregning.totalPris), total: true }] : []),
+            ]}
+            actions={
+              <>
+                {beregning.areal > 0 && handlinger}
+                <ResetButton onReset={handleReset} className="ml-auto" />
+              </>
+            }
+          />
+        </>
+      ) : (
+        <>
+          <div className="flex justify-end">
+            <ResetButton onReset={handleReset} />
           </div>
-          {beregning.totalPris > 0 && (
-            <div className="flex-1 p-4 bg-green-100 dark:bg-green-900/20 rounded-lg text-center">
-              <p className="text-sm text-gray-600 dark:text-gray-400">{l.samletPris}</p>
-              <p className="text-2xl font-bold text-green-700 dark:text-green-400">{formatKr(beregning.totalPris)}</p>
+
+          {/* Resultat */}
+          <div className="p-8 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl text-center text-white">
+            <p className="text-lg opacity-90 mb-2">{l.areal}</p>
+            <p className="text-5xl md:text-6xl font-bold">
+              {formatNumber(beregning.areal)} m&#178;
+            </p>
+            <p className="text-sm opacity-75 mt-2">{beregning.formel}</p>
+          </div>
+
+          {beregning.omkreds > 0 && (
+            <div className="p-4 bg-gray-100 dark:bg-gray-800 rounded-lg text-center">
+              <p className="text-gray-600 dark:text-gray-400">
+                {l.omkreds} <strong className="dark:text-gray-200">{formatNumber(beregning.omkreds)} meter</strong>
+              </p>
             </div>
           )}
-        </div>
-      </div>
+
+          {/* Prisberegning */}
+          <div className="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg p-6">
+            <h2 className="font-medium mb-4 dark:text-white">{l.beregnPris}</h2>
+            <div className="flex flex-col md:flex-row gap-4 items-end">
+              <div className="flex-1">
+                {prisFelt}
+              </div>
+              {beregning.totalPris > 0 && (
+                <div className="flex-1 p-4 bg-green-100 dark:bg-green-900/20 rounded-lg text-center">
+                  <p className="text-sm text-gray-600 dark:text-gray-400">{l.samletPris}</p>
+                  <p className="text-2xl font-bold text-green-700 dark:text-green-400">{formatKr(beregning.totalPris)}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Materialeberegning */}
       <div className="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg p-6">
@@ -602,52 +614,22 @@ export default function KvadratmeterBeregner() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="kvadratmeter-antal-felter" className="block text-sm font-medium mb-2 dark:text-gray-200">
-              {l.antalFelter}
-            </label>
-            <input
-              id="kvadratmeter-antal-felter"
-              type="number"
-              min="1"
-              step="1"
-              value={antalFelter}
-              onChange={(e) => setAntalFelter(parseInt(e.target.value, 10) || 1)}
-              className="w-full px-4 py-3 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            />
+            <TalFelt id="kvadratmeter-antal-felter" label={l.antalFelter} value={antalFelter} onChange={setAntalFelter} min={1} step="1" heltal />
           </div>
           <div>
-            <label htmlFor="kvadratmeter-spild" className="block text-sm font-medium mb-2 dark:text-gray-200">
-              {l.spildPct}
-            </label>
-            <div className="relative">
-              <input
-                id="kvadratmeter-spild"
-                type="number"
-                min="0"
-                step="1"
-                value={spildPct}
-                onChange={(e) => setSpildPct(parseFloat(e.target.value) || 0)}
-                className="w-full px-4 py-3 pr-10 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              />
-              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">%</span>
-            </div>
+            <TalFelt id="kvadratmeter-spild" label={l.spildPct} value={spildPct} onChange={setSpildPct} unit="%" step="1" enhedPadding="pr-10" />
           </div>
           {materialebehov.enheder !== null ? (
             <div>
-              <label htmlFor="kvadratmeter-daekning" className="block text-sm font-medium mb-2 dark:text-gray-200">
-                {l.daekningPrEnhed} (m&#178;)
-              </label>
-              <input
+              <TalFelt
                 id="kvadratmeter-daekning"
-                type="number"
-                min="0"
+                label={<>{l.daekningPrEnhed} (m&#178;)</>}
+                value={daekningPrEnhed}
+                onChange={setDaekningPrEnhed}
+                helpText={l.daekningsKilde}
                 step="0.5"
-                value={daekningPrEnhed || ""}
-                placeholder="0"
-                onChange={(e) => setDaekningPrEnhed(parseFloat(e.target.value) || 0)}
-                className="w-full px-4 py-3 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                tomVedNul
               />
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{l.daekningsKilde}</p>
             </div>
           ) : (
             <div>
@@ -660,25 +642,22 @@ export default function KvadratmeterBeregner() {
         </div>
 
         <div className="mt-4">
-          <label htmlFor="kvadratmeter-pris-materiale" className="block text-sm font-medium mb-2 dark:text-gray-200">
-            {materialebehov.enheder !== null ? l.prisPrMaterialeEnhed : l.prisPrMaterialeM2}
-          </label>
-          <div className="relative max-w-xs">
-            <input
+          <div className="max-w-xs">
+            <TalFelt
               id="kvadratmeter-pris-materiale"
-              type="number"
-              min="0"
+              label={materialebehov.enheder !== null ? l.prisPrMaterialeEnhed : l.prisPrMaterialeM2}
+              value={prisPrMateriale}
+              onChange={setPrisPrMateriale}
+              unit={
+                materialebehov.enheder !== null
+                  ? `${getCurrencySuffix(locale)}/${materialeEnhedNavn(materiale, locale)}`
+                  : `${getCurrencySuffix(locale)}/m²`
+              }
               step="10"
-              value={prisPrMateriale || ""}
-              placeholder="0"
-              onChange={(e) => setPrisPrMateriale(parseFloat(e.target.value) || 0)}
-              className="w-full px-4 py-3 pr-24 border rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              tomVedNul
+              enhedPadding="pr-24"
+              enhedKlasse="text-sm"
             />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400">
-              {materialebehov.enheder !== null
-                ? `${getCurrencySuffix(locale)}/${materialeEnhedNavn(materiale, locale)}`
-                : `${getCurrencySuffix(locale)}/m²`}
-            </span>
           </div>
         </div>
 
@@ -730,14 +709,7 @@ export default function KvadratmeterBeregner() {
         </div>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-3">
-        <CopyResultButton text={`${formatNumber(beregning.areal)} m\u00b2 (${formType})`} />
-        <ShareCalculation
-          getShareableLink={getShareableLink}
-          calculatorName="Kvadratmeterberegner"
-          resultSummary={`${formatNumber(beregning.areal)} m\u00b2 (${formType})`}
-        />
-      </div>
+      {!erDansk && <div className="flex flex-wrap justify-center gap-3">{handlinger}</div>}
 
       {/* Formler */}
       <details className="bg-gray-50 dark:bg-gray-800 rounded-lg">

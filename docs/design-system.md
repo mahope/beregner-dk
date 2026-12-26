@@ -187,6 +187,17 @@ pre-redesign native number field with `step` and `parseFloat`), as a lazy
 chunk that Danish pages never load. Danish parsing ("1.500" is 1500) would
 change what Swedish users get, so it stays Danish-only.
 
+`ProcentBeregner` and `KvadratmeterBeregner` are shared by both sites. Danish
+pages get labelled `NumberInput` fields, a `ResultCard` with the calculation
+written out, and `CalculatorArea` around the calculator for the sticky result.
+Other locales keep the older fields and result box, behind `locale === "da"`.
+`ModeSelector` takes `compact` to hide the descriptions on phones.
+
+`RuteAfstand` takes `visning="kort"` when the page has no editable km field
+(`/afstand-mellem-adresser`): no text points to a field, and a failed lookup
+gets a "Prøv igen" button. `onRyddet` tells the caller to drop the old km when
+an address changes.
+
 **`controls.tsx`**: `Select`, `Segmented` (2-4 options, native radios),
 `RadioGroup` (choice cards with a description), `Checkbox` (whole 44 px row is
 the target) and `Slider` (28 px thumb on a 44 px track, `aria-valuetext`).

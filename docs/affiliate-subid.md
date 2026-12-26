@@ -51,3 +51,45 @@ Partner-ads har ingen offentlig API-dokumentation. Det, vi kan dokumentere:
 - `uid` vises i Partner-ads' egne statistikker og salgsspecifikationer (kilde: FAQ ovenfor og https://www.amino.dk/blogs/affiliateguide/archive/2010/08/31/statistik-og-analyser-for-dine-affiliate-sider-s-229-dan-f-248-lger-du-med.aspx).
 - Dataudtræk sker via menuen "Dataudtræk / API" i partnerlogin, hvor den personlige API-nøgle står. Tredjepartsværktøjer (fx Strackr, https://strackr.com/docs/partner-ads) henter transaktioner og klik derfra og eksponerer `uid` som sub-id.
 - Hverken `programstat` eller et bestemt klikrapport-endpoint er bekræftet i offentlig dokumentation. Nichespejderen skal derfor starte med at åbne "Dataudtræk / API" i Partner-ads, notere endpoint og feltnavn for `uid` her i dokumentet, og først derefter bygge hentningen. Gæt ikke endpoints.
+
+## Lifesum og Solvari på MinBeregner
+
+| Side | Program | Placering | EPI |
+|---|---|---|---|
+| `/kalorier` | [Lifesum](https://adtraction.com/advertisers/1951492778) | Efter kalorie- og makroresultatet, ved alder fra 18 år og når det laveste viste mål er mindst 1.600 kcal | `mb.kalorier.lifesum` |
+| `/solceller` | [Solvari DK](https://adtraction.com/dk/annoncorer/1888641530) | Efter et gyldigt solcelleoverslag, med deeplink til [tilbud på solceller](https://www.solvari.dk/solceller) | `mb.solceller.solvari` |
+
+Boksene vises på dansk, når programmets trackinglink findes i `TRACKING_URLS`.
+Lifesums basislink er hentet via `POST /v2/public/tracking/link/` i [Adtractions API](https://api.adtraction.com/) for MinBeregner-kanalen `2056156501`, program `1951492778` og annonce `1951492779`. For Lifesum gælder programmets vilkår (læst 26. december 2026): ingen betalt trafik, ingen søgeoptimering på brandnavnet, ingen sundhedspåstande, ingen omtale af konkurrerende apps og ingen reklame for noget under 1.600 kcal om dagen. Derfor skjules boksen, når det laveste mål på siden er under 1.600 kcal.
+
+Solvaris basislink har program `1888641530`, annonce `1888641533` og samme kanal. Koden tilføjer EPI og deeplink. Landingssiden skal være solcelletilbuddet: fører linket igen til en generel side, fjernes programmet fra `TRACKING_URLS`, og så skjules boksen.
+
+### Klikbaseline
+
+Førmåling for **16.–22. november 2026** (begge dage inklusive, Europe/Copenhagen). Rapportstatus registreret 23. november 2026.
+
+| Placering (EPI) | Adtraction, kanal `2056156501` | Siteanalyse, `ad_clicked` |
+|---|---|---|
+| `mb.kalorier.lifesum` | Rapport utilgængelig fra agent-worker. Samlede og unikke klik ukendte. | Rapport utilgængelig fra agent-worker. Antal hændelser ukendt. |
+| `mb.solceller.solvari` | Rapport utilgængelig fra agent-worker. Samlede og unikke klik ukendte. | Rapport utilgængelig fra agent-worker. Antal hændelser ukendt. |
+
+Adtractions EPI-rapport returnerede HTTP 403 uden partnerlogin for begge programmer. Adgang til siteanalysen manglede ved gennemgangen. Ukendt registreres særskilt fra nul klik og fra en rapport uden en række for EPI'en. HTML-tjekket den 23. november viste, at de to produktionssider ikke havde Lifesum- eller Solvari-links i den hentede HTML.
+
+Lige før deploy registreres antal klik (samlede og unikke) for de foregående syv hele dage i Adtraction, filtreret på MinBeregner-kanalen, program og hver af de to EPI'er. Samme periode registreres i Umami for `ad_clicked` på hver side, filtreret på `placering` (`lifesum` eller `solvari`). Umami får kun partnerens værtsnavn i `destination`, ikke EPI'en (se `docs/analytics.md`). Notér periode, tidszone og om rapporten viser nul, mangler en række eller ikke er tilgængelig. Sammenlign med de første syv hele dage efter deploy og behold de to målekilder hver for sig.
+
+### Redirect og live-tjek
+
+QA den 23. november 2026 med GET uden cookies og særskilte QA-EPI'er:
+
+- Lifesum: `ion.lifesum.com/t/t` gav HTTP 200 med en redirect-side, hvis meta-refresh peger til `lifesum.com/` (HTTP 200). Destinationen blev hentet direkte uden at køre redirect-sidens kode.
+- Solvari: API'et returnerede annonce `1888641533`. Både kodet og ukodet deeplink til `www.solvari.dk/solceller` gav HTTP 302 fra `go.adt212.net/t/t` til `smartebesparelser.dk/page-adtraction-solceller/`. Det næste HTTP 301-hop sendte til `www.solvari.dk/smartebesparelser` (HTTP 200). Det er en generel overgangsside, så boksen blev holdt skjult.
+
+Ny QA den 22. december 2026 med samme metode:
+
+- Solvari: `go.adt212.net/t/t` med deeplink gav HTTP 302 direkte til `www.solvari.dk/solceller`, som svarer HTTP 200 og viser "Sammenlign op til 4 tilbud på solceller". Fejlen fra november er væk, og programmet er aktiveret. Uden deeplink fører linket til forsiden, så `url` skal med.
+- Lifesum: uændret, HTTP 200 med meta-refresh til `lifesum.com/`.
+
+1. Før deploy verificeres de links, der aktiveres. Kopiér de færdige URL'er fra lokale resultater. Erstat kun `epi` med henholdsvis `mb.kalorier.lifesum-qa` og `mb.solceller.solvari-qa`. Bevar Solvaris `url` sidst. Testklik kan blive registreret hos Adtraction. Hold QA-EPI'erne ude af rapporten for brugerklik.
+2. Send en GET uden cookies til hvert testlink med `curl --proto '=https' --max-time 15 --silent --show-error --output /dev/null --write-out '%{http_code} %{redirect_url}\n' "$qa_url"`. Følg kun kendte HTTPS-destinationer ét hop ad gangen ud fra `Location`. Ved HTTP 200 med en redirect-side kan du læse sidens meta-refresh i svaret og hente den angivne destination direkte. Registrér statuskoder og slutvært/-sti uden click-ID eller cookies. Forvent Lifesums landingsside og Solvaris side for solceller. Stop ved landingssiden. Ingen formularer, tilmeldinger, køb, konverteringspixels eller JavaScript.
+3. Efter en godkendt deploy åbnes `/kalorier` og `/solceller` på MinBeregner i mobil- og desktopbredde. Kontrollér annonceetiket, tastaturfokus og læserækkefølge samt de faktiske `href`- og `rel`-attributter. Tjek at Lifesum skjules under 18 år, også via et delingslink, og at PVGIS fortsat har sit redaktionelle link. Tjek også, at Solvari forsvinder ved tomt årligt elforbrug. Kontrollér svensk og norsk visning.
+4. Sammenlign produktionssidernes URL'er med de lokale, verificerede URL'er. Hvis redirect skal testes igen, brug QA-EPI og proceduren ovenfor. Efter Adtractions rapportforsinkelse kontrolleres QA-klikkene og dernæst brugerklik på de to normale EPI'er. Lokale komponenttests verificerer `ad_clicked` ved aktivering af linket. Det almindelige produktionslink behøver derfor ikke et manuelt klik til smoke-testen.

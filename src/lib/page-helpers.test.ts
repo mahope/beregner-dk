@@ -40,9 +40,9 @@ describe("buildPageMetadata", () => {
   test.each([
     {
       locale: "da" as const,
-      title: "Procentberegner: beregn procent, rabat og stigning",
+      title: "Procentberegner: find procent, rabat og stigning",
       description:
-        "Find procent af et tal, beregn rabatten fra en før- og efterpris, eller se, hvor meget et beløb er steget eller faldet i procent.",
+        "Beregn procent af et tal: 10 % af 100 er 10. Se rabat, og hvor meget et beløb er steget eller faldet i procent. 1 ud af 6 er 16,7 %.",
     },
     {
       locale: "se" as const,
