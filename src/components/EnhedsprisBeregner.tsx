@@ -156,7 +156,7 @@ export default function EnhedsprisBeregner() {
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2 gap-3">
             {productCol("a", l.productA, priceA, setPriceA, amountA, setAmountA, r?.billigst === "A")}
             {productCol("b", l.productB, priceB, setPriceB, amountB, setAmountB, r?.billigst === "B")}
           </div>
@@ -182,7 +182,7 @@ export default function EnhedsprisBeregner() {
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
               <div className="bg-white dark:bg-gray-700 rounded-lg p-3 text-center shadow-sm">
                 <div className="text-xs text-gray-500 dark:text-gray-400">{l.productA}</div>
                 <div className="text-lg font-bold text-gray-900 dark:text-white">{r ? fmt(r.enhedsprisA) : "0,00"}</div>
