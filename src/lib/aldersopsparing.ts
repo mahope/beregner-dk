@@ -28,7 +28,7 @@ export const ALDERSOPSPARING_KILDER = {
   },
   beloebsgraenserDrift: {
     url: "https://info.skat.dk/data.aspx?oid=2090384",
-    beskrivelse: "(C.A.10.2.6.3.3.1): «Beløbsgrænsen på 9.900 kr.» (PBL § 16, stk. 1) og «Beløbsgrænsen på 64.200 kr. (2025: 61.200 kr.)» (PBL § 16, stk. 2)",
+    beskrivelse: "(C.A.10.2.6.3.3.1): «Beløbsgrænsen på 9.900 kr.» (PBL § 16, stk. 1) og «Beløbsgrænsen på 64.200 kr. (2025: 61.200 kr.)» (PBL § 16, stk. 2), satser for 2026",
   },
   afgift: {
     url: "https://info.skat.dk/data.aspx?oid=2090385",

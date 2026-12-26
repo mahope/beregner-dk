@@ -42,13 +42,20 @@ export default function AldersopsparingsBeregner({
 }: AldersopsparingsBeregnerProps = {}) {
   const [satsAar, setSatsAar] = useState<number>(standardAar);
   const [foedselAar, setFoedselAar] = useState<string>('1970');
-  const [aarligIndbetaling, setAarligIndbetaling] = useState<string>('9900');
+  const [aarligIndbetaling, setAarligIndbetaling] = useState<string>(String(satserFor(standardAar).aldersopsparing.grundbeloeb));
   const [antalAar, setAntalAar] = useState<string>(String(STANDARD_AAR));
   const [afkastPct, setAfkastPct] = useState<string>(String(STANDARD_AFKAST));
   const [marginalskatPct, setMarginalskatPct] = useState<string>(String(STANDARD_MARGINALSKAT));
   const [viserSammenligning, setViserSammenligning] = useState<boolean>(true);
   const hasLoadedUrl = useRef(false);
   const hasTracked = useRef(false);
+
+  // The untouched default amount follows the chosen year; a typed amount is kept.
+  const skiftAar = (aar: number) => {
+    const standard = (a: number) => String(satserFor(a).aldersopsparing.grundbeloeb);
+    setAarligIndbetaling((v) => (v === standard(satsAar) ? standard(aar) : v));
+    setSatsAar(aar);
+  };
 
   useEffect(() => {
     if (hasLoadedUrl.current) return;
@@ -139,7 +146,7 @@ export default function AldersopsparingsBeregner({
           <h2 className="text-lg font-semibold text-gray-900">Beregn din aldersopsparing</h2>
         </div>
 
-        <AarVaelger aar={satsAar} valg={valgbareAar} onChange={setSatsAar} />
+        <AarVaelger aar={satsAar} valg={valgbareAar} onChange={skiftAar} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -278,7 +285,7 @@ export default function AldersopsparingsBeregner({
           <ResetButton
             onReset={() => {
               setFoedselAar('1970');
-              setAarligIndbetaling('9900');
+              setAarligIndbetaling(String(satserFor(standardAar).aldersopsparing.grundbeloeb));
               setAntalAar(String(STANDARD_AAR));
               setAfkastPct(String(STANDARD_AFKAST));
               setMarginalskatPct(String(STANDARD_MARGINALSKAT));

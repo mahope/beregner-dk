@@ -143,6 +143,8 @@ export function ferieaarFor(dato: Date = satsDato()): { fra: number; til: number
 export const AKTIVT_SATS_AAR: SatsAar = satsAarFor("skat");
 /** Rates in force today. */
 export const AKTIVE_SATSER: DanskeSatser = satserFor(AKTIVT_SATS_AAR);
+/** Rate year in force today for barselsdagpenge (from the first Monday in January). */
+export const AKTIVT_BARSEL_AAR: SatsAar = satsAarFor("barsel");
 /** Year shown in titles and as the default in the year selector (from 1 December). */
 export const VIST_SATS_AAR: SatsAar = visningsAarFor();
 /** Rates for the shown year. */

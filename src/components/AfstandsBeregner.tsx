@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ResultCard } from "@/components/ui/ResultCard";
 import dynamic from "next/dynamic";
 import { RuteAfstand } from "@/components/RuteAfstand";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { aarstal } from "@/lib/dato-eksempler";
 import { formatNumber } from "@/lib/format";
 
@@ -13,10 +14,10 @@ const CopyResultButton = dynamic(() => import("@/components/ui/CopyResultButton"
 const ShareCalculation = dynamic(() => import("@/components/ShareCalculation").then((m) => m.ShareCalculation), { ssr: false });
 
 /**
- * Arbejdsdage i 2026, talt af `aarstal` — det er mandag til fredag minus
+ * Arbejdsdage i det viste år, talt af `aarstal` — det er mandag til fredag minus
  * helligdagene, så tallet ikke er en antagelse i teksten.
  */
-const ARBEJDSDAGE_2026 = aarstal(2026, "da").arbejdsdage;
+const ARBEJDSDAGE = aarstal(AKTIVT_AAR, "da").arbejdsdage;
 
 /** Same rounding as RuteAfstand, and done before doubling, so tur/retur is twice the distance shown. */
 function afrundet(kmEnVej: number): number {
@@ -86,8 +87,8 @@ export default function AfstandsBeregner() {
                   ? []
                   : [{ label: koeretidLabel(kmEnVej), value: koeretid(kmEnVej) }]),
                 {
-                  label: `Tur/retur hver arbejdsdag i 2026 (${ARBEJDSDAGE_2026} dage)`,
-                  value: `${km(kmEnVej * 2 * ARBEJDSDAGE_2026)} km om året`,
+                  label: `Tur/retur hver arbejdsdag i ${AKTIVT_AAR} (${ARBEJDSDAGE} dage)`,
+                  value: `${km(kmEnVej * 2 * ARBEJDSDAGE)} km om året`,
                 },
               ]
         }

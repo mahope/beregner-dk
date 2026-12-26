@@ -193,7 +193,7 @@ export default function EjendomsvaerdiskatBeregner() {
             </p>
             <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
               5,1‰ op til {formatKr(EJENDOMSVAERDISKAT.progressionsgraense)} |
-              14‰ over (2026)
+              14‰ over (2026-2027)
             </p>
           </div>
         </div>
@@ -248,7 +248,7 @@ export default function EjendomsvaerdiskatBeregner() {
 
         <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg">
           <p className="text-sm text-blue-700 dark:text-blue-300 text-center">
-            <strong>Bemærk:</strong> Disse tal er estimater baseret på 2026-satser
+            <strong>Bemærk:</strong> Disse tal er estimater baseret på satserne for 2026-2027
             og det nye ejendomsskattesystem. Den faktiske skat afhænger af din
             ejendomsskattebillet fra kommunen.
           </p>

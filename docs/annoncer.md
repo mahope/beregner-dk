@@ -64,6 +64,10 @@ v2.3). Vi har ikke længere vores eget annoncesamtykke. Baggrunden står i
 Annoncer er frivillige. Den besøgende kan skjule dem i 30 dage på enheden
 (29/11-2026).
 
+Mads bestilte funktionen 29/11-2026: "Jeg kunne godt tænke mig at der er en
+knap i menu eller andet sted, hvor man kan skjule alle reklamer, så det ikke
+er tvang, og den huskes i 30 dage eller sådan noget." Den skal blive.
+
 - **Hvor:** "Skjul annoncer" / "Vis annoncer igen" står i mobilmenuen og i
   sidefoden under Annonceindstillinger (`AdPreferenceToggle`). Hver
   annonceplads har desuden et lille "Skjul annoncer" ved mærket "Annonce"

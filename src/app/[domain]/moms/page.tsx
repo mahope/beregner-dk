@@ -155,11 +155,11 @@ export default async function MomsPage() {
       {/* Informativ tekst - SEO */}
       {locale === "da" && (
       <div className="prose max-w-none mb-8">
-        <h2>Om moms i Danmark (2026)</h2>
+        <h2>Om moms i Danmark</h2>
         <p>
           Moms (merværdiafgift, eng. VAT) er en generel forbrugsafgift på varer og tjenesteydelser i Danmark.
           Med en momssats på <strong>25%</strong> har Danmark en af de højeste momssatser i verden.
-          Momsen har været 25% siden 1992, og der er ingen planlagte ændringer for 2026.
+          Momsen har været 25% siden 1992.
         </p>
 
         <h3>Sådan beregner du moms</h3>
@@ -352,7 +352,7 @@ export default async function MomsPage() {
           <li><strong>Transport:</strong> bus og tog i Danmark er uden moms, et fly uden for Danmark har 25 %</li>
         </ul>
 
-        <h3>Momsregistrering for virksomheder (2026)</h3>
+        <h3>Momsregistrering for virksomheder</h3>
         <p>
           Virksomheder med en årlig omsætning over <strong>50.000 kr</strong> skal momsregistreres hos
           Erhvervsstyrelsen. Registrerede virksomheder opkræver moms af deres salg (salgsmoms) og kan
