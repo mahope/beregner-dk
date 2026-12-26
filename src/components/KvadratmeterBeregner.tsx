@@ -360,27 +360,29 @@ export default function KvadratmeterBeregner() {
     let formel = "";
 
     const t = (n: number) => formatNumber(n);
+    // The user's own numbers keep their decimals, so the calculation shown adds up.
+    const eget = (n: number) => formatNumber(n, erDansk ? 10 : 2);
 
     switch (formType) {
       case "rektangel":
         areal = laengde * bredde;
         omkreds = 2 * (laengde + bredde);
-        formel = `${t(laengde)} \u00d7 ${t(bredde)} = ${t(areal)} m\u00b2`;
+        formel = `${eget(laengde)} \u00d7 ${eget(bredde)} = ${t(areal)} m\u00b2`;
         break;
       case "cirkel":
         areal = Math.PI * radius * radius;
         omkreds = 2 * Math.PI * radius;
-        formel = `\u03c0 \u00d7 ${t(radius)}\u00b2 = ${t(areal)} m\u00b2`;
+        formel = `\u03c0 \u00d7 ${eget(radius)}\u00b2 = ${t(areal)} m\u00b2`;
         break;
       case "trekant":
         areal = (grundlinje * hoejde) / 2;
         omkreds = 0;
-        formel = `(${t(grundlinje)} \u00d7 ${t(hoejde)}) / 2 = ${t(areal)} m\u00b2`;
+        formel = `(${eget(grundlinje)} \u00d7 ${eget(hoejde)}) / 2 = ${t(areal)} m\u00b2`;
         break;
       case "trapez":
         areal = ((side1 + side2) / 2) * trapezHoejde;
         omkreds = 0;
-        formel = `((${t(side1)} + ${t(side2)}) / 2) \u00d7 ${t(trapezHoejde)} = ${t(areal)} m\u00b2`;
+        formel = `((${eget(side1)} + ${eget(side2)}) / 2) \u00d7 ${eget(trapezHoejde)} = ${t(areal)} m\u00b2`;
         break;
     }
 

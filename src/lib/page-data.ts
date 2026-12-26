@@ -3152,7 +3152,7 @@ faqItems: kalorierFaqItems("da"),
       faqItems: [
         {
           question: "Hvordan beregnes afstanden?",
-          answer: `Vi spørger en kortberegner om den korteste bilrute mellem de to adresser. Adresserne slås op hos Adressevælger fra Klimadatastyrelsen, og ruten hentes fra en OpenStreetMap-baseret ruteberegner. Vi gemmer hverken dine adresser. ${ruteCacheSætning()}`,
+          answer: `Vi spørger en kortberegner om den korteste bilrute mellem de to adresser. Adresserne slås op hos Adressevælger fra Klimadatastyrelsen, og ruten hentes fra en OpenStreetMap-baseret ruteberegner. Vi gemmer ikke dine adresser. ${ruteCacheSætning()}`,
         },
         {
           question: "Hvorfor får jeg to afstande, når ruten krydser en færge?",
@@ -3164,7 +3164,7 @@ faqItems: kalorierFaqItems("da"),
         },
         {
           question: "Hvordan finder jeg køretiden?",
-          answer: "Brug afstanden i km, og del med din gennemsnitsfart. 120 km ved 80 km/t er 1,5 timer, altså 1 time og 30 minutter. Fartberegneren regner det for dig.",
+          answer: "Under afstanden står en anslået køretid, hvis ruten ikke bruger færge. Kender du din gennemsnitsfart, så del afstanden med den: 120 km ved 80 km/t i snit er 1,5 timer. Fartberegneren regner det for dig.",
         },
         {
           question: "Kan jeg bruge afstanden til kørselsfradraget?",

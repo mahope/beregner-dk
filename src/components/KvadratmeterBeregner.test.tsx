@@ -36,6 +36,13 @@ describe("KvadratmeterBeregner", () => {
     expect(areal()).toHaveTextContent("15,4 meter");
   });
 
+  test("keeps the decimals of the measurements in the calculation", () => {
+    renderIn("da");
+    set(/^Længde/, "1,234");
+    set(/^Bredde/, "2");
+    expect(areal()).toHaveTextContent("1,234 × 2 = 2,47 m²");
+  });
+
   test("shows the total price in the result", () => {
     renderIn("da");
     set(/^Pris pr. m² \(valgfrit\)/, "250");

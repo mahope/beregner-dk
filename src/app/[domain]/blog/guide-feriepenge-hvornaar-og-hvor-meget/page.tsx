@@ -312,8 +312,8 @@ export default function FeriepengeGuidePage() {
         <div className="not-prose my-6">
           <AffiliateBox
             placement="akasse"
-            title="Mister du jobbet? Tjek din a-kasse"
-            subtitle="Dagpenge kræver medlemskab af en a-kasse. Sammenlign, inden du melder dig ind."
+            title="Er du medlem af en a-kasse?"
+            subtitle="Dagpenge kræver som hovedregel mindst 1 års medlemskab, så du skal være medlem, før du mister jobbet."
             links={[
               { name: "Ase A-kasse", description: "A-kasse for alle, uanset job, med online tilmelding", url: adtractionLink("1666137874", "https://www.ase.dk"), cta: "Se priser og bliv medlem", highlight: true },
               { name: "Min A-kasse", description: "Tværfaglig a-kasse med fokus på god service", url: adtractionLink("1667704482", "https://min-a-kasse.dk"), cta: "Bliv medlem" },

@@ -75,7 +75,7 @@ export default function AfstandsBeregner() {
         value={kmEnVej === null ? null : km(kmEnVej)}
         unit="km"
         emptyText="Vælg begge adresser, så står afstanden her."
-        explanation="Den korteste bilrute ad vej mellem de to adresser, ikke luftlinjen."
+        explanation="Bilrutens længde ad vej mellem de to adresser, ikke luftlinjen."
         breakdown={
           kmEnVej === null
             ? undefined
