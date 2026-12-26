@@ -60,7 +60,7 @@ jobs:
         with:
           node-version: 26
           cache: pnpm
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .next/cache
           key: next-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
@@ -115,7 +115,7 @@ jobs:
         with:
           name: standalone
       # The Forgejo runner image does not include Chrome.
-      - uses: browser-actions/setup-chrome@v1
+      - uses: browser-actions/setup-chrome@v2
         id: chrome
         with:
           install-dependencies: true
@@ -137,7 +137,7 @@ jobs:
           cat standalone.log
           exit 1
       - name: Run Lighthouse
-        uses: treosh/lighthouse-ci-action@v12
+        uses: treosh/lighthouse-ci-action@v13
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
           # The existing Forgejo runner runs Chrome as root in a job container.
