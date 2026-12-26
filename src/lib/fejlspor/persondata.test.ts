@@ -161,6 +161,7 @@ test("many errors at once neither hold the server nor disappear", async () => {
   const started = performance.now();
   await Promise.all(Array.from({ length: 200 }, () => client.captureException(errorWith(planted.name))));
   running = false;
+  longest = Math.max(longest, performance.now() - last);
   const all = performance.now() - started;
   expect(sent).toHaveLength(201);
   expect(leaks()).toEqual([]);
