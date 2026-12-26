@@ -76,4 +76,6 @@ test("det urørte standardbeløb følger året, et tastet beløb bliver stående
   fireEvent.change(screen.getByLabelText("Årlig indbetaling"), { target: { value: "5000" } });
   fireEvent.click(screen.getByLabelText("2027"));
   expect(felt()).toBe("5000");
+  fireEvent.click(screen.getByRole("button", { name: /nulstil/i }));
+  expect(felt()).toBe("10200");
 });

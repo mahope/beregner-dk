@@ -285,7 +285,7 @@ export default function AldersopsparingsBeregner({
           <ResetButton
             onReset={() => {
               setFoedselAar('1970');
-              setAarligIndbetaling('9900');
+              setAarligIndbetaling(String(satserFor(standardAar).aldersopsparing.grundbeloeb));
               setAntalAar(String(STANDARD_AAR));
               setAfkastPct(String(STANDARD_AFKAST));
               setMarginalskatPct(String(STANDARD_MARGINALSKAT));
