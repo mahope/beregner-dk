@@ -84,7 +84,7 @@ export function buildEnvelope<T extends { event_id: string }>(event: T): string 
   ].join("\n");
 }
 
-/** Sent when the event cannot be built or cleaned: the kind of error, the app and the time. */
+/** Sent when the event cannot be built or cleaned: the kind of error, the app and the time, with the filter's mark. */
 function buildBareEvent(app: string, type: string) {
   return {
     event_id: crypto.randomUUID().replaceAll("-", ""),
@@ -93,6 +93,7 @@ function buildBareEvent(app: string, type: string) {
     level: "error",
     tags: { app },
     exception: { values: [{ type }] },
+    fejlspor_filter: "1",
   };
 }
 
@@ -112,8 +113,8 @@ const stackIncludesErrorHeading = new Error("fejlspor").stack?.startsWith("Error
  */
 export function isSafeFunctionName(name: string): boolean {
   return name.length <= 120 && !/\d{3}/.test(name) &&
-    (/^(?:global|eval|module) code$/.test(name) ||
-      /^(?:(?:new|async|get|set) )*[A-Za-z_$<][\w.$<>-]*(?: \[as [\w$.<>]+\])?(?: \(index \d+\))?$/.test(name));
+    (/^(?:(?:global|eval|module) code|module evaluation)$/.test(name) ||
+      /^(?:(?:new|async|get|set) )*[A-Za-z_$<][\w.$<>-]*(?:\[Symbol\.\w+\])?(?: \[as [\w$.<>]+\])?(?: \(index \d+\))?$/.test(name));
 }
 
 /** Builds the event from a fixed list of technical fields. Nothing else about the error is read into it. */

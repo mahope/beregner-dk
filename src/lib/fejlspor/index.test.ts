@@ -198,6 +198,7 @@ test.each([
   ["inner", true], ["Object.foo", true], ["new Foo", true], ["async run", true], ["<anonymous>", true], ["a1", true],
   ["500001", false], ["abc123456", false], ["12 kr", false], ["", false],
   ["get value", true], ["Object.foo [as bar]", true], ["async Promise.all (index 0)", true], ["global code", true],
+  ["module evaluation", true], ["Foo.[Symbol.iterator]", true], ["Foo.[Opdigt.Testsen]", false],
   ["Opdigt Testsen", false], ["new Opdigt Testsen", false], ["Testvej 12", false], ["a@b.dk", false],
 ])("isSafeFunctionName(%s) is %s", (name, safe) => {
   expect(isSafeFunctionName(name)).toBe(safe);

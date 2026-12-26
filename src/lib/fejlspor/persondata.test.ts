@@ -125,6 +125,66 @@ test.each(Object.entries(planted))("the browser client never sends a %s", async 
   expect(leaks()).toEqual([]);
 });
 
+// A mail address has its own `@`, and the token looks like a name in code, so neither can be tried here.
+test.each(Object.entries(planted).filter(([, value]) => !/@|^[\w.]+$/.test(value) || /^\d/.test(value)))(
+  "a %s is never sent as the name of a function", async (_kind, value) => {
+    const { createAppFejlspor } = await import("../fejlspor-config");
+    const file = "https://minberegner.dk/_next/static/chunks/main.js";
+    const v8 = new RangeError("bad");
+    v8.stack = `RangeError: bad\n    at ${value} (${file}:1:2)`;
+    const safari = new RangeError("worse");
+    safari.stack = `RangeError: worse\n    at ${value} (${file}:1:2)\n    at ok (${file}:3:4)`;
+    await createAppFejlspor(true).captureException(v8, { url: "/dato" });
+    await reportOnServer(safari, "x");
+    expect(leaks()).toEqual([]);
+    for (const event of events()) expect(event.exception.values[0].stacktrace.frames.at(-1)).toMatchObject({ function: "?", lineno: 1 });
+    const { isSafeFunctionName, parseStack } = await import("./index");
+    // Firefox and Safari write `name@address`, without the message.
+    expect(parseStack(`${value}@${file}:1:2`).map((frame) => isSafeFunctionName(frame.function))).toEqual([false]);
+  },
+);
+
+test("many errors at once neither hold the server nor disappear", async () => {
+  const { cleanOnServer, MOST_PER_MINUTE } = await import("./server-filter");
+  const { createClient } = await import("./index");
+  const client = createClient({ app: "minberegner", dsn: "https://public@example.com/42", environment: "production", clean: cleanOnServer });
+  await client.captureException(errorWith(planted.name));
+  let longest = 0;
+  let last = performance.now();
+  let running = true;
+  const watch = () => {
+    longest = Math.max(longest, performance.now() - last);
+    last = performance.now();
+    if (running) setImmediate(watch);
+  };
+  watch();
+  const started = performance.now();
+  await Promise.all(Array.from({ length: 200 }, () => client.captureException(errorWith(planted.name))));
+  running = false;
+  const all = performance.now() - started;
+  expect(sent).toHaveLength(201);
+  expect(leaks()).toEqual([]);
+  expect(events().filter((event) => event.exception.values[0].stacktrace)).toHaveLength(MOST_PER_MINUTE);
+  // Others get their turn in between, so no single wait is most of the work.
+  expect(longest).toBeLessThan(all / 2);
+});
+
+test("the filter is tried again a minute after it could not be loaded", async () => {
+  const real = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
+  let fail = true;
+  vi.doMock("node:fs/promises", () => ({
+    readFile: async (file: string) => { if (fail) throw new Error("EMFILE"); return real.readFile(file); },
+  }));
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const clock = vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
+  await reportOnServer(errorWith(planted.name), planted.name);
+  fail = false;
+  await reportOnServer(errorWith(planted.name), planted.name);
+  clock.mockReturnValue(1_800_000_060_001);
+  await reportOnServer(errorWith(planted.name), planted.name);
+  expect(events().map((event) => Boolean(event.exception.values[0].stacktrace))).toEqual([false, false, true]);
+});
+
 test("the browser client sends only the kind, the app and the time when it cannot build the event", async () => {
   const { createClient } = await import("./index");
   const client = createClient({
@@ -134,7 +194,7 @@ test("the browser client sends only the kind, the app and the time when it canno
   await client.captureException(errorWith(planted.name), { url: "/dato" });
   expect(events()).toEqual([{
     event_id: expect.any(String), timestamp: expect.any(Number), platform: "javascript", level: "error",
-    tags: { app: "minberegner" }, exception: { values: [{ type: "RangeError" }] },
+    tags: { app: "minberegner" }, exception: { values: [{ type: "RangeError" }] }, fejlspor_filter: "1",
   }]);
 });
 

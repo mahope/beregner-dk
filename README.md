@@ -151,7 +151,8 @@ serveren kører hver fejl gennem Fejlspors fælles filter (`vendor/fejlspor-filt
 WebAssembly), som kun beholder kendte felter og kendte ord. Browseren bygger
 fejlen fra den faste liste i `buildEvent` og henter ikke filteret, som fylder
 1 MB. Kan en fejl ikke bygges eller renses, sendes kun fejltype, app og
-tidspunkt. `src/lib/fejlspor/persondata.test.ts` prøver begge veje med opdigtede
+tidspunkt. Det samme gælder på serveren efter 30 fejl på et minut, for en
+rensning tager ca. 13 ms og optager tråden. `src/lib/fejlspor/persondata.test.ts` prøver begge veje med opdigtede
 navne, mails, numre, adresser, cookies, tokens og fritekst.
 
 Filteret opdateres ved at hente artefaktet `filter` fra en grøn kørsel af
