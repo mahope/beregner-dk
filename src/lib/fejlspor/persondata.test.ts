@@ -52,7 +52,7 @@ const CHUNK = "/app/.next/server/chunks/ssr/src_1a2b3c._.js";
 function errorWith(value: string, frames = true) {
   const error = new RangeError(`could not calculate for ${value}\n    at ${value} (${CHUNK}:1:2)`, { cause: new Error(value) });
   error.stack = `RangeError: ${error.message}` + (frames ? `\n    at calculate (${CHUNK}?q=${value}:10:20)\n    at async renderPage (/home/${value}/lib/x.js:3:4)` : "");
-  return Object.assign(error, { user: value, params: [value], digest: value });
+  return Object.assign(error, { user: value, params: [value], digest: value, fejlspor_filter: value });
 }
 
 async function reportOnServer(error: unknown, value: string) {
@@ -123,6 +123,8 @@ test.each(Object.entries(planted))("the browser client never sends a %s", async 
   await client.captureException(changed, { url: "/dato", locale: "da" });
   expect(sent).toHaveLength(4);
   expect(leaks()).toEqual([]);
+  // Fejlspor refuses an event without the mark, and the mark never comes from the error.
+  expect(events().map((event) => event.fejlspor_filter)).toEqual(["1", "1", "1", "1"]);
 });
 
 // A mail address has its own `@`, and the token looks like a name in code, so neither can be tried here.
@@ -143,6 +145,40 @@ test.each(Object.entries(planted).filter(([, value]) => !/@|^[\w.]+$/.test(value
     expect(parseStack(`${value}@${file}:1:2`).map((frame) => isSafeFunctionName(frame.function))).toEqual([false]);
   },
 );
+
+test("the mark never comes from the page, also when the event cannot be built", async () => {
+  const { createClient } = await import("./index");
+  const context = { url: "/dato", locale: "da", fejlspor_filter: planted.name };
+  for (const frameFilename of [(name: string) => name, () => { throw new Error(planted.name); }]) {
+    const client = createClient({ app: "minberegner", dsn: "https://public@example.com/42", environment: "production", browser: true, frameFilename });
+    const error = new RangeError("bad");
+    error.stack = "RangeError: bad\n    at ok (https://minberegner.dk/_next/static/chunks/main.js:1:2)";
+    await client.captureException(error, context);
+  }
+  expect(events().map((event) => event.fejlspor_filter)).toEqual(["1", "1"]);
+  expect(leaks()).toEqual([]);
+});
+
+/** Every value in an event with the path to it, without the ones that are new each time. */
+function values(value: unknown, path = ""): string[] {
+  if (value === null || typeof value !== "object") return [`${path}=${JSON.stringify(value)}`];
+  return Object.entries(value).flatMap(([key, inner]) => values(inner, `${path}/${key}`));
+}
+
+test("the browser sends nothing that the shared filter would change or take out", async () => {
+  const { createAppFejlspor } = await import("../fejlspor-config");
+  const { cleanOnServer } = await import("./server-filter");
+  const error = errorWith(planted.name, false);
+  error.stack += ["calculate", "async onClick"].map((name) => `\n    at ${name} (https://minberegner.dk/_next/static/chunks/3f-main.js?q=${planted.name}:10:20)`).join("");
+  await createAppFejlspor(true).captureException(error, { url: `https://minberegner.dk/dato?q=${planted.name}`, locale: "da" });
+  const { fejlspor_filter: mark, ...event } = events()[0];
+  expect(mark).toBe("1");
+  expect(event.exception.values[0].stacktrace.frames).toHaveLength(2);
+  const kept = values(await cleanOnServer(event));
+  expect(kept).toContain("/fejlspor_filter=\"1\"");
+  // The name of our own client is a fixed text that the filter does not know.
+  expect(values(event).filter((entry) => !kept.includes(entry))).toEqual(["/sdk/name=\"fejlspor.js\""]);
+});
 
 test("many errors at once neither hold the server nor disappear", async () => {
   const { cleanOnServer, MOST_PER_MINUTE } = await import("./server-filter");
