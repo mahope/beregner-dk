@@ -212,7 +212,9 @@ export function createClient(options: ClientOptions) {
       let event: { event_id: string };
       try {
         const built = buildEvent(options, type, error, context);
-        event = options.clean ? await options.clean(built) : { ...built, ...FILTER_MARK };
+        // A server client without `clean` has been set up wrong and gets no mark, so Fejlspor can refuse it.
+        event = options.clean ? await options.clean(built)
+          : options.browser ? { ...built, ...FILTER_MARK } : built;
       } catch {
         event = buildBareEvent(options.app, type);
       }

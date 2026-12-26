@@ -165,19 +165,31 @@ function values(value: unknown, path = ""): string[] {
   return Object.entries(value).flatMap(([key, inner]) => values(inner, `${path}/${key}`));
 }
 
-test("the browser sends nothing that the shared filter would change or take out", async () => {
+test("a server client without the filter gets no mark", async () => {
+  const { createAppFejlspor } = await import("../fejlspor-config");
+  await createAppFejlspor().captureException(errorWith(planted.name));
+  expect(events()[0]).not.toHaveProperty("fejlspor_filter");
+  expect(leaks()).toEqual([]);
+});
+
+// The name of our own client and the address of a published page are fixed texts that the filter does not know.
+test.each([
+  ["/dato", ["/sdk/name=\"fejlspor.js\""]],
+  ["/su", ["/request/url=\"https://minberegner.dk/su\"", "/sdk/name=\"fejlspor.js\""]],
+])("on %s the shared filter would only change fixed texts from the browser", async (page, fixed) => {
+  vi.stubEnv("NEXT_PUBLIC_FEJLSPOR_RELEASE", "f66baa77ada51de6db6ff1e2fd4beeaad0aa8c29");
   const { createAppFejlspor } = await import("../fejlspor-config");
   const { cleanOnServer } = await import("./server-filter");
   const error = errorWith(planted.name, false);
   error.stack += ["calculate", "async onClick"].map((name) => `\n    at ${name} (https://minberegner.dk/_next/static/chunks/3f-main.js?q=${planted.name}:10:20)`).join("");
-  await createAppFejlspor(true).captureException(error, { url: `https://minberegner.dk/dato?q=${planted.name}`, locale: "da" });
+  await createAppFejlspor(true).captureException(error, { url: `https://minberegner.dk${page}?q=${planted.name}`, locale: "da" });
   const { fejlspor_filter: mark, ...event } = events()[0];
   expect(mark).toBe("1");
   expect(event.exception.values[0].stacktrace.frames).toHaveLength(2);
+  expect(event.release).toBe("f66baa77ada51de6db6ff1e2fd4beeaad0aa8c29");
   const kept = values(await cleanOnServer(event));
   expect(kept).toContain("/fejlspor_filter=\"1\"");
-  // The name of our own client is a fixed text that the filter does not know.
-  expect(values(event).filter((entry) => !kept.includes(entry))).toEqual(["/sdk/name=\"fejlspor.js\""]);
+  expect(values(event).filter((entry) => !kept.includes(entry))).toEqual(fixed);
 });
 
 test("many errors at once neither hold the server nor disappear", async () => {
