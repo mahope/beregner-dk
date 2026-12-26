@@ -16,7 +16,7 @@ interface ClientOptions {
   beacon?: boolean;
   frameFilename?: (filename: string) => string;
   ignoreError?: (message: string) => boolean;
-  // Last step before sending. Anything it does not return is not sent.
+  // Last step before sending, and the one that sets the mark. Anything it does not return is not sent.
   clean?: (event: FejlsporEvent) => Promise<{ event_id: string }>;
 }
 
@@ -84,6 +84,12 @@ export function buildEnvelope<T extends { event_id: string }>(event: T): string 
   ].join("\n");
 }
 
+/**
+ * Says that everything in an event is from a fixed list. Fejlspor refuses events without it.
+ * It is always this text, and is never read from the error or the page.
+ */
+const FILTER_MARK = { fejlspor_filter: "1" } as const;
+
 /** Sent when the event cannot be built or cleaned: the kind of error, the app and the time, with the filter's mark. */
 function buildBareEvent(app: string, type: string) {
   return {
@@ -93,7 +99,7 @@ function buildBareEvent(app: string, type: string) {
     level: "error",
     tags: { app },
     exception: { values: [{ type }] },
-    fejlspor_filter: "1",
+    ...FILTER_MARK,
   };
 }
 
@@ -206,7 +212,9 @@ export function createClient(options: ClientOptions) {
       let event: { event_id: string };
       try {
         const built = buildEvent(options, type, error, context);
-        event = options.clean ? await options.clean(built) : built;
+        // A server client without `clean` has been set up wrong and gets no mark, so Fejlspor can refuse it.
+        event = options.clean ? await options.clean(built)
+          : options.browser ? { ...built, ...FILTER_MARK } : built;
       } catch {
         event = buildBareEvent(options.app, type);
       }

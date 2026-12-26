@@ -52,7 +52,7 @@ const CHUNK = "/app/.next/server/chunks/ssr/src_1a2b3c._.js";
 function errorWith(value: string, frames = true) {
   const error = new RangeError(`could not calculate for ${value}\n    at ${value} (${CHUNK}:1:2)`, { cause: new Error(value) });
   error.stack = `RangeError: ${error.message}` + (frames ? `\n    at calculate (${CHUNK}?q=${value}:10:20)\n    at async renderPage (/home/${value}/lib/x.js:3:4)` : "");
-  return Object.assign(error, { user: value, params: [value], digest: value });
+  return Object.assign(error, { user: value, params: [value], digest: value, fejlspor_filter: value });
 }
 
 async function reportOnServer(error: unknown, value: string) {
@@ -123,6 +123,8 @@ test.each(Object.entries(planted))("the browser client never sends a %s", async 
   await client.captureException(changed, { url: "/dato", locale: "da" });
   expect(sent).toHaveLength(4);
   expect(leaks()).toEqual([]);
+  // Fejlspor refuses an event without the mark, and the mark never comes from the error.
+  expect(events().map((event) => event.fejlspor_filter)).toEqual(["1", "1", "1", "1"]);
 });
 
 // A mail address has its own `@`, and the token looks like a name in code, so neither can be tried here.
@@ -143,6 +145,52 @@ test.each(Object.entries(planted).filter(([, value]) => !/@|^[\w.]+$/.test(value
     expect(parseStack(`${value}@${file}:1:2`).map((frame) => isSafeFunctionName(frame.function))).toEqual([false]);
   },
 );
+
+test("the mark never comes from the page, also when the event cannot be built", async () => {
+  const { createClient } = await import("./index");
+  const context = { url: "/dato", locale: "da", fejlspor_filter: planted.name };
+  for (const frameFilename of [(name: string) => name, () => { throw new Error(planted.name); }]) {
+    const client = createClient({ app: "minberegner", dsn: "https://public@example.com/42", environment: "production", browser: true, frameFilename });
+    const error = new RangeError("bad");
+    error.stack = "RangeError: bad\n    at ok (https://minberegner.dk/_next/static/chunks/main.js:1:2)";
+    await client.captureException(error, context);
+  }
+  expect(events().map((event) => event.fejlspor_filter)).toEqual(["1", "1"]);
+  expect(leaks()).toEqual([]);
+});
+
+/** Every value in an event with the path to it, without the ones that are new each time. */
+function values(value: unknown, path = ""): string[] {
+  if (value === null || typeof value !== "object") return [`${path}=${JSON.stringify(value)}`];
+  return Object.entries(value).flatMap(([key, inner]) => values(inner, `${path}/${key}`));
+}
+
+test("a server client without the filter gets no mark", async () => {
+  const { createAppFejlspor } = await import("../fejlspor-config");
+  await createAppFejlspor().captureException(errorWith(planted.name));
+  expect(events()[0]).not.toHaveProperty("fejlspor_filter");
+  expect(leaks()).toEqual([]);
+});
+
+// The name of our own client and the address of a published page are fixed texts that the filter does not know.
+test.each([
+  ["/dato", ["/sdk/name=\"fejlspor.js\""]],
+  ["/su", ["/request/url=\"https://minberegner.dk/su\"", "/sdk/name=\"fejlspor.js\""]],
+])("on %s the shared filter would only change fixed texts from the browser", async (page, fixed) => {
+  vi.stubEnv("NEXT_PUBLIC_FEJLSPOR_RELEASE", "f66baa77ada51de6db6ff1e2fd4beeaad0aa8c29");
+  const { createAppFejlspor } = await import("../fejlspor-config");
+  const { cleanOnServer } = await import("./server-filter");
+  const error = errorWith(planted.name, false);
+  error.stack += ["calculate", "async onClick"].map((name) => `\n    at ${name} (https://minberegner.dk/_next/static/chunks/3f-main.js?q=${planted.name}:10:20)`).join("");
+  await createAppFejlspor(true).captureException(error, { url: `https://minberegner.dk${page}?q=${planted.name}`, locale: "da" });
+  const { fejlspor_filter: mark, ...event } = events()[0];
+  expect(mark).toBe("1");
+  expect(event.exception.values[0].stacktrace.frames).toHaveLength(2);
+  expect(event.release).toBe("f66baa77ada51de6db6ff1e2fd4beeaad0aa8c29");
+  const kept = values(await cleanOnServer(event));
+  expect(kept).toContain("/fejlspor_filter=\"1\"");
+  expect(values(event).filter((entry) => !kept.includes(entry))).toEqual(fixed);
+});
 
 test("many errors at once neither hold the server nor disappear", async () => {
   const { cleanOnServer, MOST_PER_MINUTE } = await import("./server-filter");
