@@ -314,7 +314,7 @@ export default function HuslejeBudgetBeregner() {
       {/* Faste udgifter */}
       <div>
         <h2 className="text-lg font-medium mb-4 dark:text-white flex items-center gap-2"><ClipboardList className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" focusable="false" />{l.fasteUdgifter}</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 gap-4">
           <div>
             <label htmlFor="huslejebudget-maddagligvarer" className="block text-sm font-medium mb-2 dark:text-gray-200">{l.madDagligvarer}</label>
             <div className="relative">

@@ -118,7 +118,7 @@ export default function SkattefradragBeregner({
           <h2 className="text-lg font-semibold dark:text-white">Kørselsfradrag</h2>
           <ResetButton onReset={handleReset} />
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
           <div>
             <label htmlFor="afstandKm" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Afstand til arbejde (én vej)
@@ -176,7 +176,7 @@ export default function SkattefradragBeregner({
       {/* Fagforening og a-kasse */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 space-y-4">
         <h2 className="text-lg font-semibold dark:text-white">Fagforening og a-kasse</h2>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
           <div>
             <label htmlFor="fagforening" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Fagforening (max {formatKr(SKATTEFRADRAG.fagforeningMax)})
@@ -205,7 +205,7 @@ export default function SkattefradragBeregner({
       {/* Håndværkerfradrag */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 space-y-4">
         <h2 className="text-lg font-semibold dark:text-white">Boligjobordning (håndværker- og servicefradrag)</h2>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
           <div>
             <label htmlFor="haandvaerker" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Energibesparende arbejder (max {formatKr(SKATTEFRADRAG.haandvaerkerMax)})
@@ -239,7 +239,7 @@ export default function SkattefradragBeregner({
       {/* Øvrige fradrag */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 space-y-4">
         <h2 className="text-lg font-semibold dark:text-white">Øvrige fradrag</h2>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
           <div>
             <label htmlFor="donationer" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Donationer til godkendte organisationer

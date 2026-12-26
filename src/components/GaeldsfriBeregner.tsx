@@ -265,7 +265,7 @@ export default function GaeldsfriBeregner() {
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                 />
               </div>
-              <div className="flex-1 min-w-[100px]">
+              <div className="flex-1 min-w-[7.5rem]">
                 {idx === 0 && <span className="text-xs text-gray-500 dark:text-gray-400">{l.gaeld}</span>}
                 <div className="relative">
                   <input type="number" aria-label={`${l.gaeld} ${idx + 1}`} value={post.gaeld} onChange={(e) => updatePost(post.id, 'gaeld', e.target.value)} placeholder="50.000" className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
@@ -279,7 +279,7 @@ export default function GaeldsfriBeregner() {
                   <span className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs">%</span>
                 </div>
               </div>
-              <div className="flex-1 min-w-[100px]">
+              <div className="flex-1 min-w-[7.5rem]">
                 {idx === 0 && <span className="text-xs text-gray-500 dark:text-gray-400">{l.minAfdragMd}</span>}
                 <div className="relative">
                   <input type="number" aria-label={`${l.minAfdragMd} ${idx + 1}`} value={post.minAfdrag} onChange={(e) => updatePost(post.id, 'minAfdrag', e.target.value)} placeholder="1.500" className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />

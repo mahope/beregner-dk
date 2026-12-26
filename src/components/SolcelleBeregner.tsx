@@ -330,7 +330,7 @@ export default function SolcelleBeregner({ spotGennemsnit = null }: Props = {}) 
           <ResetButton onReset={handleReset} />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
           <div>
             <label htmlFor="anlaegStr" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               {l.anlaegStorrelse}
@@ -408,7 +408,7 @@ export default function SolcelleBeregner({ spotGennemsnit = null }: Props = {}) 
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
           <div>
             <label htmlFor="elPris" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               {l.elprisInkl}
@@ -447,7 +447,7 @@ export default function SolcelleBeregner({ spotGennemsnit = null }: Props = {}) 
 
         {erDa && (
           <div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="egetforbrug" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Egetforbrug

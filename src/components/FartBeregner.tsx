@@ -133,8 +133,8 @@ export default function FartBeregner() {
       <label htmlFor={id} className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{label}</label>
       <div className="relative">
         <input id={id} type="number" min="0" step="0.1" value={value} onChange={(e) => onChange(Number(e.target.value))}
-          className="w-full px-4 py-2.5 pr-14 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 text-sm">{unit}</span>
+          className="w-full pl-3 pr-10 py-2.5 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 text-sm">{unit}</span>
       </div>
     </div>
     );
