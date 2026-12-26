@@ -56,11 +56,11 @@ Partner-ads har ingen offentlig API-dokumentation. Det, vi kan dokumentere:
 
 | Side | Program | Placering | EPI |
 |---|---|---|---|
-| `/kalorier` | [Lifesum](https://adtraction.com/advertisers/1951492778) | Efter kalorie- og makroresultatet, ved alder fra 18 år | `mb.kalorier.lifesum` |
+| `/kalorier` | [Lifesum](https://adtraction.com/advertisers/1951492778) | Efter kalorie- og makroresultatet, ved alder fra 18 år og når det laveste viste mål er mindst 1.600 kcal | `mb.kalorier.lifesum` |
 | `/solceller` | [Solvari DK](https://adtraction.com/dk/annoncorer/1888641530) | Efter et gyldigt solcelleoverslag, med deeplink til [tilbud på solceller](https://www.solvari.dk/solceller) | `mb.solceller.solvari` |
 
 Boksene vises på dansk, når programmets trackinglink findes i `TRACKING_URLS`.
-Lifesums basislink er hentet via `POST /v2/public/tracking/link/` i [Adtractions API](https://api.adtraction.com/) for MinBeregner-kanalen `2056156501`, program `1951492778` og annonce `1951492779`. For Lifesum gælder programmets begrænsninger for betalt trafik og søgeoptimering på brandnavnet.
+Lifesums basislink er hentet via `POST /v2/public/tracking/link/` i [Adtractions API](https://api.adtraction.com/) for MinBeregner-kanalen `2056156501`, program `1951492778` og annonce `1951492779`. For Lifesum gælder programmets vilkår (læst 26. december 2026): ingen betalt trafik, ingen søgeoptimering på brandnavnet, ingen sundhedspåstande, ingen omtale af konkurrerende apps og ingen reklame for noget under 1.600 kcal om dagen. Derfor skjules boksen, når det laveste mål på siden er under 1.600 kcal.
 
 Solvaris basislink har program `1888641530`, annonce `1888641533` og samme kanal. Koden tilføjer EPI og deeplink. Landingssiden skal være solcelletilbuddet: fører linket igen til en generel side, fjernes programmet fra `TRACKING_URLS`, og så skjules boksen.
 

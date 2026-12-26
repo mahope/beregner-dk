@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { InputField } from "./InputField";
-import { LifesumAffiliate } from "./ResultAffiliate";
+import { LIFESUM_MIN_KCAL, LifesumAffiliate } from "./ResultAffiliate";
 import { ShareCalculation } from "@/components/ShareCalculation";
 import { CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
@@ -441,7 +441,8 @@ export default function KalorieBeregner() {
         />
       </div>
 
-      {hasResolvedAge && alder >= 18 && <LifesumAffiliate />}
+      {/* tabKcal is the lowest of the three goals shown above. */}
+      {hasResolvedAge && alder >= 18 && resultat.tabKcal >= LIFESUM_MIN_KCAL && <LifesumAffiliate />}
 
       {/* Info */}
       <div className="p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg">

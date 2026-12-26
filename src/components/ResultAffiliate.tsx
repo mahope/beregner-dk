@@ -3,6 +3,9 @@
 import { AffiliateBox } from "./AffiliateBox";
 import { adtractionLink, TRACKING_URLS } from "@/lib/adtraction";
 
+/** Lifesum's partner terms: "Do not promote anything under 1600 kcal/day." */
+export const LIFESUM_MIN_KCAL = 1600;
+
 export function LifesumAffiliate() {
   const url = TRACKING_URLS["1951492778"];
   if (!url) return null;

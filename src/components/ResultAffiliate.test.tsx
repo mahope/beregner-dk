@@ -93,6 +93,21 @@ test("Lifesum skjules ved en alder under 18 år", () => {
   expect(screen.queryByRole("link", { name: /Lifesum/ })).not.toBeInTheDocument();
 });
 
+test.each([
+  // BMR 10 × kg + 6.25 × 180 − 5 × 30 + 5, times 1.55, minus 500: 1599 and 1600 kcal.
+  { vaegt: 37.4, vises: false },
+  { vaegt: 37.5, vises: true },
+])("Lifesum vises kun, når alle viste mål er mindst 1600 kcal ($vaegt kg)", ({ vaegt, vises }) => {
+  window.history.replaceState({}, "", "/kalorier");
+  const { fullUrl } = generateShareableLink({
+    type: "kalorier",
+    inputs: { alder: 30, koen: "mand", vaegt, hoejde: 180, aktivitet: "moderat", maal: "vedligehold" },
+    timestamp: Date.now(),
+  });
+  vis(KalorieBeregner, fullUrl);
+  expect(Boolean(screen.queryByRole("link", { name: /Lifesum/ }))).toBe(vises);
+});
+
 test.each([17, 18])("Lifesum afventer delingslinkets alder (%i) efter første HTML", (alder) => {
   window.history.replaceState({}, "", "/kalorier");
   const { fullUrl } = generateShareableLink({
