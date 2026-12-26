@@ -119,8 +119,9 @@ is passed. Use current law and mark the field `art: "afventer-lov"`.
 
 - Check `/befordringsfradrag`, `/loen-efter-skat` and `/su` show the new year
   in the title and the year selector.
-- Force a rebuild (new `CACHE_BUST` value or no cache) on 1 January, on the first
-  Monday in January and on 16 January, unless a code change is deployed that day.
+- The rebuilds on 1 January, the first Monday in January, 16 January,
+  1 September and 1 December run by themselves (`scripts/minb-aarsskifte.py`,
+  see README, "Nyt byg ved satsskifte").
 - After each one, check that `satser.byggedato` in `/api/health` is the day of the
   rebuild. A green deploy does not prove it, and `foraeldet` misses the first
   Monday in January.

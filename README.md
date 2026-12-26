@@ -28,10 +28,27 @@ hentes på ny. `.dockerignore` udelader docs, tests, fixtures og scripts.
 
 Commits, der kun ændrer de udeladte filer, genbruger derfor det cachede build og
 får ikke ny byggedato. Det samme gælder et redeploy af samme commit. Skal sitet
-bygges om uden en kodeændring (fx ved årsskiftet), så giv build-argumentet
-`CACHE_BUST` en ny værdi, fx dagens dato, eller byg uden cache. Værdien må gerne
-blive stående. Brug ikke `SATS_DATO` til det: bliver den stående, låser den
+bygges om uden en kodeændring, så giv build-argumentet `CACHE_BUST` en ny værdi,
+fx dagens dato. Brug ikke `SATS_DATO` til det: bliver den stående, låser den
 byggedatoen for alle senere deploys. Datoerne står i `docs/satser-aarsskifte.md`.
+
+## Nyt byg ved satsskifte (automatisk)
+
+`scripts/minb-aarsskifte.py` bygger sitet om, når en skiftedato er passeret, og
+det kørende build er ældre end den: 1. januar, første mandag i januar,
+16. januar, 1. september og 1. december, hvert år. Datoerne regnes i dansk tid.
+
+- **Hvor:** brugeren `orca`s crontab på web-4, hver time:
+  `5 * * * * $HOME/bin/minb-aarsskifte.py >/dev/null 2>&1`. Kopien i `~/bin`
+  opdateres i hånden, når scriptet her ændres. Den erstatter de fire gamle
+  `minb-redeploy.sh`-linjer, som skal fjernes, når denne sættes ind.
+- **Hvad:** sætter `CACHE_BUST` i Dokploys build-args (og fjerner en fastlåst
+  `SATS_DATO`), udgiver `master`, hvis CI er grøn på den, og venter, til
+  `/api/health` viser dagens byggedato.
+- **Fejl:** varsel gennem notify-relæet (kilde `web4-aarsskifte`), højst tre
+  forsøg i timen og derefter ét om dagen. Log: `~/.local/state/minb-aarsskifte/run.log`.
+- **Prøv:** `--toer` viser, hvad der ville ske. `--nu` bygger om med det samme.
+  `--test-varsel` sender en prøvebesked.
 
 ## Rendering og caching
 
