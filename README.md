@@ -40,12 +40,13 @@ det kørende build er ældre end den: 1. januar, første mandag i januar,
 
 - **Hvor:** brugeren `orca`s crontab på web-4, hver time:
   `5 * * * * $HOME/bin/minb-aarsskifte.py >/dev/null 2>&1`. Kopien i `~/bin`
-  opdateres i hånden, når scriptet her ændres.
+  opdateres i hånden, når scriptet her ændres. Den erstatter de fire gamle
+  `minb-redeploy.sh`-linjer, som skal fjernes, når denne sættes ind.
 - **Hvad:** sætter `CACHE_BUST` i Dokploys build-args (og fjerner en fastlåst
   `SATS_DATO`), udgiver `master`, hvis CI er grøn på den, og venter, til
   `/api/health` viser dagens byggedato.
 - **Fejl:** varsel gennem notify-relæet (kilde `web4-aarsskifte`), højst tre
-  forsøg pr. skiftedato. Log: `~/.local/state/minb-aarsskifte/run.log`.
+  forsøg i timen og derefter ét om dagen. Log: `~/.local/state/minb-aarsskifte/run.log`.
 - **Prøv:** `--toer` viser, hvad der ville ske. `--nu` bygger om med det samme.
   `--test-varsel` sender en prøvebesked.
 

@@ -76,7 +76,17 @@ def notice(title, text, level="error", urgent=True):
         return False
 
 
-def build_date():
+def build_date(tries=1):
+    for n in range(tries):
+        try:
+            return read_build_date()
+        except Exception:
+            if n == tries - 1:
+                raise
+            time.sleep(20)
+
+
+def read_build_date():
     req = urllib.request.Request(f"{HEALTH}?t={int(time.time())}", headers={"User-Agent": "minb-aarsskifte"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return dt.date.fromisoformat(json.load(r)["satser"]["byggedato"])
@@ -96,7 +106,7 @@ def dokploy(path, body=None):
 
 
 def ci_passed():
-    tea = shutil.which("tea") or os.path.join(HOME, "bin", "tea")
+    tea = shutil.which("tea") or "/usr/local/bin/tea"
     run = subprocess.run([tea, "api", "--login", "mahoje", f"/repos/{REPO}/commits/master/status"],
                          capture_output=True, text=True, timeout=60, cwd="/")
     statuses = {s["context"]: s["status"] for s in json.loads(run.stdout)["statuses"]}
@@ -108,7 +118,7 @@ def set_cache_bust(today):
     app = dokploy(f"application.one?applicationId={APP}")
     keep = [line for line in (app.get("buildArgs") or "").split("\n")
             if line.strip() and line.split("=", 1)[0].strip() not in ("CACHE_BUST", "SATS_DATO")]
-    new = "\n".join(keep + [f"CACHE_BUST={today.isoformat()}"])
+    new = "\n".join(keep + [f"CACHE_BUST={today.isoformat()}-{int(time.time())}"])
     dokploy("application.update", {"applicationId": APP, "buildArgs": new})
     after = dokploy(f"application.one?applicationId={APP}")
     if (after.get("buildArgs") or "") != new or after.get("env") != app.get("env"):
@@ -119,32 +129,41 @@ def rebuild(today):
     if not ci_passed():
         raise RuntimeError("CI on the master head has not passed, so it was not deployed")
     set_cache_bust(today)
-    dokploy("application.deploy", {"applicationId": APP, "title": f"Rate switch rebuild {today.isoformat()}"})
+    title = f"Rate switch rebuild {today.isoformat()} {int(time.time())}"
+    dokploy("application.deploy", {"applicationId": APP, "title": title})
     log("deploy requested")
     # "Deploy done" is not proof: wait until the live site carries today's build date.
     for _ in range(50):
         time.sleep(30)
         try:
-            if build_date() == today:
+            mine = [d for d in dokploy(f"deployment.all?applicationId={APP}") if d.get("title") == title]
+            if mine and mine[0].get("status") == "error":
+                raise RuntimeError("the Dokploy deployment ended with an error")
+            # Both: our own deployment is done, and the live site carries the date.
+            if mine and mine[0].get("status") == "done" and build_date() >= today:
                 return
+        except RuntimeError:
+            raise
         except Exception:
             pass
     raise RuntimeError(f"the live site does not show build date {today} after 25 minutes")
 
 
-def attempts(due, add):
+def may_try(due, today):
+    """Three hourly attempts, then one a day until the live site has caught up."""
     path = os.path.join(STATE_DIR, "attempts.json")
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
     except FileNotFoundError:
         data = {}
-    n = data.get(due.isoformat(), 0)
-    if add:
-        data[due.isoformat()] = n + 1
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(data, f)
-    return n
+    entry = data.get(due.isoformat()) or {"n": 0, "day": ""}
+    if entry["n"] >= MAX_ATTEMPTS and entry["day"] == today.isoformat():
+        return False
+    data[due.isoformat()] = {"n": entry["n"] + 1, "day": today.isoformat()}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    return True
 
 
 def main(argv):
@@ -161,29 +180,38 @@ def main(argv):
     due = last_switch(today)
     force = "--nu" in argv
     try:
-        live = build_date()
+        live = build_date(tries=3)
+    except Exception as e:
+        log(f"health check failed: {type(e).__name__}")
+        # Only worth a notice on a switch date; otherwise nothing has to be rebuilt today.
+        if today == due and may_try(due, today):
+            notice("minberegner: kan ikke læse byggedatoen",
+                   f"/api/health svarer ikke på skiftedatoen {due}. Se ~/.local/state/minb-aarsskifte/run.log på web-4.")
+        return 1
+    try:
         if "--toer" in argv:
             print(f"today {today}, last switch date {due}, live build {live}: "
                   + ("would rebuild" if force or live < due else "nothing to do"))
-            return 0
-        if not force and live >= due:
+            print(f"CI on master passed: {ci_passed()}; Dokploy app readable: "
+                  f"{bool(dokploy(f'application.one?applicationId={APP}').get('applicationId'))}")
             return 0
         if not force:
-            tried = attempts(due, add=True)
-            if tried >= MAX_ATTEMPTS:
+            if live >= due:
+                return 0
+            if not may_try(due, today):
                 return 1
         log(f"rebuilding: switch date {due}, live build {live}")
         rebuild(today)
-        log(f"live: build date {today}")
+        log(f"live: build date {build_date(tries=3)}")
         return 0
     except Exception as e:
-        log(f"FAILED: {e if isinstance(e, RuntimeError) else type(e).__name__}")
+        reason = str(e) if isinstance(e, RuntimeError) else type(e).__name__
+        log(f"FAILED: {reason}")
         if "--toer" not in argv:
             notice("minberegner: nyt byg ved satsskifte FEJLEDE",
-                   f"Skiftedato {due}. {e if isinstance(e, RuntimeError) else type(e).__name__}. "
-                   f"Sitet kan vise gamle satser. Kør ~/bin/minb-aarsskifte.py --nu på web-4; log i ~/.local/state/minb-aarsskifte/run.log.")
+                   f"Skiftedato {due}. {reason}. Sitet kan vise gamle satser. Kør ~/bin/minb-aarsskifte.py --nu "
+                   f"på web-4; log i ~/.local/state/minb-aarsskifte/run.log.")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
