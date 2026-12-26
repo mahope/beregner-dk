@@ -5,7 +5,8 @@ import {
   KIRKESKAT_EKSEMPLER,
   KIRKESKAT_SNIT,
 } from "./kirkeskat";
-import { KOMMUNER } from "./kommuner";
+import { AKTIVT_AAR } from "./aktivt-aar";
+import { kommunerFor } from "./kommuner";
 
 describe("kirkeskat", () => {
   test("beregner kirkeskat for København", () => {
@@ -49,7 +50,7 @@ describe("kirkeskat", () => {
   });
 
   test("finder korrekt sats for alle kommuner", () => {
-    for (const kommune of KOMMUNER) {
+    for (const kommune of kommunerFor(AKTIVT_AAR)) {
       const sats = kirkeskatSats(kommune.navn);
       expect(sats).toBe(kommune.kirkeskat);
       expect(sats).toBeGreaterThan(0);

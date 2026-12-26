@@ -57,10 +57,10 @@ describe("boligstoette page", () => {
     // VEJ 10334: 51.360 kr. om året = 4.280 kr. om måneden for 1-3 børn i 2027.
     expect(html).toContain("4.280 kr.");
     expect(html).not.toContain("4.201 kr.");
-    expect(html).toContain("Foreløbig sats, opdateres når ministeriet offentliggør 2027-satsen.");
+    expect(html).not.toContain("Foreløbig sats, opdateres når ministeriet offentliggør 2027-satsen.");
     expect(html).toContain("Åbn den officielle beregner");
     expect(html).toContain("basisoplysninger");
-    expect(html).toContain("1.194");
+    expect(html).toContain("1.216");
      expect(html).toContain("913.500");
      expect(html).toContain("Over 913.500 kr. til 1.827.100 kr.");
      expect(html).toContain("1.827.100 kr. og derover");

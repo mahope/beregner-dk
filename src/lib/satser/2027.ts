@@ -126,7 +126,9 @@ export const SATSER_2027_DATA: DanskeSatser = {
     // VEJ 10334 tabel 1 og 2: maksimal årlig boligsikring 51.360 kr. og
     // boligydelse 61.356 kr., forhøjet 25 % ved fire eller flere børn.
     maximumMonthly: {
-      nonPensioner: { noChildren: 1194, oneToThreeChildren: 4280, fourPlusChildren: 5350 },
+      // Uden børn er maksimum 15 % af maks. leje (97.300 kr. i VEJ 10334);
+      // tallet står på borger.dk, "Søg boligstøtte" (læst 26/12-2026).
+      nonPensioner: { noChildren: 1216, oneToThreeChildren: 4280, fourPlusChildren: 5350 },
       newDisabilityPension: { noChildren: 4280, oneToThreeChildren: 4280, fourPlusChildren: 5350 },
       oldPension: { noChildren: 5113, oneToThreeChildren: 5113, fourPlusChildren: 6391 },
     },
@@ -327,11 +329,6 @@ export const SATSER_2027_DATA: DanskeSatser = {
       sti: "su.loan.afterGraduationRate",
       art: "ikke-offentliggjort",
       grund: "Renten efter studiet følger diskontoen, og tillægget for 2027 fastsættes på finansloven.",
-    },
-    {
-      sti: "boligstoette.maximumMonthly.nonPensioner.noChildren",
-      art: "ikke-offentliggjort",
-      grund: "Standardmaksimum uden børn står ikke i satsvejledningen for 2027.",
     },
   ],
 };
