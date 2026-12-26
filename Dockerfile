@@ -55,6 +55,8 @@ RUN adduser --system --uid 1001 nextjs
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+# Read by src/lib/fejlspor/server-filter.ts when the server reports its first error
+COPY --from=builder /app/vendor/fejlspor-filter ./vendor/fejlspor-filter
 
 USER nextjs
 

@@ -1,6 +1,7 @@
 import type { Instrumentation } from "next";
 import { buildSitemap } from "./app/sitemap";
 import { getAllDomainConfigs, getDomainConfig } from "./lib/domain-config";
+import type { FejlsporEvent } from "./lib/fejlspor";
 import { createAppFejlspor } from "./lib/fejlspor-config";
 import {
   submitIndexNow,
@@ -96,8 +97,12 @@ export const onRequestError: Instrumentation.onRequestError = (
   { routePath },
 ) => {
   const host = request.headers.host;
-  void createAppFejlspor().captureException(error, {
-    url: routePath,
+  // Next replaces NEXT_RUNTIME at build time, so the Edge bundle never sees the file system code.
+  const clean = process.env.NEXT_RUNTIME === "edge" ? undefined : async (event: FejlsporEvent) =>
+    (await import("./lib/fejlspor/server-filter")).cleanOnServer(event);
+  void createAppFejlspor(false, clean).captureException(error, {
+    // The filter keeps `/valuta/:par` and hides the words of `/[domain]/valuta/[par]`.
+    url: routePath.replace(/^\/\[domain\](?=\/|$)/, "").replace(/\[(?:\.{3})?(\w+)\]/g, ":$1") || "/",
     locale: getDomainConfig(typeof host === "string" ? host : "").locale,
   });
 };

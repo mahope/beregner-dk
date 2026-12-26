@@ -162,6 +162,21 @@ stackframes, sidesti og sprog. Fejlbeskrivelsen er fast, så fritekst fra
 undtagelser og afviste promises ikke kan sende beregningsdata videre.
 Cachede V8-stacks udelades, når deres overskrift afviger fra fejlens aktuelle
 navn og besked.
+
+Appen fjerner alt, der ikke står på en fast liste, før en fejl sendes. På
+serveren kører hver fejl gennem Fejlspors fælles filter (`vendor/fejlspor-filter`,
+WebAssembly), som kun beholder kendte felter og kendte ord. Browseren bygger
+fejlen fra den faste liste i `buildEvent` og henter ikke filteret, som fylder
+1 MB. Kan en fejl ikke bygges eller renses, sendes kun fejltype, app og
+tidspunkt. Det samme gælder på serveren efter 30 fejl på et minut, for en
+rensning tager ca. 13 ms og optager tråden. `src/lib/fejlspor/persondata.test.ts` prøver begge veje med opdigtede
+navne, mails, numre, adresser, cookies, tokens og fritekst.
+
+Filteret opdateres ved at hente artefaktet `filter` fra en grøn kørsel af
+`blood` på main i `mahope/fejlspor` og skrive commit og summer i `SHA256SUMS`.
+Browserens fejl har ikke filterets mærke, så de skal have det, før appen kan
+sende til Fejlspor i Blood.
+
 Sidestien kommer fra en publiceret side eller en rutedefinition. Query,
 fragment, cookies, request-body og traces indsamles ikke. Browseren sender højst
 ti forskellige fejl pr. sidesti ved navigation, også ved tilbage og frem.
