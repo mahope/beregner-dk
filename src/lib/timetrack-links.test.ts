@@ -19,12 +19,26 @@ describe("timetrack links", () => {
   });
 
   test("each page uses at most one contextual tip and footer has no nofollow", () => {
-    for (const p of ["timepris", "moms", "loen-konverter"]) {
+    for (const p of ["timepris", "moms", "loen-konverter", "koerselsgodtgoerelse"]) {
       const src = readFileSync(path.join(process.cwd(), `src/app/[domain]/${p}/page.tsx`), "utf8");
       expect((src.match(/<TimeTrackTipBox/g) ?? []).length).toBe(1);
     }
     const footer = readFileSync(path.join(process.cwd(), "src/components/Footer.tsx"), "utf8");
     expect(footer).toContain("https://timetrack.dk/?utm_source=minberegner");
     expect(footer).not.toContain("nofollow");
+  });
+
+  test("the mileage tip links to the public page about mileage and names the shared maker", () => {
+    const tip = TIMETRACK_TIPS.koerselsgodtgoerelse;
+    expect(tip.path).toBe("/haandvaerker");
+    expect(new URL(timetrackUrl(tip.path, tip.id)).searchParams.get("utm_content")).toBe("koerselsgodtgoerelse");
+    expect(tip.after).toContain("samme mand");
+    // TimeTrack does not suggest trips from the hours, so the tip must not say so.
+    expect(`${tip.before} ${tip.anchor} ${tip.after}`).not.toMatch(/foreslå|forslag|automatisk/i);
+  });
+
+  test("the mileage tip comes after the calculator and its result", () => {
+    const src = readFileSync(path.join(process.cwd(), "src/app/[domain]/koerselsgodtgoerelse/page.tsx"), "utf8");
+    expect(src.indexOf("<TimeTrackTipBox")).toBeGreaterThan(src.indexOf("<KoerselsgodtgoerelseBeregner"));
   });
 });
