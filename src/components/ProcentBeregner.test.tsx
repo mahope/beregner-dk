@@ -380,6 +380,15 @@ test("de to felter i forskel-tilstanden har hver sit navn", () => {
     expect(screen.getByRole("region", { name: "Resultat" })).toHaveTextContent("så du sparer 234.567,79 kr.");
   });
 
+  test("a small saving is the same in the box and in the explanation", () => {
+    renderProcent("da");
+    fireEvent.click(screen.getByRole("radio", { name: /Rabat i procent/i }));
+    fireEvent.change(screen.getByLabelText("Pris før rabat (kr.)"), { target: { value: "0,01" } });
+    fireEvent.change(screen.getByLabelText("Pris efter rabat (kr.)"), { target: { value: "0,006" } });
+    expect(screen.getByRole("region", { name: "Resultat" })).toHaveTextContent("så du sparer 0,004 kr.");
+    expect(screen.getByRole("heading", { name: "Du sparer" }).parentElement).toHaveTextContent(/^Du sparer0,004 kr\./);
+  });
+
   test("the explanation keeps the user's own decimals", () => {
     renderProcent("da");
     fireEvent.change(screen.getByLabelText("Del-tal (tælleren)"), { target: { value: "0,0004" } });

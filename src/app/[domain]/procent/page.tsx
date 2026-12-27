@@ -366,7 +366,7 @@ export default async function ProcentPage() {
               <tr>
                 <td>Hvor stor er forskellen på talene, uanset retning?</td>
                 <td>
-                  <code>(|A - B| / ((A + B) / 2)) × 100</code>
+                  <code>(|A - B| / |(A + B) / 2|) × 100</code>
                 </td>
                 <td>
                   {num(belobEksempel.gammal)} og {num(belobEksempel.ny)} ={" "}
@@ -1043,7 +1043,7 @@ export default async function ProcentPage() {
               <tr>
                 <td>Hur stor är skillnaden mellan talen, oavsett riktning?</td>
                 <td>
-                  <code>(|A - B| / ((A + B) / 2)) × 100</code>
+                  <code>(|A - B| / |(A + B) / 2|) × 100</code>
                 </td>
                 <td>
                   {num(belobEksempel.gammal)} och {num(belobEksempel.ny)} ={" "}

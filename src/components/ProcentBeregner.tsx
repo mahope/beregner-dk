@@ -578,9 +578,7 @@ export default function ProcentBeregner() {
                 : `${n2(resultat.resultat)} %`}
             </p>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-              {l.forskelMiddel}: {formatNumber(resultat.middel, locale as Locale, {
-                maximumFractionDigits: 2,
-              })}
+              {l.forskelMiddel}: {n2(resultat.middel)}
             </p>
           </div>
           <p className="sm:col-span-2 text-sm text-gray-600 dark:text-gray-400">
@@ -601,9 +599,7 @@ export default function ProcentBeregner() {
               {l.rabatBesparelse}
             </h3>
             <p className="text-2xl font-bold mt-1">
-              {formatNumber(Math.abs(resultat.besparelse), locale as Locale, {
-                maximumFractionDigits: 2,
-              })}
+              {n2(Math.abs(resultat.besparelse))}
               {" kr."}
             </p>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
@@ -633,9 +629,7 @@ export default function ProcentBeregner() {
             </h3>
             <p className="text-2xl font-bold mt-1">
               {resultat.aendring >= 0 ? "+" : "−"}
-              {formatNumber(Math.abs(resultat.aendring), locale as Locale, {
-                maximumFractionDigits: 2,
-              })}
+              {n2(Math.abs(resultat.aendring))}
               {" kr."}
             </p>
           </div>
