@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CopyResultButton } from "@/components/ui";
 import { Checkbox, Segmented } from "@/components/ui/controls";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -52,6 +53,30 @@ const niveauTekst: Record<Niveau, { tekst: string; tone: "good" | "neutral" | "b
   dyr: { tekst: "Dyr lige nu", tone: "bad" },
 };
 
+/** Seconds after load to ask for the page again when it came without prices. */
+const NYE_FORSOEG = [5, 30, 60, 120];
+
+/** The server keeps an empty page for 20 seconds, so a refresh soon brings the prices. */
+function HentIgen({ onOpgivet }: { onOpgivet: () => void }) {
+  const router = useRouter();
+  useEffect(() => {
+    let aktiv = true;
+    const forsoeg = async (sidste: boolean) => {
+      // A refresh that fails makes Next leave the page, so ask for the page first.
+      const ok = await fetch(window.location.href, { cache: "no-store", signal: AbortSignal.timeout(10_000) }).then((r) => r.ok, () => false);
+      if (!aktiv) return;
+      if (ok) router.refresh();
+      if (sidste) onOpgivet();
+    };
+    const ids = NYE_FORSOEG.map((s, i) => window.setTimeout(() => forsoeg(i === NYE_FORSOEG.length - 1), s * 1000));
+    return () => {
+      aktiv = false;
+      for (const id of ids) window.clearTimeout(id);
+    };
+  }, [router, onOpgivet]);
+  return null;
+}
+
 export default function ElprisIDag({ data, fraFallback, nuIso }: Props) {
   const [omraade, setOmraade] = useState<PriceArea>("DK2");
   const [medAfgifter, setMedAfgifter] = useState(true);
@@ -59,6 +84,8 @@ export default function ElprisIDag({ data, fraFallback, nuIso }: Props) {
   const [visDag, setVisDag] = useState<"idag" | "imorgen">("idag");
   const [oploesning, setOploesning] = useState<"time" | "kvarter">("time");
   const [nu, setNu] = useState(nuIso);
+  const [opgivet, setOpgivet] = useState(false);
+  const opgiv = useCallback(() => setOpgivet(true), []);
 
   // The HTML is cached and the same for everyone, so the reader's own time and
   // the area in the URL are applied right after hydration. "Now" then keeps moving.
@@ -74,7 +101,8 @@ export default function ElprisIDag({ data, fraFallback, nuIso }: Props) {
     // In the URL, not a cookie, so a shared or bookmarked link opens the same area.
     const url = new URL(window.location.href);
     url.searchParams.set("omraade", a);
-    window.history.replaceState(window.history.state, "", url);
+    // Not the old state: then Next would not learn the new address, and a refresh would undo it.
+    window.history.replaceState(null, "", url);
   };
 
   const valg: PrisValg = { medAfgifter, medNettarif: medAfgifter && medNettarif };
@@ -152,6 +180,8 @@ export default function ElprisIDag({ data, fraFallback, nuIso }: Props) {
         />
       </div>
 
+      {!data && <HentIgen onOpgivet={opgiv} />}
+
       {fraFallback && data && (
         <p role="note" className="rounded-md border-l-4 border-warn bg-warn-soft p-4 text-[0.9375rem] text-ink">
           Energi Data Service svarer ikke lige nu. Du ser priserne fra sidste hentning {dagOrd(dkTid(data.hentet).dato, idag)} kl.{" "}
@@ -165,7 +195,7 @@ export default function ElprisIDag({ data, fraFallback, nuIso }: Props) {
         unit="kr./kWh"
         emptyText={
           !data
-            ? "Elpriserne kan ikke hentes lige nu. Prøv igen om lidt."
+            ? `Elpriserne kan ikke hentes lige nu. ${opgivet ? "Genindlæs siden om lidt." : "Siden prøver selv igen om lidt."}`
             : !harIdag
               ? "Dagens priser er ikke hentet endnu. Prøv igen om lidt."
               : "Der er ingen pris for det aktuelle kvarter."

@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import pricelist from "@/lib/energi/__fixtures__/datahub-pricelist-2026-09.json";
 import twoDays from "@/lib/energi/__fixtures__/dayahead-2026-09-24.json";
 import today from "@/lib/energi/__fixtures__/dayahead-2026-11-29.json";
@@ -16,8 +16,15 @@ vi.mock("@/lib/analytics", () => ({
   trackAffiliateClick: vi.fn(),
 }));
 
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ refresh }),
+}));
+
 afterEach(() => {
   cleanup();
+  refresh.mockClear();
   vi.useRealTimers();
   window.history.replaceState({}, "", "/elpris-i-dag");
 });
@@ -112,7 +119,64 @@ describe("ElprisIDag", () => {
 
   test("renders without data instead of failing", () => {
     vis({ data: null, fraFallback: true, nuIso: "2026-11-29T09:00:00Z" });
-    expect(screen.getByText("Elpriserne kan ikke hentes lige nu. Prøv igen om lidt.")).toBeInTheDocument();
+    expect(screen.getByText("Elpriserne kan ikke hentes lige nu. Siden prøver selv igen om lidt.")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Billigste tidspunkter fra nu" })).toBeNull();
+  });
+
+  describe("without prices", () => {
+    const nuIso = "2026-11-29T09:00:00Z";
+    const side = (props: Partial<Parameters<typeof ElprisIDag>[0]> = {}) => (
+      <LocaleProvider locale="da" domainConfig={getDomainConfig("localhost")}>
+        <ElprisIDag data={null} fraFallback nuIso={nuIso} {...props} />
+      </LocaleProvider>
+    );
+    const gaa = (sekunder: number) => act(() => vi.advanceTimersByTimeAsync(sekunder * 1000));
+    const hent = vi.fn();
+    beforeEach(() => {
+      vi.useFakeTimers({ now: new Date(nuIso) });
+      hent.mockReset().mockImplementation(async () => new Response("ok"));
+      vi.stubGlobal("fetch", hent);
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    test("asks again by itself, and stops when they come", async () => {
+      const d = await data(today, "2026-11-29");
+      const { rerender } = render(side());
+      expect(refresh).not.toHaveBeenCalled();
+      await gaa(31);
+      expect(refresh).toHaveBeenCalledTimes(2);
+
+      rerender(side({ data: d, fraFallback: false }));
+      expect(value()).not.toBe("");
+      await gaa(600);
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+
+    test("never refreshes while the page cannot be fetched, as Next would then leave it", async () => {
+      hent.mockImplementationOnce(async () => new Response("", { status: 502 })).mockRejectedValueOnce(new Error("offline"));
+      render(side());
+      await gaa(31);
+      expect(hent).toHaveBeenCalledTimes(2);
+      expect(refresh).not.toHaveBeenCalled();
+      await gaa(30);
+      expect(refresh).toHaveBeenCalledTimes(1);
+    });
+
+    test("stops when the source stays down, and says so", async () => {
+      render(side());
+      await gaa(24 * 3600);
+      expect(refresh).toHaveBeenCalledTimes(4);
+      expect(screen.getByText("Elpriserne kan ikke hentes lige nu. Genindlæs siden om lidt.")).toBeInTheDocument();
+    });
+  });
+
+  test("gives Next the new address when the area changes, so a refresh keeps it", async () => {
+    const d = await data(today, "2026-11-29");
+    vis({ data: d, fraFallback: false, nuIso: "2026-11-29T09:00:00Z" });
+    const replaceState = vi.spyOn(window.history, "replaceState");
+    fireEvent.click(screen.getByLabelText("Vest (DK1)"));
+    // Next ignores a call that carries its own state object.
+    expect(replaceState).toHaveBeenCalledWith(null, "", expect.objectContaining({ search: "?omraade=DK1" }));
+    replaceState.mockRestore();
   });
 });

@@ -21,6 +21,12 @@ import { cloneElement, isValidElement, type ReactNode } from "react";
 import { afterAll, afterEach, describe, expect, test, vi } from "vitest";
 import { satserFor } from "@/lib/satser";
 
+// /elpris-i-dag reads the router when it has no prices. Next always mounts one.
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ refresh: () => {} }),
+}));
+
 vi.mock("@/lib/get-locale", async () => {
   const { getDomainConfigByLocale } = await import("@/lib/domain-config");
   return {

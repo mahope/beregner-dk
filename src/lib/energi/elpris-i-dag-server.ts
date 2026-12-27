@@ -18,6 +18,16 @@ const hent = medSidsteGode((idag) => {
   })();
 });
 
+/**
+ * A page takes the shortest `revalidate` of the cached calls it makes. Without
+ * prices this one replaces the page's own 300 seconds, so an empty page, for
+ * example from a build where the source did not answer, is soon rebuilt.
+ */
+const kortLevetid = unstable_cache(async () => null, ["elpris-i-dag-tom"], { revalidate: 20 });
+
 export async function getElprisIDag(idag: string): Promise<ElprisIDagResultat> {
-  return hent(idag);
+  const resultat = await hent(idag);
+  // Only a hint about the lifetime, so it must never take the page down.
+  if (!resultat.data) await kortLevetid().catch(() => null);
+  return resultat;
 }
