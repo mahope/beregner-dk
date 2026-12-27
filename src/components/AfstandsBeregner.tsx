@@ -83,9 +83,10 @@ export default function AfstandsBeregner() {
             : [
                 { label: "Tur/retur", value: `${km(kmEnVej * 2)} km` },
                 // The crossing and the wait are not driving, so a ferry route gets no driving time.
-                ...(rute?.faerge
-                  ? []
-                  : [{ label: koeretidLabel(kmEnVej), value: koeretid(kmEnVej) }]),
+                // The backup route service does not say (null), so only a clear no counts.
+                ...(rute?.faerge === false
+                  ? [{ label: koeretidLabel(kmEnVej), value: koeretid(kmEnVej) }]
+                  : []),
                 {
                   label: `Tur/retur hver arbejdsdag i ${AKTIVT_AAR} (${ARBEJDSDAGE} dage)`,
                   value: `${km(kmEnVej * 2 * ARBEJDSDAGE)} km om året`,

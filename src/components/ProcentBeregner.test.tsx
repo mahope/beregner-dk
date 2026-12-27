@@ -352,6 +352,65 @@ test("de to felter i forskel-tilstanden har hver sit navn", () => {
     expect(screen.getByRole("region", { name: "Resultat" })).toHaveTextContent("0,004 ÷ 2 × 100 = 0,2 %");
   });
 
+  test("a very small percentage is not shown as 0", () => {
+    renderProcent("da");
+    fireEvent.change(screen.getByLabelText("Del-tal (tælleren)"), { target: { value: "1" } });
+    fireEvent.change(screen.getByLabelText("Heltal (nævneren)"), { target: { value: "100000" } });
+    const kort = screen.getByRole("region", { name: "Resultat" });
+    expect(kort.querySelector("[data-result-value]")).toHaveTextContent(/^0,001 %$/);
+    expect(kort).toHaveTextContent("1 er 0,001 % af 100.000");
+    expect(kort).toHaveTextContent("1 ÷ 100.000 × 100 = 0,001 %");
+  });
+
+  test("a discount shows the same small percentage everywhere", () => {
+    renderProcent("da");
+    fireEvent.click(screen.getByRole("radio", { name: /Rabat i procent/i }));
+    fireEvent.change(screen.getByLabelText("Pris før rabat (kr.)"), { target: { value: "100000" } });
+    fireEvent.change(screen.getByLabelText("Pris efter rabat (kr.)"), { target: { value: "99999" } });
+    const kort = screen.getByRole("region", { name: "Resultat" });
+    expect(kort.querySelector("[data-result-value]")).toHaveTextContent(/^0,001 %$/);
+    expect(screen.getByRole("heading", { name: "Du sparer" }).parentElement).toHaveTextContent("Rabatten er 0,001 %");
+  });
+
+  test("the saving is rounded, so it has no calculation noise", () => {
+    renderProcent("da");
+    fireEvent.click(screen.getByRole("radio", { name: /Rabat i procent/i }));
+    fireEvent.change(screen.getByLabelText("Pris før rabat (kr.)"), { target: { value: "1234567,89" } });
+    fireEvent.change(screen.getByLabelText("Pris efter rabat (kr.)"), { target: { value: "1000000,1" } });
+    expect(screen.getByRole("region", { name: "Resultat" })).toHaveTextContent("så du sparer 234.567,79 kr.");
+  });
+
+  test("the explanation keeps the user's own decimals", () => {
+    renderProcent("da");
+    fireEvent.change(screen.getByLabelText("Del-tal (tælleren)"), { target: { value: "0,0004" } });
+    fireEvent.change(screen.getByLabelText("Heltal (nævneren)"), { target: { value: "2" } });
+    expect(screen.getByRole("region", { name: "Resultat" })).toHaveTextContent("0,0004 er 0,02 % af 2");
+  });
+
+  test.each([
+    ["-100", "-50", /^.50 %$/, /Ændringen fra .100 til .50 er .50 %\..*tallet stiger, men procenten bliver negativ/],
+    ["-100", "-150", /^50 %$/, /Ændringen fra .100 til .150 er 50 %\..*tallet falder, men procenten bliver positiv/],
+  ])("a negative start value: %s to %s has the same sign in the result and the explanation", (fra, til, hovedtal, tekst) => {
+    renderProcent("da");
+    fireEvent.click(screen.getByRole("radio", { name: /Procentvis ændring/ }));
+    fireEvent.change(screen.getByLabelText("Startværdi"), { target: { value: fra } });
+    fireEvent.change(screen.getByLabelText("Slutværdi"), { target: { value: til } });
+    const kort = screen.getByRole("region", { name: "Resultat" });
+    expect(kort.querySelector("[data-result-value]")).toHaveTextContent(hovedtal);
+    expect(kort).toHaveTextContent(tekst);
+    expect(kort).not.toHaveTextContent(/Stigning fra|Fald fra/);
+  });
+
+  test("the difference between two numbers follows the same rule for a negative first number", () => {
+    renderProcent("da");
+    fireEvent.click(screen.getByRole("radio", { name: /Forskel mellem to tal/ }));
+    fireEvent.change(screen.getByLabelText("Første tal"), { target: { value: "-100" } });
+    fireEvent.change(screen.getByLabelText("Andet tal"), { target: { value: "-50" } });
+    const kort = screen.getByRole("region", { name: "Resultat" });
+    expect(kort).toHaveTextContent(/tallet stiger, men procenten bliver negativ/);
+    expect(screen.getByRole("heading", { name: "Procentvis ændring" }).parentElement).toHaveTextContent(/ændring.50 %stigning$/);
+  });
+
   test("the Danish fields have visible labels", () => {
     const { container } = renderProcent("da");
     const labels = [...container.querySelectorAll("label")].map((l) => l.textContent);

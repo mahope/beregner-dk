@@ -3164,7 +3164,7 @@ faqItems: kalorierFaqItems("da"),
         },
         {
           question: "Hvordan finder jeg køretiden?",
-          answer: "Under afstanden står en anslået køretid, hvis ruten ikke bruger færge. Kender du din gennemsnitsfart, så del afstanden med den: 120 km ved 80 km/t i snit er 1,5 timer. Fartberegneren regner det for dig.",
+          answer: "Under afstanden står en anslået køretid, hvis vi ved, at ruten ikke bruger færge. Kender du din gennemsnitsfart, så del afstanden med den: 120 km ved 80 km/t i snit er 1,5 timer. Fartberegneren regner det for dig.",
         },
         {
           question: "Kan jeg bruge afstanden til kørselsfradraget?",

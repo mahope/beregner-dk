@@ -67,8 +67,11 @@ describe("AfstandsBeregner", () => {
     expect(kort()).not.toHaveTextContent("375 km");
   });
 
-  test("gives no driving time for a route with a ferry", async () => {
-    start(ok(svar({ faerge: true })));
+  test.each([
+    ["with a ferry", true],
+    ["that may have a ferry", null],
+  ])("gives no driving time for a route %s", async (_, faerge) => {
+    start(ok(svar({ faerge })));
     await waitFor(() => expect(tal()).toHaveTextContent("120 km"));
     expect(kort()).not.toHaveTextContent("Køretid");
   });
