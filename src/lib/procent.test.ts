@@ -53,6 +53,11 @@ describe("procentForskelMellemTal", () => {
     );
   });
 
+  test("two negative numbers have a positive difference in both orders", () => {
+    expect(procentForskelMellemTal(-100, -50).differens).toBeCloseTo(66.667, 3);
+    expect(procentForskelMellemTal(-50, -100).differens).toBeCloseTo(66.667, 3);
+  });
+
   test("et talpar der summerer til 0 melder forskellen som udefineret", () => {
     // 100 og −100 har middelværdien 0, så |a − b| / 0 ikke findes. «0 % forskel»
     // er det ene svar, læseren ikke må få.

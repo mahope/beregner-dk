@@ -64,6 +64,22 @@ describe("KvadratmeterBeregner", () => {
     expect(screen.getByRole("button", { name: /Rektangel/ })).toHaveAttribute("aria-pressed", "false");
   });
 
+  test("keeps the coverage field while it is empty or starts with 0", () => {
+    renderIn("da");
+    fireEvent.click(screen.getByRole("button", { name: /Maling/ }));
+    set(/^Pris pr\. enhed/, "100");
+    for (const vaerdi of ["", "0"]) {
+      set(/^Dækning pr\. enhed/, vaerdi);
+      expect(screen.getByLabelText(/^Dækning pr\. enhed/)).toBeInTheDocument();
+      // A price per unit must not be multiplied by the area meanwhile.
+      expect(screen.getByLabelText(/^Pris pr\. enhed/)).toBeInTheDocument();
+      expect(screen.queryByText("Samlet pris")).toBeNull();
+    }
+    set(/^Dækning pr\. enhed/, "0,5");
+    expect(screen.getByLabelText(/^Dækning pr\. enhed/)).toHaveValue("0,5");
+    expect(document.body).toHaveTextContent(/176 liter/);
+  });
+
   test("leaves the Swedish calculator as it was", () => {
     const { container } = renderIn("se");
     expect(container.querySelector("[data-result-value]")).toBeNull();

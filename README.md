@@ -92,7 +92,7 @@ Revalidering (ISR) og cache-headers:
 |---|---|---|
 | Alle sider (layoutets standard) | 3600 s | `s-maxage=3600, stale-while-revalidate=3600` |
 | Dansk forside og dagssider (`/dato`, `/alder`, `/dage-til/*`, `/ugenummer`, `/helligdage`, `/kalender` osv.) | 300 s | `s-maxage=300, stale-while-revalidate=6900` |
-| `/elpris-i-dag` (spotpriser og prisen lige nu) | 300 s | `s-maxage=300, stale-while-revalidate=6900` |
+| `/elpris-i-dag` (spotpriser og prisen lige nu) | 300 s, uden priser 20 s | `s-maxage=300, stale-while-revalidate=6900` |
 | `/elberegner`, `/elbil` (spotpriser) | 900 s | `s-maxage=900, stale-while-revalidate=6300` |
 | `/klokken-i/*` (klokken lige nu) og de frosne svenske dagssider | dynamisk | `private, no-cache, no-store` |
 
@@ -377,6 +377,8 @@ efter mount.
 - Hentes kun på serveren: [`src/lib/energi/elpris-i-dag-server.ts`](src/lib/energi/elpris-i-dag-server.ts)
   (`unstable_cache`, 15 min, og 5-minutters nøgler kl. 12:45-15:00). Fejler kilden,
   vises sidste gode hentning med tidsstempel; uden den en tom tilstand, aldrig 500.
+  En tom side gemmes kun i 20 sekunder, og browseren henter den selv igen op til
+  fire gange på to minutter. Så varer en tom side fra et build kun kort.
 - Satser med kilde og `verifiedAt`: `ELPRIS_SATSER` i
   [`src/lib/energi/elpris-satser.ts`](src/lib/energi/elpris-satser.ts) (elafgift, moms,
   Energinets tariffer og en typisk C-kundes nettarif som fallback, med sommer- og vintertarif pr. periode). Nettarif og

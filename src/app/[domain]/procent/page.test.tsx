@@ -144,7 +144,7 @@ describe("procent page", () => {
     expect(html).toContain("<h2>Skillnad i procent mellan två tal</h2>");
     // De to formler, der giver hver sit svar for de samme to tall.
     expect(html).toContain("((Ny - Gammal) / Gammal) × 100");
-    expect(html).toContain("(|A - B| / ((A + B) / 2)) × 100");
+    expect(html).toContain("(|A - B| / |(A + B) / 2|) × 100");
     // Clusteren har tre Excel-varianter, så formlen skal stå i tabellen.
     expect(html).toContain("=(B1-A1)/A1*100");
     // Tallene er regnet, ikke skrevet i hånden: 25 % forskel mod 22,2 %
@@ -199,7 +199,7 @@ describe("procent page", () => {
     expect(html).toContain("<h2>Sådan beregner du procentforskellen mellem to tal</h2>");
     // De to formler, der giver hver sit svar for de samme to tal.
     expect(html).toContain("((Ny - Gammel) / Gammel) × 100");
-    expect(html).toContain("(|A - B| / ((A + B) / 2)) × 100");
+    expect(html).toContain("(|A - B| / |(A + B) / 2|) × 100");
     expect(html).toContain("=(B1-A1)/A1*100");
     // Tallene er regnet af procentForskel/procentDifferens, ikke skrevet i
     // hånden: 25 % mod 22,2 % for 10.000 -> 12.500 og 10 % mod 9,5 % for

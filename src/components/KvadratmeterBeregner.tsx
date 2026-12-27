@@ -393,14 +393,18 @@ export default function KvadratmeterBeregner() {
 
   const materiale = useMemo(() => materialeVedId(materialeId), [materialeId]);
 
+  /** From the material, not the result: the coverage field must stay while it is empty. */
+  const saelgesPrEnhed = materiale.daekningPrEnhedM2 > 0;
+
   const materialebehov = useMemo(
     () => beregnMaterialbehov(beregning.areal, materiale, { antalFelter, spildPct, daekningPrEnhedM2: daekningPrEnhed }),
     [beregning.areal, materiale, antalFelter, spildPct, daekningPrEnhed],
   );
 
   const materialetsSamletPris = useMemo(
-    () => beregnMaterialpris(materialebehov, prisPrMateriale),
-    [materialebehov, prisPrMateriale],
+    // Without a coverage there is no number of units to multiply the unit price by.
+    () => (saelgesPrEnhed && materialebehov.enheder === null ? 0 : beregnMaterialpris(materialebehov, prisPrMateriale)),
+    [saelgesPrEnhed, materialebehov, prisPrMateriale],
   );
 
   const formatKr = (amount: number) => formatCurrency(amount, locale, { maximumFractionDigits: 0, minimumFractionDigits: 0 });
@@ -619,7 +623,7 @@ export default function KvadratmeterBeregner() {
           <div>
             <TalFelt id="kvadratmeter-spild" label={l.spildPct} value={spildPct} onChange={setSpildPct} unit="%" step="1" enhedPadding="pr-10" />
           </div>
-          {materialebehov.enheder !== null ? (
+          {saelgesPrEnhed ? (
             <div>
               <TalFelt
                 id="kvadratmeter-daekning"
@@ -645,11 +649,11 @@ export default function KvadratmeterBeregner() {
           <div className="max-w-xs">
             <TalFelt
               id="kvadratmeter-pris-materiale"
-              label={materialebehov.enheder !== null ? l.prisPrMaterialeEnhed : l.prisPrMaterialeM2}
+              label={saelgesPrEnhed ? l.prisPrMaterialeEnhed : l.prisPrMaterialeM2}
               value={prisPrMateriale}
               onChange={setPrisPrMateriale}
               unit={
-                materialebehov.enheder !== null
+                saelgesPrEnhed
                   ? `${getCurrencySuffix(locale)}/${materialeEnhedNavn(materiale, locale)}`
                   : `${getCurrencySuffix(locale)}/m²`
               }

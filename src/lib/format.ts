@@ -12,6 +12,21 @@ const currencyMap: Record<Locale, string> = {
   se: "SEK",
 };
 
+/** Creating a formatter costs far more than using it, and some pages write over a thousand numbers per update. */
+const danishFormatters = new Map<string, Intl.NumberFormat>();
+
+/** Danish only: the other languages keep a new formatter per call, so their pages are unchanged. */
+function formatter(locale: Locale, options: Intl.NumberFormatOptions): Intl.NumberFormat {
+  if (locale !== "da") return new Intl.NumberFormat(localeMap[locale], options);
+  const key = `${options.style} ${options.minimumFractionDigits} ${options.maximumFractionDigits}`;
+  let found = danishFormatters.get(key);
+  if (!found) {
+    found = new Intl.NumberFormat(localeMap.da, options);
+    danishFormatters.set(key, found);
+  }
+  return found;
+}
+
 /**
  * Format a number as currency (e.g. "1.000,00 kr." for DA, "1 000,00 kr" for SE).
  */
@@ -20,7 +35,7 @@ export function formatCurrency(
   locale: Locale,
   options?: { minimumFractionDigits?: number; maximumFractionDigits?: number }
 ): string {
-  return new Intl.NumberFormat(localeMap[locale], {
+  return formatter(locale, {
     style: "currency",
     currency: currencyMap[locale],
     minimumFractionDigits: options?.minimumFractionDigits ?? 2,
@@ -36,7 +51,7 @@ export function formatNumber(
   locale: Locale,
   options?: { minimumFractionDigits?: number; maximumFractionDigits?: number }
 ): string {
-  return new Intl.NumberFormat(localeMap[locale], {
+  return formatter(locale, {
     minimumFractionDigits: options?.minimumFractionDigits,
     maximumFractionDigits: options?.maximumFractionDigits,
   }).format(amount);

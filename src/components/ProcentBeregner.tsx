@@ -24,6 +24,13 @@ import {
 } from "@/lib/procent";
 import type { Locale } from "@/lib/i18n";
 
+/** Two decimals, or two significant digits below 0.1, so a small answer is not shown as 0. */
+function decimalerFor(value: number): number {
+  const stoerrelse = Math.abs(value);
+  if (stoerrelse === 0 || stoerrelse >= 0.1) return 2;
+  return Math.min(20, 1 - Math.floor(Math.log10(stoerrelse)));
+}
+
 type BeregningsMode = "find-procent" | "find-resultat" | "find-heltal" | "stigning" | "forskel" | "rabat" | "tillaeg";
 
 /** Om procenten lægges til eller trækkes fra i tillaeg-tilstanden. */
@@ -85,6 +92,8 @@ const labels = {
     explainFindHeltal: (deltal: string, procent: string, val: string) => `Hvis ${deltal} er ${procent} %, så er 100 % = ${val}`,
     explainStigning: (erStigning: boolean, fra: string, til: string, pct: string) =>
       `${erStigning ? "Stigning" : "Fald"} fra ${fra} til ${til} er ${pct} %`,
+    forklarNegativStart: (stiger: boolean, fra: string, til: string, pct: string) =>
+      `Ændringen fra ${fra} til ${til} er ${pct} %. Startværdien er negativ, så fortegnet vender: tallet ${stiger ? "stiger" : "falder"}, men procenten bliver ${stiger ? "negativ" : "positiv"}.`,
     forklarAendring: (a: string, b: string, pct: string) =>
       `Regnet fra ${a} er bevægelsen til ${b} ${pct} %.`,
     forklarDifferens: (pct: string) => `Regnet på middelværdien er forskellen ${pct} %.`,
@@ -168,6 +177,8 @@ const labels = {
     explainFindHeltal: (deltal: string, procent: string, val: string) => `Om ${deltal} är ${procent} %, så är 100 % = ${val}`,
     explainStigning: (erStigning: boolean, fra: string, til: string, pct: string) =>
       `${erStigning ? "Ökning" : "Minskning"} från ${fra} till ${til} är ${pct} %`,
+    forklarNegativStart: (stiger: boolean, fra: string, til: string, pct: string) =>
+      `Förändringen från ${fra} till ${til} är ${pct} %. Startvärdet är negativt, så tecknet blir omvänt: talet ${stiger ? "ökar" : "minskar"}, men procenten blir ${stiger ? "negativ" : "positiv"}.`,
     forklarAendring: (a: string, b: string, pct: string) =>
       `Räknat från ${a} är förändringen till ${b} ${pct} %.`,
     forklarDifferens: (pct: string) => `Räknat på medelvärdet är skillnaden ${pct} %.`,
@@ -322,12 +333,15 @@ export default function ProcentBeregner() {
   }, [l]);
 
   const resultat = useMemo(() => {
-    const num = (value: number) => formatNumber(value, locale as Locale);
-    const fixed = (value: number) =>
-      formatNumber(value, locale as Locale, {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+    const num = (value: number) => formatNumber(value, locale as Locale, { maximumFractionDigits: 10 });
+    const fixed = (value: number) => {
+      const decimaler = decimalerFor(value);
+      return formatNumber(value, locale as Locale, {
+        minimumFractionDigits: Math.min(2, decimaler),
+        maximumFractionDigits: decimaler,
       });
+    };
+    const kort = (value: number) => formatNumber(value, locale as Locale, { maximumFractionDigits: decimalerFor(value) });
 
     switch (mode) {
       case "find-procent":
@@ -359,37 +373,34 @@ export default function ProcentBeregner() {
       case "stigning":
         if (fra === 0) return null;
         const aendring = til - fra;
-        const procentAendring = (aendring / fra) * 100;
+        const procentAendring = aendring === 0 ? 0 : (aendring / fra) * 100;
         const erStigning = aendring >= 0;
         return {
           type: "stigning" as const,
           resultat: procentAendring,
           aendring,
           erStigning,
-          forklaring: l.explainStigning(
-            erStigning,
-            num(fra),
-            num(til),
-            fixed(Math.abs(procentAendring)),
-          ),
+          forklaring:
+            fra < 0 && aendring !== 0
+              ? l.forklarNegativStart(erStigning, num(fra), num(til), kort(procentAendring))
+              : l.explainStigning(erStigning, num(fra), num(til), fixed(Math.abs(procentAendring))),
         };
 
       case "forskel": {
         // Begge tal er gyldige her — 0 mod 100 er en forskel på 200 %, så den
         // "kan ikke være nul"-regel fra de andre tilstande hører ikke til.
         const svar = procentForskelMellemTal(talA, talB);
+        const negativStart = talA < 0 && talA !== talB;
         return {
           type: "forskel" as const,
           resultat: svar.differens,
-          aendring: svar.aendring,
+          aendring: negativStart ? svar.aendring : Math.abs(svar.aendring),
           middel: svar.middel,
           udefineret: svar.udefineret,
-          retning: procentRetning(svar.aendring),
-          forklaring: l.forklarAendring(
-            num(talA),
-            num(talB),
-            fixed(Math.abs(svar.aendring)),
-          ),
+          retning: procentRetning(negativStart ? talB - talA : svar.aendring),
+          forklaring: negativStart
+            ? l.forklarNegativStart(talB > talA, num(talA), num(talB), kort(svar.aendring))
+            : l.forklarAendring(num(talA), num(talB), fixed(Math.abs(svar.aendring))),
           forklaringDifferens: svar.udefineret
             ? l.udefineretDifferens
             : l.forklarDifferens(fixed(svar.differens)),
@@ -412,14 +423,14 @@ export default function ProcentBeregner() {
                 num(rabatFoer),
                 num(rabatEfter),
                 fixed(svar.rabat),
-                num(svar.besparelse),
+                kort(svar.besparelse),
               )
             : svar.besparelse < 0
               ? l.forklaringRabatStigning(
                   num(rabatFoer),
                   num(rabatEfter),
                   fixed(svar.rabat),
-                  num(-svar.besparelse),
+                  kort(-svar.besparelse),
                 )
               : l.forklaringRabatUaendret(num(rabatFoer)),
         };
@@ -463,7 +474,7 @@ export default function ProcentBeregner() {
     }
   }, [resultat]);
 
-  const n2 = (value: number) => formatNumber(value, locale as Locale, { maximumFractionDigits: 2 });
+  const n2 = (value: number) => formatNumber(value, locale as Locale, { maximumFractionDigits: decimalerFor(value) });
   /** The user's own numbers keep their decimals, so the calculation shown adds up. */
   const eget = (value: number) => formatNumber(value, locale as Locale, { maximumFractionDigits: 10 });
 
@@ -546,9 +557,7 @@ export default function ProcentBeregner() {
               {l.forskelOverskrift}
             </h3>
             <p className="text-2xl font-bold mt-1">
-              {formatNumber(Math.abs(resultat.aendring), locale as Locale, {
-                maximumFractionDigits: 2,
-              })}
+              {n2(resultat.aendring)}
               {" %"}
             </p>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
@@ -566,14 +575,10 @@ export default function ProcentBeregner() {
             <p className="text-2xl font-bold mt-1">
               {resultat.udefineret
                 ? "—"
-                : `${formatNumber(resultat.resultat, locale as Locale, {
-                    maximumFractionDigits: 2,
-                  })} %`}
+                : `${n2(resultat.resultat)} %`}
             </p>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-              {l.forskelMiddel}: {formatNumber(resultat.middel, locale as Locale, {
-                maximumFractionDigits: 2,
-              })}
+              {l.forskelMiddel}: {n2(resultat.middel)}
             </p>
           </div>
           <p className="sm:col-span-2 text-sm text-gray-600 dark:text-gray-400">
@@ -594,14 +599,12 @@ export default function ProcentBeregner() {
               {l.rabatBesparelse}
             </h3>
             <p className="text-2xl font-bold mt-1">
-              {formatNumber(Math.abs(resultat.besparelse), locale as Locale, {
-                maximumFractionDigits: 2,
-              })}
+              {n2(Math.abs(resultat.besparelse))}
               {" kr."}
             </p>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
               {resultat.erRabat
-                ? l.rabatOverskrift + " " + formatNumber(resultat.resultat, locale as Locale, { maximumFractionDigits: 2 }) + " %"
+                ? `${l.rabatOverskrift} ${n2(resultat.resultat)} %`
                 : resultat.besparelse < 0
                   ? l.rabatStigning
                   : l.rabatUaendret}
@@ -626,9 +629,7 @@ export default function ProcentBeregner() {
             </h3>
             <p className="text-2xl font-bold mt-1">
               {resultat.aendring >= 0 ? "+" : "−"}
-              {formatNumber(Math.abs(resultat.aendring), locale as Locale, {
-                maximumFractionDigits: 2,
-              })}
+              {n2(Math.abs(resultat.aendring))}
               {" kr."}
             </p>
           </div>
