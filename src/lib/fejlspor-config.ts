@@ -18,8 +18,10 @@ export function createAppFejlspor(
     browser,
     clean,
     // Keep compiled code locations without including the origin or filesystem prefix.
+    // Turbopack names chunks after routes and packages, such as `[root-of-the-server]__…` and `…_@scope_name_…`.
+    // An @ must begin such a scope, so that an email address is never kept.
     frameFilename: (filename) =>
-      /(?:\/_next\/static\/|\/\.next\/server\/)[\w.-][\w./-]*$|^node:[\w/.-]+$/.exec(
+      /(?:\/_next\/static\/|\/\.next\/server\/)(?!\/)(?:[\w./()[\]-]|%5[BD]|@(?=[a-z\d-]+_))+$|^node:[\w/.-]+$/.exec(
         filename.startsWith(".next/server/") ? `/${filename}` : filename,
       )?.[0] ?? "[redacted]",
     ignoreError: (message) => /router state header/i.test(message),
