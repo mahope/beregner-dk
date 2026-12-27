@@ -33,6 +33,8 @@ describe("timetrack links", () => {
     expect(tip.path).toBe("/haandvaerker");
     expect(new URL(timetrackUrl(tip.path, tip.id)).searchParams.get("utm_content")).toBe("koerselsgodtgoerelse");
     expect(tip.after).toContain("samme mand");
+    // Trips are logged in the browser; the app cannot do it yet.
+    expect(tip.before).toContain("i mobilens browser");
     // TimeTrack does not suggest trips from the hours, so the tip must not say so.
     expect(`${tip.before} ${tip.anchor} ${tip.after}`).not.toMatch(/foreslå|forslag|automatisk/i);
   });
