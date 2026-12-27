@@ -22,7 +22,7 @@ export function procentForskel(ny: number, gammal: number): number {
 }
 
 /**
- * Symmetric percent difference: |a - b| / ((a + b) / 2) × 100.
+ * Symmetric percent difference: |a - b| / |(a + b) / 2| × 100.
  *
  * The mean is the whole, so the answer is the same whichever of the two
  * numbers you start from. That is why it is called a difference rather than a
@@ -31,7 +31,7 @@ export function procentForskel(ny: number, gammal: number): number {
 export function procentDifferens(a: number, b: number): number {
   const gennemsnit = (a + b) / 2;
   if (gennemsnit === 0) return 0;
-  return (Math.abs(a - b) / gennemsnit) * 100;
+  return (Math.abs(a - b) / Math.abs(gennemsnit)) * 100;
 }
 
 /**
