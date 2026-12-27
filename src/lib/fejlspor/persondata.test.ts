@@ -90,6 +90,22 @@ test("the server still sends what is needed to find the mistake", async () => {
   });
 });
 
+// Names from a real build. Turbopack puts the source of a chunk in brackets.
+const bracketed = [
+  "/.next/server/chunks/ssr/[root-of-the-server]__0a1b2c3._.js",
+  "/.next/server/chunks/[turbopack]_runtime.js",
+  "/.next/server/app/[domain]/valuta/[par]/page.js",
+];
+
+test.each(bracketed)("the server keeps the name of the chunk %s", async (name) => {
+  const error = new RangeError("bad");
+  error.stack = `RangeError: bad\n    at calculate (/app${name}:10:20)`;
+  await reportOnServer(error, "x");
+  expect(events()[0].exception.values[0].stacktrace.frames).toEqual([
+    expect.objectContaining({ filename: name, function: "calculate", lineno: 10, colno: 20 }),
+  ]);
+});
+
 test.each(["missing", "broken"])("only the kind, the app and the time are sent when the filter is %s", async (how) => {
   vi.doMock("node:fs/promises", () => ({
     readFile: how === "missing" ? async () => { throw new Error("ENOENT"); } : async () => new Uint8Array([1, 2, 3]),
