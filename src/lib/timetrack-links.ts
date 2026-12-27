@@ -48,4 +48,12 @@ export const TIMETRACK_TIPS: Record<string, TimeTrackTip> = {
     anchor: "TimeTrack",
     after: ", som også har sin egen arbejdstimer-beregner.",
   },
+  koerselsgodtgoerelse: {
+    id: "koerselsgodtgoerelse",
+    path: "/haandvaerker",
+    before:
+      "Kører du tit for kunder? I TimeTrack kan du skrive turene ned løbende i mobilens browser, så du ikke skal finde dem frem bagefter. Læs om",
+    anchor: "kørsel og timer på sagen",
+    after: "hos TimeTrack, som er lavet af samme mand som MinBeregner.",
+  },
 };

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import KoerselsgodtgoerelseBeregner from "@/components/KoerselsgodtgoerelseBeregner";
+import TimeTrackTipBox from "@/components/TimeTrackTipBox";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import { CalculatorShell, ContentSection, FaqSection, formatVerifiedAt } from "@/components/shell/CalculatorShell";
@@ -230,6 +231,9 @@ export default async function KoerselsgodtgoerelsePage() {
         }}
       >
         <KoerselsgodtgoerelseBeregner />
+        <div className="mt-8">
+          <TimeTrackTipBox tip="koerselsgodtgoerelse" locale={domainConfig.locale} />
+        </div>
       </CalculatorShell>
     </>
   );
