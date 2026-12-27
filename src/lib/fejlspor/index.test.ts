@@ -153,6 +153,41 @@ test.each([true, false])("excludes stack-shaped message lines (with V8 frames: %
   }
 });
 
+test.each([
+  // The browser gives the address of a chunk with its brackets encoded.
+  ["https://example.com/_next/static/chunks/%5Broot-of-the-server%5D__0a1b2c3._.js", "/_next/static/chunks/%5Broot-of-the-server%5D__0a1b2c3._.js"],
+  ["https://example.com/_next/static/chunks/0h08_%40acme_api_dist_0a1b2c3._.js", "/_next/static/chunks/0h08_%40acme_api_dist_0a1b2c3._.js"],
+  ["https://example.com/_next/static/chunks/0~a.b-c_d.js", "/_next/static/chunks/0~a.b-c_d.js"],
+  ["https://example.com/_next/static/chunks/[turbopack]_runtime.js", "/_next/static/chunks/[turbopack]_runtime.js"],
+  ["/app/.next/server/chunks/ssr/0h08_@acme_api_dist_index_mjs_0a1b2c3._.js", "/.next/server/chunks/ssr/0h08_@acme_api_dist_index_mjs_0a1b2c3._.js"],
+  ["/app/.next/server/app/(legal)/[...rest]/page.js", "/.next/server/app/(legal)/[...rest]/page.js"],
+  // Anything else still goes.
+  ["/home/opdigt/[root-of-the-server]__0a1b2c3._.js", "[redacted]"],
+  ["https://example.com/[domain]/page.js", "[redacted]"],
+  ["https://example.com/_next/static/chunks/opdigt@example.com.js", "[redacted]"],
+  ["https://example.com/_next/static/chunks/opdigt%40example.com.js", "[redacted]"],
+  ["https://example.com/_next/static/chunks/opdigt@example_com.js", "[redacted]"],
+  ["https://example.com/_next/static/chunks/[opdigt testsen].js", "[redacted]"],
+])("the browser sends %s as %s", async (from, to) => {
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("NEXT_PUBLIC_FEJLSPOR_DSN", dsn);
+  try {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response());
+    vi.stubGlobal("fetch", fetchMock);
+    const error = new Error("bad");
+    error.stack = `Error: bad\n    at calculate (${from}:1:6494)`;
+
+    await createAppFejlspor(true).captureException(error);
+
+    const event = JSON.parse(String(fetchMock.mock.calls[0][1]?.body).split("\n")[2]);
+    expect(event.exception.values[0].stacktrace.frames).toEqual([
+      { filename: to, function: to === "[redacted]" ? "?" : "calculate", lineno: 1, colno: 6494 },
+    ]);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
 test("drops a cached V8 stack when the exception heading has changed", async () => {
   vi.stubEnv("NODE_ENV", "production");
   vi.stubEnv("NEXT_PUBLIC_FEJLSPOR_DSN", dsn);
