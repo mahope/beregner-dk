@@ -95,6 +95,8 @@ const bracketed = [
   "/.next/server/chunks/ssr/[root-of-the-server]__0a1b2c3._.js",
   "/.next/server/chunks/[turbopack]_runtime.js",
   "/.next/server/app/[domain]/valuta/[par]/page.js",
+  "/.next/server/app/(legal)/[...rest]/page.js",
+  "/.next/server/chunks/ssr/0h08_@acme_api_dist_index_mjs_0a1b2c3._.js",
 ];
 
 test.each(bracketed)("the server keeps the name of the chunk %s", async (name) => {

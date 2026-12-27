@@ -156,6 +156,8 @@ test.each([true, false])("excludes stack-shaped message lines (with V8 frames: %
 test.each([
   // The browser gives the address of a chunk with its brackets encoded.
   ["https://example.com/_next/static/chunks/%5Broot-of-the-server%5D__0a1b2c3._.js", "/_next/static/chunks/%5Broot-of-the-server%5D__0a1b2c3._.js"],
+  ["https://example.com/_next/static/chunks/0h08_%40acme_api_dist_0a1b2c3._.js", "/_next/static/chunks/0h08_%40acme_api_dist_0a1b2c3._.js"],
+  ["https://example.com/_next/static/chunks/0~a.b-c_d.js", "/_next/static/chunks/0~a.b-c_d.js"],
   ["https://example.com/_next/static/chunks/[turbopack]_runtime.js", "/_next/static/chunks/[turbopack]_runtime.js"],
   ["/app/.next/server/chunks/ssr/0h08_@acme_api_dist_index_mjs_0a1b2c3._.js", "/.next/server/chunks/ssr/0h08_@acme_api_dist_index_mjs_0a1b2c3._.js"],
   ["/app/.next/server/app/(legal)/[...rest]/page.js", "/.next/server/app/(legal)/[...rest]/page.js"],
@@ -164,6 +166,7 @@ test.each([
   ["https://example.com/[domain]/page.js", "[redacted]"],
   ["https://example.com/_next/static/chunks/opdigt@example.com.js", "[redacted]"],
   ["https://example.com/_next/static/chunks/opdigt%40example.com.js", "[redacted]"],
+  ["https://example.com/_next/static/chunks/opdigt@example_com.js", "[redacted]"],
   ["https://example.com/_next/static/chunks/[opdigt testsen].js", "[redacted]"],
 ])("the browser sends %s as %s", async (from, to) => {
   vi.stubEnv("NODE_ENV", "production");
