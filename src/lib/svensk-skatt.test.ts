@@ -96,15 +96,15 @@ describe("SVENSK_SKATT_TAL — de tal siden citerer", () => {
     // 0,293 PBB er det laveste (over 7,88 PBB), 0,77 PBB det højeste (3,11 PBB).
     expect(SVENSK_SKATT_TAL.grundavdragMin).toBe(beregnGrundavdrag(10 * S.prisbasbelopp));
     expect(SVENSK_SKATT_TAL.grundavdragMax).toBe(beregnGrundavdrag(3.11 * S.prisbasbelopp));
-    expect(SVENSK_SKATT_TAL.grundavdragMin).toBe(17400);
-    expect(SVENSK_SKATT_TAL.grundavdragMax).toBe(45600);
+    expect(SVENSK_SKATT_TAL.grundavdragMin).toBe(17500);
+    expect(SVENSK_SKATT_TAL.grundavdragMax).toBe(45900);
     // Spændet er et spænd, ikke et lig: min < max.
     expect(SVENSK_SKATT_TAL.grundavdragMin).toBeLessThan(SVENSK_SKATT_TAL.grundavdragMax);
   });
 
   test("statligBrytpunkt er præcis den laveste bruttoløn med statlig skatt", () => {
     // Skiktgrænsen + grundavdraget på det niveau (0,293 PBB over 7,88 PBB).
-    expect(SVENSK_SKATT_TAL.statligBrytpunkt).toBe(660400);
+    expect(SVENSK_SKATT_TAL.statligBrytpunkt).toBe(677800);
     expect(SVENSK_SKATT_TAL.statligBrytpunkt).toBe(
       S.skiktgrans + SVENSK_SKATT_TAL.grundavdragMin
     );
