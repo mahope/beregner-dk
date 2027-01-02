@@ -139,7 +139,7 @@ export default async function ElprisIDagPage() {
                 kan gemme siden som bogmærke for dit område.
               </p>
               <p>
-                Læs mere om forbrug og elregning i guiden <Link href={BLOG_ELPRIS}>Elpriser 2026: beregn dit forbrug</Link>.
+                Læs mere om forbrug og elregning i guiden <Link href={BLOG_ELPRIS}>Elpriser 2027: beregn dit forbrug</Link>.
               </p>
             </ContentSection>
             <FaqSection items={pageData.faqItems} />

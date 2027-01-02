@@ -235,13 +235,13 @@ const footerData: Record<Locale, FooterCategory[]> = {
 
 const blogLinks: Record<Locale, FooterBlogLink[]> = {
   da: [
-    { name: "Rentefradrag 2026: Sats og regler", href: "/blog/rentefradrag-2026-satser-og-regler" },
-    { name: "Børnebidrag 2026: Satser og regler", href: "/blog/boernebidrag-2026-satser-og-regler" },
+    { name: "Rentefradrag 2027: Sats og regler", href: "/blog/rentefradrag-2026-satser-og-regler" },
+    { name: "Børnebidrag 2027: Satser og regler", href: "/blog/boernebidrag-2026-satser-og-regler" },
     { name: "Skat 2027: Personfradrag og grænser", href: "/blog/skat-2027-personfradrag-og-graenser" },
     { name: "Børnepenge 2027: Satser og udbetalingsdatoer", href: "/blog/boernepenge-2027-satser-og-udbetalingsdatoer" },
-    { name: "Månedsbudget 2026: Komplet guide", href: "/blog/maanedsbudget-2026-komplet-guide" },
+    { name: "Månedsbudget 2027: Komplet guide", href: "/blog/maanedsbudget-2026-komplet-guide" },
     { name: "Kørselsfradrag 2027: Sats pr. km", href: "/blog/koerselsfradrag-2027-sats-pr-km" },
-    { name: "Boligsalg 2026: Omkostninger og provenu", href: "/blog/boligsalg-2026-guide-til-omkostninger-og-provenu" },
+    { name: "Boligsalg 2027: Omkostninger og provenu", href: "/blog/boligsalg-2026-guide-til-omkostninger-og-provenu" },
   ],
   no: [],
   se: [],
