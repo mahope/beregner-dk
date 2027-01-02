@@ -61,7 +61,7 @@ describe("SU-siden", () => {
   });
   test("læser satserne for det viste år fra sats-filerne", () => {
     expect(kilde).toContain('from "@/lib/satser"');
-    expect(kilde).toContain("satserFor(AKTIVT_AAR).su");
+    expect(kilde).toContain("satserFor(aar).su");
   });
 
   test("renderer forældreindkomstgrænserne fra modulet", async () => {

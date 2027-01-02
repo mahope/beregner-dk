@@ -3,12 +3,12 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { Landmark } from "lucide-react";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { AarVaelger, CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { beregnSkat } from "@/lib/skattefordeling";
 import { kommunerFor, kommunerSnitFor } from "@/lib/kommuner";
-import { satserFor } from "@/lib/satser";
+import { erSatsAar, satserFor } from "@/lib/satser";
 const fmt = (n: number) => Math.round(n).toLocaleString("da-DK");
 const fmtPct = (n: number) =>
   n.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -21,12 +21,18 @@ interface KommuneRække {
   skat: number;
 }
 
-interface Props {
-  /** Rate year for the taxes and the municipality table (the page passes `AKTIVT_AAR`). */
-  aar?: number;
+export interface SkatteprocentBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
 }
 
-export default function SkatteprocentBeregner({ aar = 2026 }: Props = {}) {
+export default function SkatteprocentBeregner({
+  standardAar = 2026,
+  valgbareAar = [],
+}: SkatteprocentBeregnerProps = {}) {
+  const [aar, setAar] = useState<number>(standardAar);
   const SATSER = useMemo(() => satserFor(aar).skat, [aar]);
   const KOMMUNER = useMemo(() => kommunerFor(aar), [aar]);
   const KOMMUNER_SNIT = useMemo(() => kommunerSnitFor(aar), [aar]);
@@ -44,6 +50,7 @@ export default function SkatteprocentBeregner({ aar = 2026 }: Props = {}) {
       const i = urlState.inputs;
       if (i.kommune !== undefined) setKommune(String(i.kommune));
       if (i.indkomst !== undefined) setIndkomst(String(i.indkomst));
+      if (erSatsAar(Number(i.aar))) setAar(Number(i.aar));
     }
   }, []);
 
@@ -65,11 +72,11 @@ export default function SkatteprocentBeregner({ aar = 2026 }: Props = {}) {
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: "skatteprocent",
-      inputs: { kommune, indkomst },
+      inputs: { kommune, indkomst, aar },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [kommune, indkomst]);
+  }, [kommune, indkomst, aar]);
 
   const valgt = KOMMUNER.find((k) => k.navn === kommune) ?? KOMMUNER[0];
   const komPct = valgt.kommuneskat / 100;
@@ -105,6 +112,7 @@ export default function SkatteprocentBeregner({ aar = 2026 }: Props = {}) {
   return (
     <div className="space-y-8">
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
+        <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} />
         <div className="grid md:grid-cols-2 gap-6">
           <div className="space-y-4">
             <div>

@@ -5,30 +5,43 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { shareImage } from "@/lib/share-image/url";
-import { SatsAarNote } from "@/components/SatsAarNote";
+import { formatNumber } from "@/lib/format";
+import { beregnRentefradrag } from "@/lib/rentefradrag";
+import { satserFor } from "@/lib/satser";
+import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
+
+const AAR = 2027;
+const FRADRAG = satserFor(AAR).rentefradrag;
+const pct = (brok: number) => `${formatNumber(brok * 100, "da", { maximumFractionDigits: 1 })} %`;
+const kr = (n: number) => `${formatNumber(Math.round(n), "da")} kr`;
+const EKSEMPEL_RENTER = 100_000;
+const enlig = beregnRentefradrag(EKSEMPEL_RENTER, "single", AAR).besparelse;
+const par = beregnRentefradrag(EKSEMPEL_RENTER, "couple", AAR).besparelse;
+const OPDATERET = blogSynligDato(blogArtikel("boliglaan-2026-renter-og-afdrag"));
+const BESKRIVELSE =
+  "Komplet guide til boliglån i 2027: realkreditlån vs. banklån, fast vs. variabel rente og hvad du har råd til. Beregn din boliglånsydelse.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
   const baseUrl = dc.baseUrl;
 
   return {
-    title: { absolute: "Boliglån 2026: Renter, afdrag og hvad du har råd til" },
-    description:
-      "Komplet guide til boliglån i 2026: Aktuelle renter, realkreditlån vs. banklån, fast vs. variabel rente og hvad du har råd til. Beregn din boliglånsydelse.",
+    title: { absolute: "Boliglån 2027: Renter, afdrag og hvad du har råd til" },
+    description: BESKRIVELSE,
     keywords: [
-      "boliglån 2026",
-      "realkreditlån rente 2026",
+      "boliglån 2027",
+      "realkreditlån rente 2027",
       "boliglån rente",
-      "fast rente 2026",
+      "fast rente 2027",
       "variabel rente",
       "boliglån beregner",
       "hvad har jeg råd til bolig",
       "boliglån afdrag",
     ],
     openGraph: {
-      images: shareImage("Boliglån 2026: Renter, afdrag og hvad du har råd til", "/blog/boliglaan-2026-renter-og-afdrag"),
-      title: "Boliglån 2026: Renter, afdrag og hvad du har råd til",
-      description: "Alt om boliglån i 2026 — renter, låntyper og beregning.",
+      images: shareImage("Boliglån 2027: Renter, afdrag og hvad du har råd til", "/blog/boliglaan-2026-renter-og-afdrag"),
+      title: "Boliglån 2027: Renter, afdrag og hvad du har råd til",
+      description: "Alt om boliglån i 2027: renter, låntyper og beregning.",
       url: `${baseUrl}/blog/boliglaan-2026-renter-og-afdrag`,
       type: "article",
       siteName: dc.siteName,
@@ -42,9 +55,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const faqItems = [
   {
-    question: "Hvad er renten på et boliglån i 2026?",
+    question: "Hvad er renten på et boliglån i 2027?",
     answer:
-      "Renten på et 30-årigt fastforrentet realkreditlån med afdrag ligger i starten af 2026 på ca. 3,5-4,5 % afhængigt af løbetid og lånetype. Variabelt forrentede lån ligger lavere, typisk 2-3 %.",
+      "Renten på et 30-årigt fastforrentet realkreditlån med afdrag lå i starten af 2026 efter vores skøn på ca. 3,5-4,5 % afhængigt af løbetid og lånetype. Variabelt forrentede lån lå lavere, i 2026 typisk 2-3 %. Tjek dagens kurser hos dit institut.",
   },
   {
     question: "Hvor meget kan jeg låne til bolig?",
@@ -63,8 +76,8 @@ export default function BoliglånGuidePage() {
     <div className="max-w-3xl mx-auto">
       <BlogArticleSchema
         slug="boliglaan-2026-renter-og-afdrag"
-        title="Boliglån 2026: Renter, afdrag og hvad du har råd til"
-        description="Komplet guide til boliglån i 2026: Aktuelle renter, realkreditlån vs. banklån, fast vs. variabel rente og hvad du har råd til. Beregn din boliglånsydelse."
+        title="Boliglån 2027: Renter, afdrag og hvad du har råd til"
+        description={BESKRIVELSE}
       />
       <FAQSchema items={faqItems} />
 
@@ -73,36 +86,41 @@ export default function BoliglånGuidePage() {
         <span className="mx-2">/</span>
         <Link href="/blog" className="hover:text-blue-600">Blog</Link>
         <span className="mx-2">/</span>
-        <span className="text-gray-900 dark:text-white">Boliglån 2026</span>
+        <span className="text-gray-900 dark:text-white">Boliglån 2027</span>
       </nav>
 
       <article className="prose dark:prose-invert max-w-none">
         <header className="mb-8 not-prose">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Bolig & Lån</span>
           <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">
-            Boliglån 2026: Renter, afdrag og hvad du har råd til
+            Boliglån 2027: Renter, afdrag og hvad du har råd til
           </h1>
-          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
-            <time dateTime="2026-02-17">17. februar 2026</time>
+            <span>
+              Opdateret <time dateTime={OPDATERET}>{formatBlogDato(OPDATERET)}</time>
+            </span>
             <span>•</span>
             <span>9 min læsetid</span>
           </div>
         </header>
 
         <p className="text-lg">
-          At købe bolig er for de fleste den største økonomiske beslutning i livet. I 2026 er
+          At købe bolig er for de fleste den største økonomiske beslutning i livet. I 2027 er
           renteniveauet fortsat et centralt emne for boligkøbere. Her gennemgår vi alt om
           boliglån — fra låntyper og renter til hvad du har råd til.
         </p>
 
-        <h2>Boliglånsrenter i 2026</h2>
+        <h2>Boliglånsrenter i 2027</h2>
+        <p>
+          Renterne i tabellen er vores skøn fra 2026. Kurser og renter skifter løbende, så indhent et
+          aktuelt tilbud, før du regner videre.
+        </p>
         <div className="overflow-x-auto">
           <table>
             <thead>
               <tr>
                 <th>Låntype</th>
-                <th>Typisk rente (2026)</th>
+                <th>Typisk rente, skøn 2026</th>
                 <th>Egnet til</th>
               </tr>
             </thead>
@@ -158,8 +176,9 @@ export default function BoliglånGuidePage() {
         <h3>Fastforrentet lån</h3>
         <p>
           Med et fastforrentet lån kender du din ydelse i hele lånets løbetid. Det giver tryghed
-          og forudsigelighed. Til gengæld er renten typisk højere end variable lån. Et fastforrentet
-          lån kan desuden indfries til kurs 100, hvilket giver en fordel, hvis renten stiger.
+          og forudsigelighed. Til gengæld er renten typisk højere end variable lån. Falder renten, kan
+          du som regel indfri lånet til kurs 100 og lægge om til en lavere rente. Stiger renten, falder
+          kursen, og så kan du købe lånet tilbage for mindre, end du skylder.
         </p>
 
         <h3>Variabelt forrentet lån (F-lån)</h3>
@@ -191,7 +210,7 @@ export default function BoliglånGuidePage() {
 
         <h2>Bidragssatser og ÅOP</h2>
         <p>
-          Ud over renten betaler du et <strong>bidrag</strong> til realkreditinstituttet (typisk 0,5-1,2 % af
+          Ud over renten betaler du et <strong>bidrag</strong> til realkreditinstituttet (i 2026 typisk 0,5-1,2 % af
           restgælden årligt). Bidraget afhænger af belåningsgrad, boligtype og låntype.
         </p>
         <p>
@@ -205,17 +224,18 @@ export default function BoliglånGuidePage() {
 
         <h2>Skattefradrag på boliglånsrenter</h2>
         <p>
-          Du kan trække renter på dit boliglån fra i skat. I 2026 giver rentefradraget en
-          skattebesparelse på ca. <strong>25-33 %</strong> af dine renteudgifter (afhængigt af kommuneskat).
+          Du kan trække renter på dit boliglån fra i skat. I {AAR} er fradragsværdien{" "}
+          <strong>{pct(FRADRAG.highRate)}</strong> af de første {kr(FRADRAG.highRateLimitSingle)} (
+          {kr(FRADRAG.highRateLimitCouple)} for par) og {pct(FRADRAG.lowRate)} af beløbet derover.
         </p>
         <p>
-          <strong>Eksempel:</strong> Betaler du 100.000 kr i renter om året, sparer du ca. 25.000-33.000 kr
-          i skat. Brug vores{" "}
+          <strong>Eksempel:</strong> Betaler du {kr(EKSEMPEL_RENTER)} i renter om året, sparer du{" "}
+          {kr(enlig)} i skat som enlig og {kr(par)} som par. Brug vores{" "}
           <Link href="/rentefradrag" className="text-blue-600 hover:underline">rentefradrag-beregner</Link> til
           at se din besparelse.
         </p>
 
-        <h2>Tips til boligkøb i 2026</h2>
+        <h2>Tips til boligkøb i 2027</h2>
         <ul>
           <li><strong>Sammenlign tilbud:</strong> Indhent tilbud fra mindst 2-3 realkreditinstitutter og banker</li>
           <li><strong>Overvej lånmix:</strong> En kombination af fast og variabel rente kan balancere sikkerhed og pris</li>

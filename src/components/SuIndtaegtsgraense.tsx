@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useLocale } from "@/components/LocaleProvider";
+import { useValgtAar } from "@/components/use-valgt-aar";
 import { formatCurrency } from "@/lib/format";
 import { satserFor } from "@/lib/satser";
 import {
@@ -39,7 +40,9 @@ function satsSætning(
  * {@link beregnIndtaegtsgraense}, which reads the same
  * `satserFor(aar).su.freeAllowance` the table and the FAQ read.
  */
-export default function SuIndtaegtsgraense({ aar = 2026 }: { aar?: number }) {
+export default function SuIndtaegtsgraense({ standardAar = 2026 }: { standardAar?: number }) {
+  // Follows the selector without remounting, so the reader keeps what they typed.
+  const aar = useValgtAar(standardAar);
   const { locale } = useLocale();
   const fribeloeb = satserFor(aar).su.freeAllowance;
   const [uddannelse, setUddannelse] = useState<"videregaaende" | "ungdom">("videregaaende");

@@ -161,7 +161,7 @@ describe("ingen side må skrive sin egen overskrift over en komponent, der selv 
       expect(src, slug).not.toMatch(EGEN_H2_FAER_FAQ);
       // Og de skal stadig have et FAQ — ellers ville klassescannet være grønt
       // fordi indholdet forsvandt i stedet for at blive dobbelt (C94's lære).
-      expect(src, slug).toMatch(/<FAQ\b/);
+      expect(src, slug).toMatch(/<(FAQ|AarFaq)\b/);
     }
   });
 

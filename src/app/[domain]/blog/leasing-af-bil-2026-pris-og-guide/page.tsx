@@ -5,18 +5,19 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { shareImage } from "@/lib/share-image/url";
+import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
   const baseUrl = dc.baseUrl;
 
   return {
-    title: { absolute: "Leasing af bil 2026: Pris, fordele, ulemper og guide" },
+    title: { absolute: "Leasing af bil 2027: Pris, fordele, ulemper og guide" },
     description:
-      "Komplet guide til leasing af bil i 2026: Privat leasing vs. billån, typiske priser, fordele og ulemper, km-grænser og hvordan du finder det bedste tilbud.",
+      "Komplet guide til leasing af bil i 2027: Privat leasing vs. billån, typiske priser, fordele og ulemper, km-grænser og hvordan du finder det bedste tilbud.",
     keywords: [
       "leasing af bil",
-      "privatleasing 2026",
+      "privatleasing 2027",
       "leasing beregner",
       "leasing pris",
       "billån vs leasing",
@@ -25,9 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
       "leasingguide",
     ],
     openGraph: {
-      images: shareImage("Leasing af bil 2026: Pris, fordele, ulemper og guide", "/blog/leasing-af-bil-2026-pris-og-guide"),
-      title: "Leasing af bil 2026: Pris, fordele, ulemper og guide",
-      description: "Komplet guide til leasing i 2026: Sammenlign med billån, se typiske priser, og find ud af om leasing er billigst for dig.",
+      images: shareImage("Leasing af bil 2027: Pris, fordele, ulemper og guide", "/blog/leasing-af-bil-2026-pris-og-guide"),
+      title: "Leasing af bil 2027: Pris, fordele, ulemper og guide",
+      description: "Komplet guide til leasing i 2027: Sammenlign med billån, se typiske priser, og find ud af om leasing er billigst for dig.",
       url: `${baseUrl}/blog/leasing-af-bil-2026-pris-og-guide`,
       type: "article",
       siteName: dc.siteName,
@@ -39,10 +40,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const OPDATERET = blogSynligDato(blogArtikel("leasing-af-bil-2026-pris-og-guide"));
+
 const faqItems = [
   {
-    question: "Hvad koster privatleasing af en bil i 2026?",
-    answer: "Prisen afhænger af bilens værdi, løbetid og km-grænse. En lille bil (f.eks. VW Up, Toyota Aygo) koster typisk 1.500-2.500 kr/måned. En mellemklassebil (f.eks. VW Golf, Skoda Octavia) koster 2.500-4.500 kr/måned. En premiumbil (f.eks. Tesla Model 3, Audi A4) koster 4.500-8.000+ kr/måned. Prisen inkluderer ofte service og vejhjælp, men sjældent forsikring.",
+    question: "Hvad koster privatleasing af en bil i 2027?",
+    answer: "Prisen afhænger af bilens værdi, løbetid og km-grænse. Efter vores skøn fra 2026 koster en lille bil (f.eks. VW Up, Toyota Aygo) typisk 1.500-2.500 kr/måned. En mellemklassebil (f.eks. VW Golf, Skoda Octavia) koster 2.500-4.500 kr/måned. En premiumbil (f.eks. Tesla Model 3, Audi A4) koster 4.500-8.000+ kr/måned. Prisen inkluderer ofte service og vejhjælp, men sjældent forsikring.",
   },
   {
     question: "Hvad er forskellen på privatleasing og erhvervsleasing?",
@@ -54,7 +57,7 @@ const faqItems = [
   },
   {
     question: "Hvor mange km må jeg køre ved privatleasing?",
-    answer: "Typiske km-grænser er 10.000, 15.000 eller 20.000 km/år. Vælger du en for lav grænse, betaler du en overpris på ca. 1-5 kr pr. ekstra km ved periodens udløb. Vælg en grænse der passer til dit faktiske kørselsbehov — det er ofte billigere at betale en højere fast ydelse end at betale for overkørsel bagefter.",
+    answer: "Typiske km-grænser er 10.000, 15.000 eller 20.000 km/år. Vælger du en for lav grænse, betaler du en overpris, i 2026 skønnet til ca. 1-5 kr pr. ekstra km, ved periodens udløb. Vælg en grænse der passer til dit faktiske kørselsbehov — det er ofte billigere at betale en højere fast ydelse end at betale for overkørsel bagefter.",
   },
   {
     question: "Kan jeg lease en elbil?",
@@ -71,8 +74,8 @@ export default function LeasingAfBilPage() {
     <div className="max-w-3xl mx-auto">
       <BlogArticleSchema
         slug="leasing-af-bil-2026-pris-og-guide"
-        title="Leasing af bil 2026: Pris, fordele, ulemper og guide"
-        description="Komplet guide til leasing af bil i 2026: Privat leasing vs. billån, typiske priser, fordele og ulemper, km-grænser og hvordan du finder det bedste tilbud."
+        title="Leasing af bil 2027: Pris, fordele, ulemper og guide"
+        description="Komplet guide til leasing af bil i 2027: Privat leasing vs. billån, typiske priser, fordele og ulemper, km-grænser og hvordan du finder det bedste tilbud."
       />
       <FAQSchema items={faqItems} />
 
@@ -81,18 +84,20 @@ export default function LeasingAfBilPage() {
         <span className="mx-2">/</span>
         <Link href="/blog" className="hover:text-blue-600">Blog</Link>
         <span className="mx-2">/</span>
-        <span>Leasing af bil 2026</span>
+        <span>Leasing af bil 2027</span>
       </nav>
 
       <article className="prose prose-lg dark:prose-invert max-w-none">
         <header className="not-prose mb-8">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Transport & Økonomi</span>
-          <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">Leasing af bil 2026: Pris, fordele, ulemper og guide</h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-2">23. august 2026 · 9 min læsetid</p>
+          <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">Leasing af bil 2027: Pris, fordele, ulemper og guide</h1>
+          <p className="text-gray-500 dark:text-gray-400 mt-2">
+            Opdateret <time dateTime={OPDATERET}>{formatBlogDato(OPDATERET)}</time> · 9 min læsetid
+          </p>
         </header>
 
         <p className="lead">
-          Leasing er blevet en af de mest populære måder at få bil på i Danmark. Over 133.000 private biler er i dag leasede, og antallet vokser år for år. I denne guide får du alt hvad du skal vide om leasing af bil i 2026 — priser, fordele og ulemper, sammenligning med billån, og de vigtigste faldgruber du skal undgå.
+          Leasing er blevet en af de mest populære måder at få bil på i Danmark. I 2026 var over 133.000 private biler leasede, og antallet vokser år for år. I denne guide får du alt hvad du skal vide om leasing af bil i 2027: priser, fordele og ulemper, sammenligning med billån, og de vigtigste faldgruber du skal undgå.
         </p>
 
         <h2>Hvad er leasing?</h2>
@@ -114,7 +119,7 @@ export default function LeasingAfBilPage() {
 
         <h3>Privatleasing</h3>
         <p>
-          Privatleasing er målrettet dig som privatperson. Du betaler en fast månedlig ydelse inkl. moms, og aftalen er typisk binder dig i 12-36 måneder med en km-grænse på 10.000-20.000 km/år. De fleste aftaler inkluderer service, dækhotel og vejhjælp, men du skal selv tegne en <strong>kaskoforsikring</strong>.
+          Privatleasing er målrettet dig som privatperson. Du betaler en fast månedlig ydelse inkl. moms, og aftalen binder dig typisk i 12-36 måneder med en km-grænse på 10.000-20.000 km/år. De fleste aftaler inkluderer service, dækhotel og vejhjælp, men du skal selv tegne en <strong>kaskoforsikring</strong>.
         </p>
 
         <h3>Erhvervsleasing</h3>
@@ -122,9 +127,9 @@ export default function LeasingAfBilPage() {
           Erhvervsleasing er for virksomheder og selvstændige. Virksomheden kan <strong>fradrage leasingydelsen som driftsomkostning</strong> og trække momsen fra (50% momsfradrag ved privat anvendelse). Det gør erhvervsleasing væsentligt billigere efter skat for virksomheder. Aftalerne er ofte mere fleksible med skræddersyede km-grænser og løbetider.
         </p>
 
-        <h2>Hvad koster leasing af bil i 2026?</h2>
+        <h2>Hvad koster leasing af bil i 2027?</h2>
         <p>
-          Prisen varierer meget efter bilmodel, men her er typiske månedlige leasingydelser for populære bilklasser i 2026:
+          Prisen varierer meget efter bilmodel, men her er typiske månedlige leasingydelser for populære bilklasser, skønnet i 2026:
         </p>
 
         <table>
@@ -132,7 +137,7 @@ export default function LeasingAfBilPage() {
             <tr>
               <th>Bilklasse</th>
               <th>Eksempler</th>
-              <th>Ca. ydelse/måned</th>
+              <th>Ca. ydelse/måned, skøn 2026</th>
             </tr>
           </thead>
           <tbody>
@@ -179,7 +184,7 @@ export default function LeasingAfBilPage() {
           <li><strong>Løbetid:</strong> Længere løbetid giver lavere månedlig ydelse, men du betaler mere i renter totalt</li>
           <li><strong>Km-grænse:</strong> Flere km/år giver lavere restværdi og dermed højere ydelse</li>
           <li><strong>Udbetaling:</strong> En større udbetaling (f.eks. 20-40% af bilens pris) sænker den månedlige ydelse</li>
-          <li><strong>Rente:</strong> Leasingselskabets finansieringsomkostning — typisk 4-8% ÅOP i 2026</li>
+          <li><strong>Rente:</strong> Leasingselskabets finansieringsomkostning — typisk 4-8% ÅOP efter skøn fra 2026</li>
         </ul>
 
         <h2>Fordele og ulemper ved leasing</h2>
@@ -197,7 +202,7 @@ export default function LeasingAfBilPage() {
         <h3>Ulemper</h3>
         <ul>
           <li><strong>Du ejer ikke bilen</strong> — ingen restværdi eller egenkapital</li>
-          <li><strong>Km-begrænsning</strong> — betaler dyrt for overkørte km (typisk 1-5 kr/km)</li>
+          <li><strong>Km-begrænsning</strong> — betaler dyrt for overkørte km (skøn fra 2026: typisk 1-5 kr/km)</li>
           <li><strong>Bindingsperiode</strong> — kan være dyr at komme ud af i utide</li>
           <li><strong>Krav om kaskoforsikring</strong> — ofte dyrere end ansvarsforsikring</li>
           <li><strong>Skader ved aflevering</strong> — almindelig slidtage er ok, men skader kan blive dyre</li>
@@ -242,12 +247,12 @@ export default function LeasingAfBilPage() {
           Som tommelfingerregel: kører du over 15.000 km/år og beholder bilen i 4+ år, er et billån typisk billigere. Leasing er derimod en fordel hvis du vil have en ny bil hvert 2-3 år og kører et typisk dansk km-forbrug.
         </p>
 
-        <h2>Leasing af elbil i 2026</h2>
+        <h2>Leasing af elbil i 2027</h2>
         <p>
           Elbiler er særligt interessante at lease, fordi <strong>værditabet på elbiler</strong> er højere end på benzinbiler i de første år. Det betyder at leasingydelsen tager højde for dette værditab, så du som leaser ikke hæfter for usikkerheden. Flere mærker tilbyder konkurrencedygtige leasingaftaler på elbiler.
         </p>
         <p>
-          En elbil koster typisk 3.500-6.000 kr/måned i leasing og har lavere driftsomkostninger end en benzinbil. Besparelsen på brændstof og grøn ejerafgift kan være 1.000-2.000 kr/måned, så den reelle omkostning for en elbil på leasing kan være sammenlignelig med en benzinbil i mellemklassen.
+          Efter vores skøn fra 2026 koster en elbil typisk 3.500-6.000 kr/måned i leasing og har lavere driftsomkostninger end en benzinbil. Besparelsen på brændstof og grøn ejerafgift blev i 2026 skønnet til 1.000-2.000 kr/måned, så den reelle omkostning for en elbil på leasing kan være sammenlignelig med en benzinbil i mellemklassen.
         </p>
         <p>
           <em>Kilde: Baseret på generelle danske leasingpriser 2026. Indhent altid specifikke tilbud.</em>
@@ -255,7 +260,7 @@ export default function LeasingAfBilPage() {
 
         <h2>Faldgruber du skal undgå</h2>
         <ul>
-          <li><strong>Overkørte km:</strong> Vælg en km-grænse der matcher dit faktiske kørselsbehov — overkørsel koster typisk 1-5 kr/km</li>
+          <li><strong>Overkørte km:</strong> Vælg en km-grænse der matcher dit faktiske kørselsbehov — overkørsel kostede i 2026 typisk 1-5 kr/km</li>
           <li><strong>Skader ved aflevering:</strong> Tag billeder af bilen ved levering, så du kan dokumentere eksisterende skader</li>
           <li><strong>Skjulte gebyrer:</strong> Læs det med småt — nogle selskaber opkræver etableringsgebyr, administrationsgebyr eller opsigelsesgebyr</li>
           <li><strong>Garanti vs. leasing:</strong> Garantien følger bilen, men leasingaftalen kan have særlige vilkår for reperationer</li>
@@ -297,7 +302,7 @@ export default function LeasingAfBilPage() {
           </Link>
           <Link href="/elbil" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium text-gray-900 dark:text-white">Elbil vs. benzinbil →</span>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Sammenlign elbil og benzinbil med 2026-tal</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Sammenlign elbil og benzinbil</p>
           </Link>
           <Link href="/laaneberegner" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium text-gray-900 dark:text-white">Låneberegner →</span>
@@ -316,13 +321,13 @@ export default function LeasingAfBilPage() {
         <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Relaterede artikler</h2>
         <div className="grid gap-4">
           <Link href="/blog/biloekonomi-2026-hvad-koster-det-at-eje-bil" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Biløkonomi 2026: Hvad koster det at eje bil? →</span>
+            <span className="font-medium text-gray-900 dark:text-white">Biløkonomi 2027: Hvad koster det at eje bil? →</span>
           </Link>
           <Link href="/blog/spar-penge-paa-braendstof" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium text-gray-900 dark:text-white">Spar penge på brændstof →</span>
           </Link>
           <Link href="/blog/elpriser-2026-beregn-dit-forbrug" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Elpriser 2026: Beregn dit forbrug →</span>
+            <span className="font-medium text-gray-900 dark:text-white">Elpriser 2027: Beregn dit forbrug →</span>
           </Link>
           <Link href="/blog/guide-til-laan-og-renter" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium text-gray-900 dark:text-white">Guide til lån og renter →</span>

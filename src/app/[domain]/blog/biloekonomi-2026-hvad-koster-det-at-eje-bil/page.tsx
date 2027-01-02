@@ -5,7 +5,7 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { shareImage } from "@/lib/share-image/url";
-import { SatsAarNote } from "@/components/SatsAarNote";
+import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
 
 // FDMs bilbudget, 27. januar 2026. Årsbeløb i kroner ved 20.000 km om året.
 const budgetter = [
@@ -14,6 +14,7 @@ const budgetter = [
   { pris: 400000, benzin: 102965, el: 93225 },
 ];
 const eksempel = budgetter[1];
+const OPDATERET = blogSynligDato(blogArtikel("biloekonomi-2026-hvad-koster-det-at-eje-bil"));
 const kr = (value: number) => `${Math.round(value).toLocaleString("da-DK")} kr.`;
 const forskel = eksempel.benzin - eksempel.el;
 
@@ -22,9 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = dc.baseUrl;
 
   return {
-    title: { absolute: "Biløkonomi 2026: Hvad koster en bil om måneden?" },
+    title: { absolute: "Biløkonomi 2027: Hvad koster en bil om måneden?" },
     description:
-      "Se, hvad det koster at eje bil i 2026. Sammenlign biløkonomi for el og benzin i tre prisklasser, og læg dit eget budget med værditab og renter.",
+      "Se, hvad det koster at eje bil i 2027. Sammenlign biløkonomi for el og benzin i tre prisklasser, og læg dit eget budget med værditab og renter.",
     keywords: [
       "biløkonomi",
       "hvad koster det at eje bil",
@@ -33,9 +34,9 @@ export async function generateMetadata(): Promise<Metadata> {
       "bilbudget pr. måned",
     ],
     openGraph: {
-      images: shareImage("Biløkonomi 2026: Hvad koster en bil om måneden?", "/blog/biloekonomi-2026-hvad-koster-det-at-eje-bil"),
-      title: "Biløkonomi 2026: Hvad koster en bil om måneden?",
-      description: "Se, hvad det koster at eje bil i 2026. Sammenlign biløkonomi for el og benzin i tre prisklasser, og læg dit eget budget med værditab og renter.",
+      images: shareImage("Biløkonomi 2027: Hvad koster en bil om måneden?", "/blog/biloekonomi-2026-hvad-koster-det-at-eje-bil"),
+      title: "Biløkonomi 2027: Hvad koster en bil om måneden?",
+      description: "Se, hvad det koster at eje bil i 2027. Sammenlign biløkonomi for el og benzin i tre prisklasser, og læg dit eget budget med værditab og renter.",
       url: `${baseUrl}/blog/biloekonomi-2026-hvad-koster-det-at-eje-bil`,
       type: "article",
       siteName: dc.siteName,
@@ -50,7 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const faqItems = [
   {
     question: "Hvad koster en ny bil om måneden?",
-    answer: `Ved en købspris på ${kr(eksempel.pris)} er den gennemsnitlige månedspris ${kr(eksempel.el / 12)} for el og ${kr(eksempel.benzin / 12)} for benzin i FDMs bilbudget. Det er den samlede ejeromkostning, inklusive værditab.`,
+    answer: `Ved en købspris på ${kr(eksempel.pris)} er den gennemsnitlige månedspris ${kr(eksempel.el / 12)} for el og ${kr(eksempel.benzin / 12)} for benzin i FDMs bilbudget for 2026. Det er den samlede ejeromkostning, inklusive værditab.`,
   },
   {
     question: "Skal jeg lægge afdrag på billånet oven i værditabet?",
@@ -67,8 +68,8 @@ export default function BiloekonomiPage() {
     <div className="max-w-3xl mx-auto">
       <BlogArticleSchema
         slug="biloekonomi-2026-hvad-koster-det-at-eje-bil"
-        title="Biløkonomi 2026: Hvad koster en bil om måneden?"
-        description="Se, hvad det koster at eje bil i 2026. Sammenlign biløkonomi for el og benzin i tre prisklasser, og læg dit eget budget med værditab og renter."
+        title="Biløkonomi 2027: Hvad koster en bil om måneden?"
+        description="Se, hvad det koster at eje bil i 2027. Sammenlign biløkonomi for el og benzin i tre prisklasser, og læg dit eget budget med værditab og renter."
       />
       <FAQSchema items={faqItems} />
 
@@ -76,7 +77,7 @@ export default function BiloekonomiPage() {
       <nav className="text-sm mb-6">
         <Link href="/blog" className="text-blue-600 hover:underline">Blog</Link>
         <span className="mx-2 text-gray-400">/</span>
-        <span className="text-gray-600">Biløkonomi 2026</span>
+        <span className="text-gray-600">Biløkonomi 2027</span>
       </nav>
 
       {/* Article header */}
@@ -84,24 +85,24 @@ export default function BiloekonomiPage() {
         <header className="mb-8 not-prose">
           <span className="text-sm text-blue-600 font-medium">Transport & Økonomi</span>
           <h1 className="text-3xl md:text-4xl font-bold mt-2 mb-4">
-            Biløkonomi 2026: Hvad koster en bil om måneden?
+            Biløkonomi 2027: Hvad koster en bil om måneden?
           </h1>
-          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500">
-            <time dateTime="2026-12-20">Opdateret 20. december 2026</time>
+            Opdateret <time dateTime={OPDATERET}>{formatBlogDato(OPDATERET)}</time>
           </div>
         </header>
 
         <p className="lead">
           En ny elbil til {kr(eksempel.pris)} koster i gennemsnit <strong>{kr(eksempel.el / 12)} om måneden</strong>{" "}
           at eje og køre i. For en benzinbil til samme pris er tallet <strong>{kr(eksempel.benzin / 12)}</strong>{" "}
-          Det viser FDMs bilbudget for 2026. En del af udgiften mærker du først, når du sælger bilen.
+          Det viser FDMs bilbudget for 2026, som er det nyeste, vi har. Vi skifter tallene, når FDM
+          udgiver budgettet for 2027. En del af udgiften mærker du først, når du sælger bilen.
         </p>
 
         <h2>Hvad koster el og benzin ved samme købspris?</h2>
         <p>
-          FDM regner med fem års ejerskab og i alt 100.000 km. Tabellen viser, hvad du i gennemsnit
-          skal sætte af pr. måned, hvis du kører 20.000 km om året.
+          FDM regner med fem års ejerskab og i alt 100.000 km. Tabellen viser FDMs tal for 2026: det,
+          du i gennemsnit skal sætte af pr. måned, hvis du kører 20.000 km om året.
         </p>
         <table className="text-sm tabular-nums">
           <caption className="text-left">Samlede omkostninger pr. måned for nye biler i 2026</caption>
@@ -197,13 +198,13 @@ export default function BiloekonomiPage() {
             href="/blog/elpriser-2026-beregn-dit-forbrug"
             className="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
           >
-            <span className="font-medium">Elpriser 2026: Beregn dit forbrug →</span>
+            <span className="font-medium">Elpriser 2027: Beregn dit forbrug →</span>
           </Link>
           <Link
             href="/blog/boliglaan-2026-renter-og-afdrag"
             className="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
           >
-            <span className="font-medium">Boliglån 2026: Renter og afdrag →</span>
+            <span className="font-medium">Boliglån 2027: Renter og afdrag →</span>
           </Link>
         </div>
       </div>

@@ -7,7 +7,8 @@ import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { formatBelob, formatNumber } from "@/lib/format";
 import { shareImage } from "@/lib/share-image/url";
 import { beregnRentefradrag } from "@/lib/rentefradrag";
-import { RENTEFRADRAG_2026 } from "@/lib/satser-2026";
+import { satserFor } from "@/lib/satser";
+import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
 import { SatsAarNote } from "@/components/SatsAarNote";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: titel },
     description: beskrivelse,
     keywords: [
-      "rentefradrag 2026",
+      "rentefradrag 2027",
       "rentefradrag",
       "rentefradrag beregner",
       "fradrag for renter",
@@ -42,10 +43,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const da = (beloeb: number) => formatNumber(beloeb, "da");
 const pct = (vaerdi: number) => `${formatBelob(vaerdi, "da", 1)} %`;
-const HOEJ = RENTEFRADRAG_2026.highRate * 100;
-const LAV = RENTEFRADRAG_2026.lowRate * 100;
-const ENLIG_GRAENSE = RENTEFRADRAG_2026.highRateLimitSingle;
-const PAR_GRAENSE = RENTEFRADRAG_2026.highRateLimitCouple;
+const AAR = 2027;
+const SATSER = satserFor(AAR).rentefradrag;
+const HOEJ = SATSER.highRate * 100;
+const LAV = SATSER.lowRate * 100;
+const ENLIG_GRAENSE = SATSER.highRateLimitSingle;
+const PAR_GRAENSE = SATSER.highRateLimitCouple;
+const OPDATERET = blogSynligDato(blogArtikel("rentefradrag-2026-satser-og-regler"));
 
 /**
  * Eksemplet er det samme, beregneren på /rentefradrag bruger: 80.000 kr. i
@@ -53,19 +57,19 @@ const PAR_GRAENSE = RENTEFRADRAG_2026.highRateLimitCouple;
  * tabellen, eksemplet eller FAQ'en kan stå i modstrid med værktøjet.
  */
 const EKSEMPEL_RENTER = 80_000;
-const enlig = beregnRentefradrag(EKSEMPEL_RENTER, "single");
-const par = beregnRentefradrag(EKSEMPEL_RENTER, "couple");
+const enlig = beregnRentefradrag(EKSEMPEL_RENTER, "single", AAR);
+const par = beregnRentefradrag(EKSEMPEL_RENTER, "couple", AAR);
 const ekstraForPar = par.besparelse - enlig.besparelse;
 
-const titel = `Rentefradrag 2026: ${pct(HOEJ)} af renterne op til ${da(ENLIG_GRAENSE)} kr.`;
+const titel = `Rentefradrag 2027: ${pct(HOEJ)} af renterne op til ${da(ENLIG_GRAENSE)} kr.`;
 
 const beskrivelse =
-  `Rentefradraget i 2026 er ${pct(HOEJ)} af de første ${da(ENLIG_GRAENSE)} kr. ` +
-  `(${da(PAR_GRAENSE)} kr. for par) og ${pct(LAV)} af beløbet derover. Se eksempler på 80.000 kr. og hvilke lån der gælder.`;
+  `Rentefradraget i 2027 er ${pct(HOEJ)} af de første ${da(ENLIG_GRAENSE)} kr. ` +
+  `(${da(PAR_GRAENSE)} kr. for par) og ${pct(LAV)} af beløbet derover. Se eksempler og hvilke lån der gælder.`;
 
 const faqItems = [
   {
-    question: "Hvor meget kan jeg trække fra i renter i 2026?",
+    question: "Hvor meget kan jeg trække fra i renter i 2027?",
     answer:
       `Der er ingen grænse for, hvor store renteudgifter du kan få fradrag for — ` +
       `men fradragsværdien er ${pct(HOEJ)} af de første ${da(ENLIG_GRAENSE)} kr. ` +
@@ -96,8 +100,8 @@ const faqItems = [
     question: "Kan vi fordele renteudgifter mellem os, når vi er par?",
     answer:
       `Ja. Ægtepar og registrerede partnere med fælles økonomi har en fælles beløbsgrænse på ${da(PAR_GRAENSE)} kr. ` +
-      `I eksemplet her med ${da(EKSEMPEL_RENTER)} kr. i renter sparer parret ${da(ekstraForPar)} kr. mere om året ` +
-      `end to enlige ville gjort hver for sig, fordi hele beløbet rammer den høje sats.`,
+      `Har den ene alle ${da(EKSEMPEL_RENTER)} kr. i renter, sparer parret ${da(ekstraForPar)} kr. mere om året ` +
+      `end en enlig med de samme renter, fordi hele beløbet får den høje sats.`,
   },
   {
     question: "Kan jeg trække afdrag fra?",
@@ -126,12 +130,15 @@ export default function RentefradragBlogPage() {
           Blog
         </Link>
         {" / "}
-        <span>Rentefradrag 2026</span>
+        <span>Rentefradrag 2027</span>
       </nav>
 
       <article className="prose dark:prose-invert max-w-none">
-        <h1>Rentefradrag 2026: sats, regler og hvad du sparer</h1>
-        <SatsAarNote />
+        <h1>Rentefradrag 2027: sats, regler og hvad du sparer</h1>
+        <SatsAarNote aar={AAR} />
+        <p className="not-prose text-sm text-gray-600 dark:text-gray-400">
+          Opdateret <time dateTime={OPDATERET}>{formatBlogDato(OPDATERET)}</time>
+        </p>
         <p className="lead">
           Rentefradrag er en skattebesparelse på <strong>{pct(HOEJ)}</strong> af de første{" "}
           {da(ENLIG_GRAENSE)} kr. i årlige renteudgifter — {da(PAR_GRAENSE)} kr., hvis du er par med
@@ -140,7 +147,11 @@ export default function RentefradragBlogPage() {
           til Skattestyrelsen.
         </p>
 
-        <h2>Satsen i 2026</h2>
+        <h2>Satsen i 2027</h2>
+        <p>
+          Satsen og beløbsgrænserne er de samme i 2027 som i 2026. Årsopgørelsen, der kommer i
+          foråret 2027, handler om indkomståret 2026 og bruger derfor de samme tal.
+        </p>
         <p>
           Fradragsværdien er delt i to trin, og grænsen afhænger af din civilstand, ikke af,
           hvor høj din indkomst er.
@@ -230,7 +241,7 @@ export default function RentefradragBlogPage() {
         </ul>
         <p>
           Renteindtægter og renteudgifter modregnes først, så det er den samlede negative
-          kapitalindkomst, der giver fradrag. Har du fået renter af dine opspguldfri penge,
+          kapitalindkomst, der giver fradrag. Har du fået renter af din opsparing,
           trækkes dem fra, før fradraget beregnes.
         </p>
 
@@ -250,7 +261,7 @@ export default function RentefradragBlogPage() {
         <p>
           <Link href="/rentefradrag">Beregn dit rentefradrag med vores beregner</Link> — den lægger
           dine lån og eventuelle renteindtægter sammen og regner skattebesparelsen ud med
-          2026-satserne. Og har du flere fradrag, kan du{" "}
+          2027-satserne. Og har du flere fradrag, kan du{" "}
           <Link href="/skattefradrag">sammenligne dem med dine øvrige skattefradrag</Link>.
         </p>
 
@@ -260,7 +271,7 @@ export default function RentefradragBlogPage() {
       <NaesteSkridt
         href="/rentefradrag"
         handling="Beregn dit rentefradrag"
-        beskrivelse="Læg dine lån og eventuelle renteindtægter ind, og få skattebesparelsen ud med 2026-satserne."
+        beskrivelse="Læg dine lån og eventuelle renteindtægter ind, og få skattebesparelsen ud med 2027-satserne."
         sekundaer={{ href: "/skattefradrag", handling: "Sammenlign med dine øvrige skattefradrag" }}
       />
 
@@ -290,15 +301,15 @@ export default function RentefradragBlogPage() {
         <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Relaterede artikler</h2>
         <div className="grid gap-4">
           <Link href="/blog/fradrag-2026-komplet-guide" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Fradrag 2026: komplet guide →</span>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Alle fradragene på ét sted, med satser for 2026</p>
+            <span className="font-medium text-gray-900 dark:text-white">Fradrag 2027: komplet guide →</span>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Alle fradragene på ét sted, med satser for 2027</p>
           </Link>
           <Link href="/blog/boliglaan-2026-renter-og-afdrag" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Boliglån 2026: renter og afdrag →</span>
+            <span className="font-medium text-gray-900 dark:text-white">Boliglån 2027: renter og afdrag →</span>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Renteudgifter, afdragsformer og hvad et lån koster</p>
           </Link>
-          <Link href="/blog/skat-2026-alt-du-skal-vide" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Skat 2026: alt du skal vide →</span>
+          <Link href="/blog/skat-2027-personfradrag-og-graenser" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+            <span className="font-medium text-gray-900 dark:text-white">Skat 2027: personfradrag og grænser →</span>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Ændringer i skatten, og hvad de betyder for din lønseddel</p>
           </Link>
         </div>

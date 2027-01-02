@@ -90,7 +90,7 @@ export default async function BudgetPage() {
             <p>
               Långivare tittar på hur mycket du har kvar att leva på när de bedömer din
               betalningsförmåga. Kronofogden använder ett <strong>normalbelopp</strong>
-              (förbehållsbelopp) som riktmärke — 2026 cirka 6 400 kr per månad för en ensamstående
+              (förbehållsbelopp) som riktmärke — 2027 cirka 6 300 kr per månad för en ensamstående
               vuxen, utöver boendekostnaden. Ett större överskott ger buffert och möjlighet att spara.
             </p>
 

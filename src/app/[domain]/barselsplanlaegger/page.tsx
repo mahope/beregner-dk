@@ -122,7 +122,7 @@ export default async function BarselsplanlaeggerPage() {
               <p>
                 Barselsdagpenge er højst {maxUge} kr. om ugen før skat i {AKTIVT_AAR} og beregnes af timelønnen efter AM-bidrag. Mange har løn under barsel efter
                 overenskomsten i en del af perioden. Beregn satsen alene med <Link href="/barselsdagpenge">barselsdagpenge-beregneren</Link>, eller læs
-                den korte version i <Link href="/blog/barsel-2026-regler-og-satser">guiden til barsel 2026</Link>.
+                den korte version i <Link href="/blog/barsel-2026-regler-og-satser">guiden til barsel 2027</Link>.
               </p>
               <h3>Situationer, planlæggeren ikke regner på</h3>
               <p>

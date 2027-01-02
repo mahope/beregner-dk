@@ -503,7 +503,7 @@ export default function BMIBoernGuidePage() {
             href="/blog/barsel-2026-regler-og-satser"
             className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
           >
-            <span className="font-medium text-gray-900 dark:text-white">Barsel 2026: regler og satser →</span>
+            <span className="font-medium text-gray-900 dark:text-white">Barsel 2027: regler og satser →</span>
           </Link>
           <Link
             href="/blog/boernepenge-2026-satser-og-regler"

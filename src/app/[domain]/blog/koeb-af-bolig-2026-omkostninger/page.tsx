@@ -6,31 +6,57 @@ import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { shareImage } from "@/lib/share-image/url";
 import { EJENDOMSVAERDISKAT } from "@/lib/ejendomsvaerdiskat";
-import { SatsAarNote } from "@/components/SatsAarNote";
+import {
+  oprundTil100,
+  TINGLYSNING_PANTEBREVBELOB,
+  TINGLYSNING_PANTEBREVLAANEDEL,
+  TINGLYSNING_PANTEBREVPROCENT,
+  TINGLYSNING_SKOEDEBELOB,
+  TINGLYSNING_SKOEDEPROCENT,
+} from "@/lib/boligsalg";
+import { formatNumber } from "@/lib/format";
+import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
 
 const PROGRESSIONSGRAENSE = EJENDOMSVAERDISKAT.progressionsgraense.toLocaleString("da-DK");
+
+const kr = (n: number) => `${formatNumber(Math.round(n), "da")} kr`;
+const pct = (brok: number) => `${formatNumber(brok * 100, "da", { maximumFractionDigits: 2 })} %`;
+const interval = (lav: number, hoej: number) => `${formatNumber(Math.round(lav), "da")}-${kr(hoej)}`;
+
+const PRIS = 3_000_000;
+const UDBETALING = PRIS * 0.05;
+const SKOEDE = oprundTil100(TINGLYSNING_SKOEDEPROCENT * PRIS) + TINGLYSNING_SKOEDEBELOB;
+const PANT =
+  oprundTil100(TINGLYSNING_PANTEBREVPROCENT * PRIS * TINGLYSNING_PANTEBREVLAANEDEL) + TINGLYSNING_PANTEBREVBELOB;
+/** The bank loan from 80 to 95 %. The duty covers every mortgage deed, but not all banks require a new one. */
+const PANT_BANK = oprundTil100(TINGLYSNING_PANTEBREVPROCENT * PRIS * 0.15) + TINGLYSNING_PANTEBREVBELOB;
+/** Estimates from 2026: adviser, change-of-ownership insurance and bank fees, low and high. */
+const SKOEN = { advokat: [5_000, 15_000], ejerskifte: [5_000, 15_000], bank: [5_000, 20_000] } as const;
+const ekstra = (i: 0 | 1) => SKOEDE + PANT + i * PANT_BANK + SKOEN.advokat[i] + SKOEN.ejerskifte[i] + SKOEN.bank[i];
+const OPDATERET = blogSynligDato(blogArtikel("koeb-af-bolig-2026-omkostninger"));
+const BESKRIVELSE =
+  "Komplet guide til boligkøb i 2027: Tinglysningsafgift, advokat, udbetaling, ejendomsværdiskat og alle skjulte omkostninger. Se det fulde billede.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
   const baseUrl = dc.baseUrl;
 
   return {
-    title: { absolute: "Køb af bolig 2026: Alle omkostninger du skal kende" },
-    description:
-      "Komplet guide til boligkøb i 2026: Tinglysningsafgift, advokat, udbetaling, ejendomsværdiskat og alle skjulte omkostninger. Se det fulde billede.",
+    title: { absolute: "Køb af bolig 2027: Alle omkostninger du skal kende" },
+    description: BESKRIVELSE,
     keywords: [
-      "køb af bolig 2026",
+      "køb af bolig 2027",
       "boligkøb omkostninger",
       "tinglysningsafgift",
       "udbetaling bolig",
-      "ejendomsværdiskat 2026",
+      "ejendomsværdiskat 2027",
       "advokat boligkøb",
       "købers omkostninger",
     ],
     openGraph: {
-      images: shareImage("Køb af bolig 2026: Alle omkostninger du skal kende", "/blog/koeb-af-bolig-2026-omkostninger"),
-      title: "Køb af bolig 2026: Alle omkostninger du skal kende",
-      description: "Alle omkostninger ved boligkøb i 2026 — fra udbetaling til tinglysning.",
+      images: shareImage("Køb af bolig 2027: Alle omkostninger du skal kende", "/blog/koeb-af-bolig-2026-omkostninger"),
+      title: "Køb af bolig 2027: Alle omkostninger du skal kende",
+      description: "Alle omkostninger ved boligkøb i 2027, fra udbetaling til tinglysning.",
       url: `${baseUrl}/blog/koeb-af-bolig-2026-omkostninger`,
       type: "article",
       siteName: dc.siteName,
@@ -46,7 +72,7 @@ const faqItems = [
   {
     question: "Hvad koster det at købe bolig ud over købsprisen?",
     answer:
-      "Udover købsprisen skal du typisk betale 3-5 % af boligens pris i omkostninger: tinglysningsafgift (skøde + pant), advokat/rådgiver, bankgebyrer, ejerskifteforsikring og evt. tilstandsrapport.",
+      "Efter vores skøn fra 2026 skal du ud over købsprisen typisk betale 2-4 % af boligens pris i omkostninger: tinglysningsafgift (skøde + pant), advokat/rådgiver, bankgebyrer, ejerskifteforsikring og evt. tilstandsrapport.",
   },
   {
     question: "Hvor meget skal man have i udbetaling?",
@@ -54,9 +80,9 @@ const faqItems = [
       "Du skal have minimum 5 % af boligens pris i udbetaling. Ved en bolig til 3 mio. kr er det 150.000 kr. Derudover skal du have penge til tinglysning og andre handelsomkostninger.",
   },
   {
-    question: "Hvad er ejendomsværdiskatten i 2026?",
+    question: "Hvad er ejendomsværdiskatten i 2027?",
     answer:
-      `Ejendomsværdiskatten i 2026 er 0,51 % (5,1 promille) af beskatningsgrundlaget op til ${PROGRESSIONSGRAENSE} kr og 1,4 % (14 promille) af grundlaget derover. Beskatningsgrundlaget er vurderingen fratrukket et forsigtighedsfradrag på 20 %.`,
+      `Ejendomsværdiskatten i 2027 er 0,51 % (5,1 promille) af beskatningsgrundlaget op til ${PROGRESSIONSGRAENSE} kr og 1,4 % (14 promille) af grundlaget derover. Beskatningsgrundlaget er vurderingen fratrukket et forsigtighedsfradrag på 20 %.`,
   },
 ];
 
@@ -65,8 +91,8 @@ export default function BoligkoebGuidePage() {
     <div className="max-w-3xl mx-auto">
       <BlogArticleSchema
         slug="koeb-af-bolig-2026-omkostninger"
-        title="Køb af bolig 2026: Alle omkostninger du skal kende"
-        description="Komplet guide til boligkøb i 2026: Tinglysningsafgift, advokat, udbetaling, ejendomsværdiskat og alle skjulte omkostninger. Se det fulde billede."
+        title="Køb af bolig 2027: Alle omkostninger du skal kende"
+        description={BESKRIVELSE}
       />
       <FAQSchema items={faqItems} />
 
@@ -75,18 +101,19 @@ export default function BoligkoebGuidePage() {
         <span className="mx-2">/</span>
         <Link href="/blog" className="hover:text-blue-600">Blog</Link>
         <span className="mx-2">/</span>
-        <span className="text-gray-900 dark:text-white">Køb af bolig 2026</span>
+        <span className="text-gray-900 dark:text-white">Køb af bolig 2027</span>
       </nav>
 
       <article className="prose dark:prose-invert max-w-none">
         <header className="mb-8 not-prose">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Bolig & Økonomi</span>
           <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">
-            Køb af bolig 2026: Alle omkostninger du skal kende
+            Køb af bolig 2027: Alle omkostninger du skal kende
           </h1>
-          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
-            <time dateTime="2026-02-17">17. februar 2026</time>
+            <span>
+              Opdateret <time dateTime={OPDATERET}>{formatBlogDato(OPDATERET)}</time>
+            </span>
             <span>•</span>
             <span>9 min læsetid</span>
           </div>
@@ -95,7 +122,7 @@ export default function BoligkoebGuidePage() {
         <p className="text-lg">
           At købe bolig handler om mere end bare købsprisen. Der er en lang række omkostninger,
           som mange førstegangskøbere overser. I denne guide gennemgår vi alle udgifter, du
-          skal kende, når du køber bolig i 2026.
+          skal kende, når du køber bolig i 2027.
         </p>
 
         <h2>Oversigt: Omkostninger ved boligkøb</h2>
@@ -107,41 +134,50 @@ export default function BoligkoebGuidePage() {
             <thead>
               <tr>
                 <th>Omkostning</th>
-                <th>Beløb (ca.)</th>
+                <th>Beløb (ca.), skøn 2026</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>Udbetaling (5 %)</td>
-                <td>150.000 kr</td>
+                <td>{kr(UDBETALING)}</td>
               </tr>
               <tr>
-                <td>Tinglysning skøde (0,6 % + 1.850 kr)</td>
-                <td>19.850 kr</td>
+                <td>
+                  Tinglysning skøde ({pct(TINGLYSNING_SKOEDEPROCENT)} + {kr(TINGLYSNING_SKOEDEBELOB)})
+                </td>
+                <td>{kr(SKOEDE)}</td>
               </tr>
               <tr>
-                <td>Tinglysning pant (1,25 % + 1.825 kr)</td>
-                <td>ca. 37.500 kr</td>
+                <td>
+                  Tinglysning pant på realkreditlån ({pct(TINGLYSNING_PANTEBREVPROCENT)} +{" "}
+                  {kr(TINGLYSNING_PANTEBREVBELOB)})
+                </td>
+                <td>{kr(PANT)}</td>
+              </tr>
+              <tr>
+                <td>Tinglysning pant på banklån (15 %), hvis banken kræver et nyt pantebrev</td>
+                <td>op til {kr(PANT_BANK)}</td>
               </tr>
               <tr>
                 <td>Advokat/køberrådgiver</td>
-                <td>5.000-15.000 kr</td>
+                <td>{interval(...SKOEN.advokat)}</td>
               </tr>
               <tr>
                 <td>Ejerskifteforsikring</td>
-                <td>5.000-15.000 kr</td>
+                <td>{interval(...SKOEN.ejerskifte)}</td>
               </tr>
               <tr>
                 <td>Bankgebyr (kurtage, etablering)</td>
-                <td>5.000-20.000 kr</td>
+                <td>{interval(...SKOEN.bank)}</td>
               </tr>
               <tr>
                 <td><strong>Samlet ekstra omkostning</strong></td>
-                <td><strong>ca. 72.000-107.000 kr</strong></td>
+                <td><strong>{interval(ekstra(0), ekstra(1))}</strong></td>
               </tr>
               <tr>
                 <td><strong>Total kontant behov</strong></td>
-                <td><strong>ca. 222.000-257.000 kr</strong></td>
+                <td><strong>{interval(UDBETALING + ekstra(0), UDBETALING + ekstra(1))}</strong></td>
               </tr>
             </tbody>
           </table>
@@ -164,8 +200,14 @@ export default function BoligkoebGuidePage() {
           registreres:
         </p>
         <ul>
-          <li><strong>Skøde:</strong> 0,6 % af købsprisen + fast afgift 1.850 kr</li>
-          <li><strong>Pantebrev:</strong> 1,25 % af lånebeløbet + fast afgift 1.825 kr (satsen blev sat ned fra 1,45 % 1. januar 2026)</li>
+          <li>
+            <strong>Skøde:</strong> {pct(TINGLYSNING_SKOEDEPROCENT)} af købsprisen + fast afgift{" "}
+            {kr(TINGLYSNING_SKOEDEBELOB)} 
+          </li>
+          <li>
+            <strong>Pantebrev:</strong> {pct(TINGLYSNING_PANTEBREVPROCENT)} af lånebeløbet + fast afgift{" "}
+            {kr(TINGLYSNING_PANTEBREVBELOB)} (satsen blev sat ned fra 1,45 % 1. januar 2026)
+          </li>
         </ul>
         <p>
           <strong>Tip:</strong> Har du et eksisterende pantebrev, kan du overføre stempel
@@ -175,7 +217,7 @@ export default function BoligkoebGuidePage() {
         <h2>3. Advokat og køberrådgiver</h2>
         <p>
           En advokat eller køberrådgiver sikrer, at handlen forløber korrekt. Prisen er
-          typisk <strong>5.000-15.000 kr</strong> afhængigt af handliens kompleksitet.
+          efter vores skøn fra 2026 typisk <strong>5.000-15.000 kr</strong> afhængigt af handliens kompleksitet.
           En advokat kan hjælpe med:
         </p>
         <ul>
@@ -191,8 +233,8 @@ export default function BoligkoebGuidePage() {
         </p>
         <ul>
           <li><strong>Ejerskifteforsikring:</strong> Dækker skjulte fejl og mangler. Prisen
-            deles typisk 50/50 med sælger. Ca. 5.000-15.000 kr for købers andel.</li>
-          <li><strong>Husforsikring:</strong> Obligatorisk for de fleste lån. Ca. 5.000-15.000 kr/år
+            deles typisk 50/50 med sælger. Skøn fra 2026: ca. 5.000-15.000 kr for købers andel.</li>
+          <li><strong>Husforsikring:</strong> Obligatorisk for de fleste lån. Skøn fra 2026: ca. 5.000-15.000 kr/år
             afhængigt af boligtype og størrelse.</li>
         </ul>
 
@@ -205,7 +247,7 @@ export default function BoligkoebGuidePage() {
             <thead>
               <tr>
                 <th>Udgift</th>
-                <th>Typisk beløb/år</th>
+                <th>Typisk beløb/år, skøn 2026</th>
               </tr>
             </thead>
             <tbody>
@@ -233,9 +275,9 @@ export default function BoligkoebGuidePage() {
           </table>
         </div>
 
-        <h2>Ejendomsværdiskat 2026</h2>
+        <h2>Ejendomsværdiskat 2027</h2>
         <p>
-          Som boligejer betaler du ejendomsværdiskat. I 2026 er satserne:
+          Som boligejer betaler du ejendomsværdiskat. I 2027 er satserne:
         </p>
         <ul>
           <li><strong>0,51 %</strong> (5,1 promille) af beskatningsgrundlaget op til {PROGRESSIONSGRAENSE} kr</li>
@@ -298,7 +340,7 @@ export default function BoligkoebGuidePage() {
         <h2 className="text-xl font-bold mb-4">Relaterede artikler</h2>
         <div className="grid gap-4">
           <Link href="/blog/boliglaan-2026-renter-og-afdrag" className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium">Boliglån 2026: Renter og afdrag →</span>
+            <span className="font-medium">Boliglån 2027: Renter og afdrag →</span>
           </Link>
           <Link href="/blog/guide-til-laan-og-renter" className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium">Guide til lån og renter →</span>

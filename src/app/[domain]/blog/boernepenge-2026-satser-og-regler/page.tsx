@@ -524,7 +524,7 @@ export default function Boernepenge2026Page() {
           </p>
           <p className="text-gray-700 dark:text-gray-300 mt-2">
             <strong>Læs også:</strong>{' '}
-            <Link href="/blog/boernebidrag-2026-satser-og-regler" className="text-blue-600 hover:underline">Børnebidrag 2026</Link>
+            <Link href="/blog/boernebidrag-2026-satser-og-regler" className="text-blue-600 hover:underline">børnebidrag</Link>
             {' · '}
             <Link href="/blog/bmi-for-boern-saadan-tjekker-du" className="text-blue-600 hover:underline">BMI for børn</Link>
             {' · '}
@@ -634,13 +634,13 @@ export default function Boernepenge2026Page() {
         <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Relaterede artikler</h2>
         <div className="grid gap-4">
           <Link href="/blog/barsel-2026-regler-og-satser" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Barsel 2026: Nye regler for barselsdagpenge og orlov →</span>
+            <span className="font-medium text-gray-900 dark:text-white">Barsel 2027: sats, orlov og overdragelse →</span>
           </Link>
           <Link href="/blog/boligstoette-2026-nye-regler" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Boligstøtte 2026: Maksima, formue og beregning →</span>
+            <span className="font-medium text-gray-900 dark:text-white">Boligstøtte 2027: Maksima, formue og beregning →</span>
           </Link>
           <Link href="/blog/fradrag-2026-komplet-guide" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Fradrag 2026: Komplet guide →</span>
+            <span className="font-medium text-gray-900 dark:text-white">Fradrag 2027: Komplet guide →</span>
           </Link>
           <Link href="/blog/skat-2026-alt-du-skal-vide" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium text-gray-900 dark:text-white">Skat 2026: Alt du skal vide →</span>

@@ -1,19 +1,20 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
-import { BARSEL_2026 } from "@/lib/satser-2026";
+import { satserFor } from "@/lib/satser";
 import { REGLER } from "@/lib/barsel/regler";
-import { adoption, flerling, flerlingUgevaerdi, indlaeggelse } from "@/lib/barsel/special";
-import Barsel2026Page from "./page";
+import { adoption, flerling, indlaeggelse } from "@/lib/barsel/special";
+import BarselPage from "./page";
 
 vi.mock("@/components/FAQ", () => ({ default: () => null }));
 vi.mock("@/components/StructuredData", () => ({ FAQSchema: () => null, ArticleSchema: () => null, BreadcrumbSchema: () => null }));
 
-const markup = () => renderToStaticMarkup(<Barsel2026Page />);
+const markup = () => renderToStaticMarkup(<BarselPage />);
+const BARSEL = satserFor(2027).barsel;
 const f = flerling();
 const a = adoption();
 const ind = indlaeggelse();
 
-describe("barsel 2026 — tvillinger, indlæggelse og adoption", () => {
+describe("barsel 2027 — tvillinger, indlæggelse og adoption", () => {
   test("svarer på tvillinger med modulets 13 uger og totalen", async () => {
     const html = await markup();
 
@@ -25,11 +26,11 @@ describe("barsel 2026 — tvillinger, indlæggelse og adoption", () => {
     // Skrivs med dansk tusindtalsseparator — C84's krav om at tallet i
     // brødteksten er det læseren faktisk ser, ikke råt fra modulet.
     expect(html).toContain(
-      `${BARSEL_2026.maxWeeklyRate.toLocaleString("da-DK")} kr. × ${f.ekstraUgerPrForaelder} uger`
+      `${BARSEL.maxWeeklyRate.toLocaleString("da-DK")} kr. × ${f.ekstraUgerPrForaelder} uger`
     );
-    expect(html).toContain(`${flerlingUgevaerdi().toLocaleString("da-DK")} kr. før skat`);
+    expect(html).toContain(`${(BARSEL.maxWeeklyRate * f.ekstraUgerPrForaelder).toLocaleString("da-DK")} kr. før skat`);
     // Negativt krav: den råe form må ikke slippe igennem nogen sted.
-    expect(html).not.toContain(`${BARSEL_2026.maxWeeklyRate} kr. × `);
+    expect(html).not.toContain(`${BARSEL.maxWeeklyRate} kr. × `);
   });
 
   test("siger at tallet er det samme uanset antal børn", async () => {
@@ -92,7 +93,7 @@ describe("barsel 2026 — tvillinger, indlæggelse og adoption", () => {
     expect(html).toContain("Hvor mange uger får man ved adoption?");
     // 4 spørgsmål før denne iteration → 7 nu, og de må ikke forsvinde.
     for (const gammel of [
-      "Hvad er barselsdagpengesatsen i 2026?",
+      "Hvad er barselsdagpengesatsen i 2027?",
       "Hvor lang tid kan man holde barselsorlov?",
       "Hvad er øremærket barsel?",
       "Hvornår skal jeg søge om barselsdagpenge?",
@@ -105,7 +106,7 @@ describe("barsel 2026 — tvillinger, indlæggelse og adoption", () => {
     // C84's krav: et tal i brødteksten skal ikke kunne modsige modulet.
     const html = await markup();
 
-    expect(html).toContain(`${f.totalUgerPrForaelder} uger hver i stedet for ${BARSEL_2026.afterBirthWeeks}`);
+    expect(html).toContain(`${f.totalUgerPrForaelder} uger hver i stedet for ${BARSEL.afterBirthWeeks}`);
     expect(html).toContain(`${ind.maksUger} uger pr. forælder (12 måneder)`);
     expect(html).toContain(`${ind.maksUgerFoer2026} uger i alt (3 måneder)`);
     expect(html).toContain("de samme 24 uger");
@@ -123,7 +124,7 @@ describe("barsel 2026 — tvillinger, indlæggelse og adoption", () => {
     // En CTR-iteration må ikke flytte de tal, siden allerede er indekseret på.
     const html = await markup();
 
-    expect(html).toContain(`${BARSEL_2026.maxWeeklyRate.toLocaleString("da-DK")} kr. pr. uge`);
-    expect(html).toContain(`${BARSEL_2026.earmarkedWeeks} uger øremærket`);
+    expect(html).toContain(`${BARSEL.maxWeeklyRate.toLocaleString("da-DK")} kr. pr. uge`);
+    expect(html).toContain(`${BARSEL.earmarkedWeeks} uger øremærket`);
   });
 });

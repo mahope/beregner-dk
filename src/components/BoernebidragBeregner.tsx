@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ForeloebigSats, ResetButton } from "@/components/ui";
+import { AarVaelger, CopyResultButton, ForeloebigSats, ResetButton } from "@/components/ui";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
@@ -14,11 +14,10 @@ import {
   beregnBoernebidrag,
   formaterGrae,
 } from "@/lib/boernebidrag";
+import { erSatsAar } from "@/lib/satser";
 
-/** Året beregneren og teksten følger: det viste år (`AKTIVT_AAR`). */
-const BOERNEBIDRAG_AAR = AKTIVT_AAR;
-const BOERNEBIDRAG_VIST = boernebidragSatserFor(BOERNEBIDRAG_AAR);
-const EKSEMPEL = boernebidragEksempel(BOERNEBIDRAG_AAR);
+/** The example the calculator opens on, for the shown year. */
+const EKSEMPEL = boernebidragEksempel(AKTIVT_AAR);
 
 const kr = (n: number, maks = 0) =>
   n.toLocaleString("da-DK", { maximumFractionDigits: maks });
@@ -32,7 +31,19 @@ function talFraState(vaerdi: unknown, standardvaerdi: number): number {
   return Number.isFinite(tal) ? tal : standardvaerdi;
 }
 
-export default function BoernebidragBeregner() {
+export interface BoernebidragBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function BoernebidragBeregner({
+  standardAar = AKTIVT_AAR,
+  valgbareAar = [],
+}: BoernebidragBeregnerProps = {}) {
+  const [aar, setAar] = useState<number>(standardAar);
+  const satser = boernebidragSatserFor(aar);
   const [antalBorn, setAntalBorn] = useState(EKSEMPEL.antalBorn);
   const [aarligIndomst, setAarligIndomst] = useState(EKSEMPEL.aarligIndomst);
 
@@ -51,6 +62,7 @@ export default function BoernebidragBeregner() {
       if (i.aarligIndomst !== undefined) {
         setAarligIndomst(talFraState(i.aarligIndomst, EKSEMPEL.aarligIndomst));
       }
+      if (erSatsAar(Number(i.aar))) setAar(Number(i.aar));
     }
   }, []);
 
@@ -75,20 +87,21 @@ export default function BoernebidragBeregner() {
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: "boernebidrag",
-      inputs: { antalBorn, aarligIndomst },
+      inputs: { antalBorn, aarligIndomst, aar },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [antalBorn, aarligIndomst]);
+  }, [antalBorn, aarligIndomst, aar]);
 
   const resultat = useMemo(
-    () => beregnBoernebidrag({ antalBorn, aarligIndomst, aar: BOERNEBIDRAG_AAR }),
-    [antalBorn, aarligIndomst],
+    () => beregnBoernebidrag({ antalBorn, aarligIndomst, aar }),
+    [antalBorn, aarligIndomst, aar],
   );
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
-      <ForeloebigSats aar={BOERNEBIDRAG_AAR} felter={["boernebidrag.indkomstniveauer"]} />
+      <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} />
+      <ForeloebigSats aar={aar} felter={["boernebidrag.indkomstniveauer"]} />
       <div className="grid md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
@@ -108,7 +121,7 @@ export default function BoernebidragBeregner() {
               ))}
             </select>
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              Indkomstoversigten for {BOERNEBIDRAG_AAR} har en kolonne for 1 til{" "}
+              Indkomstoversigten for {aar} har en kolonne for 1 til{" "}
               {MAX_ANTAL_BOERN} børn, så det er så mange regneren tager imod.
             </p>
           </div>
@@ -135,12 +148,12 @@ export default function BoernebidragBeregner() {
 
           <div className="rounded-lg bg-gray-50 dark:bg-gray-700 p-4">
             <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
-              Sådan er normalbidraget bygget op i {BOERNEBIDRAG_AAR}
+              Sådan er normalbidraget bygget op i {aar}
             </p>
             <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">
-              Grundbeløb {kr(BOERNEBIDRAG_VIST.grundbeloebMaaned)} kr. + tillæg{" "}
-              {kr(BOERNEBIDRAG_VIST.tillaegMaaned)} kr. ={" "}
-              <strong>{kr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned</strong>. Et
+              Grundbeløb {kr(satser.grundbeloebMaaned)} kr. + tillæg{" "}
+              {kr(satser.tillaegMaaned)} kr. ={" "}
+              <strong>{kr(satser.normalbidragMaaned)} kr. pr. måned</strong>. Et
               forhøjet bidrag lægger procenttillægget oveni — og procenten regnes kun
               af grundbeløbet, ikke af hele normalbidraget.
             </p>
@@ -211,14 +224,14 @@ export default function BoernebidragBeregner() {
               <strong>{kr(resultat.bidragPrBarnMaaned)} kr. pr. barn pr. måned</strong>
               {resultat.niveauPct > 0
                 ? ` — normalbidraget plus ${resultat.niveauPct} % af grundbeløbet på ${kr(
-                    BOERNEBIDRAG_VIST.grundbeloebMaaned,
+                    satser.grundbeloebMaaned,
                   )} kr.`
                 : " — altså normalbidraget uden tillæg."}
             </p>
 
             <p className="text-xs text-gray-500 dark:text-gray-400">
               Indkomstniveauerne er vejledende beløb fra indkomstoversigten for{" "}
-              {BOERNEBIDRAG_AAR}. Det er Familieretshuset eller en aftale mellem
+              {aar}. Det er Familieretshuset eller en aftale mellem
               forældrene, der fastsætter det endelige beløb, og samvær og andre
               forhold kan ændre det.
             </p>

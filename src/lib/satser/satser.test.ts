@@ -95,9 +95,11 @@ describe("foreløbige satser", () => {
     }
   });
 
-  test("skattereformens tre beløb er gældende lov og markeret som afventende", () => {
+  test("lovforslagenes fire satser er gældende lov og markeret som afventende", () => {
     const afventer = SATSER_2027_DATA.foreloebige.filter((f) => f.art === "afventer-lov").map((f) => f.sti);
-    expect(afventer.sort()).toEqual(["skat.aktieProgressionsgraense", "skat.askLoft", "skat.mellemskatGraense"]);
+    expect(afventer.sort()).toEqual(["skat.aktieProgressionsgraense", "skat.askLoft", "skat.bundskat", "skat.mellemskatGraense"]);
+    // Bundskatten er 12,01 %, ikke lovforslag L 118's 11,99 %.
+    expect(SATSER_2027_DATA.skat.bundskat).toBe(0.1201);
     // Gældende lov (PSL § 20-listen), ikke aftalens 673.900 / 95.000 / 257.300.
     expect(SATSER_2027_DATA.skat.mellemskatGraense).toBe(659900);
     expect(SATSER_2027_DATA.skat.aktieProgressionsgraense).toBe(89600);

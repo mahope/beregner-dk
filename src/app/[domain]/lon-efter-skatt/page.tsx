@@ -3,7 +3,7 @@ import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import { formatSvenskText } from "@/lib/format";
 import {
-  SVENSK_SKATT_2026 as S,
+  SVENSK_SKATT as S,
   SVENSK_SKATT_TAL,
   kommunalskattSkillnadPerManad,
 } from "@/lib/svensk-skatt";
@@ -55,24 +55,25 @@ export default async function LonEfterSkattPage() {
         </div>
 
         <div className="prose dark:prose-invert max-w-none mb-8">
-          <h2>Så beräknas din lön efter skatt 2026</h2>
+          <h2>Så beräknas din lön efter skatt 2027</h2>
           <p>
             När du får din lön dras skatt innan pengarna landar på kontot. Den här kalkylatorn
             visar din <strong>nettolön</strong> – vad du får kvar – utifrån din bruttolön och
-            din kommuns skattesats. Beräkningen följer <strong>Skatteverkets regler för 2026</strong>.
+            din kommuns skattesats. Beräkningen följer <strong>Skatteverkets regler för 2027</strong>.
           </p>
 
           <h2>Skatten steg för steg</h2>
           <ul>
             <li><strong>Grundavdrag:</strong> En del av inkomsten är skattefri. Grundavdraget är
-              mellan cirka {krSe(SVENSK_SKATT_TAL.grundavdragMin)} och {krSe(SVENSK_SKATT_TAL.grundavdragMax)} kr per år 2026 (baserat på prisbasbeloppet {krSe(S.prisbasbelopp)} kr).</li>
+              mellan cirka {krSe(SVENSK_SKATT_TAL.grundavdragMin)} och {krSe(SVENSK_SKATT_TAL.grundavdragMax)} kr per år 2027 (baserat på prisbasbeloppet {krSe(S.prisbasbelopp)} kr).</li>
             <li><strong>Kommunalskatt:</strong> Betalas på den beskattningsbara inkomsten. Snittet
-              i Sverige 2026 är {pctSe(S.kommunalskattSnitt, 2)} % (kommun + region), men det varierar mellan kommuner.</li>
+              i Sverige 2027 är {pctSe(S.kommunalskattSnitt, 2)} % (kommun + region), men det varierar mellan kommuner.</li>
             <li><strong>Statlig inkomstskatt:</strong> {pctSe(S.statligSkatt)} % tas ut på beskattningsbar inkomst över
-              skiktgränsen {krSe(S.skiktgrans)} kr 2026 (brytpunkt cirka {krSe(SVENSK_SKATT_TAL.statligBrytpunkt)} kr i bruttolön).</li>
+              skiktgränsen {krSe(S.skiktgrans)} kr 2027 (brytpunkt cirka {krSe(SVENSK_SKATT_TAL.statligBrytpunkt)} kr i bruttolön).</li>
             <li><strong>Jobbskatteavdrag:</strong> En skattereduktion för arbetsinkomst som sänker
-              din skatt med upp till cirka {krSe(SVENSK_SKATT_TAL.jobbskatteavdragMaxManad)} kr per månad. Avtrappningen vid höga inkomster
-              slopas 2026.</li>
+              din skatt med upp till cirka {krSe(SVENSK_SKATT_TAL.jobbskatteavdragMaxManad)} kr per månad. Det trappas
+              inte längre av vid höga inkomster.</li>
+            <li><strong>Skattereduktion för förvärvsinkomst:</strong> Sänker kommunalskatten med upp till {krSe(SVENSK_SKATT_TAL.forvarvsreduktionMax)} kr per år.</li>
             <li><strong>Public service-avgift:</strong> {pctSe(S.publicServiceSats)} % av inkomsten, högst {krSe(S.publicServiceMax)} kr per år.</li>
           </ul>
 
@@ -88,7 +89,7 @@ export default async function LonEfterSkattPage() {
             Allmän pensionsavgift ({pctSe(S.pensionsavgift)} %) dras från lönen men <strong>krediteras fullt ut</strong>
             via en skattereduktion, så den påverkar normalt inte din nettolön. Begravnings- och
             eventuell kyrkoavgift varierar mellan församlingar. Kalkylatorn ger en noggrann
-            uppskattning för anställda under 66 år – det exakta beloppet framgår av Skatteverkets
+            uppskattning för anställda under 67 år – det exakta beloppet framgår av Skatteverkets
             skattetabeller.
           </p>
         </div>

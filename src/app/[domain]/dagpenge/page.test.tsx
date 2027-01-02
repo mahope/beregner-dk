@@ -27,7 +27,7 @@ vi.mock("@/components/StructuredData", () => ({
 vi.mock("@/components/Sidebar", () => ({ default: () => null }));
 vi.mock("@/components/DagpengeBeregner", () => ({ default: () => null }));
 vi.mock("@/components/Breadcrumbs", () => ({ default: () => null }));
-vi.mock("@/components/FAQ", () => ({ FAQ: () => null }));
+vi.mock("@/components/FAQ", () => ({ default: () => null, FAQ: () => null }));
 vi.mock("@/components/RelatedCalculators", () => ({
   RelatedCalculators: () => null,
 }));
@@ -54,7 +54,7 @@ describe.each([2026, 2027] as const)("side /dagpenge %i", (aar) => {
 
   test("læser satserne for det viste år fra sats-filerne", () => {
     expect(kilde).toContain('from "@/lib/satser"');
-    expect(kilde).toContain("satserFor(AKTIVT_AAR)");
+    expect(kilde).toContain("satserFor(aar)");
   });
 
   test("indeholder ikke den estimerede dimittendsats", () => {

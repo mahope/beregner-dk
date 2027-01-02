@@ -127,10 +127,23 @@ describe("bloggens artikelschema og datoer", () => {
     // opdaterings-byline skal ikke sende en.
     const med = BLOG_ARTIKLER.filter((a) => a.opdateret).map((a) => a.slug).sort();
     expect(med).toEqual([
+      "arveafgift-regler-og-satser",
+      "barsel-2026-regler-og-satser",
       "biloekonomi-2026-hvad-koster-det-at-eje-bil",
+      "boernebidrag-2026-satser-og-regler",
+      "boliglaan-2026-renter-og-afdrag",
+      "boligsalg-2026-guide-til-omkostninger-og-provenu",
       "boligstoette-2026-nye-regler",
+      "dagpenge-saadan-finder-du-din-sats",
+      "elpriser-2026-beregn-dit-forbrug",
+      "fradrag-2026-komplet-guide",
       "guide-feriepenge-hvornaar-og-hvor-meget",
+      "koeb-af-bolig-2026-omkostninger",
+      "leasing-af-bil-2026-pris-og-guide",
+      "maanedsbudget-2026-komplet-guide",
+      "pension-hvor-meget-skal-du-spare-op",
       "privatoekonomi-for-unge",
+      "rentefradrag-2026-satser-og-regler",
       "skat-2026-alt-du-skal-vide",
       "su-2026-satser-og-regler",
     ]);

@@ -263,6 +263,12 @@ export interface DagpengeSatser {
   dimittendDeltidMedForsorgerpligt: number;
   dimittendFuldtidUdenForsorgerpligt: number;
   dimittendDeltidUdenForsorgerpligt: number;
+  /** Hours at the first graduate rate, and the age that decides the next one. */
+  dimittendSkiftTimer: number;
+  dimittendSkiftAlder: number;
+  /** Full-time graduates without children, after the first 481 hours (about three months). */
+  dimittendEfter481Under30: number;
+  dimittendEfter481Fyldt30: number;
   dagpengeProcent: number;
   fuldtidTimerPerAar: number;
   dagpengeperiodeTimer: number;

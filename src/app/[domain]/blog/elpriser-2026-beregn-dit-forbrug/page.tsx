@@ -5,30 +5,37 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { shareImage } from "@/lib/share-image/url";
-import { SatsAarNote } from "@/components/SatsAarNote";
+import { formatNumber } from "@/lib/format";
+import { satserFor } from "@/lib/satser";
+import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
+
+const ELAFGIFT = satserFor(2027).energi.elafgift;
+const elafgiftKr = formatNumber(ELAFGIFT, "da", { maximumFractionDigits: 3 });
+const elafgiftOere = formatNumber(ELAFGIFT * 100, "da", { maximumFractionDigits: 1 });
+const OPDATERET = blogSynligDato(blogArtikel("elpriser-2026-beregn-dit-forbrug"));
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
   const baseUrl = dc.baseUrl;
 
   return {
-    title: { absolute: "Elpriser 2026: Sådan beregner du dit elforbrug" },
+    title: { absolute: "Elpriser 2027: Sådan beregner du dit elforbrug" },
     description:
-      "Guide til elpriser i 2026: Hvad koster strøm, hvordan læser du din elregning, og hvordan sparer du penge? Se gennemsnitligt forbrug og beregn dine udgifter.",
+      "Guide til elpriser i 2027: Hvad koster strøm, hvordan læser du din elregning, og hvordan sparer du penge? Beregn dine udgifter.",
     keywords: [
-      "elpriser 2026",
-      "strømpris 2026",
+      "elpriser 2027",
+      "strømpris 2027",
       "elforbrug beregner",
       "hvad koster strøm",
       "elregning forstå",
       "spare på strøm",
       "gennemsnitligt elforbrug",
-      "kWh pris 2026",
+      "kWh pris 2027",
     ],
     openGraph: {
-      images: shareImage("Elpriser 2026: Sådan beregner du dit elforbrug", "/blog/elpriser-2026-beregn-dit-forbrug"),
-      title: "Elpriser 2026: Sådan beregner du dit elforbrug",
-      description: "Alt om elpriser i 2026 — priser, forbrug og sparetips.",
+      images: shareImage("Elpriser 2027: Sådan beregner du dit elforbrug", "/blog/elpriser-2026-beregn-dit-forbrug"),
+      title: "Elpriser 2027: Sådan beregner du dit elforbrug",
+      description: "Alt om elpriser i 2027: priser, forbrug og sparetips.",
       url: `${baseUrl}/blog/elpriser-2026-beregn-dit-forbrug`,
       type: "article",
       siteName: dc.siteName,
@@ -42,14 +49,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const faqItems = [
   {
-    question: "Hvad koster 1 kWh strøm i 2026?",
-    answer:
-      "Den samlede pris for 1 kWh strøm i 2026 er ca. 1,00-2,90 kr inkl. elafgift, nettarif og moms, fordi elafgiften er sat ned til 0,8 øre pr. kWh i 2026 og 2027. Den rene spotpris svinger time for time.",
+    question: "Hvad koster 1 kWh strøm i 2027?",
+    answer: `Vores skøn fra 2026 er ca. 1,00-2,90 kr pr. kWh inkl. elafgift, nettarif og moms. Elafgiften er ${elafgiftOere} øre pr. kWh i 2027. Den rene spotpris svinger time for time.`,
   },
   {
     question: "Hvad er det gennemsnitlige elforbrug for en husstand?",
     answer:
-      "En gennemsnitlig dansk husstand bruger ca. 3.500-4.000 kWh/år. En lejlighed bruger typisk 2.000-2.500 kWh, mens et parcelhus bruger 4.000-6.000 kWh.",
+      "Efter vores skøn fra 2026 bruger en gennemsnitlig dansk husstand ca. 3.500-4.000 kWh/år. En lejlighed bruger typisk 2.000-2.500 kWh, mens et parcelhus bruger 4.000-6.000 kWh.",
   },
   {
     question: "Hvordan sparer man mest på strøm?",
@@ -63,8 +69,8 @@ export default function ElpriserGuidePage() {
     <div className="max-w-3xl mx-auto">
       <BlogArticleSchema
         slug="elpriser-2026-beregn-dit-forbrug"
-        title="Elpriser 2026: Sådan beregner du dit elforbrug"
-        description="Guide til elpriser i 2026: Hvad koster strøm, hvordan læser du din elregning, og hvordan sparer du penge? Se gennemsnitligt forbrug og beregn dine udgifter."
+        title="Elpriser 2027: Sådan beregner du dit elforbrug"
+        description="Guide til elpriser i 2027: Hvad koster strøm, hvordan læser du din elregning, og hvordan sparer du penge? Beregn dine udgifter."
       />
       <FAQSchema items={faqItems} />
 
@@ -73,18 +79,19 @@ export default function ElpriserGuidePage() {
         <span className="mx-2">/</span>
         <Link href="/blog" className="hover:text-blue-600">Blog</Link>
         <span className="mx-2">/</span>
-        <span className="text-gray-900 dark:text-white">Elpriser 2026</span>
+        <span className="text-gray-900 dark:text-white">Elpriser 2027</span>
       </nav>
 
       <article className="prose dark:prose-invert max-w-none">
         <header className="mb-8 not-prose">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Energi & Forbrug</span>
           <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">
-            Elpriser 2026: Sådan beregner du dit elforbrug
+            Elpriser 2027: Sådan beregner du dit elforbrug
           </h1>
-          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
-            <time dateTime="2026-02-17">17. februar 2026</time>
+            <span>
+              Opdateret <time dateTime={OPDATERET}>{formatBlogDato(OPDATERET)}</time>
+            </span>
             <span>•</span>
             <span>7 min læsetid</span>
           </div>
@@ -93,10 +100,11 @@ export default function ElpriserGuidePage() {
         <p className="text-lg">
           Elregningen er en af de store faste udgifter for danske husstande. Men hvad betaler
           du egentlig for strøm, og hvordan kan du reducere dit forbrug? I denne guide
-          gennemgår vi elpriser i 2026 og giver konkrete sparetips.
+          gennemgår vi elpriser i 2027 og giver konkrete sparetips. Priser og forbrug er skøn fra 2026,
+          mens elafgiften er den vedtagne sats for 2027.
         </p>
 
-        <h2>Hvad koster strøm i 2026?</h2>
+        <h2>Hvad koster strøm i 2027?</h2>
         <p>
           Prisen på strøm i Danmark består af flere dele:
         </p>
@@ -105,7 +113,7 @@ export default function ElpriserGuidePage() {
             <thead>
               <tr>
                 <th>Komponent</th>
-                <th>Ca. pris (2026)</th>
+                <th>Ca. pris (skøn 2026, elafgift 2027)</th>
               </tr>
             </thead>
             <tbody>
@@ -119,7 +127,9 @@ export default function ElpriserGuidePage() {
               </tr>
               <tr>
                 <td>Elafgift</td>
-                <td>0,008 kr/kWh (0,8 øre, nedsat i 2026 og 2027)</td>
+                <td>
+                  {elafgiftKr} kr/kWh ({elafgiftOere} øre, nedsat til og med 2027)
+                </td>
               </tr>
               <tr>
                 <td>Moms (25%)</td>
@@ -139,30 +149,30 @@ export default function ElpriserGuidePage() {
             <thead>
               <tr>
                 <th>Boligtype</th>
-                <th>Typisk forbrug (kWh/år)</th>
-                <th>Ca. årlig pris</th>
+                <th>Typisk forbrug (kWh/år), skøn 2026</th>
+                <th>Ca. årlig pris, skøn 2026</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>Lejlighed (1-2 pers.)</td>
                 <td>2.000-2.500</td>
-                <td>6.000-8.000 kr</td>
+                <td>2.000-7.250 kr</td>
               </tr>
               <tr>
                 <td>Rækkehus (2-3 pers.)</td>
                 <td>3.000-4.000</td>
-                <td>9.000-12.000 kr</td>
+                <td>3.000-11.600 kr</td>
               </tr>
               <tr>
                 <td>Parcelhus (3-4 pers.)</td>
                 <td>4.000-6.000</td>
-                <td>12.000-18.000 kr</td>
+                <td>4.000-17.400 kr</td>
               </tr>
               <tr>
                 <td>Parcelhus m/varmepumpe</td>
                 <td>6.000-10.000</td>
-                <td>18.000-30.000 kr</td>
+                <td>6.000-29.000 kr</td>
               </tr>
             </tbody>
           </table>
@@ -174,7 +184,7 @@ export default function ElpriserGuidePage() {
         </p>
         <ul>
           <li><strong>Spotpris:</strong> Den rene markedspris for strøm, varierer time for time</li>
-          <li><strong>Elhandelsabonnement:</strong> Fast månedligt gebyr til din elhandler (0-50 kr/md)</li>
+          <li><strong>Elhandelsabonnement:</strong> Fast månedligt gebyr til din elhandler (0-50 kr/md, skøn fra 2026)</li>
           <li><strong>Nettarif:</strong> Betaling for transport af strøm via elnettet</li>
           <li><strong>Elafgift:</strong> Statslig afgift per kWh</li>
           <li><strong>Moms:</strong> 25% af alle ovenstående poster</li>
@@ -182,7 +192,7 @@ export default function ElpriserGuidePage() {
 
         <h2>Hvad bruger mest strøm?</h2>
         <p>
-          De største strømsyndere i en typisk husstand:
+          De største strømsyndere i en typisk husstand, skønnet i 2026:
         </p>
         <ol>
           <li><strong>Opvarmning (varmepumpe):</strong> 3.000-6.000 kWh/år</li>

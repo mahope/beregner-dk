@@ -70,25 +70,25 @@ export const BEREGNER_ARTIKLER: Record<string, ArtikelKobling[]> = {
   "/rentefradrag": [
     {
       slug: "rentefradrag-2026-satser-og-regler",
-      titel: "Rentefradrag 2026: sats og regler",
+      titel: "Rentefradrag 2027: sats og regler",
       beskrivelse:
         "33,6 % af de første 50.000 kr., eksempel på 80.000 kr., og hvilke lån der giver fradrag.",
     },
     {
       slug: "fradrag-2026-komplet-guide",
-      titel: "Fradrag 2026: komplet guide",
+      titel: "Fradrag 2027: komplet guide",
       beskrivelse:
-        "Sådan beregner du dit samlede fradrag ud fra de enkelte fradrag, med satser for 2026.",
+        "Sådan beregner du dit samlede fradrag ud fra de enkelte fradrag, med satser for 2027.",
     },
     {
       slug: "koeb-af-bolig-2026-omkostninger",
-      titel: "Køb af bolig 2026: omkostninger",
+      titel: "Køb af bolig 2027: omkostninger",
       beskrivelse:
         "Hvilke omkostninger der er fradragsberettigede ved et boligkøb, og hvad de beløber sig til.",
     },
     {
       slug: "boliglaan-2026-renter-og-afdrag",
-      titel: "Boliglån 2026: renter og afdrag",
+      titel: "Boliglån 2027: renter og afdrag",
       beskrivelse:
         "Renteudgifter, afdragsformer og hvad rentefradraget betyder for dit afdrag.",
     },
@@ -104,7 +104,7 @@ export const BEREGNER_ARTIKLER: Record<string, ArtikelKobling[]> = {
   "/boernebidrag": [
     {
       slug: "boernebidrag-2026-satser-og-regler",
-      titel: "Børnebidrag 2026: satser og regler",
+      titel: "Børnebidrag 2027: satser og regler",
       beskrivelse:
         "Normalbidraget, regnestykket bag et forhøjet bidrag, de vejledende indkomstgrænser og skattefradraget.",
     },
@@ -167,7 +167,7 @@ export const BEREGNER_ARTIKLER: Record<string, ArtikelKobling[]> = {
   "/boligstoette": [
     {
       slug: "boligstoette-2026-nye-regler",
-      titel: "Boligstøtte 2026: de nye regler",
+      titel: "Boligstøtte 2027: regler og satser",
       beskrivelse:
         "Sammenhængen mellem husleje, indkomst, formue og areal, og hvilke kilder der står bag standardmaksima.",
     },

@@ -33,7 +33,7 @@ const kommuneskatStandard = (aar: number) =>
   Math.round(satserFor(aar).skat.kommuneskatSnit * 100 * 1000) / 1000;
 
 /** Felter, som beregneren viser, til mærket for foreløbige satser. */
-const VISTE_FELTER = ["skat.mellemskatGraense", "skat.personfradrag", "skat.topskatGraense"] as const;
+const VISTE_FELTER = ["skat.bundskat", "skat.mellemskatGraense", "skat.personfradrag", "skat.topskatGraense"] as const;
 
 /**
  * Hvad «+ X kr mere i bruttoløn» regnes på. Stod håndskrevet som `1000` inde i

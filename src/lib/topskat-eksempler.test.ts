@@ -151,7 +151,7 @@ describe("/topskat — tal fra SATSER_2026", () => {
     expect(forste?.answer).toContain("(yderligere 7,5 %)");
     expect(forste?.answer).not.toContain("7,5%");
     const topTopskat = svar.find((f) => f.question.startsWith("Hvad er den nye"));
-    expect(topTopskat?.answer).toContain("top-topskat på 5 %");
+    expect(topTopskat?.answer).toContain("er på 5 %");
     expect(topTopskat?.answer).not.toContain("5%");
   });
 });
@@ -339,9 +339,9 @@ describe("/topskat — dansk tekst", () => {
     );
     // Svaret om top-topskat er ikke uændret: det fik «5 %» og «kr» uden punktum.
     expect(svar.get("Hvad er den nye top-topskat?")).toBe(
-      "I 2026 er der indført en top-topskat på 5 % for indkomster over " +
+      "Top-topskatten kom i 2026 og er på 5 %. I 2026 gælder den for indkomster over " +
         "2.592.700 kr (efter AM-bidrag). Den rammer kun de allerhøjeste " +
-        "indkomster og er et nyt tredje skattetrin."
+        "indkomster og er et ekstra skattetrin over topskatten."
     );
   });
 

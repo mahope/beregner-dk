@@ -34,7 +34,7 @@ function vis(aar?: number) {
   window.history.replaceState({}, "", "/skatteprocent");
   render(
     <LocaleProvider locale="da" domainConfig={getDomainConfig("localhost")}>
-      <SkatteprocentBeregner aar={aar} />
+      <SkatteprocentBeregner standardAar={aar} />
     </LocaleProvider>,
   );
 }

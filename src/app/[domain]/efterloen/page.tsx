@@ -2,7 +2,6 @@ import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import EfterloensBeregner from "@/components/EfterloensBeregner";
-import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import {
   CalculatorSchema,
@@ -16,6 +15,7 @@ import {
   EFTERLOEN_ALDER_KILDE,
   EFTERLOEN_ALDER_VERIFICERET,
 } from "@/lib/efterloen";
+import { AarTitel, AarBeskrivelse, AarFaq } from "@/components/AarSide";
 
 export async function generateMetadata() {
   return generatePageMetadata("efterloen");
@@ -35,17 +35,17 @@ export default async function EfterloenPage() {
         category={pageData.schemaCategory}
       />
       <FAQSchema items={pageData.faqItems} />
-      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/efterloen" }]} />
+      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="efterloen" locale={locale} />, href: "/efterloen" }]} />
 
       <main className="container mx-auto px-4 py-8 max-w-4xl">
 
         <article>
           <header className="mb-8">
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              {pageData.title}
+              <AarTitel slug="efterloen" locale={locale} />
             </h1>
             <p className="text-lg text-gray-600 leading-relaxed">
-              {pageData.description}
+              <AarBeskrivelse slug="efterloen" locale={locale} />
             </p>
           </header>
 
@@ -115,7 +115,7 @@ export default async function EfterloenPage() {
           )}
 
           <section className="mb-12">
-            <FAQ items={pageData.faqItems} />
+            <AarFaq slug="efterloen" locale={locale} />
           </section>
 
           <section>

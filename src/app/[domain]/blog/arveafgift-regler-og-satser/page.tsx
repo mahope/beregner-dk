@@ -1,22 +1,34 @@
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { FAQSchema } from "@/components/StructuredData";
-import { EKSEMPEL_BARN, EKSEMPLER_GUIDE } from "@/lib/arveafgift";
+import { beregnArveafgift, eksempelBarnFor, EKSEMPLER_GUIDE } from "@/lib/arveafgift";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { shareImage } from "@/lib/share-image/url";
-import { SATSER_2026 } from "@/lib/satser-2026";
+import { satserFor } from "@/lib/satser";
+import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SatsAarNote } from "@/components/SatsAarNote";
 
-const BUNDFRADRAG = SATSER_2026.arveBundfradrag;
-const BOAFGIFT_PCT = Math.round(SATSER_2026.boafgift * 100);
-const TILLAEGS_PCT = Math.round(SATSER_2026.tillaegsboafgift * 100);
+const AAR = 2027;
+const FOER = 2026;
+const SATSER = satserFor(AAR).skat;
+const GAMLE = satserFor(FOER).skat;
+const OPDATERET = blogSynligDato(blogArtikel("arveafgift-regler-og-satser"));
+const EKSEMPEL_BARN = eksempelBarnFor(AAR);
+/** The same two estates as the guide box on /arveafgift, with the rates of the article year. */
+const GUIDE = {
+  barn: beregnArveafgift(EKSEMPLER_GUIDE.barn.arv, "naerme", AAR),
+  soeskende: beregnArveafgift(EKSEMPLER_GUIDE.soeskende.arv, "soeskende", AAR),
+};
+const SOESKENDE_FOER = beregnArveafgift(EKSEMPLER_GUIDE.soeskende.arv, "soeskende", FOER);
+const BUNDFRADRAG = SATSER.arveBundfradrag;
+const BOAFGIFT_PCT = Math.round(SATSER.boafgift * 100);
+const TILLAEGS_PCT = Math.round(SATSER.tillaegsboafgift * 100);
 const BUND_FAEDRET = new Intl.NumberFormat("da-DK").format(BUNDFRADRAG);
 // 15 % boafgift + 25 % tillægsafgift af resten = 36,25 % af afgiftsgrundlaget
 const EFFEKTIV_PCT = Math.round(
-  (SATSER_2026.boafgift +
-    SATSER_2026.tillaegsboafgift * (1 - SATSER_2026.boafgift)) *
+  (SATSER.boafgift +
+    SATSER.tillaegsboafgift * (1 - SATSER.boafgift)) *
     10000,
 ) / 100;
 
@@ -26,7 +38,7 @@ const EFFEKTIV_PCT = Math.round(
  * Beløbene i brødteksten er bruttotaler — bundfradraget trækkes fra først, og
  * tillægsafgiften af *resten* efter boafgift giver derfor altid brøkdele. De
  * skrives med `Math.round` fordi artiklen hele vejen regner i hele kroner, så
- * læseren kan læge tallene sammen: 800.000 − 245.866 = 554.134.
+ * læseren kan lægge tallene sammen.
  */
 const kr = (belob: number) => Math.round(belob).toLocaleString("da-DK");
 
@@ -40,25 +52,16 @@ const pct = (andel: number) => andel.toLocaleString("da-DK");
  */
 const krMio = (belob: number) => `${Math.round(belob / 1_000_000)} mio. kr.`;
 
-// Arvbeløbene i de to regneeksempler nedenfor. `/arveafgift`s guideboks lover at
-// indlægget viser «to fulde regneeksempler på 1.500.000 kr til børn og 800.000
-// kr til en søskende», så beløbene har samme ejer som den påstand.
-const GUIDE_BARN_TEKST = EKSEMPLER_GUIDE.barn.arv.toLocaleString("da-DK");
-const GUIDE_SOESKENDE_TEKST = EKSEMPLER_GUIDE.soeskende.arv.toLocaleString("da-DK");
+// Arvebeløbene i de to regneeksempler har samme ejer som guideboksen på
+// `/arveafgift`, der lover eksempler til børn og til en søskende.
+const GUIDE_BARN_TEKST = GUIDE.barn.arv.toLocaleString("da-DK");
+const GUIDE_SOESKENDE_TEKST = GUIDE.soeskende.arv.toLocaleString("da-DK");
 
-// Det beløb, der er tilbage når boafgiften er betalt. Regnestykket for
-// søskende har den som sit eget led («Beløb efter boafgift»), og tillægsafgiften
-// er netop 25 % af *dette* — ikke af afgiftsgrundlaget.
-const SOESKENDE_EFTER_BOAFGIFT = EKSEMPLER_GUIDE.soeskende.arv - EKSEMPLER_GUIDE.soeskende.boafgift;
-
-// Titel og beskrivelse er de strenge Google får, så de læses fra de samme tal
-// som brødteksten. De skal være byte-uændrede — de er rigtige — men de må ikke
-// blive stående, når bundfradraget stiger.
-const TITEL = `Arveafgift 2026: ${krMio(EKSEMPEL_BARN.arv)} til børn koster ${kr(EKSEMPEL_BARN.boafgift)} kr.`;
+// Titel og beskrivelse læses fra de samme tal som brødteksten.
+const TITEL = `Arveafgift ${AAR}: ${krMio(EKSEMPEL_BARN.arv)} til børn koster ${kr(EKSEMPEL_BARN.boafgift)} kr.`;
 const BESKRIVELSE =
-  `Arveafgift (boafgift) 2026: Et barn arver ${krMio(EKSEMPEL_BARN.arv)} og betaler ` +
-  `${kr(EKSEMPEL_BARN.boafgift)} kr. Se bundfradrag på ${BUND_FAEDRET} kr, ` +
-  `${pct(BOAFGIFT_PCT)} % for nære arvinger og ${pct(EFFEKTIV_PCT)} % for søskende.`;
+  `Arveafgift ${AAR}: Et barn arver ${krMio(EKSEMPEL_BARN.arv)} og betaler ${kr(EKSEMPEL_BARN.boafgift)} kr. ` +
+  `Bundfradrag på ${BUND_FAEDRET} kr, og søskende betaler nu kun ${pct(BOAFGIFT_PCT)} %.`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
@@ -68,8 +71,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: TITEL },
     description: BESKRIVELSE,
     keywords: [
-      "arveafgift 2026",
-      "boafgift 2026",
+      "arveafgift 2027",
+      "boafgift 2027",
       "arveafgift satser",
       "bundfradrag arv",
       "tillægsafgift",
@@ -81,7 +84,7 @@ export async function generateMetadata(): Promise<Metadata> {
       images: shareImage(TITEL, "/blog/arveafgift-regler-og-satser"),
       title: TITEL,
       description:
-        `Arveafgift 2026: ${kr(EKSEMPEL_BARN.boafgift)} kr for et barn der arver ` +
+        `Arveafgift ${AAR}: ${kr(EKSEMPEL_BARN.boafgift)} kr for et barn der arver ` +
         `${krMio(EKSEMPEL_BARN.arv)} Bundfradrag, satser og to regneeksempler.`,
       url: `${baseUrl}/blog/arveafgift-regler-og-satser`,
       type: "article",
@@ -96,12 +99,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const faqItems = [
   {
-    question: "Hvad er arveafgiften i Danmark i 2026?",
-    answer: `Boafgiften er ${pct(BOAFGIFT_PCT)} % for nære arvinger (børn, børnebørn, forældre). Søskende og andre fjere arvinger betaler ${pct(BOAFGIFT_PCT)} % boafgift plus ${pct(TILLAEGS_PCT)} % tillægsafgift af beløbet efter boafgift, svarende til ${pct(EFFEKTIV_PCT)} % af afgiftsgrundlaget. Ægtefæller betaler ingen arveafgift.`,
+    question: "Hvad er arveafgiften i Danmark i 2027?",
+    answer: `Boafgiften er ${pct(BOAFGIFT_PCT)} % for nære arvinger (børn, børnebørn, forældre og fra 1. januar 2027 også søskende). Andre fjernere arvinger betaler ${pct(BOAFGIFT_PCT)} % boafgift plus ${pct(TILLAEGS_PCT)} % tillægsafgift af beløbet efter boafgift, svarende til ${pct(EFFEKTIV_PCT)} % af afgiftsgrundlaget. Ægtefæller betaler ingen arveafgift.`,
   },
   {
-    question: "Hvad er bundfradraget for arveafgift i 2026?",
-    answer: `Bundfradraget (det afgiftsfri beløb) er ${BUND_FAEDRET} kr i 2026. Det gælder per bo, ikke per arving. Boafgift beregnes kun af beløbet over bundfradraget.`,
+    question: "Hvad er bundfradraget for arveafgift i 2027?",
+    answer: `Bundfradraget (det afgiftsfri beløb) er ${BUND_FAEDRET} kr i 2027. Det gælder per bo, ikke per arving. Boafgift beregnes kun af beløbet over bundfradraget.`,
   },
   {
     question: `Hvad koster arveafgiften, hvis et barn arver ${kr(EKSEMPEL_BARN.arv)} kr?`,
@@ -138,9 +141,10 @@ export default function ArveafgiftGuidePage() {
           <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">
             {TITEL}
           </h1>
-          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
-            <time dateTime="2026-02-17">17. februar 2026</time>
+            <span>
+              Opdateret <time dateTime={OPDATERET}>{formatBlogDato(OPDATERET)}</time>
+            </span>
             <span>•</span>
             <span>8 min læsetid</span>
           </div>
@@ -156,7 +160,8 @@ export default function ArveafgiftGuidePage() {
           <strong>Kort svar:</strong> Et barn, der arver {kr(EKSEMPEL_BARN.arv)} kr, betaler{" "}
           <strong>{kr(EKSEMPEL_BARN.boafgift)} kr i arveafgift</strong> — fordi bundfradraget er{" "}
           {BUND_FAEDRET} kr, og resten ({kr(EKSEMPEL_BARN.grundlag)} kr) beskattes med {pct(BOAFGIFT_PCT)} %.
-          Søskende og andre fjere arvinge betaler {pct(BOAFGIFT_PCT)} % boafgift plus{" "}
+          Søskende betaler fra 1. januar 2027 kun {pct(BOAFGIFT_PCT)} %. Andre fjernere arvinger betaler{" "}
+          {pct(BOAFGIFT_PCT)} % boafgift plus{" "}
           {pct(TILLAEGS_PCT)} % tillægsafgift af beløbet efter boafgift, svarende til{" "}
           {pct(EFFEKTIV_PCT)} % af afgiftsgrundlaget. Ægtefæller betaler ingen arveafgift.
         </p>
@@ -169,7 +174,7 @@ export default function ArveafgiftGuidePage() {
           </p>
         </div>
 
-        <h2>Arveafgift-satser 2026</h2>
+        <h2>Arveafgift-satser {AAR}</h2>
         <div className="overflow-x-auto">
           <table>
             <thead>
@@ -200,7 +205,13 @@ export default function ArveafgiftGuidePage() {
                 <td>{pct(BOAFGIFT_PCT)} %</td>
               </tr>
               <tr>
-                <td>Søskende, niecer, nevøer</td>
+                <td>Søskende</td>
+                <td>{pct(BOAFGIFT_PCT)} %</td>
+                <td>0%</td>
+                <td>{pct(BOAFGIFT_PCT)} %</td>
+              </tr>
+              <tr>
+                <td>Niecer, nevøer</td>
                 <td>{pct(BOAFGIFT_PCT)} %</td>
                 <td>{pct(TILLAEGS_PCT)} % af beløbet efter boafgift</td>
                 <td>{pct(EFFEKTIV_PCT)} %</td>
@@ -215,9 +226,47 @@ export default function ArveafgiftGuidePage() {
           </table>
         </div>
 
+        <h3>Det ændrer sig fra 2026 til 2027</h3>
+        <p>
+          Ved dødsfald i 2026 gælder 2026-tallene, også når boet først gøres op i 2027.
+        </p>
+        <div className="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Beløb eller sats</th>
+                <th>2026</th>
+                <th>2027</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Bundfradrag pr. bo</td>
+                <td>{kr(GAMLE.arveBundfradrag)} kr</td>
+                <td>{BUND_FAEDRET} kr</td>
+              </tr>
+              <tr>
+                <td>Søskende, arv på {GUIDE_SOESKENDE_TEKST} kr</td>
+                <td>{kr(SOESKENDE_FOER.iAlt)} kr i afgift</td>
+                <td>{kr(GUIDE.soeskende.iAlt)} kr i afgift</td>
+              </tr>
+              <tr>
+                <td>Afgiftsfri gave til børn pr. år</td>
+                <td>{kr(GAMLE.gaveBundfradragNaer)} kr</td>
+                <td>{kr(SATSER.gaveBundfradragNaer)} kr</td>
+              </tr>
+              <tr>
+                <td>Afgiftsfri gave til svigerbørn pr. år</td>
+                <td>{kr(GAMLE.gaveBundfradragSvigerboern)} kr</td>
+                <td>{kr(SATSER.gaveBundfradragSvigerboern)} kr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <h2>Bundfradraget</h2>
         <p>
-          I 2026 er bundfradraget <strong>{BUND_FAEDRET} kr per bo</strong>. Det betyder, at der først skal
+          I 2027 er bundfradraget <strong>{BUND_FAEDRET} kr per bo</strong>. Det betyder, at der først skal
           betales boafgift af den del af arven, der overstiger {BUND_FAEDRET} kr. Bundfradraget gælder
           for hele boet — ikke per arving.
         </p>
@@ -230,29 +279,25 @@ export default function ArveafgiftGuidePage() {
         <ol>
           <li>Bobeholdning: {GUIDE_BARN_TEKST} kr</li>
           <li>Bundfradrag: −{BUND_FAEDRET} kr</li>
-          <li>Afgiftspliktigt beløb: {kr(EKSEMPLER_GUIDE.barn.grundlag)} kr</li>
-          <li>Boafgift ({pct(BOAFGIFT_PCT)} %): {kr(EKSEMPLER_GUIDE.barn.boafgift)} kr</li>
+          <li>Afgiftspligtigt beløb: {kr(GUIDE.barn.grundlag)} kr</li>
+          <li>Boafgift ({pct(BOAFGIFT_PCT)} %): {kr(GUIDE.barn.boafgift)} kr</li>
           <li>
-            Til fordeling mellem børn: {kr(EKSEMPLER_GUIDE.barn.modtager)} kr (ca.{" "}
-            {kr(EKSEMPLER_GUIDE.barn.modtager / 2)} kr hver)
+            Til fordeling mellem børn: {kr(GUIDE.barn.modtager)} kr (ca.{" "}
+            {kr(GUIDE.barn.modtager / 2)} kr hver)
           </li>
         </ol>
 
         <h3>Eksempel 2: Arv til søskende</h3>
         <p>
-          En person efterlader {GUIDE_SOESKENDE_TEKST} kr til sin bror. Søskende betaler boafgift{" "}
-          {pct(BOAFGIFT_PCT)} % og tillægsafgift {pct(TILLAEGS_PCT)} % af beløbet <em>efter</em> boafgift. Der
-          er intet bundfradrag for tillægsafgiften:
+          En person efterlader {GUIDE_SOESKENDE_TEKST} kr til sin bror. Fra 2027 hører søskende til
+          den nærmeste familie og betaler kun boafgift på {pct(BOAFGIFT_PCT)} %:
         </p>
         <ol>
           <li>Bobeholdning: {GUIDE_SOESKENDE_TEKST} kr</li>
           <li>Bundfradrag: −{BUND_FAEDRET} kr</li>
-          <li>Afgiftspliktigt beløb: {kr(EKSEMPLER_GUIDE.soeskende.grundlag)} kr</li>
-          <li>Boafgift ({pct(BOAFGIFT_PCT)} %): {kr(EKSEMPLER_GUIDE.soeskende.boafgift)} kr</li>
-          <li>Beløb efter boafgift: {kr(SOESKENDE_EFTER_BOAFGIFT)} kr</li>
-          <li>Tillægsafgift ({pct(TILLAEGS_PCT)} %): {kr(EKSEMPLER_GUIDE.soeskende.tillaeg)} kr</li>
-          <li>Samlet afgift: {kr(EKSEMPLER_GUIDE.soeskende.iAlt)} kr</li>
-          <li>Arving modtager: {kr(EKSEMPLER_GUIDE.soeskende.modtager)} kr</li>
+          <li>Afgiftspligtigt beløb: {kr(GUIDE.soeskende.grundlag)} kr</li>
+          <li>Boafgift ({pct(BOAFGIFT_PCT)} %): {kr(GUIDE.soeskende.boafgift)} kr</li>
+          <li>Arving modtager: {kr(GUIDE.soeskende.modtager)} kr</li>
         </ol>
 
         <h2>Ægtefæller: Ingen arveafgift</h2>
@@ -266,8 +311,8 @@ export default function ArveafgiftGuidePage() {
           Gaver til nære familiemedlemmer kan gives afgiftsfrit op til en vis grænse hvert år:
         </p>
         <ul>
-          <li><strong>Børn og børnebørn:</strong> Op til {SATSER_2026.gaveBundfradragNaer.toLocaleString("da-DK")} kr/år (2026) afgiftsfrit</li>
-          <li><strong>Svigerbørn:</strong> Op til {SATSER_2026.gaveBundfradragSvigerboern.toLocaleString("da-DK")} kr/år (2026) afgiftsfrit</li>
+          <li><strong>Børn, børnebørn og søskende:</strong> Op til {kr(SATSER.gaveBundfradragNaer)} kr/år (2027) afgiftsfrit</li>
+          <li><strong>Svigerbørn:</strong> Op til {kr(SATSER.gaveBundfradragSvigerboern)} kr/år (2027) afgiftsfrit</li>
           <li><strong>Ægtefæller:</strong> Ubegrænset afgiftsfrit</li>
         </ul>
         <p>
@@ -279,8 +324,9 @@ export default function ArveafgiftGuidePage() {
         <h2>Pensioner og forsikringer</h2>
         <p>
           Visse pensioner og forsikringer indgår ikke i boet, men udbetales direkte til
-          begunstigede. De beskattes efter pensionsbeskatningsreglerne (typisk 40% afgift)
-          i stedet for boafgiftsreglerne. Tjek din{" "}
+          begunstigede. Der betales typisk 40 % i afgift efter
+          pensionsreglerne, og af resten kan der også være boafgift. Ægtefæller betaler ikke
+          boafgift. Når pengene udbetales uden om boet, kan bundfradraget ikke bruges. Tjek din{" "}
           <Link href="/pension" className="text-blue-600 hover:underline">pensionsordning</Link> for
           at se, hvem der er begunstiget.
         </p>
@@ -331,7 +377,7 @@ export default function ArveafgiftGuidePage() {
             <span className="font-medium">Pension: Hvor meget skal du spare op? →</span>
           </Link>
           <Link href="/blog/fradrag-2026-komplet-guide" className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium">Fradrag 2026: Komplet guide →</span>
+            <span className="font-medium">Fradrag 2027: Komplet guide →</span>
           </Link>
         </div>
       </div>
