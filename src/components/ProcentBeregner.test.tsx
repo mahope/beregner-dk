@@ -374,6 +374,16 @@ test("de to felter i forskel-tilstanden har hver sit navn", () => {
     expect(kort).toHaveTextContent("+0,0015 kr.");
   });
 
+  test("the big Swedish number shows a tiny added percentage too", async () => {
+    renderProcent("se");
+    fireEvent.click(screen.getByRole("radio", { name: /Lägg till/ }));
+    fireEvent.change(screen.getAllByRole("spinbutton")[1], { target: { value: "0.001" } });
+
+    // The number counts up, so wait for the final value.
+    expect(await screen.findByText("150,0015", {}, { timeout: 3000 })).toBeDefined();
+    expect(screen.getByText("150 kr. + 0,001 % = 150,0015 kr.")).toBeDefined();
+  });
+
   test("small numbers keep their mean and their change", () => {
     renderProcent("da");
     fireEvent.click(screen.getByRole("radio", { name: /Forskel mellem to tal/ }));
