@@ -22,7 +22,11 @@ const VERIFICERET_DECEMBER = "2026-12-22";
 const VERIFICERET_24_DECEMBER = "2026-12-24";
 
 const REFORM =
-  "Skattereformaftalen af 12/11-2026 vil ændre beløbet, men loven var ikke vedtaget 24/12-2026. Tallet er gældende lov (PSL § 20-listen).";
+  "Skattereformaftalen af 12/11-2026 vil ændre beløbet, men loven var ikke vedtaget 2/1-2027. Tallet er gældende lov (PSL § 20-listen).";
+
+/** https://www.retsinformation.dk/eli/ft/202612L00118, read 2 January 2027. */
+const L118 =
+  "Lovforslag L 118 fra 16/12-2026 vil sænke bundskatten fra 12,01 % til 11,99 % for hele 2027, men det var ikke vedtaget 2/1-2027. Tallet er gældende lov.";
 
 export const SATSER_2027_DATA: DanskeSatser = {
   aar: 2027,
@@ -322,6 +326,7 @@ export const SATSER_2027_DATA: DanskeSatser = {
     },
   },
   foreloebige: [
+    { sti: "skat.bundskat", art: "afventer-lov", grund: L118 },
     { sti: "skat.mellemskatGraense", art: "afventer-lov", grund: REFORM },
     { sti: "skat.aktieProgressionsgraense", art: "afventer-lov", grund: REFORM },
     { sti: "skat.askLoft", art: "afventer-lov", grund: REFORM },

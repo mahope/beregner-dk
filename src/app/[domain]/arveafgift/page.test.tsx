@@ -130,7 +130,7 @@ describe.each([2026, 2027])("/arveafgift %i: bundfradraget og eksemplerne læses
     expect(html).not.toContain("nærmer sig");
     if (aar === 2026) {
       expect(html).toContain("Den <strong>effektive marginale sats</strong> er for store arvebeløb");
-      expect(html).toContain("Fra 1. januar 2027 afskaffes tillægsafgiften");
+      expect(html).toContain("Fra 1. januar 2027 er tillægsafgiften");
       expect(html).toContain("<td>25 % af arv efter boafgift</td>");
       expect(html.match(/<td>25 % af arv efter boafgift<\/td>/g)).toHaveLength(2);
     } else {

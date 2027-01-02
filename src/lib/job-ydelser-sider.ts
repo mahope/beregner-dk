@@ -3,7 +3,7 @@
  * /opsigelsesvarsel, /fratraedelsesgodtgoerelse, /fleksjob, /foertidspension
  * and /tidlig-pension. Spread into the Danish pages in `page-data.ts`.
  *
- * Every amount is read from the rate files for the shown year (`AKTIVT_AAR`),
+ * Every amount is read from the rate files for the requested year,
  * and provisional amounts carry `foreloebigMarkering`.
  */
 import { AKTIVT_AAR } from "./aktivt-aar";
@@ -43,9 +43,6 @@ export function jobYdelserTal(aar: number = AKTIVT_AAR) {
   };
 }
 
-const T = jobYdelserTal();
-const A = AKTIVT_AAR;
-const [K1, K2, K3] = T.kravLaveste;
 const VARSEL_MAX = OPSIGELSESVARSEL_TABEL[OPSIGELSESVARSEL_TABEL.length - 1].varsel;
 
 const side = (o: Omit<PageData, "category" | "breadcrumbCategory" | "breadcrumbCategoryHref" | "schemaCategory">): PageData => ({
@@ -56,7 +53,13 @@ const side = (o: Omit<PageData, "category" | "breadcrumbCategory" | "breadcrumbC
   schemaCategory: "FinanceApplication",
 });
 
-export const JOB_YDELSER_SIDER: Record<string, PageData> = {
+/** The job and benefit pages with the amounts of the rate year `aar`. */
+export function jobYdelserSiderFor(aar: number = AKTIVT_AAR): Record<string, PageData> {
+  const T = jobYdelserTal(aar);
+  const A = aar;
+  const [K1, K2, K3] = T.kravLaveste;
+
+  return {
   opsigelsesvarsel: side({
     slug: "opsigelsesvarsel",
     title: "Opsigelsesvarsel: beregn din sidste arbejdsdag",
@@ -322,3 +325,7 @@ export const JOB_YDELSER_SIDER: Record<string, PageData> = {
     ],
   }),
 };
+}
+
+/** The shown year (`AKTIVT_AAR`). */
+export const JOB_YDELSER_SIDER: Record<string, PageData> = jobYdelserSiderFor();

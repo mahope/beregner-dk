@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { AarVaelger, CopyResultButton, ResetButton } from "@/components/ui";
 import { NumberInput } from "@/components/ui/NumberInput";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { Segmented } from "@/components/ui/controls";
@@ -66,6 +66,8 @@ export default function KoerselsgodtgoerelseBeregner() {
     [aar, koeretoej, kmPrTur, turePrMaaned, maaneder, alleredeKoert],
   );
 
+  const vaelgAar = useCallback((a: number) => setAar(a as KoerselAar), []);
+
   const nulstil = useCallback(() => {
     setAar(standardAar());
     setKoeretoej("bil");
@@ -106,13 +108,8 @@ export default function KoerselsgodtgoerelseBeregner() {
 
   return (
     <div className="space-y-5">
+      <AarVaelger aar={aar} valg={KOERSEL_AAR} onChange={vaelgAar} />
       <div className="grid gap-5 sm:grid-cols-2">
-        <Segmented
-          label="År"
-          value={String(aar)}
-          onChange={(v) => setAar(Number(v) as KoerselAar)}
-          options={KOERSEL_AAR.map((a) => ({ value: String(a), label: String(a) }))}
-        />
         <Segmented
           label="Køretøj"
           value={koeretoej}

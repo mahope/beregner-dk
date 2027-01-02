@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { BreadcrumbSchema } from "@/components/StructuredData";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
@@ -9,6 +10,8 @@ const NAV_LABEL: Record<string, string> = { da: "Brødkrumme", no: "Brødsmuler"
 
 interface BreadcrumbItem {
   name: string;
+  /** Visible text when it differs from `name`, e.g. a title that follows the year selector. */
+  label?: ReactNode;
   href: string;
 }
 
@@ -37,7 +40,7 @@ export default async function Breadcrumbs({ items }: BreadcrumbsProps) {
 
   // Callers pass the internal (Danish) slug; the trail links to the slug this
   // domain actually serves, so it never hands out a URL that is a 301.
-  const allItems = [{ name: homeName, href: "/" }, ...items].map((item) => ({
+  const allItems = [{ name: homeName, href: "/" } as BreadcrumbItem, ...items].map((item) => ({
     ...item,
     href: localizedPath(item.href, domainConfig.locale),
   }));
@@ -72,14 +75,14 @@ export default async function Breadcrumbs({ items }: BreadcrumbsProps) {
                   href={item.href}
                   className="inline-flex min-h-6 items-center underline-offset-2 transition-colors hover:text-accent hover:underline"
                 >
-                  {item.name}
+                  {item.label ?? item.name}
                 </Link>
               ) : (
                 <span
                   aria-current={index === lastIndex ? "page" : undefined}
                   className={index === lastIndex ? "text-ink-2" : "text-ink-3"}
                 >
-                  {item.name}
+                  {item.label ?? item.name}
                 </span>
               )}
             </li>

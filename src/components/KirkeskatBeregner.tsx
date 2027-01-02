@@ -3,15 +3,29 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { Church, LogOut } from "lucide-react";
 import { ShareCalculation } from "@/components/ShareCalculation";
-import { CopyResultButton, ResetButton } from "@/components/ui";
+import { AarVaelger, CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
 import { beregnKirkeskat, kirkeskatSats } from "@/lib/kirkeskat";
-import { KOMMUNER } from "@/lib/kommuner";
+import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { kommunerFor } from "@/lib/kommuner";
+import { erSatsAar } from "@/lib/satser";
 import { useLocale } from "@/components/LocaleProvider";
 import { formatCurrency } from "@/lib/format";
 
-export default function KirkeskatBeregner() {
+export interface KirkeskatBeregnerProps {
+  /** Rate year selected on first render (the page passes `AKTIVT_AAR`). */
+  standardAar?: number;
+  /** Years in the year selector (the page passes `valgbareAar()`). */
+  valgbareAar?: readonly number[];
+}
+
+export default function KirkeskatBeregner({
+  standardAar = AKTIVT_AAR,
+  valgbareAar = [],
+}: KirkeskatBeregnerProps = {}) {
+  const [aar, setAar] = useState<number>(standardAar);
+  const kommuner = useMemo(() => kommunerFor(aar), [aar]);
   const { locale } = useLocale();
   const formatKr = (amount: number) =>
     formatCurrency(amount, locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
@@ -29,6 +43,7 @@ export default function KirkeskatBeregner() {
       const inputs = urlState.inputs;
       if (inputs.indkomst !== undefined) setIndkomst(String(inputs.indkomst));
       if (inputs.kommune) setKommune(inputs.kommune);
+      if (erSatsAar(Number(inputs.aar))) setAar(Number(inputs.aar));
     }
   }, []);
 
@@ -48,11 +63,11 @@ export default function KirkeskatBeregner() {
   const getShareableLink = useCallback(() => {
     const state: CalculationState = {
       type: "kirkeskat",
-      inputs: { indkomst, kommune },
+      inputs: { indkomst, kommune, aar },
       timestamp: Date.now(),
     };
     return generateShareableLink(state);
-  }, [indkomst, kommune]);
+  }, [indkomst, kommune, aar]);
 
   const handleReset = useCallback(() => {
     setIndkomst("");
@@ -61,13 +76,14 @@ export default function KirkeskatBeregner() {
 
   const resultat = useMemo(() => {
     const tal = parseFloat(indkomst.replace(/\./g, "").replace(",", "."));
-    return beregnKirkeskat(tal, kommune);
-  }, [indkomst, kommune]);
+    return beregnKirkeskat(tal, kommune, aar);
+  }, [indkomst, kommune, aar]);
 
-  const sats = kirkeskatSats(kommune);
+  const sats = kirkeskatSats(kommune, aar);
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
+      <AarVaelger aar={aar} valg={valgbareAar} onChange={setAar} />
       <div className="grid md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
@@ -107,7 +123,7 @@ export default function KirkeskatBeregner() {
               onChange={(e) => setKommune(e.target.value)}
               className="w-full px-4 py-2.5 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-300 dark:focus:ring-blue-800"
             >
-              {KOMMUNER.map((k) => (
+              {kommuner.map((k) => (
                 <option key={k.navn} value={k.navn}>
                   {k.navn} ({k.kirkeskat.toLocaleString("da-DK", { minimumFractionDigits: 2 })} %)
                 </option>

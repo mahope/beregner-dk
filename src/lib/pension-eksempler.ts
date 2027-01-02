@@ -24,10 +24,6 @@ import { formatBelob, formatNumber } from "./format";
 import { FOLKEPENSION_2026, folkepensionsalder, formatFolkepensionsalder } from "./folkepension";
 import { satserFor } from "./satser";
 
-/** Beløb for det viste år (`AKTIVT_AAR`). Alderskalaen er den samme alle år. */
-const FOLKEPENSION_VIST = satserFor(AKTIVT_AAR).folkepension;
-const SKAT_VIST = satserFor(AKTIVT_AAR).skat;
-
 /** The Danish reader, so the module has one separator and the page has one too. */
 const DA = "da" as const;
 
@@ -68,23 +64,6 @@ export interface PensionOverskrifter {
   metaDescription: string;
   ogTitle: string;
   ogDescription: string;
-}
-
-/**
- * The answer-first metadata, so the title and the description quote the same
- * folkepension the calculator opens with.
- */
-export function pensionOverskrifter(): PensionOverskrifter {
-  const enlig = kr(FOLKEPENSION_VIST.iAlt.enlig);
-  const samlevende = kr(FOLKEPENSION_VIST.iAlt.samlevende);
-  const metaTitle = `Pensionsberegner ${AKTIVT_AAR}: folkepension og opsparing`;
-  return {
-    metaTitle,
-    ogTitle: metaTitle,
-    description: `Beregn din pension ${AKTIVT_AAR}. Folkepensionen er ${enlig} kr/md for enlige og ${samlevende} kr/md for gifte før skat. Se hvad arbejdsmarkedspension og ATP ændrer, og hvor meget du skal opspare.`,
-    metaDescription: `Beregn din pension i ${AKTIVT_AAR}. Se folkepension før skat for enlige og samlevende, og beregn, hvad din egen opsparing giver pr. måned.`,
-    ogDescription: `Beregn din pension i ${AKTIVT_AAR}. Se folkepension før skat for enlige og samlevende, og beregn, hvad din egen opsparing giver pr. måned.`,
-  };
 }
 
 /** One question and its answer, in the shape `page-data.ts` binds. */
@@ -164,76 +143,112 @@ export function folkepensionsalderFaqSprog(): string {
   return `Folkepensionsalderen afhænger af dit fødselsår: ${klauser.join(" ").replace(/,([^,]*)$/, " og$1")}`;
 }
 
-/**
- * The eleven questions and answers /pension publishes, every figure read from
- * `folkepension.ts` or `satser-2026.ts`.
- */
-export function pensionFaqItems(): PensionFaqItem[] {
-  const grund = kr(FOLKEPENSION_VIST.grundbeloeb);
-  const enligTillaeg = kr(FOLKEPENSION_VIST.tillaeg.enlig);
-  const samlTillaeg = kr(FOLKEPENSION_VIST.tillaeg.samlevende);
-  const enligIAlt = kr(FOLKEPENSION_VIST.iAlt.enlig);
-  const samlIAlt = kr(FOLKEPENSION_VIST.iAlt.samlevende);
-  const tillaegForskel = kr(FOLKEPENSION_VIST.tillaeg.enlig - FOLKEPENSION_VIST.tillaeg.samlevende);
-  const gEnlig = FOLKEPENSION_VIST.indkomstgraenser.enlig;
-  const gUden = FOLKEPENSION_VIST.indkomstgraenser.samlevendeUdenPensionist;
-  const spar = PENSION_SPAREPROCENT;
-  const leve = PENSION_LEVENIVEAU_PROCENT;
-  const atp = PENSION_ATP_MD;
-  const ampLon = kr(PENSION_AMP_EKSEMPEL.lon);
-  const ampSats = formatNumber(PENSION_AMP_EKSEMPEL.sats, DA, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
-  const ampPrMaaned = kr(pensionAmpPrMaaned());
+/** Every export of this module that depends on the rate year, built for `aar`. */
+export function pensionFor(aar: number = AKTIVT_AAR) {
+  /** Beløb for det viste år (`AKTIVT_AAR`). Alderskalaen er den samme alle år. */
+  const FOLKEPENSION_VIST = satserFor(aar).folkepension;
 
-  return [
-    {
-      question: `Hvad er folkepensionen i ${AKTIVT_AAR}?`,
-      answer: `I ${AKTIVT_AAR} er grundbeløbet ${grund} kr/md for alle. Dertil kommer pensionstillæg på ${enligTillaeg} kr/md for enlige eller ${samlTillaeg} kr/md for gifte/samlevende, altså ${enligIAlt} kr/md hhv. ${samlIAlt} kr/md i alt før skat. Grundbeløbet påvirkes ikke af andre indkomster, men pensionstillægget sættes ned af indkomster ud over arbejdsindkomst.`,
-    },
-    {
-      question: "Hvornår kan jeg gå på folkepension?",
-      answer: `${folkepensionsalderFaqSprog()}. Du skal selv søge, og du kan søge 6 måneder før du har ret til folkepension.`,
-    },
-    {
-      question: "Hvor meget skal jeg spare op til pension?",
-      answer: `En tommelfingerregel er at spare ${spar.min}-${spar.maks} % af din bruttoløn til pension. De fleste har brug for ${leve.min}-${leve.maks} % af deres arbejdsindkomst som pensionist for at bevare deres levestandard.`,
-    },
-    {
-      question: "Hvad er forskellen på ratepension og aldersopsparing?",
-      answer: `Ratepension giver fradrag ved indbetaling (op til ${kr(SKAT_VIST.ratepensionMax)} kr/år i ${AKTIVT_AAR}) men beskattes ved udbetaling. Aldersopsparing giver ikke fradrag, men udbetales skattefrit. Max indbetaling til aldersopsparing er ${kr(SKAT_VIST.aldersopsparingMax)} kr/år i ${AKTIVT_AAR}.`,
-    },
-    {
-      question: "Hvad er ATP pension?",
-      answer: `ATP er en obligatorisk pension for alle lønmodtagere i Danmark. Den livslange udbetaling ligger typisk på ${kr(atp.min)}-${kr(atp.maks)} kr/md afhængig af dine indbetalinger gennem arbejdslivet.`,
-    },
-    {
-      question: "Kan jeg se alle mine pensioner ét sted?",
-      answer:
-        "Ja, på PensionsInfo.dk kan du logge ind med MitID og se et samlet overblik over alle dine pensionsordninger, herunder folkepension, ATP, arbejdsmarkedspension og private opsparinger.",
-    },
-    {
-      question: "Beskattes pension ved udbetaling?",
-      answer:
-        "Det afhænger af pensionstypen. Ratepension og livrente beskattes som personlig indkomst. Aldersopsparing udbetales skattefrit. Folkepension beskattes som personlig indkomst.",
-    },
-    {
-      question: "Hvad er en livrente?",
-      answer:
-        "En livrente er en pensionsordning der udbetales livslangt. Den beskytter mod at du 'løber tør' for penge. Til gengæld kan du ikke arve den resterende opsparing, som du kan med ratepension.",
-    },
-    {
-      question: "Hvordan beregner jeg pension i Excel?",
-      answer: `Folkepensionen er grundbeløbet ${grund} kr plus pensionstillægget, altså ${grund}+${enligTillaeg} = ${enligIAlt} kr/md for enlige. Arbejdsmarkedspensionen er løn × sats, fx ${ampLon} kr × ${ampSats} = ${ampPrMaaned} kr. Nedsættelsen af pensionstillægget kræver to funktioner: tillæg minus MIN(tillæg;MAKS(0;(indkomst-${kr(gEnlig.nedsaetningOver)})×${sats(gEnlig.pct)}/12)), hvor indkomsten er årlig og tillægget pr. måned. Excel bruger semiklon mellem argumenterne på dansk og svensk Excel. Vores egen beregner bruger præcis samme regel.`,
-    },
-    {
-      question: "Hvor meget er pensionstillægget for enlige?",
-      answer: `Pensionstillægget for enlige er ${enligTillaeg} kr/md i ${AKTIVT_AAR}, mod ${samlTillaeg} kr for gifte og samlevende, så en enlig får ${tillaegForskel} kr mere i tillæg. Grundbeløbet på ${grund} kr er det samme for alle. Hvis du har anden indkomst ud over arbejdsindkomst, bliver det årlige tillæg nedsat med ${pct(gEnlig.pct)} % af den årlige indkomst, der overstiger ${kr(gEnlig.nedsaetningOver)} kr. Over ${kr(gEnlig.bortfaldOver)} kr er tillægget væk, så du får kun grundbeløbet.`,
-    },
-    {
-      question: "Hvornår forsvinder pensionstillægget helt?",
-      answer: `Pensionstillægget for enlige forsvinder, når den årlige indkomst ud over arbejdsindkomst passerer ${kr(gEnlig.bortfaldOver)} kr. Her er det årlige tillæg (${enligTillaeg} kr × 12) nedsat helt, fordi ${pct(gEnlig.pct)} % af indkomsten over ${kr(gEnlig.nedsaetningOver)} kr svarer til hele tillægget. Er du gift eller samlevende med en, der ikke er pensionist, nedsættes tillægget med ${pct(gUden.pct)} % over ${kr(gUden.nedsaetningOver)} kr, og det forsvinder ved ${kr(gUden.bortfaldOver)} kr.`,
-    },
-  ];
+  const SKAT_VIST = satserFor(aar).skat;
+
+  /**
+   * The answer-first metadata, so the title and the description quote the same
+   * folkepension the calculator opens with.
+   */
+  function pensionOverskrifter(): PensionOverskrifter {
+    const enlig = kr(FOLKEPENSION_VIST.iAlt.enlig);
+    const samlevende = kr(FOLKEPENSION_VIST.iAlt.samlevende);
+    const metaTitle = `Pensionsberegner ${aar}: folkepension og opsparing`;
+    return {
+      metaTitle,
+      ogTitle: metaTitle,
+      description: `Beregn din pension ${aar}. Folkepensionen er ${enlig} kr/md for enlige og ${samlevende} kr/md for gifte før skat. Se hvad arbejdsmarkedspension og ATP ændrer, og hvor meget du skal opspare.`,
+      metaDescription: `Beregn din pension i ${aar}. Se folkepension før skat for enlige og samlevende, og beregn, hvad din egen opsparing giver pr. måned.`,
+      ogDescription: `Beregn din pension i ${aar}. Se folkepension før skat for enlige og samlevende, og beregn, hvad din egen opsparing giver pr. måned.`,
+    };
+  }
+
+  /**
+   * The eleven questions and answers /pension publishes, every figure read from
+   * `folkepension.ts` or `satser-2026.ts`.
+   */
+  function pensionFaqItems(): PensionFaqItem[] {
+    const grund = kr(FOLKEPENSION_VIST.grundbeloeb);
+    const enligTillaeg = kr(FOLKEPENSION_VIST.tillaeg.enlig);
+    const samlTillaeg = kr(FOLKEPENSION_VIST.tillaeg.samlevende);
+    const enligIAlt = kr(FOLKEPENSION_VIST.iAlt.enlig);
+    const samlIAlt = kr(FOLKEPENSION_VIST.iAlt.samlevende);
+    const tillaegForskel = kr(FOLKEPENSION_VIST.tillaeg.enlig - FOLKEPENSION_VIST.tillaeg.samlevende);
+    const gEnlig = FOLKEPENSION_VIST.indkomstgraenser.enlig;
+    const gUden = FOLKEPENSION_VIST.indkomstgraenser.samlevendeUdenPensionist;
+    const spar = PENSION_SPAREPROCENT;
+    const leve = PENSION_LEVENIVEAU_PROCENT;
+    const atp = PENSION_ATP_MD;
+    const ampLon = kr(PENSION_AMP_EKSEMPEL.lon);
+    const ampSats = formatNumber(PENSION_AMP_EKSEMPEL.sats, DA, {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    });
+    const ampPrMaaned = kr(pensionAmpPrMaaned());
+
+    return [
+      {
+        question: `Hvad er folkepensionen i ${aar}?`,
+        answer: `I ${aar} er grundbeløbet ${grund} kr/md for alle. Dertil kommer pensionstillæg på ${enligTillaeg} kr/md for enlige eller ${samlTillaeg} kr/md for gifte/samlevende, altså ${enligIAlt} kr/md hhv. ${samlIAlt} kr/md i alt før skat. Grundbeløbet påvirkes ikke af andre indkomster, men pensionstillægget sættes ned af indkomster ud over arbejdsindkomst.`,
+      },
+      {
+        question: "Hvornår kan jeg gå på folkepension?",
+        answer: `${folkepensionsalderFaqSprog()}. Du skal selv søge, og du kan søge 6 måneder før du har ret til folkepension.`,
+      },
+      {
+        question: "Hvor meget skal jeg spare op til pension?",
+        answer: `En tommelfingerregel er at spare ${spar.min}-${spar.maks} % af din bruttoløn til pension. De fleste har brug for ${leve.min}-${leve.maks} % af deres arbejdsindkomst som pensionist for at bevare deres levestandard.`,
+      },
+      {
+        question: "Hvad er forskellen på ratepension og aldersopsparing?",
+        answer: `Ratepension giver fradrag ved indbetaling (op til ${kr(SKAT_VIST.ratepensionMax)} kr/år i ${aar}) men beskattes ved udbetaling. Aldersopsparing giver ikke fradrag, men udbetales skattefrit. Max indbetaling til aldersopsparing er ${kr(SKAT_VIST.aldersopsparingMax)} kr/år i ${aar}.`,
+      },
+      {
+        question: "Hvad er ATP pension?",
+        answer: `ATP er en obligatorisk pension for alle lønmodtagere i Danmark. Den livslange udbetaling ligger typisk på ${kr(atp.min)}-${kr(atp.maks)} kr/md afhængig af dine indbetalinger gennem arbejdslivet.`,
+      },
+      {
+        question: "Kan jeg se alle mine pensioner ét sted?",
+        answer:
+          "Ja, på PensionsInfo.dk kan du logge ind med MitID og se et samlet overblik over alle dine pensionsordninger, herunder folkepension, ATP, arbejdsmarkedspension og private opsparinger.",
+      },
+      {
+        question: "Beskattes pension ved udbetaling?",
+        answer:
+          "Det afhænger af pensionstypen. Ratepension og livrente beskattes som personlig indkomst. Aldersopsparing udbetales skattefrit. Folkepension beskattes som personlig indkomst.",
+      },
+      {
+        question: "Hvad er en livrente?",
+        answer:
+          "En livrente er en pensionsordning der udbetales livslangt. Den beskytter mod at du 'løber tør' for penge. Til gengæld kan du ikke arve den resterende opsparing, som du kan med ratepension.",
+      },
+      {
+        question: "Hvordan beregner jeg pension i Excel?",
+        answer: `Folkepensionen er grundbeløbet ${grund} kr plus pensionstillægget, altså ${grund}+${enligTillaeg} = ${enligIAlt} kr/md for enlige. Arbejdsmarkedspensionen er løn × sats, fx ${ampLon} kr × ${ampSats} = ${ampPrMaaned} kr. Nedsættelsen af pensionstillægget kræver to funktioner: tillæg minus MIN(tillæg;MAKS(0;(indkomst-${kr(gEnlig.nedsaetningOver)})×${sats(gEnlig.pct)}/12)), hvor indkomsten er årlig og tillægget pr. måned. Excel bruger semiklon mellem argumenterne på dansk og svensk Excel. Vores egen beregner bruger præcis samme regel.`,
+      },
+      {
+        question: "Hvor meget er pensionstillægget for enlige?",
+        answer: `Pensionstillægget for enlige er ${enligTillaeg} kr/md i ${aar}, mod ${samlTillaeg} kr for gifte og samlevende, så en enlig får ${tillaegForskel} kr mere i tillæg. Grundbeløbet på ${grund} kr er det samme for alle. Hvis du har anden indkomst ud over arbejdsindkomst, bliver det årlige tillæg nedsat med ${pct(gEnlig.pct)} % af den årlige indkomst, der overstiger ${kr(gEnlig.nedsaetningOver)} kr. Over ${kr(gEnlig.bortfaldOver)} kr er tillægget væk, så du får kun grundbeløbet.`,
+      },
+      {
+        question: "Hvornår forsvinder pensionstillægget helt?",
+        answer: `Pensionstillægget for enlige forsvinder, når den årlige indkomst ud over arbejdsindkomst passerer ${kr(gEnlig.bortfaldOver)} kr. Her er det årlige tillæg (${enligTillaeg} kr × 12) nedsat helt, fordi ${pct(gEnlig.pct)} % af indkomsten over ${kr(gEnlig.nedsaetningOver)} kr svarer til hele tillægget. Er du gift eller samlevende med en, der ikke er pensionist, nedsættes tillægget med ${pct(gUden.pct)} % over ${kr(gUden.nedsaetningOver)} kr, og det forsvinder ved ${kr(gUden.bortfaldOver)} kr.`,
+      },
+    ];
+  }
+
+  return {
+    pensionOverskrifter,
+    pensionFaqItems,
+  };
 }
+
+/** The shown year (`AKTIVT_AAR`). */
+export const {
+  pensionOverskrifter,
+  pensionFaqItems,
+} = pensionFor();

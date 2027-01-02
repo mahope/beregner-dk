@@ -68,12 +68,14 @@ describe("WebApplication på hver beregner", () => {
 describe("FAQPage på hver side med en synlig FAQ", () => {
   test("hver fil, der viser <FAQ>, har også <FAQSchema>", () => {
     const filer = [...walk(APP), ...walk(COMPONENTS)].filter(
-      (f) => /\.tsx$/.test(f) && !/\.test\.tsx$/.test(f) && !f.endsWith("components/FAQ.tsx"),
+      (f) => /\.tsx$/.test(f) && !/\.test\.tsx$/.test(f) && !f.endsWith("components/FAQ.tsx") &&
+        // Renders the FAQ for pages that carry their own FAQSchema.
+        !f.endsWith("components/AarSide.tsx"),
     );
     const mangler = filer
       .filter((f) => {
         const kilde = readFileSync(f, "utf8");
-        return /<FAQ[\s>]/.test(kilde) && !kilde.includes("<FAQSchema");
+        return /<(?:FAQ|AarFaq)[\s>]/.test(kilde) && !kilde.includes("<FAQSchema");
       })
       .map((f) => f.replace(process.cwd() + "/", ""));
     expect(mangler).toEqual([]);

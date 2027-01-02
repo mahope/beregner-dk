@@ -17,3 +17,14 @@ export function aarFraSoegning(search: string, valg: readonly number[]): number 
 export function stiMedAar(sti: string, aar: number): string {
   return `${sti}?${AAR_PARAMETER}=${aar}`;
 }
+
+/**
+ * `url` (path + query + hash) with the chosen year in `?aar=`. The page's own
+ * default year has no parameter, so the plain address stays the shared one.
+ */
+export function urlMedValgtAar(url: URL, aar: number, standardAar: number): string {
+  const ny = new URL(url);
+  if (aar === standardAar) ny.searchParams.delete(AAR_PARAMETER);
+  else ny.searchParams.set(AAR_PARAMETER, String(aar));
+  return `${ny.pathname}${ny.search}${ny.hash}`;
+}

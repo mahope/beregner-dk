@@ -436,8 +436,10 @@ i `foreloebige`, og beregneren viser "Foreløbig sats, opdateres når ministerie
 offentliggør 2027-satsen" (`ForeloebigSats`). Titler, FAQ og schema skriver
 "(foreløbig sats)" efter et foreløbigt beløb (`foreloebigMarkering`). Skat-, løn-,
 fradrags-, arve-, gave-, pensions- og ydelsesberegnerne har en årsvælger (`AarVaelger`).
-Et link med `?aar=2027` forvælger året i årsvælgeren én gang efter indlæsning
-(`src/lib/aar-fra-url.ts`); et år uden satsfil ignoreres.
+Vælger den besøgende et andet år, står det i adressen (`?aar=2026`), og al tekst på
+siden følger med (`AarIndhold`, `src/lib/valgt-aar.ts`). Standardåret har ingen
+parameter, canonical er altid adressen uden, og kun standardåret er i HTML'en, så der
+ikke opstår dobbelte sider. Et år uden satsfil ignoreres (`src/lib/aar-fra-url.ts`).
 Fra 2027 hører søskende til den nærmeste familie ved arv og gave.
 De gamle `*_2026`-navne i `src/lib/satser-2026.ts` er tynde aliaser.
 
@@ -445,6 +447,16 @@ Tjeklisten til næste årsskifte: [docs/satser-aarsskifte.md](docs/satser-aarssk
 Tests: `src/lib/satser/satser.test.ts` (felter, foreløbige satser, officielle
 eksempler for begge år) og `src/lib/satser/visning-2027.test.ts` (ingen
 2026-beløb på satssiderne, når året er 2027).
+
+### Adresseopslag (BBR og matrikel)
+
+`/api/bbr` slår areal, byggeår og grundareal op hos Datafordeleren med
+`DATAFORDELER_API_KEY`. Fejler opslaget, svarer ruten 200 med `tilgaengelig: false`, og
+beregneren virker uden. Derfor ses en afvist nøgle ikke på siden.
+`scripts/minb-bbr-tjek.py` slår Københavns Rådhus op hver time fra cron på web-4 og
+sender en alarm efter to fejl i træk:
+`20 * * * * $HOME/bin/minb-bbr-tjek.py >> $HOME/.local/state/minb-bbr-tjek/run.log 2>&1`. Kopien i `~/bin` skal lægges
+ud igen, når scriptet ændres.
 
 ### Blogindlæg om næste års satser
 
