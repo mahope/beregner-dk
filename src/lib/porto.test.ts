@@ -24,12 +24,12 @@ describe("vaegtKlasse", () => {
 describe("beregnPorto", () => {
   test("dao's seks priser er alle at finde i beregneren", () => {
     const forventede: [Omit<Parameters<typeof beregnPorto>[0], "antal">, number][] = [
-      [{ destination: "danmark", type: "almindelig", vaegtGram: 50 }, 23],
-      [{ destination: "danmark", type: "almindelig", vaegtGram: 200 }, 46],
-      [{ destination: "danmark", type: "plus", vaegtGram: 80 }, 36],
-      [{ destination: "danmark", type: "plus", vaegtGram: 150 }, 59],
-      [{ destination: "udlandet", type: "almindelig", vaegtGram: 40 }, 46],
-      [{ destination: "udlandet", type: "almindelig", vaegtGram: 120 }, 92],
+      [{ destination: "danmark", type: "almindelig", vaegtGram: 50 }, 24],
+      [{ destination: "danmark", type: "almindelig", vaegtGram: 200 }, 48],
+      [{ destination: "danmark", type: "plus", vaegtGram: 80 }, 38],
+      [{ destination: "danmark", type: "plus", vaegtGram: 150 }, 62],
+      [{ destination: "udlandet", type: "almindelig", vaegtGram: 40 }, 48],
+      [{ destination: "udlandet", type: "almindelig", vaegtGram: 120 }, 96],
     ];
     for (const [input, pris] of forventede) {
       expect(beregnPorto(input).pris, JSON.stringify(input)).toBe(pris);
@@ -37,13 +37,13 @@ describe("beregnPorto", () => {
   });
 
   test("grænsen mellem de to vægtklasser er præcis 100 g", () => {
-    expect(beregnPorto({ destination: "danmark", type: "almindelig", vaegtGram: 100 }).pris).toBe(23);
-    expect(beregnPorto({ destination: "danmark", type: "almindelig", vaegtGram: 101 }).pris).toBe(46);
+    expect(beregnPorto({ destination: "danmark", type: "almindelig", vaegtGram: 100 }).pris).toBe(24);
+    expect(beregnPorto({ destination: "danmark", type: "almindelig", vaegtGram: 101 }).pris).toBe(48);
   });
 
   test("udland har ingen hasteservice: et PLUS-brev falder tilbage på almindeligt brev", () => {
     const resultat = beregnPorto({ destination: "udlandet", type: "plus", vaegtGram: 50 });
-    expect(resultat.pris).toBe(46);
+    expect(resultat.pris).toBe(48);
     expect(resultat.levering).toContain("4-16");
   });
 
@@ -60,13 +60,13 @@ describe("beregnPorto", () => {
   test("antal breve gange prisen, og antal runder ned til hele breve", () => {
     expect(
       beregnPorto({ destination: "danmark", type: "almindelig", vaegtGram: 30, antal: 12 }).total
-    ).toBe(276);
+    ).toBe(288);
     expect(
       beregnPorto({ destination: "danmark", type: "almindelig", vaegtGram: 30, antal: 0 }).antal
     ).toBe(1);
     expect(
       beregnPorto({ destination: "danmark", type: "almindelig", vaegtGram: 30, antal: 2.7 }).total
-    ).toBe(46);
+    ).toBe(48);
   });
 
   test("leveringsfristen følger brevtypen", () => {
@@ -92,7 +92,7 @@ describe("prislistens helhed", () => {
   });
 
   test("kilden er datet, så tallene kan genlæses når de ændrer sig", () => {
-    expect(PORTO_KILDE.verifiedAt).toMatch(/^2026-10-\d\d$/);
+    expect(PORTO_KILDE.verifiedAt).toMatch(/^2027-\d\d-\d\d$/);
     expect(PORTO_KILDE.priser).toContain("dao.as");
   });
 

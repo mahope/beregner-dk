@@ -45,7 +45,7 @@ export function koerselsAendring(aar: number): string | null {
   if (nu.aar === foer.aar || (nu.lav === foer.lav && nu.ekstraMax === foer.ekstraMax)) return null;
   return (
     `Fra ${nu.aar} falder satserne til ${nu.lav} kr./km for 25-120 km og ${nu.hoej} kr./km over 120 km ` +
-    `(${foer.lav} og ${foer.hoej} kr. i ${foer.aar}), fordi den midlertidige forhøjelse i ${foer.aar} udløber. ` +
+    `(${foer.lav} og ${foer.hoej} kr. i ${foer.aar}), fordi den midlertidige forhøjelse i ${foer.aar} er udløbet. ` +
     `Yderkommunesatsen falder fra ${foer.yder} til ${nu.yder} kr./km, og i ${nu.aar} er det ekstra fradrag højst ${nu.ekstraMax} kr. ` +
     `(${foer.ekstraMax} kr. i ${foer.aar}).`
   );

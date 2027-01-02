@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
@@ -41,7 +42,7 @@ function Brodtekst({ aar }: { aar: number }) {
   return (
     <div className="mt-12 prose max-w-none">
       <h2>Hvad er skatteprocent?</h2>
-      <ForeloebigSats aar={aar} felter={["skat.mellemskatGraense"]} />
+      <ForeloebigSats aar={aar} felter={["skat.mellemskatGraense", "skat.bundskat"]} />
       <p>
         Skatteprocent er den samlede skat du betaler af din indkomst, udtrykt i procent. Den
         består af flere dele: <strong>AM-bidrag</strong> ({pctKort(SATSER_VIST.amBidrag * 100)} % af bruttolønnen),{" "}
@@ -130,6 +131,7 @@ export default async function SkatteprocentPage() {
           standardAar={locale === "da" ? AKTIVT_AAR : 2026}
           valgbareAar={locale === "da" ? valgbareAar() : []}
         />
+        <AdSlot />
 
         {locale === "da" && <AarIndhold>{(aar) => <Brodtekst aar={aar} />}</AarIndhold>}
 

@@ -25,16 +25,17 @@ export interface PortoVare {
 
 export const PORTO_KILDE = {
   priser:
-    "https://dao.as/brev/ (dao's egen prisliste: Danmark alm. 100 g 23 kr., Danmark alm. 250 g 46 kr., Danmark ekstra hurtig PLUS 100 g 36 kr., Danmark ekstra hurtig PLUS 250 g 59 kr., udland alm. 100 g 46 kr., udland alm. 250 g 92 kr.)",
+    "https://dao.as/prisjustering-2027/ (dao, priser pr. 1. januar 2027: Danmark alm. 100 g 24 kr., Danmark alm. 250 g 48 kr., Danmark ekstra hurtig PLUS 100 g 38 kr., Danmark ekstra hurtig PLUS 250 g 62 kr., udland alm. 100 g 48 kr., udland alm. 250 g 96 kr., rekommanderet brev 240 kr.)",
   vilkaar:
     "https://dao.as/en/private-letters/ (breve op til 250 g og max. 1 cm tykkelse, almindelige breve op til 5 hverdage, PLUS 1-2 hverdage, udland typisk 4-16 hverdage)",
   omstilling:
     "https://www.trafikstyrelsen.dk/post-og-koerekort/landsdaekkende-omdeling-af-breve/hvordan-sender-du-et-brev-fra-1-januar-2026 (PostNord ophører med brevomdeling 1. januar 2026, dao overtager breve i hele landet og til og fra udland)",
   bekreftelse:
-    "https://www.dr.dk/nyheder/indland/ramt-af-daos-brevkaos-her-eksperts-raad-til-hvad-du-goer-hvis-du-skal-sende-vigtig-brevpost (almindeligt brev under 100 g 23 kr., rekommanderet brev under 100 g 210 kr., kilde: dao)",
+    "https://www.dr.dk/nyheder/indland/ramt-af-daos-brevkaos-her-eksperts-raad-til-hvad-du-goer-hvis-du-skal-sende-vigtig-brevpost (priserne i 2026: almindeligt brev under 100 g 23 kr., rekommanderet brev under 100 g 210 kr., kilde: dao)",
   bregner:
-    "Et rekommanderet brev koster fra 210 kr. op til 100 g (dao), og til udlandet indleveres rekommanderede breve stadig hos PostNord (trafikstyrelsen.dk)",
-  verifiedAt: "2026-10-09",
+    "Et rekommanderet brev koster 240 kr. op til 250 g (dao), og til udlandet indleveres rekommanderede breve stadig hos PostNord (trafikstyrelsen.dk)",
+  aar: 2027,
+  verifiedAt: "2027-01-02",
 } as const;
 
 /** Max letter weight. Above this the shipment is a parcel. */
@@ -49,7 +50,7 @@ export const PORTO_MAX_TYKKELSE_CM = 1;
  * calculator cannot weigh it — it is shown as a fact instead. To a foreign
  * address a registered letter still goes in with PostNord (trafikstyrelsen.dk).
  */
-export const PORTO_REKOMMANDERET_FRA_KR = 210;
+export const PORTO_REKOMMANDERET_FRA_KR = 240;
 
 /**
  * dao says it has over 1.600 shops nationwide (dao.as, 9/10 2026). The number
@@ -68,42 +69,42 @@ export const PORTO_VARER: PortoVare[] = [
     destination: "danmark",
     type: "almindelig",
     vaegtMax: 100,
-    pris: 23,
+    pris: 24,
     levering: "2-5 hverdage",
   },
   {
     destination: "danmark",
     type: "almindelig",
     vaegtMax: 250,
-    pris: 46,
+    pris: 48,
     levering: "2-5 hverdage",
   },
   {
     destination: "danmark",
     type: "plus",
     vaegtMax: 100,
-    pris: 36,
+    pris: 38,
     levering: "1-2 hverdage",
   },
   {
     destination: "danmark",
     type: "plus",
     vaegtMax: 250,
-    pris: 59,
+    pris: 62,
     levering: "1-2 hverdage",
   },
   {
     destination: "udlandet",
     type: "almindelig",
     vaegtMax: 100,
-    pris: 46,
+    pris: 48,
     levering: "typisk 4-16 hverdage",
   },
   {
     destination: "udlandet",
     type: "almindelig",
     vaegtMax: 250,
-    pris: 92,
+    pris: 96,
     levering: "typisk 4-16 hverdage",
   },
 ];

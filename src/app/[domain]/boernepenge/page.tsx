@@ -228,7 +228,6 @@ export default async function BoernepengePage() {
 
       <AarFaq slug="boernepenge" locale={locale} />
 
-      <AdSlot position="bottom" />
 
       <RelatedCalculators current="/boernepenge" />
       <RelateredeArtikler current="/boernepenge" locale={locale} />

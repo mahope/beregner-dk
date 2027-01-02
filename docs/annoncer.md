@@ -26,33 +26,27 @@ v2.3). Vi har ikke længere vores eget annoncesamtykke. Baggrunden står i
 
 ## Placering
 
-- `CalculatorShell` renderer `AdSlot` selv. Alle danske sider i skallen får
-  højst to pladser: én efter resultatet og "Næste beregning" og én efter det
-  lange indhold med FAQ, før kilderne. Uden `content` er der kun den første.
-  Sider, der flyttes ind i skallen, får dermed annoncer automatisk.
-- I dag (29/11-2026) bruger kun seks danske beregnere skallen: `/bmi`, `/su`,
-  `/barselsdagpenge`, `/dato`, `/tidsberegner` og `/afstand-mellem-adresser`.
-- Disse danske sider er endnu ikke i skallen, men har `AdSlot` sat direkte i
-  siden (22/12-2026):
-  - Én plads efter værktøj og resultat: `/kvadratmeter`, `/alkoholenheder`,
-    `/loen-konverter`, `/rabat`, `/dage-til/*`, `/porto`, `/omkreds`,
-    `/rumfang`, `/budget`, `/arbejdsdage`, `/gennemsnit` og `/ugenummer`.
-  - To pladser, den anden (`position="bottom"`) efter FAQ: `/rentefradrag`,
-    `/boligstoette`, `/promille`, `/elberegner`, `/brok`, `/procent`,
-    `/braendstof`, `/opsparing`, `/fart`, `/tidszone`, `/renteberegner`,
-    `/alder`, `/boernepenge` og `/tv-storrelse`.
-  - Når en side flyttes ind i skallen, skal dens egne `AdSlot` fjernes.
-- De øvrige beregnere (fx `/boliglaan`) har ingen plads endnu.
+- Regel fra 2/1-2027: højst én annonce på et værktøj, lige efter resultatet.
+  `CalculatorShell` renderer den selv efter "Næste beregning", så sider, der
+  flyttes ind i skallen, får den automatisk.
+- Ældre sider uden for skallen har `AdSlot` sat direkte i siden efter
+  værktøjet. `PAGES` i `src/components/ads/pladser.test.tsx` er listen. Når en
+  side flyttes ind i skallen, skal dens egen `AdSlot` fjernes.
+- Ingen annonce på værktøjer med en affiliate-boks lige efter resultatet
+  (fx `/boliglaan`, `/husleje`, `/arveafgift`, `/dagpenge`), på forsiden eller på
+  kategorisider.
+- Ingen annonce på sider om graviditet, barsel og sygdom. De står i
+  `AD_FREE_PATHS`.
 - En annonceplads står aldrig lige op ad en affiliate-boks. Derfor ligger den
   første plads på `/boligstoette` efter det første tekstafsnit, for beregneren
   slutter med en affiliate-boks. `src/components/ads/pladser.test.tsx` dækker
   listen, begge locales og afstanden.
 - Aldrig mellem indtastningsfelter og resultat, ingen sticky-, anker- eller
-  vignetannoncer. Indholdssider og blog må højst have tre pladser. I dag har
-  de ingen. Grænsen på to pr. beregnerside er `MAX_ADS_PER_CALCULATOR_PAGE`
+  vignetannoncer. Lange artikler må højst have to pladser. I dag har
+  de ingen. Grænsen på én pr. beregnerside er `MAX_ADS_PER_CALCULATOR_PAGE`
   i `src/lib/ads.ts`, og testen af skallen fejler, hvis den får flere.
-- `AD_FREE_PATHS` i `src/lib/ads.ts` slår sider fra (`/privatlivspolitik`,
-  `/cookiepolitik`, `/om`, `/design-system`). `/embed` og alt under den viser
+- `AD_FREE_PATHS` i `src/lib/ads.ts` slår sider fra (politikker, `/om` og sider
+  om graviditet, barsel og sygdom). `/embed` og alt under den viser
   aldrig annoncer, heller ikke linket til annonceindstillinger.
 - Hver plads er markeret med "Annonce" og har fast højde i serverens HTML:
   18 rem på mobil og 19 rem fra `md`. Annonceenheden er fast 250 × 250 px.
@@ -125,8 +119,8 @@ på alle sider.
    Det styres kun i AdSense-kontoen, for koden aktiverer ikke Auto ads.
 2. Sæt build-argumenterne `NEXT_PUBLIC_ADSENSE_ENABLED=1` (eller `true`) og
    `NEXT_PUBLIC_ADSENSE_SLOT_RESULT` til den numeriske slot-id på den manuelle
-   enhed. `NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM` er valgfri og giver pladsen nederst
-   sin egen enhed. Uden den genbruges resultatenheden. Next.js indlejrer
+   enhed. `NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM` er valgfri og gælder kun en plads
+   med `position="bottom"`, som ingen side bruger i dag. Uden den genbruges resultatenheden. Next.js indlejrer
    værdierne ved build, så en ændring af runtime-miljøet alene gør intet.
 3. `NEXT_PUBLIC_ADSENSE_ENABLED=0` (standard i Dockerfile) eller en manglende
    eller ikke-numerisk slot-id fjerner alt: pladser, script, linket i

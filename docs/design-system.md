@@ -125,8 +125,7 @@ The page frame. Order on every calculator page:
    domain with `NEXT_PUBLIC_ADSENSE_ENABLED=1`, fixed height 18 rem on phones
    and 19 rem from `md`, so CLS stays 0; never between input and result)
 6. long content (`content`): `ContentSection`s, `FaqSection`, related links
-7. ad slot 2 (`AdSlot position="bottom"`, only when there is `content`)
-8. **Kilder og senest kontrolleret** (`sources`: `verifiedAt` + URLs from the
+7. **Kilder og senest kontrolleret** (`sources`: `verifiedAt` + URLs from the
    rate objects in `src/lib/satser-2026.ts`)
 
 `rail` adds the desktop-only right column (popular calculators).

@@ -29,7 +29,14 @@ export const EJENDOMSVAERDISKAT = {
 /** Andelen af værdien, der betales skat af: 80 %, fordi fradraget er 20 %. */
 export const BESKATTET_ANDEL = 1 - EJENDOMSVAERDISKAT.forsigtighedsfradrag;
 
-/** Grundskyldspromiller for de største kommuner (2024-2028). */
+/** The year `GRUNDSKYLD_KOMMUNER` was last checked for. A municipality may change it each 1 January. */
+export const GRUNDSKYLD_KILDE = {
+  aar: 2027,
+  source: "https://www.vurderingsportalen.dk/ejerbolig/boligskat/grundskyld/",
+  verifiedAt: "2027-01-02",
+} as const;
+
+/** Grundskyldspromiller for de største kommuner. */
 export interface KommunePromille {
   navn: string;
   promille: number;
@@ -63,7 +70,7 @@ export const GRUNDSKYLD_KOMMUNER: Record<string, KommunePromille> = {
   viborg: { navn: "Viborg", promille: 11.5 },
   fredericia: { navn: "Fredericia", promille: 13.0 },
   greve: { navn: "Greve", promille: 5.5 },
-  rudersdal: { navn: "Rudersdal", promille: 9.6 },
+  rudersdal: { navn: "Rudersdal", promille: 9.4 },
   svendborg: { navn: "Svendborg", promille: 8.8 },
   bornholm: { navn: "Bornholm", promille: 10.7 },
 };

@@ -104,12 +104,12 @@ afterEach(() => {
 test.each([
   ["/bmi", BMIPage, "/bmi"],
   ["/tidsberegner", TidsberegnerPage, "/tidsberegner"],
-] as const)("%s viser to reserverede pladser uden vores eget samtykkebanner", async (_route, Page, path) => {
+] as const)("%s viser én reserveret plads uden vores eget samtykkebanner", async (_route, Page, path) => {
   await renderPage(Page, "da", path);
 
-  expect(reservedSlots()).toHaveLength(2);
-  expect(screen.getAllByText("Annonce", { exact: true, selector: "p" })).toHaveLength(2);
-  expect(document.querySelectorAll('ins.adsbygoogle[data-ad-slot="1234567890"]')).toHaveLength(2);
+  expect(reservedSlots()).toHaveLength(1);
+  expect(screen.getAllByText("Annonce", { exact: true, selector: "p" })).toHaveLength(1);
+  expect(document.querySelectorAll('ins.adsbygoogle[data-ad-slot="1234567890"]')).toHaveLength(1);
   // Google's CMP asks for consent. Our own banner stays away on the Danish site.
   expect(screen.queryByRole("button", { name: "Accepter" })).not.toBeInTheDocument();
   expect(within(screen.getByRole("contentinfo")).queryByRole("button", { name: "Cookieindstillinger" })).toBeNull();
@@ -141,8 +141,8 @@ test("scriptet indsættes først, når browseren er ledig", async () => {
   await renderPage(BMIPage, "da", "/bmi");
 
   expect(getScripts()).toHaveLength(0);
-  // Both units are queued, so the tag fills them as soon as it loads.
-  expect(window.adsbygoogle).toHaveLength(2);
+  // The unit is queued, so the tag fills it as soon as it loads.
+  expect(window.adsbygoogle).toHaveLength(1);
   expect(idleCallbacks).toHaveLength(1);
   expect(idleCallbacks[0].timeout).toBe(IDLE_TIMEOUT_MS);
 
@@ -246,9 +246,15 @@ test.each([
   expect(screen.queryByRole("button", { name: "Accepter" })).not.toBeInTheDocument();
 });
 
-test("pladsen nederst bruger sin egen annonceenhed, når den er sat", async () => {
+test("en plads nederst bruger sin egen annonceenhed, når den er sat", () => {
   vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM", "9876543210");
-  await renderPage(BMIPage, "da", "/bmi");
+  navigation.pathname = "/bmi";
+  render(
+    <LocaleProvider locale="da" domainConfig={getDomainConfigByLocale("da")}>
+      <AdSlot />
+      <AdSlot position="bottom" />
+    </LocaleProvider>,
+  );
   expect(document.querySelector('[data-ad-slot-reserved="result"] ins')).toHaveAttribute("data-ad-slot", "1234567890");
   expect(document.querySelector('[data-ad-slot-reserved="bottom"] ins')).toHaveAttribute("data-ad-slot", "9876543210");
 });
@@ -373,21 +379,21 @@ describe("Skjul annoncer", () => {
   test("et udløbet valg viser annoncer igen", async () => {
     localStorage.setItem(AD_PREFERENCE_STORAGE_KEY, JSON.stringify({ until: Date.now() - 1 }));
     await renderPage(BMIPage, "da", "/bmi");
-    expect(reservedSlots()).toHaveLength(2);
+    expect(reservedSlots()).toHaveLength(1);
     expect(footer().getByRole("button", { name: "Skjul annoncer" })).toBeInTheDocument();
   });
 
   test("en ugyldig værdi viser annoncer som normalt", async () => {
     localStorage.setItem(AD_PREFERENCE_STORAGE_KEY, "{ikke json");
     await renderPage(BMIPage, "da", "/bmi");
-    expect(reservedSlots()).toHaveLength(2);
+    expect(reservedSlots()).toHaveLength(1);
     runIdleCallbacks();
     expect(getScripts()).toHaveLength(1);
   });
 
-  test("knappen i sidefoden skifter tekst, gemmer valget og fjerner pladserne", async () => {
+  test("knappen i sidefoden skifter tekst, gemmer valget og fjerner pladsen", async () => {
     await renderPage(BMIPage, "da", "/bmi");
-    expect(reservedSlots()).toHaveLength(2);
+    expect(reservedSlots()).toHaveLength(1);
     const button = footer().getByRole("button", { name: "Skjul annoncer" });
     expect(button).toHaveAccessibleDescription(
       "Annoncerne betaler for de gratis beregnere, og valget huskes i 30 dage på denne enhed.",
@@ -405,11 +411,11 @@ describe("Skjul annoncer", () => {
     fireEvent.click(button);
     expect(button).toHaveTextContent("Skjul annoncer");
     expect(localStorage.getItem(AD_PREFERENCE_STORAGE_KEY)).toBeNull();
-    expect(reservedSlots()).toHaveLength(2);
+    expect(reservedSlots()).toHaveLength(1);
     expect(analytics.trackDa).toHaveBeenLastCalledWith("annoncer_vist", { kilde: "sidefod" });
   });
 
-  test("linket ved annoncepladsen skjuler begge pladser", async () => {
+  test("linket ved annoncepladsen skjuler pladsen", async () => {
     await renderPage(BMIPage, "da", "/bmi");
     const slot = document.querySelector<HTMLElement>('[data-ad-slot-reserved="result"]');
     fireEvent.click(within(slot as HTMLElement).getByRole("button", { name: "Skjul annoncer" }));

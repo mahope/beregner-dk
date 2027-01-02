@@ -95,7 +95,7 @@ export default function PortoPage() {
             </div>
             <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
               Kilde: dao's egen prisliste, læst {PORTO_KILDE.verifiedAt}. Et rekommanderet brev til
-              dansk adresse koster fra {PORTO_REKOMMANDERET_FRA_KR} kr. op til 100 g; til udlandet
+              dansk adresse koster {PORTO_REKOMMANDERET_FRA_KR} kr. op til 250 g; til udlandet
               indleveres rekommanderede breve hos PostNord.
             </p>
           </section>

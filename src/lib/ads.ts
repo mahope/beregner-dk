@@ -16,13 +16,22 @@ export const AD_FREE_PATHS: ReadonlySet<string> = new Set([
   "/om",
   "/design-system",
   "/locale-unavailable",
+  // Pregnancy, parental leave and illness: no ads next to these questions.
+  "/aegloesning",
+  "/barselsdagpenge",
+  "/barselsplanlaegger",
+  "/graviditetsuge",
+  "/termin",
+  "/fleksjob",
+  "/foertidspension",
+  "/sygedagpenge",
 ]);
 
 /** Path prefixes that never show ads. Embeds run inside other people's sites. */
 export const AD_FREE_PREFIXES: readonly string[] = ["/embed"];
 
-/** Calculator pages: one slot after the result, one at the bottom (CalculatorShell.test.tsx). */
-export const MAX_ADS_PER_CALCULATOR_PAGE = 2;
+/** Calculator pages: one slot, after the result (CalculatorShell.test.tsx, pladser.test.tsx). */
+export const MAX_ADS_PER_CALCULATOR_PAGE = 1;
 
 export type AdPosition = "result" | "bottom";
 

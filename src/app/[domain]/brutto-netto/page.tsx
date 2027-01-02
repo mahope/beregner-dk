@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -34,7 +35,7 @@ function Brodtekst({ aar }: { aar: number }) {
       </p>
 
       <h2>Hvad trækkes fra din løn i {aar}?</h2>
-      <ForeloebigSats aar={aar} felter={["skat.mellemskatGraense"]} />
+      <ForeloebigSats aar={aar} felter={["skat.mellemskatGraense", "skat.bundskat"]} />
       <ul>
         <li><strong>AM-bidrag ({procent(SATSER_VIST.amBidrag * 100)} %):</strong> Trækkes af bruttolønnen før skat</li>
         <li><strong>Bundskat ({procent(SATSER_VIST.bundskat * 100)} %):</strong> Af indkomsten efter AM-bidrag minus personfradraget</li>
@@ -74,6 +75,7 @@ export default async function BruttoNettoPage() {
         </p>
 
         <BruttoNettoBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
+        <AdSlot />
 
         {locale === "da" && <AarIndhold>{(aar) => <Brodtekst aar={aar} />}</AarIndhold>}
 

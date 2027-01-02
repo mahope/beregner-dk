@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
@@ -184,6 +185,7 @@ export default async function GaveafgiftPage() {
         </div>
 
         <GaveafgiftBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
+        <AdSlot />
 
         {locale === "da" && <AarIndhold>{(aar) => <Brodtekst aar={aar} />}</AarIndhold>}
 

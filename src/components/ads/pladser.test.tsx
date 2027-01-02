@@ -39,20 +39,19 @@ interface AdPage {
 }
 
 const result = ["result"];
-const both = ["result", "bottom"];
 
 /** Danish pages outside CalculatorShell that place their own slots (docs/annoncer.md). */
 const PAGES: AdPage[] = [
-  { path: "/rentefradrag", slots: both, load: () => import("@/app/[domain]/rentefradrag/page") },
-  { path: "/boligstoette", slots: both, load: () => import("@/app/[domain]/boligstoette/page") },
-  { path: "/promille", slots: both, load: () => import("@/app/[domain]/promille/page") },
-  { path: "/elberegner", slots: both, load: () => import("@/app/[domain]/elberegner/page") },
+  { path: "/rentefradrag", slots: result, load: () => import("@/app/[domain]/rentefradrag/page") },
+  { path: "/boligstoette", slots: result, load: () => import("@/app/[domain]/boligstoette/page") },
+  { path: "/promille", slots: result, load: () => import("@/app/[domain]/promille/page") },
+  { path: "/elberegner", slots: result, load: () => import("@/app/[domain]/elberegner/page") },
   { path: "/alkoholenheder", slots: result, load: () => import("@/app/[domain]/alkoholenheder/page") },
-  { path: "/brok", slots: both, load: () => import("@/app/[domain]/brok/page") },
+  { path: "/brok", slots: result, load: () => import("@/app/[domain]/brok/page") },
   { path: "/loen-konverter", slots: result, load: () => import("@/app/[domain]/loen-konverter/page") },
-  { path: "/procent", slots: both, load: () => import("@/app/[domain]/procent/page") },
+  { path: "/procent", slots: result, load: () => import("@/app/[domain]/procent/page") },
   { path: "/rabat", slots: result, load: () => import("@/app/[domain]/rabat/page") },
-  { path: "/braendstof", slots: both, load: () => import("@/app/[domain]/braendstof/page") },
+  { path: "/braendstof", slots: result, load: () => import("@/app/[domain]/braendstof/page") },
   {
     path: "/dage-til/juledagen",
     slots: result,
@@ -60,14 +59,14 @@ const PAGES: AdPage[] = [
     dato: "juledagen",
     se: { path: "/dagar-till/juldagen", load: () => import("@/app/[domain]/dagar-till/[dato]/page"), dato: "juldagen" },
   },
-  { path: "/opsparing", slots: both, load: () => import("@/app/[domain]/opsparing/page") },
+  { path: "/opsparing", slots: result, load: () => import("@/app/[domain]/opsparing/page") },
   { path: "/porto", slots: result, load: () => import("@/app/[domain]/porto/page") },
-  { path: "/fart", slots: both, load: () => import("@/app/[domain]/fart/page") },
+  { path: "/fart", slots: result, load: () => import("@/app/[domain]/fart/page") },
   { path: "/omkreds", slots: result, load: () => import("@/app/[domain]/omkreds/page") },
   { path: "/rumfang", slots: result, load: () => import("@/app/[domain]/rumfang/page") },
-  { path: "/tidszone", slots: both, load: () => import("@/app/[domain]/tidszone/page") },
-  { path: "/renteberegner", slots: both, load: () => import("@/app/[domain]/renteberegner/page") },
-  { path: "/alder", slots: both, load: () => import("@/app/[domain]/alder/page") },
+  { path: "/tidszone", slots: result, load: () => import("@/app/[domain]/tidszone/page") },
+  { path: "/renteberegner", slots: result, load: () => import("@/app/[domain]/renteberegner/page") },
+  { path: "/alder", slots: result, load: () => import("@/app/[domain]/alder/page") },
   { path: "/budget", slots: result, load: () => import("@/app/[domain]/budget/page") },
   {
     path: "/arbejdsdage",
@@ -75,15 +74,64 @@ const PAGES: AdPage[] = [
     load: () => import("@/app/[domain]/arbejdsdage/page"),
     se: { path: "/arbetsdagar", load: () => import("@/app/[domain]/arbetsdagar/page") },
   },
-  { path: "/boernepenge", slots: both, load: () => import("@/app/[domain]/boernepenge/page") },
+  { path: "/boernepenge", slots: result, load: () => import("@/app/[domain]/boernepenge/page") },
   { path: "/gennemsnit", slots: result, load: () => import("@/app/[domain]/gennemsnit/page") },
-  { path: "/tv-storrelse", slots: both, load: () => import("@/app/[domain]/tv-storrelse/page") },
+  { path: "/tv-storrelse", slots: result, load: () => import("@/app/[domain]/tv-storrelse/page") },
   { path: "/ugenummer", slots: result, load: () => import("@/app/[domain]/ugenummer/page") },
+  { path: "/feriepenge", slots: result, load: () => import("@/app/[domain]/feriepenge/page") },
+  { path: "/ugedag", slots: result, load: () => import("@/app/[domain]/ugedag/page") },
+  { path: "/topskat", slots: result, load: () => import("@/app/[domain]/topskat/page") },
+  { path: "/boernebidrag", slots: result, load: () => import("@/app/[domain]/boernebidrag/page") },
+  { path: "/brutto-netto", slots: result, load: () => import("@/app/[domain]/brutto-netto/page") },
+  { path: "/studielaan", slots: result, load: () => import("@/app/[domain]/studielaan/page") },
+  { path: "/aktieskat", slots: result, load: () => import("@/app/[domain]/aktieskat/page") },
+  { path: "/byggepris", slots: result, load: () => import("@/app/[domain]/byggepris/page") },
+  { path: "/loen-efter-skat", slots: result, load: () => import("@/app/[domain]/loen-efter-skat/page") },
+  { path: "/ejendomsvaerdiskat", slots: result, load: () => import("@/app/[domain]/ejendomsvaerdiskat/page") },
+  { path: "/boligsikring", slots: result, load: () => import("@/app/[domain]/boligsikring/page") },
+  { path: "/pension", slots: result, load: () => import("@/app/[domain]/pension/page") },
+  { path: "/beton", slots: result, load: () => import("@/app/[domain]/beton/page") },
+  { path: "/skattefradrag", slots: result, load: () => import("@/app/[domain]/skattefradrag/page") },
+  { path: "/ohm", slots: result, load: () => import("@/app/[domain]/ohm/page") },
+  { path: "/loenstigning", slots: result, load: () => import("@/app/[domain]/loenstigning/page") },
+  { path: "/del-regning", slots: result, load: () => import("@/app/[domain]/del-regning/page") },
+  { path: "/portioner", slots: result, load: () => import("@/app/[domain]/portioner/page") },
+  { path: "/rejsebudget", slots: result, load: () => import("@/app/[domain]/rejsebudget/page") },
+  { path: "/hundealder", slots: result, load: () => import("@/app/[domain]/hundealder/page") },
+  { path: "/areal", slots: result, load: () => import("@/app/[domain]/areal/page") },
+  { path: "/gaveafgift", slots: result, load: () => import("@/app/[domain]/gaveafgift/page") },
+  { path: "/skatteprocent", slots: result, load: () => import("@/app/[domain]/skatteprocent/page") },
+  { path: "/laaneberegner", slots: result, load: () => import("@/app/[domain]/laaneberegner/page") },
+  { path: "/nutidskroner", slots: result, load: () => import("@/app/[domain]/nutidskroner/page") },
+  { path: "/isolation", slots: result, load: () => import("@/app/[domain]/isolation/page") },
+  { path: "/pace", slots: result, load: () => import("@/app/[domain]/pace/page") },
+  { path: "/andelsbolig", slots: result, load: () => import("@/app/[domain]/andelsbolig/page") },
+  { path: "/maling", slots: result, load: () => import("@/app/[domain]/maling/page") },
+  { path: "/aldersopsparing", slots: result, load: () => import("@/app/[domain]/aldersopsparing/page") },
+  { path: "/planetvaegt", slots: result, load: () => import("@/app/[domain]/planetvaegt/page") },
+  { path: "/laanekapacitet", slots: result, load: () => import("@/app/[domain]/laanekapacitet/page") },
+  { path: "/afkast", slots: result, load: () => import("@/app/[domain]/afkast/page") },
+  { path: "/renteprognose", slots: result, load: () => import("@/app/[domain]/renteprognose/page") },
+  { path: "/befordringsfradrag", slots: result, load: () => import("@/app/[domain]/befordringsfradrag/page") },
+  { path: "/temperatur", slots: result, load: () => import("@/app/[domain]/temperatur/page") },
+  { path: "/sparemaal", slots: result, load: () => import("@/app/[domain]/sparemaal/page") },
+  { path: "/gram-til-dl", slots: result, load: () => import("@/app/[domain]/gram-til-dl/page") },
+  { path: "/enhedspris", slots: result, load: () => import("@/app/[domain]/enhedspris/page") },
+  { path: "/kirkeskat", slots: result, load: () => import("@/app/[domain]/kirkeskat/page") },
+  { path: "/retvinklet-trekant", slots: result, load: () => import("@/app/[domain]/retvinklet-trekant/page") },
+  { path: "/fliser", slots: result, load: () => import("@/app/[domain]/fliser/page") },
+  { path: "/boligsalg", slots: result, load: () => import("@/app/[domain]/boligsalg/page") },
+  { path: "/pensionsalder", slots: result, load: () => import("@/app/[domain]/pensionsalder/page") },
+  { path: "/gaeldsfri", slots: result, load: () => import("@/app/[domain]/gaeldsfri/page") },
+  { path: "/laantype", slots: result, load: () => import("@/app/[domain]/laantype/page") },
+  { path: "/sand-og-grus", slots: result, load: () => import("@/app/[domain]/sand-og-grus/page") },
+  { path: "/elbil-lading", slots: result, load: () => import("@/app/[domain]/elbil-lading/page") },
+  { path: "/bryllup", slots: result, load: () => import("@/app/[domain]/bryllup/page") },
 ];
 const RENTEFRADRAG = PAGES[0];
 const AFSTAND: AdPage = {
   path: "/afstand-mellem-adresser",
-  slots: both,
+  slots: result,
   load: () => import("@/app/[domain]/afstand-mellem-adresser/page"),
 };
 
@@ -192,7 +240,7 @@ describe.each([
     expect(boxes[0].querySelector("p")?.textContent).toBe(title);
     for (const link of boxes[0].querySelectorAll("a")) expect(link.href).toContain(subid);
     const found = slots(doc);
-    expect(found).toHaveLength(2);
+    expect(found).toHaveLength(1);
     expect(found[0].compareDocumentPosition(boxes[0]) & FOLLOWING).toBeTruthy();
     for (const slot of found) expect(textBetween(boxes[0], slot)).toBeGreaterThan(100);
   });

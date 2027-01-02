@@ -217,7 +217,7 @@ export default function BruttoNettoBeregner({ standardAar = 2026, valgbareAar = 
       {locale === "da" && (
         <>
           <AarVaelger aar={valgtAar} valg={valgbareAar} onChange={skiftAar} />
-          <ForeloebigSats aar={valgtAar} felter={["skat.mellemskatGraense"]} />
+          <ForeloebigSats aar={valgtAar} felter={["skat.mellemskatGraense", "skat.bundskat"]} />
         </>
       )}
       <div className="grid md:grid-cols-2 gap-6">

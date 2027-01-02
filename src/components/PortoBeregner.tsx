@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Mail } from "lucide-react";
 import {
+  PORTO_KILDE,
   PORTO_MAX_TYKKELSE_CM,
   PORTO_MAX_VAEGT_G,
   PORTO_VARER,
@@ -259,7 +260,7 @@ export default function PortoBeregner() {
           </table>
         </div>
         <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-          Priserne er dao&apos;s egen prisliste, læst 9. oktober 2026.
+          Priserne er dao&apos;s egen prisliste fra 1. januar {PORTO_KILDE.aar}.
         </p>
       </div>
     </div>

@@ -14,7 +14,7 @@
  * have hver sin forfatter til «et døgn har 24 timer».
  */
 import { readFileSync } from "node:fs";
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
@@ -77,6 +77,10 @@ const ROUTE_FOR = {
 
 /** 2026-10-03. Fast klokkeslæt, så tabellen kan måles mod kalenderen. */
 const I_DAG = new Date("2026-10-03T12:00:00.000Z");
+
+// The pages read the clock, so they must be rendered on the same day.
+beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: I_DAG }));
+afterEach(() => void vi.useRealTimers());
 
 async function render(sprog: TimerLocale) {
   host.locale = sprog;

@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -132,7 +133,7 @@ function Brodtekst({ aar }: { aar: number }) {
             </p>
 
             <h3>7. Nyt: Mellemskat, topskat og top-topskat ({aar})</h3>
-            <ForeloebigSats aar={aar} felter={["skat.mellemskatGraense"]} />
+            <ForeloebigSats aar={aar} felter={["skat.mellemskatGraense", "skat.bundskat"]} />
             <p>
               Fra 2026 er den gamle topskat på 15% erstattet af tre nye skattebrackets:
             </p>
@@ -258,6 +259,7 @@ export default async function LoenPage() {
       </p>
 
       <LoenBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
+      <AdSlot />
 
       {locale === "da" && <AarIndhold>{(aar) => <Brodtekst aar={aar} />}</AarIndhold>}
 

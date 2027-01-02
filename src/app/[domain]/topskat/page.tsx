@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -85,6 +86,7 @@ export default async function TopskatPage() {
         </p>
 
         <TopskatBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
+        <AdSlot />
 
         {locale === "da" && <AarIndhold>{(aar) => <Brodtekst aar={aar} />}</AarIndhold>}
 

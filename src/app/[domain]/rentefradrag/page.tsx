@@ -276,7 +276,6 @@ export default async function RentefradragPage() {
 
           <section className="mb-12">
             <AarFaq slug="rentefradrag" locale={locale} />
-            <AdSlot position="bottom" />
           </section>
 
           <section>

@@ -17,23 +17,26 @@
  *   between the two is what a renter asks about.
  *
  * Both are published monthly by Danmarks Statistik. Values here are the ones
- * DST published 2026-09-10 for August 2026 (index base 2025 = 100), fetched
- * from the StatBank API:
+ * DST published in December 2026 for November 2026 (index base 2025 = 100),
+ * fetched 2027-01-02 from the StatBank API:
  *
  *   https://api.statbank.dk/v1/data/PRIS01/CSV?VAREGR=000000&ENHED=300
  *   https://api.statbank.dk/v1/data/PRIS04/CSV?VAREGR=000005,04110&ENHED=100,300
  *
- * `NETTOPRISINDELS_2026M08.aarsVaeksningPct` is DST's own published year-on-year
- * figure (2.9 %), NOT one computed here: DST rounds its index to two decimals,
+ * `NETTOPRISINDEKS_SENESTE.aarsVaeksningPct` is DST's own published year-on-year
+ * figure (3.0 %), NOT one computed here: DST rounds its index to two decimals,
  * so recomputing it from the index level drifts by up to 0.1 pp. See
  * `udregnNettoprisindeks` for the case where the percentage *is* derived.
  */
 
 /** StatBank period code for the month these figures describe. */
-export const NETTOPRISINDELS_PERIODE = "2026M08";
+export const NETTOPRISINDELS_PERIODE = "2026M11";
 
 /** Danish month name matching {@link NETTOPRISINDELS_PERIODE}. */
-export const NETTOPRISINDELS_MAANED = "august 2026";
+export const NETTOPRISINDELS_MAANED = "november 2026";
+
+/** When the figures were read from StatBank. */
+export const NETTOPRISINDEKS_LAEST = "2. januar 2027";
 
 /** StatBank tables the two indices come from. */
 export const NETTOPRISINDELS_KILDE = {
@@ -51,18 +54,18 @@ export interface PrisindeksSnapshot {
   raav: { indeks: string; aarsVaeksning: string };
 }
 
-/** Forbrugerprisindekset, August 2026: 2.0 % — indirekte afgifter inkluderet. */
-export const FORBRUGERPRISINDEKS_2026M08: PrisindeksSnapshot = {
-  indeks: 102.58,
-  aarsVaeksningPct: 2.0,
-  raav: { indeks: "102,58", aarsVaeksning: "2,00" },
+/** Forbrugerprisindekset, November 2026: 2.3 % — indirekte afgifter inkluderet. */
+export const FORBRUGERPRISINDEKS_SENESTE: PrisindeksSnapshot = {
+  indeks: 102.83,
+  aarsVaeksningPct: 2.3,
+  raav: { indeks: "102,83", aarsVaeksning: "2,30" },
 };
 
-/** Nettoprisindekset, August 2026: 2.9 % — the figure reported in the press. */
-export const NETTOPRISINDEKS_2026M08: PrisindeksSnapshot = {
-  indeks: 103.5,
-  aarsVaeksningPct: 2.9,
-  raav: { indeks: "103,50", aarsVaeksning: "2,90" },
+/** Nettoprisindekset, November 2026: 3.0 % — the figure reported in the press. */
+export const NETTOPRISINDEKS_SENESTE: PrisindeksSnapshot = {
+  indeks: 103.49,
+  aarsVaeksningPct: 3.0,
+  raav: { indeks: "103,49", aarsVaeksning: "3,00" },
 };
 
 /**
@@ -71,10 +74,10 @@ export const NETTOPRISINDEKS_2026M08: PrisindeksSnapshot = {
  * rents actually risen", and it is *lower* than the headline nettoprisindeks —
  * which is why the page shows both instead of only the headline.
  */
-export const FAKTISK_HUSLEJE_2026M08: PrisindeksSnapshot = {
-  indeks: 102.91,
+export const FAKTISK_HUSLEJE_SENESTE: PrisindeksSnapshot = {
+  indeks: 103.37,
   aarsVaeksningPct: 2.6,
-  raav: { indeks: "102,91", aarsVaeksning: "2,60" },
+  raav: { indeks: "103,37", aarsVaeksning: "2,60" },
 };
 
 /** Netoprisindekset, the four quarters around the current month, as DST has it. */
@@ -96,6 +99,9 @@ export const NETTOPRISINDEKS_MAANEDER = {
   "2026M06": 102.38,
   "2026M07": 103.96,
   "2026M08": 103.5,
+  "2026M09": 103.42,
+  "2026M10": 103.9,
+  "2026M11": 103.49,
 } as const satisfies Record<string, number>;
 
 /** StatBank quarter code -> the three month codes that make it up. */
@@ -106,13 +112,14 @@ export const KVARTER_MAANEDER: Record<string, readonly [string, string, string]>
   "2026K1": ["2026M01", "2026M02", "2026M03"],
   "2026K2": ["2026M04", "2026M05", "2026M06"],
   "2026K3": ["2026M07", "2026M08", "2026M09"],
+  "2026K4": ["2026M10", "2026M11", "2026M12"],
 };
 
 /**
  * The average nettoprisindeks for a quarter, or null when the table lacks any
  * of its months. A quarter is only returned once *all three* months are
- * published — 2026K3 is deliberately null today because September 2026 is not
- * out until 2026-10-08, and a two-month average would understate the rise.
+ * published — 2026K4 is deliberately null today because December 2026 is not
+ * out until January 2027, and a two-month average would understate the rise.
  */
 export function kvartalsgennemsnit(kvartal: string): number | null {
   const maaneder = KVARTER_MAANEDER[kvartal];
@@ -178,8 +185,8 @@ export interface Huslejestigning {
  * claiming one, so it cannot drift away from `aarsVaeksningPct` again.
  */
 export function nettoprisindeksUnderForbrugerprisindeks(
-  nettoprisindeksPct = NETTOPRISINDEKS_2026M08.aarsVaeksningPct,
-  forbrugerprisindeksPct = FORBRUGERPRISINDEKS_2026M08.aarsVaeksningPct
+  nettoprisindeksPct = NETTOPRISINDEKS_SENESTE.aarsVaeksningPct,
+  forbrugerprisindeksPct = FORBRUGERPRISINDEKS_SENESTE.aarsVaeksningPct
 ): boolean {
   return nettoprisindeksPct < forbrugerprisindeksPct;
 }

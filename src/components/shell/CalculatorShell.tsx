@@ -13,9 +13,8 @@ import { CalculatorArea } from "./CalculatorArea";
  *   H1 + at most two lines of intro        <- first screen on 390x844
  *   calculator (inputs, then ResultCard)   <- sticky result bar on phones
  *   "Næste beregning": 3 links
- *   ad slot 1 (only when AdSense is on, see AdSlot)
+ *   ad slot (only when AdSense is on, see AdSlot)
  *   long content in <details> (still in the HTML), FAQ last
- *   ad slot 2 (only when there is long content)
  *   "Kilder og senest kontrolleret"
  *
  * See docs/design-system.md for the migration guide.
@@ -76,7 +75,6 @@ export function CalculatorShell({
       <AdSlot position="result" />
 
       {content && <div className="mt-10 border-t border-line">{content}</div>}
-      {content && <AdSlot position="bottom" />}
 
       {sourcesNote ?? (sources && sources.items.length > 0 && <SourcesNote {...sources} />)}
     </article>

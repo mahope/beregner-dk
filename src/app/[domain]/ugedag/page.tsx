@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { localizedPath } from "@/lib/locale-slugs";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
@@ -57,6 +58,7 @@ export default async function UgedagPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 md:p-8 mb-8">
           <UgedagBeregner initialDato={iDagPaSiden(new Date(), "da")} />
         </div>
+        <AdSlot />
 
         <div className="prose dark:prose-invert max-w-none mb-8">
           {erSvensk ? (

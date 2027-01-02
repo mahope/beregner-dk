@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import HuslejeNettoprisindeks from "./HuslejeNettoprisindeks";
 import {
-  NETTOPRISINDEKS_2026M08,
-  FORBRUGERPRISINDEKS_2026M08,
-  FAKTISK_HUSLEJE_2026M08,
+  NETTOPRISINDEKS_SENESTE,
+  FORBRUGERPRISINDEKS_SENESTE,
+  FAKTISK_HUSLEJE_SENESTE,
   NETTOPRISINDELS_MAANED,
   udregnNettoprisindeks,
   senesteKompletteKvartal,
@@ -51,21 +51,21 @@ describe("HuslejeNettoprisindeks — indhold", () => {
 
   it("viser DST's egen nettoprisindeks-stigning og regnestykket derpå", () => {
     expect(tekst).toContain(NETTOPRISINDELS_MAANED);
-    expect(tekst).toContain(`${pct(NETTOPRISINDEKS_2026M08.aarsVaeksningPct)} %`);
+    expect(tekst).toContain(`${pct(NETTOPRISINDEKS_SENESTE.aarsVaeksningPct)} %`);
     // 8.000 x 2,9 % = 232 -> 8.232
-    const r = beregnHuslejestigning(8000, NETTOPRISINDEKS_2026M08.aarsVaeksningPct);
+    const r = beregnHuslejestigning(8000, NETTOPRISINDEKS_SENESTE.aarsVaeksningPct);
     expect(tekst).toContain(`${kr(r.stigning)}`);
     expect(tekst).toContain(`${kr(r.efter)}`);
-    expect(tekst).toContain(`${kr(8000)} × ${pct(NETTOPRISINDEKS_2026M08.aarsVaeksningPct)} % = ${kr(r.stigning)}`);
+    expect(tekst).toContain(`${kr(8000)} × ${pct(NETTOPRISINDEKS_SENESTE.aarsVaeksningPct)} % = ${kr(r.stigning)}`);
   });
 
   it("skelner pristalsregulering fra nettoprisindeks med begge satser i samme tabel", () => {
     expect(tekst).toContain("Pristalsregulering og nettoprisindeks er ikke det samme");
     expect(tekst).toContain("Forbrugerprisindeks");
-    expect(tekst).toContain(`${pct(FORBRUGERPRISINDEKS_2026M08.aarsVaeksningPct)} %`);
+    expect(tekst).toContain(`${pct(FORBRUGERPRISINDEKS_SENESTE.aarsVaeksningPct)} %`);
     // Samme husleje, to forskellige resultater — ellers er forskellen ubevis.
-    const npi = beregnHuslejestigning(8000, NETTOPRISINDEKS_2026M08.aarsVaeksningPct).efter;
-    const pristal = beregnHuslejestigning(8000, FORBRUGERPRISINDEKS_2026M08.aarsVaeksningPct).efter;
+    const npi = beregnHuslejestigning(8000, NETTOPRISINDEKS_SENESTE.aarsVaeksningPct).efter;
+    const pristal = beregnHuslejestigning(8000, FORBRUGERPRISINDEKS_SENESTE.aarsVaeksningPct).efter;
     expect(npi).not.toBe(pristal);
     expect(tekst).toContain(`${kr(npi)}`);
     expect(tekst).toContain(`${kr(pristal)}`);
@@ -74,22 +74,22 @@ describe("HuslejeNettoprisindeks — indhold", () => {
 
   it("viser DST's egen huslejegruppe, der ligger under hovedtallet", () => {
     expect(tekst).toContain("Faktisk husleje");
-    expect(tekst).toContain(`${pct(FAKTISK_HUSLEJE_2026M08.aarsVaeksningPct)} %`);
+    expect(tekst).toContain(`${pct(FAKTISK_HUSLEJE_SENESTE.aarsVaeksningPct)} %`);
   });
 
-  it("viser det seneste fulde kvartal og siger eksplicit at 3. kvartal 2026 ikke er færdigt", () => {
+  it("viser det seneste fulde kvartal og siger eksplicit at 4. kvartal 2026 ikke er færdigt", () => {
     const kvartal = senesteKompletteKvartal();
-    expect(kvartal).toBe("2026K2");
+    expect(kvartal).toBe("2026K3");
     const kp = udregnNettoprisindeks(kvartal!);
-    expect(tekst).toContain("2. kvartal 2026");
-    // Samme kvartal året før, ikke det foregående: 2. kvartal 2026 mod 2. kvartal 2025.
-    expect(tekst).toContain("2. kvartal 2025");
-    expect(tekst).not.toContain("1. kvartal 2025");
+    expect(tekst).toContain("3. kvartal 2026");
+    // Samme kvartal året før, ikke det foregående: 3. kvartal 2026 mod 3. kvartal 2025.
+    expect(tekst).toContain("3. kvartal 2025");
+    expect(tekst).not.toContain("2. kvartal 2025");
     expect(tekst).toContain(`${pct(Number(kp!.toFixed(1)))} %`);
     // Et gennemsnit på to måneder ville undervurdere stigningen, så siden skal
     // sige at det igangværende kvartal ikke bruges.
-    expect(tekst).toContain("3. kvartal 2026 er endnu ikke færdigt");
-    expect(tekst).not.toContain("3. kvartal 2026 ligger");
+    expect(tekst).toContain("4. kvartal 2026 er endnu ikke færdigt");
+    expect(tekst).not.toContain("4. kvartal 2026 ligger");
   });
 
   it("skelner huslejenævnet fra lejeaftalen, så siden ikke lover en sats", () => {
@@ -109,7 +109,7 @@ describe("HuslejeNettoprisindeks — indhold", () => {
   it("citerer begge StatBank-tabeller med dato", () => {
     expect(html).toContain("https://www.statistikbanken.dk/PRIS04");
     expect(html).toContain("https://www.statistikbanken.dk/PRIS01");
-    expect(tekst).toContain("10. september 2026");
+    expect(tekst).toContain("2. januar 2027");
   });
 
   it("er dansk hele vejen — ingen svensk lejlighedsside modtager den", () => {
@@ -128,10 +128,10 @@ describe("HuslejeNettoprisindeks — ingen tal der kun findes i teksten", () => 
     // C84's fejlklasse: indekseret tekst der modsiger sit eget beregningsmodul.
     // Alle fire beløb i regnestykket og tabellen skal kunne efterprøves.
     for (const p of [
-      NETTOPRISINDEKS_2026M08.aarsVaeksningPct,
-      FORBRUGERPRISINDEKS_2026M08.aarsVaeksningPct,
-      FAKTISK_HUSLEJE_2026M08.aarsVaeksningPct,
-      udregnNettoprisindeks("2026K2")!,
+      NETTOPRISINDEKS_SENESTE.aarsVaeksningPct,
+      FORBRUGERPRISINDEKS_SENESTE.aarsVaeksningPct,
+      FAKTISK_HUSLEJE_SENESTE.aarsVaeksningPct,
+      udregnNettoprisindeks("2026K3")!,
     ]) {
       const r = beregnHuslejestigning(8000, p);
       expect(r.efter - r.foer).toBe(Math.round((8000 * p) / 100));

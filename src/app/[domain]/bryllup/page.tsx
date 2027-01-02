@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import BryllupBeregner from "@/components/BryllupBeregner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
@@ -35,6 +36,7 @@ export default async function BryllupPage() {
         </p>
 
         <BryllupBeregner />
+        <AdSlot />
 
         {locale === "da" && (
         <div className="mt-12 prose dark:prose-invert max-w-none">
