@@ -5,7 +5,7 @@ import { getPageData } from "@/lib/page-data";
 import { beregnSkat } from "@/lib/skattefordeling";
 import { kommunerFor, kommunerSnitFor } from "@/lib/kommuner";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
-import { satserFor } from "@/lib/satser";
+import { satserFor, valgbareAar } from "@/lib/satser";
 import SkatteprocentBeregner from "@/components/SkatteprocentBeregner";
 import { ForeloebigSats } from "@/components/ui";
 import FAQ from "@/components/FAQ";
@@ -72,7 +72,10 @@ export default async function SkatteprocentPage() {
           <p className="text-lg text-gray-600 dark:text-gray-400">{pageData.description}</p>
         </div>
 
-        <SkatteprocentBeregner aar={locale === "da" ? AKTIVT_AAR : 2026} />
+        <SkatteprocentBeregner
+          standardAar={locale === "da" ? AKTIVT_AAR : 2026}
+          valgbareAar={locale === "da" ? valgbareAar() : []}
+        />
 
         {locale === "da" && (
           <div className="mt-12 prose max-w-none">

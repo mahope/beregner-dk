@@ -1,9 +1,9 @@
-import { JOB_YDELSER_SIDER } from "./job-ydelser-sider";
+import { jobYdelserSiderFor } from "./job-ydelser-sider";
 import { AKTIVT_AAR } from "./aktivt-aar";
 import { AARSTAL_OVERGANG } from "./aarstal-overgang";
 import { befordringsfradragFaq, koerselsTal } from "./befordringsfradrag-tekst";
 import type { Locale } from "./i18n";
-import { AKTIVT_SATS_AAR, erSatsAar, foreloebigMarkering, satserFor } from "./satser";
+import { AKTIVT_SATS_AAR, erSatsAar, foreloebigMarkering, naermesteSatsAar, satserFor } from "./satser";
 import { boligsikringSatserFor } from "./boligsikring";
 import { formatKurs, KURS_FAKTA, VALUTAER } from "./valuta";
 import { KOERSEL_AAR, KOERSELSGODTGOERELSE } from "./satser-koerselsgodtgoerelse";
@@ -92,7 +92,7 @@ import {
 import { NUTIDSKRONER_EKSEMPEL_AAR, omregnTilNutidskroner } from "./nutidskroner";
 import { PORTO_REKOMMANDERET_FRA_KR, beregnPorto } from "./porto";
 import { beregnGaveafgift, gaveRelationerFor } from "./gaveafgift";
-import { KIRKESKAT_EKSEMPLER, KIRKESKAT_SNIT, KIRKESKAT_EKSEMPEL_INDKOMST, beregnKirkeskat, kirkeskatSats } from "./kirkeskat";
+import { KIRKESKAT_EKSEMPEL_INDKOMST, kirkeskatFor } from "./kirkeskat";
 import { beregnSkat } from "./skattefordeling";
 import { SYGEDAGPENGE_2026 } from "./sygedagpenge";
 import { kommunerFor, kommunerSnitFor } from "./kommuner";
@@ -358,43 +358,6 @@ import {
   materialeVedId,
   tykkelseForU,
 } from "./isolation";
-
-
-/**
- * Rates for the year the Danish rate pages show (`AKTIVT_AAR`, 2027 from
- * 1 December 2026). Every figure in a title, FAQ or schema next to
- * `AKTIVT_AAR` reads from these, so the year and the numbers always agree.
- */
-const VIST = satserFor(AKTIVT_AAR);
-const SATSER_VIST = VIST.skat;
-const BARSEL_VIST = VIST.barsel;
-const BOLIGSTOETTE_VIST = VIST.boligstoette;
-const DAGPENGE_VIST = VIST.dagpenge;
-const SKATTEFRADRAG_VIST = VIST.skattefradrag;
-const SU_VIST = VIST.su;
-const BOLIGSIKRING_VIST = boligsikringSatserFor(AKTIVT_AAR);
-const SYGEDAGPENGE_VIST = { ...SYGEDAGPENGE_2026, ...VIST.sygedagpenge };
-const BOERNEBIDRAG_VIST = boernebidragSatserFor(AKTIVT_AAR);
-const INDKOMSTNIVEUER_VIST = VIST.boernebidrag.indkomstniveauer;
-/**
- * " (foreløbig sats)" after an amount that is provisional in the shown year
- * (see `foreloebige` in `src/lib/satser/2027.ts`). Guarded by
- * `src/lib/satser/foreloebig-tekst.test.ts`.
- */
-const FL_BARSEL = foreloebigMarkering(AKTIVT_AAR, "barsel.maxWeeklyRate", "barsel.maxHourlyRate");
-const FL_SYGEDAGPENGE = foreloebigMarkering(AKTIVT_AAR, "sygedagpenge.maxUgeSats", "sygedagpenge.maxTimeSats");
-const FL_MELLEMSKAT = foreloebigMarkering(AKTIVT_AAR, "skat.mellemskatGraense");
-
-/**
- * Last year's rates, for the FAQ entries that answer the old-year searches in
- * the turn of the year ("barselsdagpenge sats 2026"). Empty when there is no
- * rate file for last year, so a page never quotes the wrong year's numbers.
- */
-const FORRIGE_AAR = AKTIVT_AAR - 1;
-const FORRIGE = erSatsAar(FORRIGE_AAR) ? satserFor(FORRIGE_AAR) : undefined;
-const FL_BOLIGSTOETTE = foreloebigMarkering(AKTIVT_AAR, "boligstoette.maximumMonthly.nonPensioner.noChildren");
-const FL_BOERNEBIDRAG = foreloebigMarkering(AKTIVT_AAR, "boernebidrag.indkomstniveauer");
-const KOMMUNER = kommunerFor(AKTIVT_AAR);
 /**
  * `/kalorier-i-alkohol`s egne tal til titel, beskrivelse og FAQ. Alle værdier er
  * modullets udregning for serveringen, så en sætning aldrig lover et andet tal
@@ -571,14 +534,9 @@ import { ugeDatoerFaqSvar } from "./ugenummer";
 import { dageIAar, dageMellemIsoDatoer, ugedagResultat } from "./ugedag";
 import { distanceEksempelFaqSvar, triatlonCykelAndelFaqSvar, triatlonTotalFaqSvar } from "./pace";
 import { kalorierFaqItems, kalorierOverskrifter } from "./kalorier-eksempler";
-import {
-  aktieskatBeskrivelse,
-  aktieskatFaqItems,
-  aktieskatOgBeskrivelse,
-  aktieskatSchemaBeskrivelse,
-} from "./aktieskat-eksempler";
+import { aktieskatFor } from "./aktieskat-eksempler";
 import { vaegttabFaqItems, vaegttabOverskrifter } from "./vaegttab-eksempler";
-import { pensionFaqItems, pensionOverskrifter } from "./pension-eksempler";
+import { pensionFor } from "./pension-eksempler";
 import { aeldrecheckSideTekst, folkepensionSideTekst } from "./folkepension-tekst";
 import { annuitetsEksempel, hovedEksempel } from "./rente-eksempler";
 import { beregnLaaneplan, FORBRUGSLAAN_EKSEMPEL, sammenlign as sammenlignLaan } from "./laaneplan";
@@ -590,30 +548,11 @@ import { getHelligdage, helligdagsnavne } from "./helligdage";
 import { pinseAfstande, pinseInterval } from "./pinse-intervaller";
 import { estimerNettoMaaned } from "./barsel/netto";
 import { PROMILLE_EKSEAMPLER, formatPromille, formatTimer } from "./promille-eksempler";
-import {
-  efterloenAldersSvar,
-  efterloenDescription,
-  efterloenFaqSvar,
-  efterloenMetaDescription,
-} from "./efterloen-eksempler";
-import {
-  AM_BIDRAG,
-  PERSONFRADRAG,
-  loenBelob,
-  loenEfterSkatFaqItems,
-  loenEfterSkatOgBeskrivelse,
-} from "./loen-efter-skat-eksempler";
-import {
-  rentefradragDescription,
-  rentefradragMetaDescription,
-  RENTEFRADRAG_FAQ_SVAR,
-} from "./rentefradrag-eksempler";
-import { topskatBeskrivelse, topskatFaqItems } from "./topskat-eksempler";
-import {
-  boerneBeskrivelse,
-  boerneMetaBeskrivelse,
-  boernepengeFaqItems,
-} from "./boernepenge-eksempler";
+import { efterloenAldersSvar, efterloenFor } from "./efterloen-eksempler";
+import { loenBelob, loenEfterSkatFor } from "./loen-efter-skat-eksempler";
+import { rentefradragFor } from "./rentefradrag-eksempler";
+import { topskatFor } from "./topskat-eksempler";
+import { boernepengeFor } from "./boernepenge-eksempler";
 import {
   kvadratmeterEksempelAreal,
   kvadratmeterEksempelLignelse,
@@ -630,71 +569,6 @@ import {
   genstandeTilGraense,
   vaegtNogle,
 } from "./promille-genstande";
-
-/**
- * svmn.dk's 2026-gennemsnit for kommuneskat, skrevet som procent. Det er
- * **et andet gennemsnit** end middeltallet over de 98 kommuner i `KOMMUNER`
- * (25,626 %), fordi vi ikke ved hvordan svmn.dk danner sit. En FAQ der også
- * nævner den billigste og dyreste kommune skal derfor skrive den sats med sin
- * kilde og ikke kalde den tabellens gennemsnit (review-fund 29/9).
- */
-const KOMMUNESKAT_SNIT_PCT = formatNumber(
-  SATSER_VIST.kommuneskatSnit * 100,
-  "da",
-  { maximumFractionDigits: 3 }
-);
-
-/**
- * Bundfradraget i de to arveafgift-svar. Skrevet her og ikke i svaret, fordi
- * `/arveafgift`s tabel og brødtekst læser samme tal fra `arveafgift`-modulet —
- * et FAQ der skrev sit eget bundfradrag, ville være det tal, der bliver stående
- * naar satsen stiger (punkt 11).
- */
-const ARVE_BUNDFRADRAG_TEKST = formatNumber(SATSER_VIST.arveBundfradrag, "da");
-
-/**
- * Boafgiften på `/arveafgift`s arveeksempel: 1.000.000 kr til et barn.
- *
- * Regnet af `beregnArveafgift` — samme funktion som `ArveafgiftBeregner` — så
- * bundfradraget stiger og regnestykket i Googles titellinje flytter sig med.
- * Håndskrevet holdt den boafgiften stående ved et nyt bundfradrag (punkt 11).
- */
-const ARVE_EKSEMPEL_TEKST = `Arveafgift beregner: 1.000.000 kr. arv = ${formatNumber(eksempelBarnFor(AKTIVT_AAR).boafgift, "da")} kr. boafgift`;
-/** Siblings count as closest family from 1/1-2027 (no tillægsboafgift, gaveafgift instead of income tax). */
-const SOESKENDE_NAER = SATSER_VIST.soeskendeNaerKreds;
-
-/**
- * Gaveafgiftens egne tal til `/gaveafgift`s titel, beskrivelse og FAQ. De læser
- * samme satser som `GaveafgiftBeregner` via `GAVE_RELATIONER`, så en ny
- * bundgrænse i 2027 flytter alle tallene med i stedet for at stå stille i
- * titlen (punkt 11).
- */
-const GAVE_RELATIONER = gaveRelationerFor(AKTIVT_AAR);
-const GAVE_NAER_TEKST = formatNumber(GAVE_RELATIONER.naer.bundfradrag, "da");
-const GAVE_SVIGER_TEKST = formatNumber(GAVE_RELATIONER.svigerboern.bundfradrag, "da");
-const GAVE_EKSEMPEL_TEKST = `Gaveafgift ${AKTIVT_AAR}: 100.000 kr. gave = ${formatNumber(
-  beregnGaveafgift(100_000, "naer", AKTIVT_AAR)!.afgift,
-  "da"
-)} kr. i afgift`;
-
-/**
- * Dagpengens egne tal, skrevet ét sted for `/dagpenge`s beskrivelse, FAQ og
- * tabeller. Før 2/10 stod de samme beløb i fem separate strenge — «22.041 kr/md»
- * to gange, «26.198 kr/md» tre gange, «90 %», «8 %» og «263.232 kr» — så en
- * satsstigning ville have efterladt fem tal stående i de gamle (punkt 11).
- * `/dagpenge`s egen side læser dem fra samme modul.
- */
-const DAGPENGE_MAX_TEKST = dagpengeKroner(DAGPENGE_VIST.fuldtid);
-const DAGPENGE_TILLAEG_TEKST = dagpengeKroner(DAGPENGE_VIST.beskaeftigelsestillaeg);
-const DAGPENGE_INDKOMSTKRAV_TEKST = dagpengeKroner(DAGPENGE_VIST.indkomstkrav);
-const DAGPENGE_PROCENT_TEKST = formatNumber(DAGPENGE_VIST.dagpengeProcent * 100, "da", {
-  maximumFractionDigits: 0,
-});
-const DAGPENGE_AM_PROCENT_TEKST = formatNumber(SATSER_VIST.amBidrag * 100, "da", {
-  maximumFractionDigits: 0,
-});
-const DAGPENGE_PERIODE_TIMER_TEKST = dagpengeTimer(DAGPENGE_VIST.dagpengeperiodeTimer);
-const DAGPENGE_BESKRIVELSE = `Beregn dagpenge ${AKTIVT_AAR}. Max sats: ${DAGPENGE_MAX_TEKST}/md (${DAGPENGE_PROCENT_TEKST} % af løn efter AM-bidrag). Med beskæftigelsestillæg op til ${DAGPENGE_TILLAEG_TEKST}/md. Beregn din dagpengesats fra din løn.`;
 
 /**
  * Alle tal i `/ugedag` og `/veckodag`s tekst, titel og FAQ er regnet her af
@@ -850,31 +724,6 @@ const LEASING_SAMMENLIGN = beregnLeasingSammenlign(LEASING_EKSEMPEL)!;
 const LEASING_SE = leasingSeEksempelTekster();
 
 /**
- * Kirkeskattens egne tal til `/kirkeskat`s titel, beskrivelse og FAQ. De læser
- * samme satser som `KirkeskatBeregner` via `kommuner.ts` og `SATSER_VIST`, så en
- * ny sats i 2027 flytter alle tallene med i stedet for at stå stille i
- * titlen (punkt 11). Den gennemsnitlige sats står i `SATSER_VIST.kirkeskatSnit` —
- * samme kilde som BruttoNettoBeregner og TopskatBeregner bruger.
- */
-const KIRKESKAT_KBH_TEKST = formatNumber(kirkeskatSats("København"), "da", { minimumFractionDigits: 2 });
-const KIRKESKAT_FRB_TEKST = formatNumber(kirkeskatSats("Frederiksberg"), "da", { minimumFractionDigits: 2 });
-const KIRKESKAT_AAR_TEKST = formatNumber(kirkeskatSats("Aarhus"), "da", { minimumFractionDigits: 2 });
-const KIRKESKAT_ODD_TEKST = formatNumber(kirkeskatSats("Odense"), "da", { minimumFractionDigits: 2 });
-const KIRKESKAT_AAL_TEKST = formatNumber(kirkeskatSats("Aalborg"), "da", { minimumFractionDigits: 2 });
-const KIRKESKAT_SNIT_TEKST = formatNumber(KIRKESKAT_SNIT, "da", { minimumFractionDigits: 2 });
-
-/**
- * `/kirkeskat`s eksempel- og FAQ-tal. Læst fra `KIRKESKAT_EKSEMPLER`, så
- * tabellen på siden og svarene i FAQ'en altid hører til de samme satser.
- */
-const KIRKESKAT_EKSEMPEL_TEKST = KIRKESKAT_EKSEMPLER
-  .map(
-    (e) =>
-      `${formatBelob(e.skattepligtig, "da")} kr. i ${e.kommune} = ${formatBelob(e.resultat.kirkeskat, "da")} kr. i kirkeskat (${formatNumber(e.resultat.sats, "da", { minimumFractionDigits: 2 })} %)`
-  )
-  .join("; ");
-
-/**
  * `/fart`s omregnings-FAQ. Dansk autocomplete (hl=da, 6/10 20:3x) svarer
  * «km i timen omregner», «km i timen til miles per hour», «km i timen til
  * meter i sekundet» og «omregner knop til km» — den omvende vej, som
@@ -906,26 +755,7 @@ const FART_OMREGNING = (() => {
 })();
 
 const kr = (value: number) => value.toLocaleString("da-DK");
-
-/**
- * `/skatteprocent`s egne tal. Læser `beregnSkat` (samme funktion som
- * BruttoNettoBeregner bruger) og `KOMMUNER`, så titel, FAQ og værktøj altid
- * hører til de samme satser (punkt 11).
- */
-const kommuneskatFraNavn = (navn: string) =>
-  KOMMUNER.find((k) => k.navn === navn)?.kommuneskat ?? kommunerSnitFor(AKTIVT_AAR);
 const SKATTEPROCENT_EKSEMPEL_INDKOMST = 500_000;
-const SKATTEPROCENT_KBH = beregnSkat({
-  bruttoloen: SKATTEPROCENT_EKSEMPEL_INDKOMST,
-  kommuneskat: kommuneskatFraNavn("København") / 100,
-  kirkeskat: (KOMMUNER.find((k) => k.navn === "København")?.kirkeskat ?? kirkeskatSats("København")) / 100,
-}, SATSER_VIST)!;
-const SKATTEPROCENT_KBH_KR = kr(Math.round(SKATTEPROCENT_KBH.samletSkat));
-const SKATTEPROCENT_KBH_EFFEKTIV = formatNumber(SKATTEPROCENT_KBH.effektivSkat, "da", { minimumFractionDigits: 1 });
-const SKATTEPROCENT_KBH_NETTO = kr(Math.round(SKATTEPROCENT_KBH.nettoAar));
-const KOMMUNER_SNIT_TEKST = formatNumber(kommunerSnitFor(AKTIVT_AAR), "da", { minimumFractionDigits: 2 });
-const KOMMUNER_LAVESTE = [...KOMMUNER].sort((a, b) => a.kommuneskat - b.kommuneskat)[0];
-const KOMMUNER_HOEJESTE = [...KOMMUNER].sort((a, b) => b.kommuneskat - a.kommuneskat)[0];
 /** Svensk løbende tekst: "643 000" og "32,38" — tallene fra `svensk-skatt`. */
 const krSe = (tal: number) => formatSvenskText(tal);
 const pctSe = (andel: number, dec = 0) => formatSvenskText(andel * 100, dec);
@@ -969,13 +799,6 @@ const pct = (value: number) => value.toFixed(1).replace(".", ",");
 const vaegttabDa = vaegttabOverskrifter("da");
 const vaegttabNo = vaegttabOverskrifter("no");
 const vaegttabSe = vaegttabOverskrifter("se");
-
-/**
- * /pension er dansk-only, så metadata og de elleve FAQ-svar læser samme
- * konstanter som `folkepension.ts` og `satser-2026.ts`. Svarene er dem, `FAQSchema`
- * giver Google, så et tal der ikke kan glide fra beregneren.
- */
-const pensionDa = pensionOverskrifter();
 
 /**
  * De to interval-svar i pinse-klyngen, regnet i `pinse-intervaller` i stedet
@@ -1365,19 +1188,7 @@ const TV_65 = beregnSkarmMaal(65, "16:9")!;
 const TV_55_AFSTAND = beregnSeerafstand(TV_55.breddeCm);
 const tvTal = (n: number, dec = 1) =>
   formatNumber(n, "da", { maximumFractionDigits: dec });
-
-/**
- * Børnebidragets FAQ og metadata læser deres tal fra samme modul som
- * værktøjet (`boernebidrag.ts`), så satser og regneeksempel ikke kan glide fra
- * det, beregneren viser (punkt 11).
- */
-const BOERNEBIDRAG_FAKTA = boernebidragEksempel(AKTIVT_AAR);
 const boernebidragKr = (n: number) => n.toLocaleString("da-DK");
-const BOERNEBIDRAG_NORMAL_TEKST = `${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned)} kr. i grundbeløb + ${boernebidragKr(BOERNEBIDRAG_VIST.tillaegMaaned)} kr. i tillæg = ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned`;
-const BOERNEBIDRAG_HUNDREDE_TEKST = `${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned)} + ${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned)} + ${boernebidragKr(BOERNEBIDRAG_VIST.tillaegMaaned)} = ${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned * 2 + BOERNEBIDRAG_VIST.tillaegMaaned)} kr.`;
-const BOERNEBIDRAG_BESPARELSE_TEKST = boernebidragKr(
-  Math.round((BOERNEBIDRAG_VIST.grundbeloebMaaned * FRADRAGSVAERDI_PCT) / 100)
-);
 
 // ─── DANISH (da) PAGE DATA ─────────────────────────────────────────────────
 
@@ -1388,6 +1199,177 @@ const KG_S2 = KOERSELSGODTGOERELSE.satser[KG_AAR[1]];
 const KG_KM = KOERSELSGODTGOERELSE.kmGraense.toLocaleString("da-DK");
 const kgKr = (v: number) => v.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+/**
+ * The Danish pages with every text that depends on the rate year built for
+ * `aar`. Titles name both years around New Year, but only for the shown year.
+ */
+function byggDaSider(aar: number): Record<string, PageData> {
+  const aarstal = aar === AKTIVT_AAR ? AARSTAL_OVERGANG : String(aar);
+  /** /koerselsgodtgoerelse covers every year with rates unless another one is chosen. */
+  const koerselsAar = aar === AKTIVT_AAR ? KG_AAR.join(" og ") : String(aar);
+  const { aktieskatBeskrivelse, aktieskatFaqItems, aktieskatOgBeskrivelse, aktieskatSchemaBeskrivelse } = aktieskatFor(aar);
+  const { boerneBeskrivelse, boerneMetaBeskrivelse, boernepengeFaqItems } = boernepengeFor(aar);
+  const { efterloenDescription, efterloenFaqSvar, efterloenMetaDescription } = efterloenFor(aar);
+  const { KIRKESKAT_EKSEMPLER, KIRKESKAT_SNIT, beregnKirkeskat, kirkeskatSats } = kirkeskatFor(aar);
+  const { AM_BIDRAG, PERSONFRADRAG, loenEfterSkatFaqItems, loenEfterSkatOgBeskrivelse } = loenEfterSkatFor(aar);
+  const { pensionFaqItems, pensionOverskrifter } = pensionFor(aar);
+  const { rentefradragDescription, rentefradragMetaDescription, RENTEFRADRAG_FAQ_SVAR } = rentefradragFor(aar);
+  const { topskatBeskrivelse, topskatFaqItems } = topskatFor(aar);
+
+  /**
+   * Rates for the year the Danish rate pages show (`AKTIVT_AAR`, 2027 from
+   * 1 December 2026). Every figure in a title, FAQ or schema next to
+   * `AKTIVT_AAR` reads from these, so the year and the numbers always agree.
+   */
+  const VIST = satserFor(aar);
+  const SATSER_VIST = VIST.skat;
+  const BARSEL_VIST = VIST.barsel;
+  const BOLIGSTOETTE_VIST = VIST.boligstoette;
+  const DAGPENGE_VIST = VIST.dagpenge;
+  const SKATTEFRADRAG_VIST = VIST.skattefradrag;
+  const SU_VIST = VIST.su;
+  const BOLIGSIKRING_VIST = boligsikringSatserFor(aar);
+  const SYGEDAGPENGE_VIST = { ...SYGEDAGPENGE_2026, ...VIST.sygedagpenge };
+  const BOERNEBIDRAG_VIST = boernebidragSatserFor(aar);
+  const INDKOMSTNIVEUER_VIST = VIST.boernebidrag.indkomstniveauer;
+  /**
+   * " (foreløbig sats)" after an amount that is provisional in the shown year
+   * (see `foreloebige` in `src/lib/satser/2027.ts`). Guarded by
+   * `src/lib/satser/foreloebig-tekst.test.ts`.
+   */
+  const FL_BARSEL = foreloebigMarkering(aar, "barsel.maxWeeklyRate", "barsel.maxHourlyRate");
+  const FL_SYGEDAGPENGE = foreloebigMarkering(aar, "sygedagpenge.maxUgeSats", "sygedagpenge.maxTimeSats");
+  const FL_MELLEMSKAT = foreloebigMarkering(aar, "skat.mellemskatGraense");
+  /**
+   * Last year's rates, for the FAQ entries that answer the old-year searches in
+   * the turn of the year ("barselsdagpenge sats 2026"). Empty when there is no
+   * rate file for last year, so a page never quotes the wrong year's numbers.
+   */
+  const FORRIGE_AAR = aar - 1;
+  const FORRIGE = erSatsAar(FORRIGE_AAR) ? satserFor(FORRIGE_AAR) : undefined;
+  const FL_BOLIGSTOETTE = foreloebigMarkering(aar, "boligstoette.maximumMonthly.nonPensioner.noChildren");
+  const FL_BOERNEBIDRAG = foreloebigMarkering(aar, "boernebidrag.indkomstniveauer");
+  const KOMMUNER = kommunerFor(aar);
+  /**
+   * svmn.dk's 2026-gennemsnit for kommuneskat, skrevet som procent. Det er
+   * **et andet gennemsnit** end middeltallet over de 98 kommuner i `KOMMUNER`
+   * (25,626 %), fordi vi ikke ved hvordan svmn.dk danner sit. En FAQ der også
+   * nævner den billigste og dyreste kommune skal derfor skrive den sats med sin
+   * kilde og ikke kalde den tabellens gennemsnit (review-fund 29/9).
+   */
+  const KOMMUNESKAT_SNIT_PCT = formatNumber(
+    SATSER_VIST.kommuneskatSnit * 100,
+    "da",
+    { maximumFractionDigits: 3 }
+  );
+  /**
+   * Bundfradraget i de to arveafgift-svar. Skrevet her og ikke i svaret, fordi
+   * `/arveafgift`s tabel og brødtekst læser samme tal fra `arveafgift`-modulet —
+   * et FAQ der skrev sit eget bundfradrag, ville være det tal, der bliver stående
+   * naar satsen stiger (punkt 11).
+   */
+  const ARVE_BUNDFRADRAG_TEKST = formatNumber(SATSER_VIST.arveBundfradrag, "da");
+  /**
+   * Boafgiften på `/arveafgift`s arveeksempel: 1.000.000 kr til et barn.
+   *
+   * Regnet af `beregnArveafgift` — samme funktion som `ArveafgiftBeregner` — så
+   * bundfradraget stiger og regnestykket i Googles titellinje flytter sig med.
+   * Håndskrevet holdt den boafgiften stående ved et nyt bundfradrag (punkt 11).
+   */
+  const ARVE_EKSEMPEL_TEKST = `Arveafgift beregner: 1.000.000 kr. arv = ${formatNumber(eksempelBarnFor(aar).boafgift, "da")} kr. boafgift`;
+  /** Siblings count as closest family from 1/1-2027 (no tillægsboafgift, gaveafgift instead of income tax). */
+  const SOESKENDE_NAER = SATSER_VIST.soeskendeNaerKreds;
+  /**
+   * Gaveafgiftens egne tal til `/gaveafgift`s titel, beskrivelse og FAQ. De læser
+   * samme satser som `GaveafgiftBeregner` via `GAVE_RELATIONER`, så en ny
+   * bundgrænse i 2027 flytter alle tallene med i stedet for at stå stille i
+   * titlen (punkt 11).
+   */
+  const GAVE_RELATIONER = gaveRelationerFor(aar);
+  const GAVE_NAER_TEKST = formatNumber(GAVE_RELATIONER.naer.bundfradrag, "da");
+  const GAVE_SVIGER_TEKST = formatNumber(GAVE_RELATIONER.svigerboern.bundfradrag, "da");
+  const GAVE_EKSEMPEL_TEKST = `Gaveafgift ${aar}: 100.000 kr. gave = ${formatNumber(
+    beregnGaveafgift(100_000, "naer", aar)!.afgift,
+    "da"
+  )} kr. i afgift`;
+  /**
+   * Dagpengens egne tal, skrevet ét sted for `/dagpenge`s beskrivelse, FAQ og
+   * tabeller. Før 2/10 stod de samme beløb i fem separate strenge — «22.041 kr/md»
+   * to gange, «26.198 kr/md» tre gange, «90 %», «8 %» og «263.232 kr» — så en
+   * satsstigning ville have efterladt fem tal stående i de gamle (punkt 11).
+   * `/dagpenge`s egen side læser dem fra samme modul.
+   */
+  const DAGPENGE_MAX_TEKST = dagpengeKroner(DAGPENGE_VIST.fuldtid);
+  const DAGPENGE_TILLAEG_TEKST = dagpengeKroner(DAGPENGE_VIST.beskaeftigelsestillaeg);
+  const DAGPENGE_INDKOMSTKRAV_TEKST = dagpengeKroner(DAGPENGE_VIST.indkomstkrav);
+  const DAGPENGE_PROCENT_TEKST = formatNumber(DAGPENGE_VIST.dagpengeProcent * 100, "da", {
+    maximumFractionDigits: 0,
+  });
+  const DAGPENGE_AM_PROCENT_TEKST = formatNumber(SATSER_VIST.amBidrag * 100, "da", {
+    maximumFractionDigits: 0,
+  });
+  const DAGPENGE_PERIODE_TIMER_TEKST = dagpengeTimer(DAGPENGE_VIST.dagpengeperiodeTimer);
+  const DAGPENGE_BESKRIVELSE = `Beregn dagpenge ${aar}. Max sats: ${DAGPENGE_MAX_TEKST}/md (${DAGPENGE_PROCENT_TEKST} % af løn efter AM-bidrag). Med beskæftigelsestillæg op til ${DAGPENGE_TILLAEG_TEKST}/md. Beregn din dagpengesats fra din løn.`;
+  /**
+   * Kirkeskattens egne tal til `/kirkeskat`s titel, beskrivelse og FAQ. De læser
+   * samme satser som `KirkeskatBeregner` via `kommuner.ts` og `SATSER_VIST`, så en
+   * ny sats i 2027 flytter alle tallene med i stedet for at stå stille i
+   * titlen (punkt 11). Den gennemsnitlige sats står i `SATSER_VIST.kirkeskatSnit` —
+   * samme kilde som BruttoNettoBeregner og TopskatBeregner bruger.
+   */
+  const KIRKESKAT_KBH_TEKST = formatNumber(kirkeskatSats("København"), "da", { minimumFractionDigits: 2 });
+  const KIRKESKAT_FRB_TEKST = formatNumber(kirkeskatSats("Frederiksberg"), "da", { minimumFractionDigits: 2 });
+  const KIRKESKAT_AAR_TEKST = formatNumber(kirkeskatSats("Aarhus"), "da", { minimumFractionDigits: 2 });
+  const KIRKESKAT_ODD_TEKST = formatNumber(kirkeskatSats("Odense"), "da", { minimumFractionDigits: 2 });
+  const KIRKESKAT_AAL_TEKST = formatNumber(kirkeskatSats("Aalborg"), "da", { minimumFractionDigits: 2 });
+  const KIRKESKAT_SNIT_TEKST = formatNumber(KIRKESKAT_SNIT, "da", { minimumFractionDigits: 2 });
+  /**
+   * `/kirkeskat`s eksempel- og FAQ-tal. Læst fra `KIRKESKAT_EKSEMPLER`, så
+   * tabellen på siden og svarene i FAQ'en altid hører til de samme satser.
+   */
+  const KIRKESKAT_EKSEMPEL_TEKST = KIRKESKAT_EKSEMPLER
+    .map(
+      (e) =>
+        `${formatBelob(e.skattepligtig, "da")} kr. i ${e.kommune} = ${formatBelob(e.resultat.kirkeskat, "da")} kr. i kirkeskat (${formatNumber(e.resultat.sats, "da", { minimumFractionDigits: 2 })} %)`
+    )
+    .join("; ");
+  /**
+   * `/skatteprocent`s egne tal. Læser `beregnSkat` (samme funktion som
+   * BruttoNettoBeregner bruger) og `KOMMUNER`, så titel, FAQ og værktøj altid
+   * hører til de samme satser (punkt 11).
+   */
+  const kommuneskatFraNavn = (navn: string) =>
+    KOMMUNER.find((k) => k.navn === navn)?.kommuneskat ?? kommunerSnitFor(aar);
+  const SKATTEPROCENT_KBH = beregnSkat({
+    bruttoloen: SKATTEPROCENT_EKSEMPEL_INDKOMST,
+    kommuneskat: kommuneskatFraNavn("København") / 100,
+    kirkeskat: (KOMMUNER.find((k) => k.navn === "København")?.kirkeskat ?? kirkeskatSats("København")) / 100,
+  }, SATSER_VIST)!;
+  const SKATTEPROCENT_KBH_KR = kr(Math.round(SKATTEPROCENT_KBH.samletSkat));
+  const SKATTEPROCENT_KBH_EFFEKTIV = formatNumber(SKATTEPROCENT_KBH.effektivSkat, "da", { minimumFractionDigits: 1 });
+  const SKATTEPROCENT_KBH_NETTO = kr(Math.round(SKATTEPROCENT_KBH.nettoAar));
+  const KOMMUNER_SNIT_TEKST = formatNumber(kommunerSnitFor(aar), "da", { minimumFractionDigits: 2 });
+  const KOMMUNER_LAVESTE = [...KOMMUNER].sort((a, b) => a.kommuneskat - b.kommuneskat)[0];
+  const KOMMUNER_HOEJESTE = [...KOMMUNER].sort((a, b) => b.kommuneskat - a.kommuneskat)[0];
+  /**
+   * /pension er dansk-only, så metadata og de elleve FAQ-svar læser samme
+   * konstanter som `folkepension.ts` og `satser-2026.ts`. Svarene er dem, `FAQSchema`
+   * giver Google, så et tal der ikke kan glide fra beregneren.
+   */
+  const pensionDa = pensionOverskrifter();
+  /**
+   * Børnebidragets FAQ og metadata læser deres tal fra samme modul som
+   * værktøjet (`boernebidrag.ts`), så satser og regneeksempel ikke kan glide fra
+   * det, beregneren viser (punkt 11).
+   */
+  const BOERNEBIDRAG_FAKTA = boernebidragEksempel(aar);
+  const BOERNEBIDRAG_NORMAL_TEKST = `${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned)} kr. i grundbeløb + ${boernebidragKr(BOERNEBIDRAG_VIST.tillaegMaaned)} kr. i tillæg = ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned`;
+  const BOERNEBIDRAG_HUNDREDE_TEKST = `${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned)} + ${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned)} + ${boernebidragKr(BOERNEBIDRAG_VIST.tillaegMaaned)} = ${boernebidragKr(BOERNEBIDRAG_VIST.grundbeloebMaaned * 2 + BOERNEBIDRAG_VIST.tillaegMaaned)} kr.`;
+  const BOERNEBIDRAG_BESPARELSE_TEKST = boernebidragKr(
+    Math.round((BOERNEBIDRAG_VIST.grundbeloebMaaned * FRADRAGSVAERDI_PCT) / 100)
+  );
+
+// Keep the `daPages = {` opener: scripts/locale-leak.mjs finds the Danish block by it.
 const daPages: Record<string, PageData> = {
     "elbil": {
       slug: "elbil",
@@ -3589,7 +3571,7 @@ faqItems: kalorierFaqItems("da"),
       { question: "Hvad koster strøm i dag?", answer: `Prisen skifter hvert kvarter. Øverst på siden står prisen lige nu for dit prisområde med spotpris, nettarif, Energinets tariffer, elafgift og ${procentTekst(ELPRIS_SATSER.moms)} moms. Elselskabets eget tillæg og abonnement kommer oveni, og dem kender kun din elaftale.` },
       { question: "Hvornår kommer morgendagens elpriser?", answer: `Spotpriserne for næste døgn fastsættes på elbørsen og offentliggøres normalt ca. kl. ${ELPRIS_SATSER.offentliggoerelseTime}. Før det viser siden kun dagens priser. Siden henter nye priser oftere omkring det tidspunkt.` },
       { question: "Hvornår er strømmen billigst?", answer: `Som regel om natten og midt på dagen, når der er meget vind- og solstrøm. Nettariffen er højest kl. ${ELPRIS_SATSER.tarifTimer.spidsFra}-${ELPRIS_SATSER.tarifTimer.spidsTil} og lavest kl. ${ELPRIS_SATSER.tarifTimer.lavFra}-${ELPRIS_SATSER.tarifTimer.lavTil}, så aftenen er næsten altid dyrest med afgifter. Siden viser de billigste sammenhængende 1, 2 og 3 timer fra nu.` },
-      { question: "Hvor stor er elafgiften?", answer: `Elafgiften er midlertidigt sat ned til EU's minimum på ${oereTekst(elafgiftFor(`${AKTIVT_AAR}-01-01`))} øre pr. kWh ekskl. moms for ${ELPRIS_SATSER.elafgift[0].fra.slice(0, 4)} og ${Number(ELPRIS_SATSER.elafgift[0].til.slice(0, 4)) - 1}. I ${ELPRIS_SATSER.elafgiftFoerNedsaettelse.aar} var den ca. ${oereTekst(ELPRIS_SATSER.elafgiftFoerNedsaettelse.krPrKwh)} øre.` },
+      { question: "Hvor stor er elafgiften?", answer: `Elafgiften er midlertidigt sat ned til EU's minimum på ${oereTekst(elafgiftFor(`${aar}-01-01`))} øre pr. kWh ekskl. moms for ${ELPRIS_SATSER.elafgift[0].fra.slice(0, 4)} og ${Number(ELPRIS_SATSER.elafgift[0].til.slice(0, 4)) - 1}. I ${ELPRIS_SATSER.elafgiftFoerNedsaettelse.aar} var den ca. ${oereTekst(ELPRIS_SATSER.elafgiftFoerNedsaettelse.krPrKwh)} øre.` },
       { question: "Hvad er forskellen på DK1 og DK2?", answer: "Danmark er delt i to prisområder ved Storebælt. DK1 (Vestdanmark) er Jylland og Fyn, DK2 (Østdanmark) er Sjælland, øerne og Bornholm. Priserne er ofte ens, men kan skille, når forbindelserne til nabolandene er fyldt op." },
       { question: "Hvorfor er der priser pr. kvarter?", answer: `Elbørsen har handlet strøm til næste dag i kvarterer siden ${datoTekst(ELPRIS_SATSER.kvarterpriserFra)}. Timeprisen på siden er gennemsnittet af de fire kvarterer. Har du en elaftale med kvartersafregning, betaler du kvarterets pris.` },
       { question: "Er spotprisen det samme som det, jeg betaler?", answer: "Nej. Spotprisen er kun råvaren. Oveni kommer nettarif til dit netselskab, Energinets tariffer, elafgift, moms og elselskabets tillæg. Vælg Med afgifter og moms for at se prisen pr. kWh uden elselskabets tillæg." },
@@ -3702,12 +3684,12 @@ faqItems: kalorierFaqItems("da"),
     },
     "loen-efter-skat": {
       slug: "loen-efter-skat",
-      title: `Løn efter skat ${AKTIVT_AAR} - Beregn din nettoløn gratis`,
-      description: `Beregn din nettoløn ${AKTIVT_AAR}. Nyt skattesystem med mellemskat og topskat. Personfradrag ${loenBelob(PERSONFRADRAG)} Se hvad du får udbetalt efter skat, AM-bidrag (${AM_BIDRAG}) og pension. Gratis lønberegner.`,
-      metaTitle: `Lønberegner ${AKTIVT_AAR}: beregn løn efter skat`,
-      metaDescription: `Beregn din nettoløn pr. måned i ${AKTIVT_AAR}. Se, hvordan AM-bidrag, pension, fradrag, kommuneskat, mellemskat og topskat påvirker din udbetaling.`,
-      keywords: ["løn efter skat", "lønberegner", "nettoløn", "beregn løn efter skat", "hvad får jeg udbetalt", "skat beregner", "bruttoløn til nettoløn", `løn ${AKTIVT_AAR}`, "skatteberegner", "am-bidrag"],
-      ogTitle: `Lønberegner ${AKTIVT_AAR}: beregn løn efter skat`,
+      title: `Løn efter skat ${aar} - Beregn din nettoløn gratis`,
+      description: `Beregn din nettoløn ${aar}. Nyt skattesystem med mellemskat og topskat. Personfradrag ${loenBelob(PERSONFRADRAG)} Se hvad du får udbetalt efter skat, AM-bidrag (${AM_BIDRAG}) og pension. Gratis lønberegner.`,
+      metaTitle: `Lønberegner ${aar}: beregn løn efter skat`,
+      metaDescription: `Beregn din nettoløn pr. måned i ${aar}. Se, hvordan AM-bidrag, pension, fradrag, kommuneskat, mellemskat og topskat påvirker din udbetaling.`,
+      keywords: ["løn efter skat", "lønberegner", "nettoløn", "beregn løn efter skat", "hvad får jeg udbetalt", "skat beregner", "bruttoløn til nettoløn", `løn ${aar}`, "skatteberegner", "am-bidrag"],
+      ogTitle: `Lønberegner ${aar}: beregn løn efter skat`,
       ogDescription: loenEfterSkatOgBeskrivelse(),
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
@@ -3720,17 +3702,17 @@ faqItems: kalorierFaqItems("da"),
     "brutto-netto": {
       slug: "brutto-netto",
       title: "Bruttoløn fra nettoløn",
-      description: `Beregn hvilken bruttoløn du skal have for at få en bestemt udbetaling. Perfekt til lønforhandling. Opdateret med ${AKTIVT_AAR}-skattesatser.`,
-      metaTitle: `Bruttoløn fra nettoløn: beregn før skat i ${AKTIVT_AAR}`,
-      metaDescription: `Beregn hvilken bruttoløn du skal have for at få en bestemt udbetaling. Perfekt til lønforhandling. Opdateret med ${AKTIVT_AAR}-skattesatser.`,
+      description: `Beregn hvilken bruttoløn du skal have for at få en bestemt udbetaling. Perfekt til lønforhandling. Opdateret med ${aar}-skattesatser.`,
+      metaTitle: `Bruttoløn fra nettoløn: beregn før skat i ${aar}`,
+      metaDescription: `Beregn hvilken bruttoløn du skal have for at få en bestemt udbetaling. Perfekt til lønforhandling. Opdateret med ${aar}-skattesatser.`,
       keywords: ["brutto netto beregner", "netto til brutto", "løn beregner", "hvad skal jeg tjene", "lønforhandling beregner", "bruttoløn beregner", "omvendt skatteberegning"],
-      ogTitle: `Brutto/Netto Beregner ${AKTIVT_AAR}`,
+      ogTitle: `Brutto/Netto Beregner ${aar}`,
       ogDescription: "Beregn hvilken bruttoløn du behøver for din ønskede udbetaling.",
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
-      schemaName: `Brutto/Netto Beregner ${AKTIVT_AAR}`,
-      schemaDescription: `Beregn hvilken bruttoløn du behøver for at få din ønskede udbetaling. Opdateret med ${AKTIVT_AAR}-satser.`,
+      schemaName: `Brutto/Netto Beregner ${aar}`,
+      schemaDescription: `Beregn hvilken bruttoløn du behøver for at få din ønskede udbetaling. Opdateret med ${aar}-satser.`,
       schemaCategory: "FinanceApplication",
       faqItems: [
       { question: "Hvordan beregner jeg brutto fra netto?", answer: "Indtast din ønskede månedsløn efter skat, og beregneren finder den bruttoløn der giver dig netop denne udbetaling efter AM-bidrag, bundskat, kommuneskat og eventuel mellemskat/topskat." },
@@ -3741,12 +3723,12 @@ faqItems: kalorierFaqItems("da"),
     },
     "feriepenge": {
       slug: "feriepenge",
-      title: `Feriepenge Beregner ${AKTIVT_AAR} - Se hvad du får udbetalt`,
+      title: `Feriepenge Beregner ${aar} - Se hvad du får udbetalt`,
       description: "Gratis feriepenge beregner. Beregn hvor meget du får udbetalt i feriepenge baseret på din løn. Se både brutto og netto feriepenge med aktuelle skattesatser.",
-      metaTitle: `Feriepenge Beregner ${AKTIVT_AAR} - Se hvad du får udbetalt`,
+      metaTitle: `Feriepenge Beregner ${aar} - Se hvad du får udbetalt`,
       metaDescription: "Gratis feriepenge beregner. Beregn hvor meget du får udbetalt i feriepenge baseret på din løn. Se både brutto og netto feriepenge med aktuelle skattesatser.",
-      keywords: ["feriepenge beregner", "beregn feriepenge", `feriepenge ${AKTIVT_AAR}`, "ferieberegner", "feriepenge udbetaling", "hvor meget i feriepenge", "feriekonto", "ferie med løn", "ferietillæg"],
-      ogTitle: `Feriepenge Beregner ${AKTIVT_AAR}`,
+      keywords: ["feriepenge beregner", "beregn feriepenge", `feriepenge ${aar}`, "ferieberegner", "feriepenge udbetaling", "hvor meget i feriepenge", "feriekonto", "ferie med løn", "ferietillæg"],
+      ogTitle: `Feriepenge Beregner ${aar}`,
       ogDescription: "Beregn dine feriepenge og se hvad du får udbetalt. Gratis ferieberegner.",
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
@@ -3767,48 +3749,48 @@ faqItems: kalorierFaqItems("da"),
     },
     "dagpenge": {
       slug: "dagpenge",
-      title: `Dagpengeberegner ${AKTIVT_AAR} - Beregn dine dagpenge`,
+      title: `Dagpengeberegner ${aar} - Beregn dine dagpenge`,
       description: DAGPENGE_BESKRIVELSE,
-      metaTitle: `Dagpenge ${AKTIVT_AAR}: beregn din dagpengesats`,
-      metaDescription: `Beregn dine dagpenge før skat i ${AKTIVT_AAR} ud fra din løn. Se satser for fuldtids- og deltidsforsikrede samt dimittender.`,
-      keywords: ["dagpenge beregner", `dagpenge ${AKTIVT_AAR}`, "beregn dagpenge", "dagpenge sats", "a-kasse beregner", "arbejdsløshedsdagpenge", "dagpenge efter skat", `max dagpenge ${AKTIVT_AAR}`, `dagpenge sats ${AKTIVT_AAR}`, `dagpenge sats ${AKTIVT_AAR} nyuddannet`, "dagpenge nyuddannet sats", `dagpenge sats ${AKTIVT_AAR} efter skat`, `dimittendsats ${AKTIVT_AAR}`],
-      ogTitle: `Dagpenge ${AKTIVT_AAR}: beregn din dagpengesats`,
-      ogDescription: `Beregn dine dagpenge før skat i ${AKTIVT_AAR} ud fra din løn. Se satser for fuldtids- og deltidsforsikrede samt dimittender.`,
+      metaTitle: `Dagpenge ${aar}: beregn din dagpengesats`,
+      metaDescription: `Beregn dine dagpenge før skat i ${aar} ud fra din løn. Se satser for fuldtids- og deltidsforsikrede samt dimittender.`,
+      keywords: ["dagpenge beregner", `dagpenge ${aar}`, "beregn dagpenge", "dagpenge sats", "a-kasse beregner", "arbejdsløshedsdagpenge", "dagpenge efter skat", `max dagpenge ${aar}`, `dagpenge sats ${aar}`, `dagpenge sats ${aar} nyuddannet`, "dagpenge nyuddannet sats", `dagpenge sats ${aar} efter skat`, `dimittendsats ${aar}`],
+      ogTitle: `Dagpenge ${aar}: beregn din dagpengesats`,
+      ogDescription: `Beregn dine dagpenge før skat i ${aar} ud fra din løn. Se satser for fuldtids- og deltidsforsikrede samt dimittender.`,
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
-      schemaName: `Dagpengeberegner ${AKTIVT_AAR}`,
+      schemaName: `Dagpengeberegner ${aar}`,
       schemaDescription: "Beregn hvad du kan få i dagpenge baseret på din tidligere løn",
       schemaCategory: "FinanceApplication",
       faqItems: [
-      { question: "Hvordan beregnes dagpenge?", answer: `Dagpenge beregnes som ${DAGPENGE_PROCENT_TEKST} % af din løn efter fradrag af ${DAGPENGE_AM_PROCENT_TEKST} % AM-bidrag, dog højst maxsatsen på ${DAGPENGE_MAX_TEKST}/md i ${AKTIVT_AAR}. Din A-kasse ser på din gennemsnitlige indtægt de seneste 12 måneder.` },
-      { question: `Hvad er maxsatsen for dagpenge i ${AKTIVT_AAR}?`, answer: `I ${AKTIVT_AAR} er den maksimale dagpengesats ${DAGPENGE_MAX_TEKST}/md før skat for fuldtidsforsikrede. Med beskæftigelsestillæg kan satsen de første 3 måneder være op til ${DAGPENGE_TILLAEG_TEKST}/md.` },
-      { question: "Hvad er beskæftigelsestillægget?", answer: `Beskæftigelsestillægget er et ekstra tillæg de første 3 måneders ledighed, som kan give op til ${DAGPENGE_TILLAEG_TEKST}/md i ${AKTIVT_AAR}. Tillægget kræver at du opfylder visse beskæftigelseskrav.` },
+      { question: "Hvordan beregnes dagpenge?", answer: `Dagpenge beregnes som ${DAGPENGE_PROCENT_TEKST} % af din løn efter fradrag af ${DAGPENGE_AM_PROCENT_TEKST} % AM-bidrag, dog højst maxsatsen på ${DAGPENGE_MAX_TEKST}/md i ${aar}. Din A-kasse ser på din gennemsnitlige indtægt de seneste 12 måneder.` },
+      { question: `Hvad er maxsatsen for dagpenge i ${aar}?`, answer: `I ${aar} er den maksimale dagpengesats ${DAGPENGE_MAX_TEKST}/md før skat for fuldtidsforsikrede. Med beskæftigelsestillæg kan satsen de første 3 måneder være op til ${DAGPENGE_TILLAEG_TEKST}/md.` },
+      { question: "Hvad er beskæftigelsestillægget?", answer: `Beskæftigelsestillægget er et ekstra tillæg de første 3 måneders ledighed, som kan give op til ${DAGPENGE_TILLAEG_TEKST}/md i ${aar}. Tillægget kræver at du opfylder visse beskæftigelseskrav.` },
       { question: "Hvor længe kan jeg få dagpenge?", answer: `Dagpengeperioden er normalt 2 år (${DAGPENGE_PERIODE_TIMER_TEKST} timer) inden for ${DAGPENGE_VIST.indkomstkravAar} år. Perioden kan forlænges ved arbejde eller uddannelse.` },
-      { question: "Skal jeg betale skat af dagpenge?", answer: dagpengeEfterSkatFaqSvar() },
+      { question: "Skal jeg betale skat af dagpenge?", answer: dagpengeEfterSkatFaqSvar(aar) },
       { question: "Hvornår har jeg ret til dagpenge?", answer: `Du skal have været medlem af en A-kasse i mindst ${DAGPENGE_VIST.aKasseMedlemskabMdr} måneder, have haft en vis indkomst (indkomstkravet på ca. ${DAGPENGE_INDKOMSTKRAV_TEKST} over ${DAGPENGE_VIST.indkomstkravAar} år), og være aktivt jobsøgende og tilmeldt jobcentret.` },
-      { question: `Hvad er dagpengesatsen for nyuddannet i ${AKTIVT_AAR}?`, answer: dagpengeNyuddannetFaqSvar() },
-      { question: "Hvor længe har nyuddannede ret til dagpenge?", answer: dagpengeNyuddannetPeriodeFaqSvar() },
+      { question: `Hvad er dagpengesatsen for nyuddannet i ${aar}?`, answer: dagpengeNyuddannetFaqSvar(aar) },
+      { question: "Hvor længe har nyuddannede ret til dagpenge?", answer: dagpengeNyuddannetPeriodeFaqSvar(aar) },
       ],
     },
     "sygedagpenge": {
       slug: "sygedagpenge",
-      title: `Sygedagpenge ${AKTIVT_AAR}`,
-      description: `Beregn dine sygedagpenge for ${AKTIVT_AAR}. Se din ugentlige sats, arbejdsgiverperiode, kommunal udbetaling og løntab ved sygdom.`,
-      metaTitle: `Sygedagpenge Beregner - Beregn din sats ${AKTIVT_AAR}`,
-      metaDescription: `Beregn dine sygedagpenge for ${AKTIVT_AAR}. Se din ugentlige sats, arbejdsgiverperiode, kommunal udbetaling og løntab ved sygdom.`,
-      keywords: ["sygedagpenge beregner", `sygedagpenge ${AKTIVT_AAR}`, "sygedagpenge sats", "sygdom løn", "sygemelding", "arbejdsgiverperiode", "mulighedserklæring", "sygedagpenge selvstændig"],
-      ogTitle: `Sygedagpenge Beregner - Beregn din sats ${AKTIVT_AAR}`,
+      title: `Sygedagpenge ${aar}`,
+      description: `Beregn dine sygedagpenge for ${aar}. Se din ugentlige sats, arbejdsgiverperiode, kommunal udbetaling og løntab ved sygdom.`,
+      metaTitle: `Sygedagpenge Beregner - Beregn din sats ${aar}`,
+      metaDescription: `Beregn dine sygedagpenge for ${aar}. Se din ugentlige sats, arbejdsgiverperiode, kommunal udbetaling og løntab ved sygdom.`,
+      keywords: ["sygedagpenge beregner", `sygedagpenge ${aar}`, "sygedagpenge sats", "sygdom løn", "sygemelding", "arbejdsgiverperiode", "mulighedserklæring", "sygedagpenge selvstændig"],
+      ogTitle: `Sygedagpenge Beregner - Beregn din sats ${aar}`,
       ogDescription: "Beregn sygedagpenge, se arbejdsgiverperiode og løntab ved sygdom.",
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
       schemaName: "Sygedagpenge Beregner",
-      schemaDescription: `Beregn dine sygedagpenge for ${AKTIVT_AAR}. Se ugentlig sats, arbejdsgiverperiode og løntab.`,
+      schemaDescription: `Beregn dine sygedagpenge for ${aar}. Se ugentlig sats, arbejdsgiverperiode og løntab.`,
       schemaCategory: "FinanceApplication",
       faqItems: [
       { question: "Hvad er sygedagpenge?", answer: "Sygedagpenge er en ydelse, der erstatter din løn, når du er syg og ikke kan arbejde. Lønmodtagere, selvstændige og ledige kan modtage sygedagpenge, hvis de opfylder beskæftigelseskravet." },
-      { question: "Hvor meget får jeg i sygedagpenge?", answer: `Sygedagpenge svarer til din timeløn efter AM-bidrag gange dit ugentlige timetal, dog højst ${kr(SYGEDAGPENGE_VIST.maxUgeSats)} kr. pr. uge og ${formatNumber(SYGEDAGPENGE_VIST.maxTimeSats, "da", { minimumFractionDigits: 2 })} kr. pr. time i ${AKTIVT_AAR}${FL_SYGEDAGPENGE}. Mange arbejdsgivere supplerer op til fuld løn ifølge overenskomst.` },
+      { question: "Hvor meget får jeg i sygedagpenge?", answer: `Sygedagpenge svarer til din timeløn efter AM-bidrag gange dit ugentlige timetal, dog højst ${kr(SYGEDAGPENGE_VIST.maxUgeSats)} kr. pr. uge og ${formatNumber(SYGEDAGPENGE_VIST.maxTimeSats, "da", { minimumFractionDigits: 2 })} kr. pr. time i ${aar}${FL_SYGEDAGPENGE}. Mange arbejdsgivere supplerer op til fuld løn ifølge overenskomst.` },
       { question: "Hvad er arbejdsgiverperioden?", answer: "Arbejdsgiverperioden er de første 30 kalenderdage af sygefraværet, hvor din arbejdsgiver betaler sygedagpengene. Herefter overtager kommunen udbetalingen." },
       { question: "Hvad er en mulighedserklæring?", answer: "En mulighedserklæring er et dokument, som din arbejdsgiver kan bede om fra dag 1 af dit sygefravær. Den beskriver dine muligheder for at arbejde helt eller delvist under sygdommen og udfyldes af dig, din arbejdsgiver og din læge." },
       { question: "Hvor længe kan jeg få sygedagpenge?", answer: "Kommunen revurderer din sag efter 22 uger inden for de seneste 9 måneder. Sygedagpengene kan forlænges, f.eks. hvis du afventer behandling, er under revalidering, eller der afventes afklaring til fleksjob eller førtidspension." },
@@ -3828,13 +3810,13 @@ faqItems: kalorierFaqItems("da"),
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
       schemaName: "Pensionsberegner - Beregn din pension",
-      schemaDescription: `Gratis pensionsberegner. Beregn folkepensionen for ${AKTIVT_AAR} og se hvor meget din opsparing giver pr. måned, når du går på pension.`,
+      schemaDescription: `Gratis pensionsberegner. Beregn folkepensionen for ${aar} og se hvor meget din opsparing giver pr. måned, når du går på pension.`,
       schemaCategory: "FinanceApplication",
       faqItems: pensionFaqItems(),
     },
     "folkepension": {
       slug: "folkepension",
-      ...folkepensionSideTekst(AKTIVT_AAR),
+      ...folkepensionSideTekst(aar),
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
@@ -3842,7 +3824,7 @@ faqItems: kalorierFaqItems("da"),
     },
     "aeldrecheck": {
       slug: "aeldrecheck",
-      ...aeldrecheckSideTekst(AKTIVT_AAR),
+      ...aeldrecheckSideTekst(aar),
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
@@ -3911,13 +3893,13 @@ faqItems: kalorierFaqItems("da"),
     },
     "efterloen": {
       slug: "efterloen",
-      title: `Efterløn beregner ${AKTIVT_AAR} - Se hvad du kan få udbetalt`,
+      title: `Efterløn beregner ${aar} - Se hvad du kan få udbetalt`,
       description: efterloenDescription(),
-      metaTitle: `Efterløn beregner ${AKTIVT_AAR} - Se hvad du kan få udbetalt`,
+      metaTitle: `Efterløn beregner ${aar} - Se hvad du kan få udbetalt`,
       metaDescription: efterloenMetaDescription(),
-      keywords: ["efterløn", "efterløn beregner", `efterlønssats ${AKTIVT_AAR}`, "beregn efterløn", "hvornår kan jeg gå på efterløn", "efterløn alder", "efterløn sats", "efterlønsbidrag", "tidlig pension"],
-      ogTitle: `Efterløn beregner ${AKTIVT_AAR}`,
-      ogDescription: `Beregn hvad du kan få i efterløn. Gratis beregner med ${AKTIVT_AAR} satser.`,
+      keywords: ["efterløn", "efterløn beregner", `efterlønssats ${aar}`, "beregn efterløn", "hvornår kan jeg gå på efterløn", "efterløn alder", "efterløn sats", "efterlønsbidrag", "tidlig pension"],
+      ogTitle: `Efterløn beregner ${aar}`,
+      ogDescription: `Beregn hvad du kan få i efterløn. Gratis beregner med ${aar} satser.`,
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
@@ -3926,7 +3908,7 @@ faqItems: kalorierFaqItems("da"),
       schemaCategory: "FinanceApplication",
       faqItems: [
       { question: "Hvad er efterløn?", answer: "Efterløn er en frivillig tilbagetrækningsordning for ældre lønmodtagere og selvstændige. Du kan gå på efterløn nogle år før folkepensionsalderen, hvis du opfylder betingelserne." },
-      { question: `Hvad er efterlønssatsen i ${AKTIVT_AAR}?`, answer: efterloenFaqSvar[`Hvad er efterlønssatsen i ${AKTIVT_AAR}?`] },
+      { question: `Hvad er efterlønssatsen i ${aar}?`, answer: efterloenFaqSvar[`Hvad er efterlønssatsen i ${aar}?`] },
       { question: "Hvornår kan jeg gå på efterløn?", answer: efterloenAldersSvar() },
       { question: "Hvad er betingelserne for efterløn?", answer: "Du skal have betalt efterlønsbidrag i mindst 30 år, være medlem af en a-kasse, være tilmeldt efterlønsordningen, og have ret til dagpenge på overgangstidspunktet." },
       { question: "Kan jeg arbejde mens jeg er på efterløn?", answer: efterloenFaqSvar["Kan jeg arbejde mens jeg er på efterløn?"] },
@@ -3938,20 +3920,20 @@ faqItems: kalorierFaqItems("da"),
     "aldersopsparing": {
       slug: "aldersopsparing",
       title: `Aldersopsparing: Hvor meget må du indbetale?`,
-      description: `Du må indbetale ${daKr(VIST.aldersopsparing.grundbeloeb)} kr. i ${AKTIVT_AAR} til aldersopsparing uden afgift, eller normalt ${daKr(VIST.aldersopsparing.hoejtBeloeb)} kr. fra det syvende år før din folkepensionsalder. Der er intet fradrag, men udbetalingen er skattefri. Beregn din beløbsgrænse og se hvad der kommer ud.`,
+      description: `Du må indbetale ${daKr(VIST.aldersopsparing.grundbeloeb)} kr. i ${aar} til aldersopsparing uden afgift, eller normalt ${daKr(VIST.aldersopsparing.hoejtBeloeb)} kr. fra det syvende år før din folkepensionsalder. Der er intet fradrag, men udbetalingen er skattefri. Beregn din beløbsgrænse og se hvad der kommer ud.`,
       metaTitle: `Aldersopsparing: Beregn din grænse og afgift`,
       metaDescription: `Beregn din grænse for aldersopsparing. Se, hvordan arbejdsgiverens indbetaling tæller med, og hvornår 10-års-reglen kan begrænse dit indskud.`,
-      keywords: ["aldersopsparing", "aldersopsparing beregner", "hvor meget må jeg indbetale", "aldersopsparing skat", "aldersopsparing skattefradrag", `aldersopsparing ${AKTIVT_AAR}`, `${daKr(VIST.aldersopsparing.hoejtBeloeb)} kr.`, `${daKr(VIST.aldersopsparing.grundbeloeb)} kr.`, "skattekode 33", "PAL-skat aldersopsparing", "aldersopsparing udbetaling"],
+      keywords: ["aldersopsparing", "aldersopsparing beregner", "hvor meget må jeg indbetale", "aldersopsparing skat", "aldersopsparing skattefradrag", `aldersopsparing ${aar}`, `${daKr(VIST.aldersopsparing.hoejtBeloeb)} kr.`, `${daKr(VIST.aldersopsparing.grundbeloeb)} kr.`, "skattekode 33", "PAL-skat aldersopsparing", "aldersopsparing udbetaling"],
       ogTitle: `Aldersopsparing: Beregn din grænse og afgift`,
       ogDescription: `Beregn din grænse for aldersopsparing. Se, hvordan arbejdsgiverens indbetaling tæller med, og hvornår 10-års-reglen kan begrænse dit indskud.`,
       category: "Pension",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
       schemaName: "Aldersopsparing beregner",
-      schemaDescription: `Beregn hvor meget du må indbetale til aldersopsparing i ${AKTIVT_AAR} og hvad du får skattefrit ud.`,
+      schemaDescription: `Beregn hvor meget du må indbetale til aldersopsparing i ${aar} og hvad du får skattefrit ud.`,
       schemaCategory: "FinanceApplication",
       faqItems: [
-        { question: `Hvor meget må jeg indbetale til aldersopsparing i ${AKTIVT_AAR}?`, answer: `Du og din arbejdsgiver kan tilsammen indbetale op til ${daKr(VIST.aldersopsparing.grundbeloeb)} kr. om året i ${AKTIVT_AAR} uden at betale afgift. Fra det syvende indkomstår før det indkomstår, hvor du når folkepensionsalderen, kan beløbet normalt stige til ${daKr(VIST.aldersopsparing.hoejtBeloeb)} kr.` },
+        { question: `Hvor meget må jeg indbetale til aldersopsparing i ${aar}?`, answer: `Du og din arbejdsgiver kan tilsammen indbetale op til ${daKr(VIST.aldersopsparing.grundbeloeb)} kr. om året i ${aar} uden at betale afgift. Fra det syvende indkomstår før det indkomstår, hvor du når folkepensionsalderen, kan beløbet normalt stige til ${daKr(VIST.aldersopsparing.hoejtBeloeb)} kr.` },
         { question: "Er der fradrag ved indbetaling til aldersopsparing?", answer: "Nej. Det er den store forskel fra ratepension og livrente: der er intet fradrag, og du indbetaler penge, du allerede har betalt skat for. Skattefordelen kommer først ved udbetalingen, som er skatte- og afgiftsfri." },
         { question: "Hvad er skattekode 33?", answer: "Det er den skattekode, Skattestyrelsen registrerer din aldersopsparing med. Selve indbetalingen har ingen fradragskode, fordi den ikke giver fradrag." },
         { question: "Hvordan beskattes afkastet af aldersopsparing?", answer: "Afkastet beskattes med 15,3 % i pensionsafkastskat (PAL) år for år. Skatten beregner og indbetaler dit pensionsselskab, så du skal ikke selv foretage dig noget." },
@@ -3964,29 +3946,29 @@ faqItems: kalorierFaqItems("da"),
     },
     "topskat": {
       slug: "topskat",
-      title: `Topskat ${AKTIVT_AAR}`,
+      title: `Topskat ${aar}`,
       description: topskatBeskrivelse(),
-      metaTitle: `Topskat ${AKTIVT_AAR}: skatteberegner og beløbsgrænser`,
+      metaTitle: `Topskat ${aar}: skatteberegner og beløbsgrænser`,
       metaDescription: topskatBeskrivelse(),
-      keywords: ["topskat beregner", "betaler jeg topskat", `topskat ${AKTIVT_AAR}`, "topskattegrænse", `mellemskat ${AKTIVT_AAR}`, "effektiv skat", "marginalskat", "skatteberegner"],
-      ogTitle: `Topskat ${AKTIVT_AAR}: skatteberegner og beløbsgrænser`,
+      keywords: ["topskat beregner", "betaler jeg topskat", `topskat ${aar}`, "topskattegrænse", `mellemskat ${aar}`, "effektiv skat", "marginalskat", "skatteberegner"],
+      ogTitle: `Topskat ${aar}: skatteberegner og beløbsgrænser`,
       ogDescription: topskatBeskrivelse(),
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
-      schemaName: `Topskat Beregner ${AKTIVT_AAR}`,
-      schemaDescription: `Beregn om du betaler mellemskat eller topskat med ${AKTIVT_AAR}-satser. Se effektiv og marginal skatteprocent.`,
+      schemaName: `Topskat Beregner ${aar}`,
+      schemaDescription: `Beregn om du betaler mellemskat eller topskat med ${aar}-satser. Se effektiv og marginal skatteprocent.`,
       schemaCategory: "FinanceApplication",
       faqItems: topskatFaqItems(),
     },
     "skattefradrag": {
       slug: "skattefradrag",
-      title: `Skattefradrag ${AKTIVT_AAR}`,
-      description: `Beregn din samlede skattebesparelse fra kørselsfradrag, rentefradrag, håndværkerfradrag, fagforening og a-kasse. Se ${AKTIVT_AAR}-satser og grænser.`,
-      metaTitle: `Skattefradrag Beregner - Beregn alle fradrag ${AKTIVT_AAR}`,
-      metaDescription: `Beregn din samlede skattebesparelse fra kørselsfradrag, rentefradrag, håndværkerfradrag, fagforening og a-kasse. Se ${AKTIVT_AAR}-satser og grænser.`,
-      keywords: ["skattefradrag beregner", `fradrag ${AKTIVT_AAR}`, "kørselsfradrag", "rentefradrag", "håndværkerfradrag", "fagforening fradrag", "a-kasse fradrag", "skattebesparelse", "boligjobordning"],
-      ogTitle: `Skattefradrag Beregner - Beregn alle fradrag ${AKTIVT_AAR}`,
+      title: `Skattefradrag ${aar}`,
+      description: `Beregn din samlede skattebesparelse fra kørselsfradrag, rentefradrag, håndværkerfradrag, fagforening og a-kasse. Se ${aar}-satser og grænser.`,
+      metaTitle: `Skattefradrag Beregner - Beregn alle fradrag ${aar}`,
+      metaDescription: `Beregn din samlede skattebesparelse fra kørselsfradrag, rentefradrag, håndværkerfradrag, fagforening og a-kasse. Se ${aar}-satser og grænser.`,
+      keywords: ["skattefradrag beregner", `fradrag ${aar}`, "kørselsfradrag", "rentefradrag", "håndværkerfradrag", "fagforening fradrag", "a-kasse fradrag", "skattebesparelse", "boligjobordning"],
+      ogTitle: `Skattefradrag Beregner - Beregn alle fradrag ${aar}`,
       ogDescription: "Beregn din samlede skattebesparelse fra kørsel, renter, håndværker, fagforening og a-kasse.",
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
@@ -3995,26 +3977,26 @@ faqItems: kalorierFaqItems("da"),
       schemaDescription: "Beregn din samlede skattebesparelse fra alle fradrag: kørsel, renter, håndværker, fagforening og a-kasse.",
       schemaCategory: "FinanceApplication",
       faqItems: [
-      { question: "Hvad er kørselsfradrag?", answer: `Kørselsfradrag (befordringsfradrag) er et fradrag for transport mellem hjem og arbejde. Du kan få fradrag for kørsel over 24 km dagligt (12 km hver vej), uanset om du kører bil, cykel eller bruger offentlig transport. Satsen er ${koerselsTal(AKTIVT_AAR).lav} kr./km for 25-120 km og ${koerselsTal(AKTIVT_AAR).hoej} kr./km derover i ${AKTIVT_AAR}.` },
+      { question: "Hvad er kørselsfradrag?", answer: `Kørselsfradrag (befordringsfradrag) er et fradrag for transport mellem hjem og arbejde. Du kan få fradrag for kørsel over 24 km dagligt (12 km hver vej), uanset om du kører bil, cykel eller bruger offentlig transport. Satsen er ${koerselsTal(aar).lav} kr./km for 25-120 km og ${koerselsTal(aar).hoej} kr./km derover i ${aar}.` },
       { question: "Hvad er rentefradrag?", answer: "Rentefradrag er et fradrag for renteudgifter på lån — fx boliglån, billån og SU-lån. Fradragsværdien er 33,6 % op til 50.000 kr. renteudgifter og 25,6 % oveni. Det betyder, at du sparer ca. 336 kr. i skat for hver 1.000 kr. du betaler i renter, indtil du når grænsen." },
-      { question: "Hvad dækker håndværkerfradraget?", answer: `Boligjobordningen er delt i to ordninger i ${AKTIVT_AAR}. Håndværkerfradraget dækker arbejdsløn til grønne og energibesparende forbedringer — isolering, energirigtige vinduer og døre, varmepumpe, solceller og ladestander — op til ${daKr(SKATTEFRADRAG_VIST.haandvaerkerMax)} kr. pr. person. Maling og andet almindeligt vedligeholdelse er ikke længere omfattet. Servicefradraget har sit eget loft på ${daKr(SKATTEFRADRAG_VIST.servicefradragMax)} kr. pr. person for private serviceydelser i hjemmet: rengøring, vinduespudsning, havearbejde, snerydning og børnepasning i hjemmet. Kun arbejdsløn — ikke materialer — kan fradrages i begge ordninger.` },
-      { question: "Kan jeg trække fagforening fra i skat?", answer: `Ja, du kan trække kontingent til fagforening fra op til ${daKr(SKATTEFRADRAG_VIST.fagforeningMax)} kr. årligt i ${AKTIVT_AAR}. A-kasse-kontingent kan trækkes fuldt fra uden loft. Begge fradrages som ligningsmæssige fradrag.` },
+      { question: "Hvad dækker håndværkerfradraget?", answer: `Boligjobordningen er delt i to ordninger i ${aar}. Håndværkerfradraget dækker arbejdsløn til grønne og energibesparende forbedringer — isolering, energirigtige vinduer og døre, varmepumpe, solceller og ladestander — op til ${daKr(SKATTEFRADRAG_VIST.haandvaerkerMax)} kr. pr. person. Maling og andet almindeligt vedligeholdelse er ikke længere omfattet. Servicefradraget har sit eget loft på ${daKr(SKATTEFRADRAG_VIST.servicefradragMax)} kr. pr. person for private serviceydelser i hjemmet: rengøring, vinduespudsning, havearbejde, snerydning og børnepasning i hjemmet. Kun arbejdsløn — ikke materialer — kan fradrages i begge ordninger.` },
+      { question: "Kan jeg trække fagforening fra i skat?", answer: `Ja, du kan trække kontingent til fagforening fra op til ${daKr(SKATTEFRADRAG_VIST.fagforeningMax)} kr. årligt i ${aar}. A-kasse-kontingent kan trækkes fuldt fra uden loft. Begge fradrages som ligningsmæssige fradrag.` },
       { question: "Hvornår skal jeg indberette fradrag?", answer: "De fleste fradrag indberettes automatisk af din arbejdsgiver, bank eller fagforening. Kørselsfradrag og håndværkerfradrag skal du selv indberette via skat.dk. Fristen er typisk 1. maj for årsopgørelsen." },
       ],
     },
     "aktieskat": {
       slug: "aktieskat",
-      title: `Aktieskat ${AKTIVT_AAR}`,
+      title: `Aktieskat ${aar}`,
       description: aktieskatBeskrivelse(),
-      metaTitle: `Aktieskat Beregner ${AKTIVT_AAR} - Beregn skat på aktier`,
+      metaTitle: `Aktieskat Beregner ${aar} - Beregn skat på aktier`,
       metaDescription: aktieskatBeskrivelse(),
       keywords: ["aktieskat beregner", "skat på aktier", "aktieindkomst skat", "aktiesparekonto", "ASK skat", "27 procent aktieskat", "42 procent aktieskat", "progressionsgrænse aktier", "lagerbeskatning", "realisationsbeskatning"],
-      ogTitle: `Aktieskat Beregner ${AKTIVT_AAR} - Frit depot vs. ASK`,
+      ogTitle: `Aktieskat Beregner ${aar} - Frit depot vs. ASK`,
       ogDescription: aktieskatOgBeskrivelse(),
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
-      schemaName: `Aktieskat Beregner ${AKTIVT_AAR}`,
+      schemaName: `Aktieskat Beregner ${aar}`,
       schemaDescription: aktieskatSchemaBeskrivelse(),
       schemaCategory: "FinanceApplication",
       faqItems: aktieskatFaqItems(),
@@ -4022,9 +4004,9 @@ faqItems: kalorierFaqItems("da"),
     "arveafgift": {
       slug: "arveafgift",
       title: "Arveafgiftsberegner",
-      description: `Beregn arveafgift i Danmark. Se hvor meget du skal betale i boafgift baseret på din relation til afdøde. Gratis beregner med ${AKTIVT_AAR} satser og regler.`,
+      description: `Beregn arveafgift i Danmark. Se hvor meget du skal betale i boafgift baseret på din relation til afdøde. Gratis beregner med ${aar} satser og regler.`,
       metaTitle: ARVE_EKSEMPEL_TEKST,
-      metaDescription: `Beregn arveafgift i Danmark. Se hvor meget du skal betale i boafgift baseret på din relation til afdøde. Gratis beregner med ${AKTIVT_AAR} satser og regler.`,
+      metaDescription: `Beregn arveafgift i Danmark. Se hvor meget du skal betale i boafgift baseret på din relation til afdøde. Gratis beregner med ${aar} satser og regler.`,
       keywords: ["arveafgift"],
       ogTitle: ARVE_EKSEMPEL_TEKST,
       ogDescription: "Beregn arveafgift i Danmark. Se hvor meget du skal betale i boafgift baseret på din relation til afdøde. Gratis beregner",
@@ -4035,10 +4017,10 @@ faqItems: kalorierFaqItems("da"),
       schemaDescription: `Gratis arveafgift beregner. Beregn boafgift baseret på din relation: ægtefælle (fritaget), børn (15 %), søskende (${SOESKENDE_NAER ? "15 %" : "15 % + 25 % tillægsafgift"}).`,
       schemaCategory: "FinanceApplication",
       faqItems: [
-      { question: `Hvad er arveafgiften i Danmark i ${AKTIVT_AAR}?`, answer: `I ${AKTIVT_AAR} betaler nærmeste familie (børn, børnebørn, forældre) 15 % boafgift af arv over bundfradraget på ${ARVE_BUNDFRADRAG_TEKST} kr. Ægtefæller er helt fritaget. ${SOESKENDE_NAER ? "Søskende betaler også kun 15 % boafgift. Andre arvinger" : "Søskende og andre"} betaler 15 % boafgift plus 25 % tillægsafgift af arven efter boafgiften.` },
+      { question: `Hvad er arveafgiften i Danmark i ${aar}?`, answer: `I ${aar} betaler nærmeste familie (børn, børnebørn, forældre) 15 % boafgift af arv over bundfradraget på ${ARVE_BUNDFRADRAG_TEKST} kr. Ægtefæller er helt fritaget. ${SOESKENDE_NAER ? "Søskende betaler også kun 15 % boafgift. Andre arvinger" : "Søskende og andre"} betaler 15 % boafgift plus 25 % tillægsafgift af arven efter boafgiften.` },
       { question: "Kan ægtefæller undgå arveafgift?", answer: "Ja, ægtefæller er fuldstændig fritaget for arveafgift i Danmark uanset beløbets størrelse. Det anbefales ofte at oprette ægtepagt, så den længstlevende ægtefælle sikres bedst muligt." },
       { question: "Hvad er tillægsafgift på arv?", answer: "Tillægsafgift er en ekstra afgift på 25 % af arven efter fradrag af boafgiften. Der er intet bundfradrag for tillægsafgiften. Den gælder for andre arvinger, der ikke er i direkte op- eller nedstigende linje, og for søskende ved dødsfald til og med 31. december 2026." },
-      { question: `Hvad er bundfradraget for arveafgift i ${AKTIVT_AAR}?`, answer: `Bundfradraget er ${ARVE_BUNDFRADRAG_TEKST} kr i ${AKTIVT_AAR}. Det betyder, at de første ${ARVE_BUNDFRADRAG_TEKST} kr af arven er afgiftsfri for alle arvinger undtagen ægtefæller (som er helt fritaget).` },
+      { question: `Hvad er bundfradraget for arveafgift i ${aar}?`, answer: `Bundfradraget er ${ARVE_BUNDFRADRAG_TEKST} kr i ${aar}. Det betyder, at de første ${ARVE_BUNDFRADRAG_TEKST} kr af arven er afgiftsfri for alle arvinger undtagen ægtefæller (som er helt fritaget).` },
       { question: "Betaler børnebørn samme arveafgift som børn?", answer: "Ja, børnebørn betaler samme sats som biologiske børn: 15 % boafgift uden tillægsafgift. Der er dog en undtagelse, hvis barnets forældre stadig lever — i så fald arver bedsteforældrenes formue typisk gennem forældrene først." },
       { question: "Hvornår skal arveafgift betales?", answer: "Arveafgiften skal betales til Skattestyrelsen inden 1 år efter dødsfaldet. Boet afvikles typisk gennem en bobestyrer eller advokat, som sørger for at beregne og afregne afgifterne." },
       { question: "Ændres reglerne for søskende i 2027?", answer: "Ja, fra 1. januar 2027 afskaffes tillægsafgiften for søskende. Det betyder at søskende fremover kun betaler 15 % boafgift i stedet for den nuværende effektive sats på op til 36,25 %." },
@@ -4047,24 +4029,24 @@ faqItems: kalorierFaqItems("da"),
     },
     "gaveafgift": {
       slug: "gaveafgift",
-      title: `Gaveafgift ${AKTIVT_AAR} - hvor meget må du give skattefrit?`,
-      description: `Giv op til ${GAVE_NAER_TEKST} kr. afgiftsfrit til nær familie i ${AKTIVT_AAR}. Beregn gaveafgiften, hvis gaven er større. Gratis beregner med ${AKTIVT_AAR}-satser fra Skattestyrelsen.`,
+      title: `Gaveafgift ${aar} - hvor meget må du give skattefrit?`,
+      description: `Giv op til ${GAVE_NAER_TEKST} kr. afgiftsfrit til nær familie i ${aar}. Beregn gaveafgiften, hvis gaven er større. Gratis beregner med ${aar}-satser fra Skattestyrelsen.`,
       metaTitle: GAVE_EKSEMPEL_TEKST,
-      metaDescription: `Hvor meget må du give skattefrit i ${AKTIVT_AAR}? Nær familie: ${GAVE_NAER_TEKST} kr., svigerbørn: ${GAVE_SVIGER_TEKST} kr. Beregn gaveafgiften på det overskydende beløb.`,
-      keywords: ["gaveafgift", `gaveafgift ${AKTIVT_AAR}`, "hvor meget må jeg give i gave", "afgiftsfri gave", "gave til børn afgift", "gaveafgift beregner", `skattefri gave ${AKTIVT_AAR}`],
+      metaDescription: `Hvor meget må du give skattefrit i ${aar}? Nær familie: ${GAVE_NAER_TEKST} kr., svigerbørn: ${GAVE_SVIGER_TEKST} kr. Beregn gaveafgiften på det overskydende beløb.`,
+      keywords: ["gaveafgift", `gaveafgift ${aar}`, "hvor meget må jeg give i gave", "afgiftsfri gave", "gave til børn afgift", "gaveafgift beregner", `skattefri gave ${aar}`],
       ogTitle: GAVE_EKSEMPEL_TEKST,
-      ogDescription: `Beregn gaveafgiften i ${AKTIVT_AAR}. Nær familie kan modtage ${GAVE_NAER_TEKST} kr. afgiftsfrit, svigerbørn ${GAVE_SVIGER_TEKST} kr.`,
+      ogDescription: `Beregn gaveafgiften i ${aar}. Nær familie kan modtage ${GAVE_NAER_TEKST} kr. afgiftsfrit, svigerbørn ${GAVE_SVIGER_TEKST} kr.`,
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
-      schemaName: `Gaveafgift beregner ${AKTIVT_AAR}`,
-      schemaDescription: `Gratis gaveafgift beregner med ${AKTIVT_AAR}-satser. Se hvor meget du må give afgiftsfrit til nær familie (${GAVE_NAER_TEKST} kr.) og svigerbørn (${GAVE_SVIGER_TEKST} kr.), og hvad afgiften bliver af resten.`,
+      schemaName: `Gaveafgift beregner ${aar}`,
+      schemaDescription: `Gratis gaveafgift beregner med ${aar}-satser. Se hvor meget du må give afgiftsfrit til nær familie (${GAVE_NAER_TEKST} kr.) og svigerbørn (${GAVE_SVIGER_TEKST} kr.), og hvad afgiften bliver af resten.`,
       schemaCategory: "FinanceApplication",
       faqItems: [
-      { question: `Hvor meget må jeg give skattefrit i ${AKTIVT_AAR}?`, answer: `Du kan give op til ${GAVE_NAER_TEKST} kr. afgiftsfrit til et familiemedlem i din nærmeste familie i ${AKTIVT_AAR}. Det gælder børn, stedbørn og deres børn, forældre, samlever og plejebørn. Beløbet er pr. gavemodtager pr. kalenderår.` },
-      { question: `Hvad er gaveafgiften i ${AKTIVT_AAR}?`, answer: `Gaveafgiften er som hovedregel 15 % af det beløb, der overstiger det afgiftsfrie beløb på ${GAVE_NAER_TEKST} kr. Giver du fx 100.000 kr. til et barn, betaler du 15 % af ${formatNumber(100_000 - GAVE_RELATIONER.naer.bundfradrag, "da")} kr. = ${formatNumber(beregnGaveafgift(100_000, "naer", AKTIVT_AAR)!.afgift, "da")} kr.` },
-      { question: "Hvor meget må jeg give til et svigerbarn?", answer: `For svigerbørn er det afgiftsfrie beløb lavere: ${GAVE_SVIGER_TEKST} kr. i ${AKTIVT_AAR}. Giver du mere, skal der betales 15 % i gaveafgift af det overskydende beløb.` },
-      { question: "Betaler bedsteforældre og stedforældre en anden sats?", answer: `Ja. Er gavemodtageren en bedsteforælder eller stedforælder, er satsen 36,25 % af beløbet over det afgiftsfrie beløb på ${GAVE_NAER_TEKST} kr. i ${AKTIVT_AAR}.` },
+      { question: `Hvor meget må jeg give skattefrit i ${aar}?`, answer: `Du kan give op til ${GAVE_NAER_TEKST} kr. afgiftsfrit til et familiemedlem i din nærmeste familie i ${aar}. Det gælder børn, stedbørn og deres børn, forældre, samlever og plejebørn. Beløbet er pr. gavemodtager pr. kalenderår.` },
+      { question: `Hvad er gaveafgiften i ${aar}?`, answer: `Gaveafgiften er som hovedregel 15 % af det beløb, der overstiger det afgiftsfrie beløb på ${GAVE_NAER_TEKST} kr. Giver du fx 100.000 kr. til et barn, betaler du 15 % af ${formatNumber(100_000 - GAVE_RELATIONER.naer.bundfradrag, "da")} kr. = ${formatNumber(beregnGaveafgift(100_000, "naer", aar)!.afgift, "da")} kr.` },
+      { question: "Hvor meget må jeg give til et svigerbarn?", answer: `For svigerbørn er det afgiftsfrie beløb lavere: ${GAVE_SVIGER_TEKST} kr. i ${aar}. Giver du mere, skal der betales 15 % i gaveafgift af det overskydende beløb.` },
+      { question: "Betaler bedsteforældre og stedforældre en anden sats?", answer: `Ja. Er gavemodtageren en bedsteforælder eller stedforælder, er satsen 36,25 % af beløbet over det afgiftsfrie beløb på ${GAVE_NAER_TEKST} kr. i ${aar}.` },
       { question: "Hvornår skal gaven anmeldes?", answer: "Gaver over det afgiftsfrie beløb skal anmeldes til Skattestyrelsen senest 1. maj året efter, at gaven er modtaget. Gaveafgiften skal betales samme dag, som anmeldelsen sendes ind." },
       { question: "Er gaver mellem ægtefæller afgiftsfrie?", answer: "Ja, som hovedregel kan ægtefæller frit give hinanden gaver, også selvom beløbet overstiger det afgiftsfrie beløb. Det gælder dog ikke, hvis ægteskabet er ophørt ved separation eller skilsmisse, når gaven modtages." },
       { question: "Skal gaver til venner og søskende beskattes?", answer: SOESKENDE_NAER
@@ -4075,22 +4057,22 @@ faqItems: kalorierFaqItems("da"),
     },
     "kirkeskat": {
       slug: "kirkeskat",
-      title: `Kirkeskat ${AKTIVT_AAR} - hvor meget betaler du i kirkeskat?`,
-      description: `Beregn din kirkeskat for ${AKTIVT_AAR}. Satsen varierer kommune til kommune - København er ${KIRKESKAT_KBH_TEKST} %, Frederiksberg ${KIRKESKAT_FRB_TEKST} % og den gennemsnitlige sats er ${KIRKESKAT_SNIT_TEKST} %. Meld dig ud af folkekirken og spar hele beløbet.`,
-      metaTitle: `Kirkeskat ${AKTIVT_AAR}: ${kr(KIRKESKAT_EKSEMPEL_INDKOMST)} kr. i København = ${kr(beregnKirkeskat(KIRKESKAT_EKSEMPEL_INDKOMST, "København")!.kirkeskat)} kr.`,
-      metaDescription: `Beregn din kirkeskat i ${AKTIVT_AAR}. Satsen varierer kommune til kommune (fx ${KIRKESKAT_KBH_TEKST} % i København), og den gennemsnitlige er ${KIRKESKAT_SNIT_TEKST} %.`,
-      keywords: ["kirkeskat", `kirkeskat ${AKTIVT_AAR}`, "kirkeskat beregner", "hvad er kirkeskat", "hvad koster kirkeskat", "kirkeskat sats", "melde ud af folkekirken", "spare penge kirkeskat"],
-      ogTitle: `Kirkeskat ${AKTIVT_AAR} - beregn din kirkeskat`,
-      ogDescription: `Beregn din kirkeskat i ${AKTIVT_AAR}. Satsen varierer kommune til kommune, og du sparer hele beløbet ved at melde dig ud af folkekirken.`,
+      title: `Kirkeskat ${aar} - hvor meget betaler du i kirkeskat?`,
+      description: `Beregn din kirkeskat for ${aar}. Satsen varierer kommune til kommune - København er ${KIRKESKAT_KBH_TEKST} %, Frederiksberg ${KIRKESKAT_FRB_TEKST} % og den gennemsnitlige sats er ${KIRKESKAT_SNIT_TEKST} %. Meld dig ud af folkekirken og spar hele beløbet.`,
+      metaTitle: `Kirkeskat ${aar}: ${kr(KIRKESKAT_EKSEMPEL_INDKOMST)} kr. i København = ${kr(beregnKirkeskat(KIRKESKAT_EKSEMPEL_INDKOMST, "København")!.kirkeskat)} kr.`,
+      metaDescription: `Beregn din kirkeskat i ${aar}. Satsen varierer kommune til kommune (fx ${KIRKESKAT_KBH_TEKST} % i København), og den gennemsnitlige er ${KIRKESKAT_SNIT_TEKST} %.`,
+      keywords: ["kirkeskat", `kirkeskat ${aar}`, "kirkeskat beregner", "hvad er kirkeskat", "hvad koster kirkeskat", "kirkeskat sats", "melde ud af folkekirken", "spare penge kirkeskat"],
+      ogTitle: `Kirkeskat ${aar} - beregn din kirkeskat`,
+      ogDescription: `Beregn din kirkeskat i ${aar}. Satsen varierer kommune til kommune, og du sparer hele beløbet ved at melde dig ud af folkekirken.`,
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
-      schemaName: `Kirkeskat beregner ${AKTIVT_AAR}`,
-      schemaDescription: `Gratis kirkeskat beregner med ${AKTIVT_AAR}-satser. Se din kirkeskat ud fra din skattepligtige indkomst og din kommune, og hvor meget du sparer ved at melde dig ud af folkekirken.`,
+      schemaName: `Kirkeskat beregner ${aar}`,
+      schemaDescription: `Gratis kirkeskat beregner med ${aar}-satser. Se din kirkeskat ud fra din skattepligtige indkomst og din kommune, og hvor meget du sparer ved at melde dig ud af folkekirken.`,
       schemaCategory: "FinanceApplication",
       faqItems: [
       { question: "Hvad er kirkeskat?", answer: "Kirkeskat er en skat til den danske folkekirke, som betales af medlemmer af kirken. Satsen varierer kommune til kommune, og grundlaget er din skattepligtige indkomst efter fradrag. Kirkeskat indregnes automatisk i din forskudsopgørelse." },
-      { question: `Hvad er kirkeskattesatsen i ${AKTIVT_AAR}?`, answer: `Satsen varierer kommune til kommune. Her er nogle eksempler: København ${KIRKESKAT_KBH_TEKST} %, Frederiksberg ${KIRKESKAT_FRB_TEKST} %, Aarhus ${KIRKESKAT_AAR_TEKST} %, Odense ${KIRKESKAT_ODD_TEKST} % og Aalborg ${KIRKESKAT_AAL_TEKST} %. Den gennemsnitlige kirkeskattesats i Danmark er ${KIRKESKAT_SNIT_TEKST} %.` },
+      { question: `Hvad er kirkeskattesatsen i ${aar}?`, answer: `Satsen varierer kommune til kommune. Her er nogle eksempler: København ${KIRKESKAT_KBH_TEKST} %, Frederiksberg ${KIRKESKAT_FRB_TEKST} %, Aarhus ${KIRKESKAT_AAR_TEKST} %, Odense ${KIRKESKAT_ODD_TEKST} % og Aalborg ${KIRKESKAT_AAL_TEKST} %. Den gennemsnitlige kirkeskattesats i Danmark er ${KIRKESKAT_SNIT_TEKST} %.` },
       { question: "Hvor meget sparer jeg ved at melde mig ud?", answer: `Hvis du melder dig ud af folkekirken, sparer du hele kirkeskatten. For en person med en skattepligtig indkomst på ${kr(KIRKESKAT_EKSEMPEL_INDKOMST)} kr. i København (sats: ${KIRKESKAT_KBH_TEKST} %) er det ${kr(beregnKirkeskat(KIRKESKAT_EKSEMPEL_INDKOMST, "København")!.kirkeskat)} kr. pr. år.` },
       { question: "Hvordan regner man kirkeskat ud?", answer: "Kirkeskatten er din skattepligtige indkomst ganget med satsen for din kommune, afrundet til hele kroner. Eksempler: " + KIRKESKAT_EKSEMPEL_TEKST + "." },
       { question: "Kan man melde sig ud af folkekirken?", answer: "Ja, du kan melde dig ud af folkekirken når som helst, gratis, og altid melde dig ind igen. Det sker via skat.dk eller ved at kontakte din sognepræst." },
@@ -4124,18 +4106,18 @@ faqItems: kalorierFaqItems("da"),
     },
     "skatteprocent": {
       slug: "skatteprocent",
-      title: `Skatteprocent ${AKTIVT_AAR} - hvor meget betaler du i skat?`,
-      description: `Beregn din samlede skat for ${AKTIVT_AAR}. Vælg din kommune og bruttoløn for at se fordelingen på AM-bidrag, bundskat, kommuneskat, kirkeskat, mellemskat og topskat.`,
-      metaTitle: `Skatteprocent ${AKTIVT_AAR}: ${kr(SKATTEPROCENT_EKSEMPEL_INDKOMST)} kr. = ${SKATTEPROCENT_KBH_KR} kr. i skat`,
-      metaDescription: `Beregn din skat i ${AKTIVT_AAR} med din kommunes satser. Se fordelingen på AM-bidrag, bundskat, kommuneskat, kirkeskat, mellemskat og topskat.`,
-      keywords: ["skatteprocent", `skatteprocent ${AKTIVT_AAR}`, "skatteberegner", "hvor meget skat betaler jeg", "kommuneskat", `kommuneskat ${AKTIVT_AAR}`, "skat af løn", "skatteprocent pr kommune", "skatteopgørelse"],
-      ogTitle: `Skatteprocent ${AKTIVT_AAR} - beregn din skat`,
-      ogDescription: `Beregn din samlede skat for ${AKTIVT_AAR} med din kommunes satser, og sammenlign alle 98 kommuner.`,
+      title: `Skatteprocent ${aar} - hvor meget betaler du i skat?`,
+      description: `Beregn din samlede skat for ${aar}. Vælg din kommune og bruttoløn for at se fordelingen på AM-bidrag, bundskat, kommuneskat, kirkeskat, mellemskat og topskat.`,
+      metaTitle: `Skatteprocent ${aar}: ${kr(SKATTEPROCENT_EKSEMPEL_INDKOMST)} kr. = ${SKATTEPROCENT_KBH_KR} kr. i skat`,
+      metaDescription: `Beregn din skat i ${aar} med din kommunes satser. Se fordelingen på AM-bidrag, bundskat, kommuneskat, kirkeskat, mellemskat og topskat.`,
+      keywords: ["skatteprocent", `skatteprocent ${aar}`, "skatteberegner", "hvor meget skat betaler jeg", "kommuneskat", `kommuneskat ${aar}`, "skat af løn", "skatteprocent pr kommune", "skatteopgørelse"],
+      ogTitle: `Skatteprocent ${aar} - beregn din skat`,
+      ogDescription: `Beregn din samlede skat for ${aar} med din kommunes satser, og sammenlign alle 98 kommuner.`,
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
-      schemaName: `Skatteprocent beregner ${AKTIVT_AAR}`,
-      schemaDescription: `Gratis skatteprocent beregner med ${AKTIVT_AAR}-satser. Se din samlede skat ud fra din bruttoløn og kommune, og sammenlign alle 98 kommuner.`,
+      schemaName: `Skatteprocent beregner ${aar}`,
+      schemaDescription: `Gratis skatteprocent beregner med ${aar}-satser. Se din samlede skat ud fra din bruttoløn og kommune, og sammenlign alle 98 kommuner.`,
       schemaCategory: "FinanceApplication",
       faqItems: [
         { question: "Hvad er skatteprocent?", answer: `Skatteprocent er den samlede skat du betaler af din indkomst, udtrykt i procent. Den består af AM-bidrag (8 %), bundskat (12,01 %), kommuneskat (${formatNumber(KOMMUNER_LAVESTE.kommuneskat, "da", { minimumFractionDigits: 2 })}-${formatNumber(KOMMUNER_HOEJESTE.kommuneskat, "da", { minimumFractionDigits: 2 })} % afhængig af kommune), kirkeskat (${formatNumber(Math.min(...KOMMUNER.map((k) => k.kirkeskat)), "da", { minimumFractionDigits: 2 })}-${formatNumber(Math.max(...KOMMUNER.map((k) => k.kirkeskat)), "da", { minimumFractionDigits: 2 })} %), mellemskat (7,5 % over ${kr(SATSER_VIST.mellemskatGraense)} kr.${FL_MELLEMSKAT}) og topskat (7,5 % over ${kr(SATSER_VIST.topskatGraense)} kr.).` },
@@ -4173,12 +4155,12 @@ faqItems: kalorierFaqItems("da"),
     },
     "rentefradrag": {
       slug: "rentefradrag",
-      title: `Rentefradrag beregner ${AKTIVT_AAR} - Se din skattebesparelse`,
+      title: `Rentefradrag beregner ${aar} - Se din skattebesparelse`,
       description: rentefradragDescription(),
-      metaTitle: `Rentefradrag ${AARSTAL_OVERGANG}: beregn din skattebesparelse`,
+      metaTitle: `Rentefradrag ${aarstal}: beregn din skattebesparelse`,
       metaDescription: rentefradragMetaDescription(),
-      keywords: ["rentefradrag", "rentefradrag beregner", `rentefradrag ${AKTIVT_AAR}`, "beregn rentefradrag", "skattefradrag renter", "boliglån fradrag", "renteudgifter fradrag", "negativ kapitalindkomst", "fradragsværdi"],
-      ogTitle: `Rentefradrag ${AARSTAL_OVERGANG}: beregn din skattebesparelse`,
+      keywords: ["rentefradrag", "rentefradrag beregner", `rentefradrag ${aar}`, "beregn rentefradrag", "skattefradrag renter", "boliglån fradrag", "renteudgifter fradrag", "negativ kapitalindkomst", "fradragsværdi"],
+      ogTitle: `Rentefradrag ${aarstal}: beregn din skattebesparelse`,
       ogDescription: rentefradragMetaDescription(),
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
@@ -4188,8 +4170,8 @@ faqItems: kalorierFaqItems("da"),
       schemaCategory: "FinanceApplication",
       faqItems: [
       { question: "Hvad er rentefradrag?", answer: "Rentefradrag er et skattefradrag, du får for dine renteudgifter. Det reducerer din skattepligtige indkomst, så du betaler mindre i skat. Fradraget gælder for renter på boliglån, billån, forbrugslån og andre lån." },
-      { question: `Hvad er fradragsværdien i ${AKTIVT_AAR}?`, answer: RENTEFRADRAG_FAQ_SVAR.fradragsvaerdi() },
-      ...(FORRIGE ? [{ question: `Hvad var rentefradraget i ${FORRIGE_AAR}, og hvad er det i ${AKTIVT_AAR}?`, answer: `I ${FORRIGE_AAR} var fradragsværdien ${pct(FORRIGE.rentefradrag.highRate * 100)} % for de første ${FORRIGE.rentefradrag.highRateLimitSingle.toLocaleString("da-DK")} kr. renteudgifter (${FORRIGE.rentefradrag.highRateLimitCouple.toLocaleString("da-DK")} kr. for par) og ${pct(FORRIGE.rentefradrag.lowRate * 100)} % for beløbet derudover. Beregneren ovenfor kan vise begge år, så du kan sammenligne ${FORRIGE_AAR} og ${AKTIVT_AAR}.` }] : []),
+      { question: `Hvad er fradragsværdien i ${aar}?`, answer: RENTEFRADRAG_FAQ_SVAR.fradragsvaerdi() },
+      ...(FORRIGE ? [{ question: `Hvad var rentefradraget i ${FORRIGE_AAR}, og hvad er det i ${aar}?`, answer: `I ${FORRIGE_AAR} var fradragsværdien ${pct(FORRIGE.rentefradrag.highRate * 100)} % for de første ${FORRIGE.rentefradrag.highRateLimitSingle.toLocaleString("da-DK")} kr. renteudgifter (${FORRIGE.rentefradrag.highRateLimitCouple.toLocaleString("da-DK")} kr. for par) og ${pct(FORRIGE.rentefradrag.lowRate * 100)} % for beløbet derudover. Beregneren ovenfor kan vise begge år, så du kan sammenligne ${FORRIGE_AAR} og ${aar}.` }] : []),
       { question: "Hvilke renter kan jeg få fradrag for?", answer: "Du kan få fradrag for renter på boliglån (realkreditlån og banklån), billån, studielån, forbrugslån, og kassekreditter. Renter på SU-lån giver også fradrag." },
       { question: "Hvornår får jeg rentefradraget?", answer: "Rentefradraget indregnes automatisk i din forskudsopgørelse, hvis du har indberettet dine lån. Du får dermed lavere skat hen over året. Alternativt får du overskydende skat tilbage ved årsopgørelsen." },
       { question: "Hvordan påvirker rentefradrag min boligøkonomi?", answer: "Rentefradraget gør det billigere at have lån, fordi staten betaler en del af dine renteudgifter via skatten. Det kan gøre det mere attraktivt at låne til bolig frem for at leje." },
@@ -4203,18 +4185,18 @@ faqItems: kalorierFaqItems("da"),
     },
     "boligstoette": {
       slug: "boligstoette",
-       title: `Beregn boligstøtte ${AKTIVT_AAR}: standardmaksima og formue`,
-       description: `Beregn boligstøtte ${AKTIVT_AAR} ud fra husstandsindkomst, formue og areal. Standardmaksima og formuegrænser med kilde. Vejledende. Fortsæt hos Udbetaling Danmark.`,
-       metaTitle: `Beregn boligstøtte ${AKTIVT_AAR}: beløbsgrænser uden login`,
-       metaDescription: `Se vejledende maksimum for boligstøtte i ${AKTIVT_AAR}, og tjek formuegrænserne. Find ud af, hvilke oplysninger du skal bruge hos Udbetaling Danmark.`,
-      keywords: ["boligstøtte beregner", `boligstøtte ${AKTIVT_AAR}`, "beregn boligstøtte", "boligsikring", "huslejetilskud", "boligydelse", "boligstøtte satser", "udbetaling danmark boligstøtte"],
-       ogTitle: `Beregn boligstøtte ${AKTIVT_AAR}: beløbsgrænser uden login`,
-       ogDescription: `Se vejledende maksimum for boligstøtte i ${AKTIVT_AAR}, og tjek formuegrænserne. Find ud af, hvilke oplysninger du skal bruge hos Udbetaling Danmark.`,
+       title: `Beregn boligstøtte ${aar}: standardmaksima og formue`,
+       description: `Beregn boligstøtte ${aar} ud fra husstandsindkomst, formue og areal. Standardmaksima og formuegrænser med kilde. Vejledende. Fortsæt hos Udbetaling Danmark.`,
+       metaTitle: `Beregn boligstøtte ${aar}: beløbsgrænser uden login`,
+       metaDescription: `Se vejledende maksimum for boligstøtte i ${aar}, og tjek formuegrænserne. Find ud af, hvilke oplysninger du skal bruge hos Udbetaling Danmark.`,
+      keywords: ["boligstøtte beregner", `boligstøtte ${aar}`, "beregn boligstøtte", "boligsikring", "huslejetilskud", "boligydelse", "boligstøtte satser", "udbetaling danmark boligstøtte"],
+       ogTitle: `Beregn boligstøtte ${aar}: beløbsgrænser uden login`,
+       ogDescription: `Se vejledende maksimum for boligstøtte i ${aar}, og tjek formuegrænserne. Find ud af, hvilke oplysninger du skal bruge hos Udbetaling Danmark.`,
       category: "Bolig",
       breadcrumbCategory: "Bolig",
       breadcrumbCategoryHref: "/kategori/bolig",
-       schemaName: `Boligstøtte-standardinterval ${AKTIVT_AAR}`,
-      schemaDescription: `Vejledende standardmaksima og formuegrænser for boligstøtte ${AKTIVT_AAR}. Husstand, areal og indkomst indgår i den officielle beregning.`,
+       schemaName: `Boligstøtte-standardinterval ${aar}`,
+      schemaDescription: `Vejledende standardmaksima og formuegrænser for boligstøtte ${aar}. Husstand, areal og indkomst indgår i den officielle beregning.`,
       schemaCategory: "FinanceApplication",
       faqItems: [
       { question: "Hvem kan få boligstøtte?", answer: "Boligstøtte gælder som udgangspunkt lejere i en egnet bolig med eget køkken, der bor fast i boligen. Udbetaling Danmark vurderer også indkomst, formue, antal børn og voksne, husleje og areal." },
@@ -4228,18 +4210,18 @@ faqItems: kalorierFaqItems("da"),
     },
     "boligsikring": {
       slug: "boligsikring",
-      title: `Beregn boligsikring ${AKTIVT_AAR}: 60 pct. af huslejen minus 18 pct. af indkomsten`,
-      description: `Beregn boligsikring ${AKTIVT_AAR}: ${BOLIGSIKRING_VIST.huslejeandelPct * 100} pct. af huslejen minus ${BOLIGSIKRING_VIST.indkomstandelPct * 100} pct. af husstandsindkomsten over ${kr(BOLIGSIKRING_VIST.indkomstGraense)}. Med arealgrænse, formuegrænser og de ${AKTIVT_AAR}-satser. Vejledende.`,
-      metaTitle: `Boligsikring ${AKTIVT_AAR}: beregn dit beløb efter lovens formel`,
-      metaDescription: `Beregn din boligsikring i ${AKTIVT_AAR} ud fra husleje, indkomst, børn og formue. Se det vejledende beløb pr. måned efter lovens formel.`,
-      keywords: ["beregn boligsikring", "boligsikring beregner", `boligsikring ${AKTIVT_AAR}`, "boligsikring sats", "boligsikring til pensionister", "boligsikring som førtidspensionist", "boligsikring husleje", "hvor meget kan jeg få i boligsikring", "boligsikring maksimum"],
-      ogTitle: `Boligsikring ${AKTIVT_AAR}: beregn dit beløb efter lovens formel`,
-      ogDescription: `Beregn din boligsikring i ${AKTIVT_AAR} ud fra husleje, indkomst, børn og formue. Se det vejledende beløb pr. måned efter lovens formel.`,
+      title: `Beregn boligsikring ${aar}: 60 pct. af huslejen minus 18 pct. af indkomsten`,
+      description: `Beregn boligsikring ${aar}: ${BOLIGSIKRING_VIST.huslejeandelPct * 100} pct. af huslejen minus ${BOLIGSIKRING_VIST.indkomstandelPct * 100} pct. af husstandsindkomsten over ${kr(BOLIGSIKRING_VIST.indkomstGraense)}. Med arealgrænse, formuegrænser og de ${aar}-satser. Vejledende.`,
+      metaTitle: `Boligsikring ${aar}: beregn dit beløb efter lovens formel`,
+      metaDescription: `Beregn din boligsikring i ${aar} ud fra husleje, indkomst, børn og formue. Se det vejledende beløb pr. måned efter lovens formel.`,
+      keywords: ["beregn boligsikring", "boligsikring beregner", `boligsikring ${aar}`, "boligsikring sats", "boligsikring til pensionister", "boligsikring som førtidspensionist", "boligsikring husleje", "hvor meget kan jeg få i boligsikring", "boligsikring maksimum"],
+      ogTitle: `Boligsikring ${aar}: beregn dit beløb efter lovens formel`,
+      ogDescription: `Beregn din boligsikring i ${aar} ud fra husleje, indkomst, børn og formue. Se det vejledende beløb pr. måned efter lovens formel.`,
       category: "Bolig",
       breadcrumbCategory: "Bolig",
       breadcrumbCategoryHref: "/kategori/bolig",
-      schemaName: `Boligsikringsberegner ${AKTIVT_AAR}`,
-      schemaDescription: `Beregn boligsikring ud fra husleje, husstandsindkomst, børn, formue og areal med de ${AKTIVT_AAR}-satser fra loven.`,
+      schemaName: `Boligsikringsberegner ${aar}`,
+      schemaDescription: `Beregn boligsikring ud fra husleje, husstandsindkomst, børn, formue og areal med de ${aar}-satser fra loven.`,
       schemaCategory: "FinanceApplication",
       faqItems: [
       { question: "Hvem kan få boligsikring?", answer: "Boligsikring er boligstøtte til lejere, der ikke er pensionister. Førtidspensionister, der er tilkendt efter 1. januar 2003, kan også få den. Boligen skal som udgangspunkt have eget køkken, og du skal søge hos Udbetaling Danmark." },
@@ -4306,21 +4288,21 @@ faqItems: kalorierFaqItems("da"),
     },
     "ejendomsvaerdiskat": {
       slug: "ejendomsvaerdiskat",
-      title: `Ejendomsværdiskat ${AKTIVT_AAR}`,
-      description: `Beregn ejendomsværdiskat og grundskyld med det nye boligskattesystem fra 2024. 5,1‰ / 14‰ satser, 80 % forsigtighedsfradrag, kommunale grundskyldspromiller. Gratis beregner med ${AKTIVT_AAR} satser.`,
-      metaTitle: `Ejendomsværdiskat beregner ${AKTIVT_AAR} - Beregn din ejendomsskat`,
+      title: `Ejendomsværdiskat ${aar}`,
+      description: `Beregn ejendomsværdiskat og grundskyld med det nye boligskattesystem fra 2024. 5,1‰ / 14‰ satser, 80 % forsigtighedsfradrag, kommunale grundskyldspromiller. Gratis beregner med ${aar} satser.`,
+      metaTitle: `Ejendomsværdiskat beregner ${aar} - Beregn din ejendomsskat`,
       metaDescription: "Beregn ejendomsværdiskat og grundskyld med boligskattesystemet fra 2024. Satser 5,1 ‰ / 14 ‰, 80 % forsigtighedsfradrag og kommunale grundskyldspromiller.",
       keywords: ["ejendomsvaerdiskat"],
-      ogTitle: `Ejendomsværdiskat beregner ${AKTIVT_AAR} - Beregn din ejendomsskat`,
+      ogTitle: `Ejendomsværdiskat beregner ${aar} - Beregn din ejendomsskat`,
       ogDescription: "Beregn ejendomsværdiskat og grundskyld med det nye boligskattesystem fra 2024. 5,1‰ / 14‰ satser, 80 % forsigtighedsfradr",
       category: "Bolig",
       breadcrumbCategory: "Bolig",
       breadcrumbCategoryHref: "/kategori/bolig",
-      schemaName: `Ejendomsværdiskat beregner ${AKTIVT_AAR}`,
+      schemaName: `Ejendomsværdiskat beregner ${aar}`,
       schemaDescription: "Beregn din ejendomsværdiskat og grundskyld med det nye boligskattesystem. 5,1‰ / 14‰ satser og kommunale grundskyldspromiller.",
       schemaCategory: "FinanceApplication",
       faqItems: [
-      { question: `Hvad er ejendomsværdiskatten i ${AKTIVT_AAR}?`, answer: "Ejendomsværdiskatten beregnes som 5,1‰ (0,51 %) af 80 % af ejendomsværdien op til progressionsgrænsen på 9.007.000 kr, og 14‰ (1,4 %) af beløbet derover. De 80 % skyldes forsigtighedsfradraget på 20 %." },
+      { question: `Hvad er ejendomsværdiskatten i ${aar}?`, answer: "Ejendomsværdiskatten beregnes som 5,1‰ (0,51 %) af 80 % af ejendomsværdien op til progressionsgrænsen på 9.007.000 kr, og 14‰ (1,4 %) af beløbet derover. De 80 % skyldes forsigtighedsfradraget på 20 %." },
       { question: "Hvad er forsigtighedsfradraget?", answer: "Forsigtighedsfradraget er 20 % af den offentlige vurdering. Du betaler kun skat af 80 % af den vurderede ejendomsværdi og grundværdi. Fradraget kompenserer for usikkerheden i de nye vurderinger." },
       { question: "Hvad er grundskyld?", answer: "Grundskyld er en skat på din grunds værdi (ikke bygningen). Den beregnes som kommunens grundskyldspromille ganget med 80 % af grundværdien. Promillen varierer fra 3,1‰ (Frederiksberg) til 17,7‰ (Varde)." },
       { question: "Hvad er progressionsgrænsen for ejendomsværdiskat?", answer: "Progressionsgrænsen er 9.007.000 kr for 2026-2027 (beskatningsgrundlag efter forsigtighedsfradrag). Det svarer til en ejendomsværdi på ca. 11,3 mio. kr. Beløbet over grænsen beskattes med 14‰ i stedet for 5,1‰." },
@@ -4332,30 +4314,30 @@ faqItems: kalorierFaqItems("da"),
     },
     "boernepenge": {
       slug: "boernepenge",
-      title: `Børnepenge Beregner ${AKTIVT_AAR} - Børne- og ungeydelse`,
+      title: `Børnepenge Beregner ${aar} - Børne- og ungeydelse`,
       description: boerneBeskrivelse(),
-      metaTitle: `Børnepenge ${AKTIVT_AAR}: beregn børne- og ungeydelse`,
+      metaTitle: `Børnepenge ${aar}: beregn børne- og ungeydelse`,
       metaDescription: boerneMetaBeskrivelse(),
-      keywords: ["børnepenge", "børnepenge beregner", "børne- og ungeydelse", "børnecheck", `børnepenge ${AKTIVT_AAR}`, "børnetilskud", "hvad får jeg i børnepenge", "børneydelse beregner", "børnepenge satser", `børnepenge satser ${AKTIVT_AAR}`, `ungeydelse ${AKTIVT_AAR}`],
-      ogTitle: `Børnepenge ${AKTIVT_AAR}: beregn børne- og ungeydelse`,
+      keywords: ["børnepenge", "børnepenge beregner", "børne- og ungeydelse", "børnecheck", `børnepenge ${aar}`, "børnetilskud", "hvad får jeg i børnepenge", "børneydelse beregner", "børnepenge satser", `børnepenge satser ${aar}`, `ungeydelse ${aar}`],
+      ogTitle: `Børnepenge ${aar}: beregn børne- og ungeydelse`,
       ogDescription: boerneMetaBeskrivelse(),
       category: "Familie",
       breadcrumbCategory: "Familie",
       breadcrumbCategoryHref: "/kategori/familie",
       schemaName: "Børnepenge Beregner - Børne- og ungeydelse",
-      schemaDescription: `Gratis børnepenge beregner. Beregn din børne- og ungeydelse for ${AKTIVT_AAR}.`,
+      schemaDescription: `Gratis børnepenge beregner. Beregn din børne- og ungeydelse for ${aar}.`,
       schemaCategory: "FinanceApplication",
       faqItems: boernepengeFaqItems(),
     },
     "barselsdagpenge": {
       slug: "barselsdagpenge",
-      title: `Barselsdagpenge ${AKTIVT_AAR}: sats pr. uge og beregner`,
-      description: `Hvad får du under barsel? Maks. sats ${AKTIVT_AAR}: ${BARSEL_VIST.maxWeeklyRate.toLocaleString("da-DK")} kr./uge før skat og ${BARSEL_VIST.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr./time ved ${BARSEL_VIST.fullTimeHours} timer${FL_BARSEL}. Beregn dine barselsdagpenge ud fra din løn og situation. Gratis beregner.`,
-      metaTitle: `Barselsdagpenge ${AARSTAL_OVERGANG}: beregn sats før og efter skat`,
-      metaDescription: `Beregn dine barselsdagpenge i ${AKTIVT_AAR} ud fra løn og arbejdstid. Se din ugesats før skat, et skøn efter skat og forskellen på fire og fem ugers udbetaling.`,
-      keywords: ["barselsdagpenge", "barselsdagpenge sats", `barselsdagpenge satser ${AKTIVT_AAR}`, "barsel beregner", `barselsdagpenge ${AKTIVT_AAR}`, "beregn barselsdagpenge", "hvad får jeg i barselsdagpenge", "dagpenge under barsel", "barselsorlov", "barsel sats", "mors barsel", "fars barsel"],
-      ogTitle: `Barselsdagpenge ${AARSTAL_OVERGANG}: beregn sats før og efter skat`,
-      ogDescription: `Beregn dine barselsdagpenge i ${AKTIVT_AAR} ud fra løn og arbejdstid. Se din ugesats før skat, et skøn efter skat og forskellen på fire og fem ugers udbetaling.`,
+      title: `Barselsdagpenge ${aar}: sats pr. uge og beregner`,
+      description: `Hvad får du under barsel? Maks. sats ${aar}: ${BARSEL_VIST.maxWeeklyRate.toLocaleString("da-DK")} kr./uge før skat og ${BARSEL_VIST.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr./time ved ${BARSEL_VIST.fullTimeHours} timer${FL_BARSEL}. Beregn dine barselsdagpenge ud fra din løn og situation. Gratis beregner.`,
+      metaTitle: `Barselsdagpenge ${aarstal}: beregn sats før og efter skat`,
+      metaDescription: `Beregn dine barselsdagpenge i ${aar} ud fra løn og arbejdstid. Se din ugesats før skat, et skøn efter skat og forskellen på fire og fem ugers udbetaling.`,
+      keywords: ["barselsdagpenge", "barselsdagpenge sats", `barselsdagpenge satser ${aar}`, "barsel beregner", `barselsdagpenge ${aar}`, "beregn barselsdagpenge", "hvad får jeg i barselsdagpenge", "dagpenge under barsel", "barselsorlov", "barsel sats", "mors barsel", "fars barsel"],
+      ogTitle: `Barselsdagpenge ${aarstal}: beregn sats før og efter skat`,
+      ogDescription: `Beregn dine barselsdagpenge i ${aar} ud fra løn og arbejdstid. Se din ugesats før skat, et skøn efter skat og forskellen på fire og fem ugers udbetaling.`,
       category: "Familie",
       breadcrumbCategory: "Familie",
       breadcrumbCategoryHref: "/kategori/familie",
@@ -4364,8 +4346,8 @@ faqItems: kalorierFaqItems("da"),
       schemaCategory: "FinanceApplication",
       faqItems: [
       { question: "Hvad er barselsdagpenge?", answer: "Barselsdagpenge er en ydelse fra Udbetaling Danmark, du kan få under barselsorlov, hvis du opfylder betingelserne for din situation." },
-      ...(FORRIGE ? [{ question: `Hvad var satsen for barselsdagpenge i ${FORRIGE_AAR}, og hvad er den i ${AKTIVT_AAR}?`, answer: `I ${FORRIGE_AAR} var den maksimale sats ${FORRIGE.barsel.maxWeeklyRate.toLocaleString("da-DK")} kr. om ugen før skat ved ${FORRIGE.barsel.fullTimeHours} timer, svarende til ${FORRIGE.barsel.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr. pr. time før skat. Satsen for ${AKTIVT_AAR} står i svaret nedenfor.` }] : []),
-      { question: `Hvad er satsen for barselsdagpenge i ${AKTIVT_AAR}?`, answer: `Den maksimale sats er ${BARSEL_VIST.maxWeeklyRate.toLocaleString("da-DK")} kr. om ugen${FL_BARSEL} før skat ved ${BARSEL_VIST.fullTimeHours} timer, svarende til ${BARSEL_VIST.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr. pr. time før skat${FL_BARSEL}. Hvis din timeløn er lavere, udbetales denne timeløn.` },
+      ...(FORRIGE ? [{ question: `Hvad var satsen for barselsdagpenge i ${FORRIGE_AAR}, og hvad er den i ${aar}?`, answer: `I ${FORRIGE_AAR} var den maksimale sats ${FORRIGE.barsel.maxWeeklyRate.toLocaleString("da-DK")} kr. om ugen før skat ved ${FORRIGE.barsel.fullTimeHours} timer, svarende til ${FORRIGE.barsel.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr. pr. time før skat. Satsen for ${aar} står i svaret nedenfor.` }] : []),
+      { question: `Hvad er satsen for barselsdagpenge i ${aar}?`, answer: `Den maksimale sats er ${BARSEL_VIST.maxWeeklyRate.toLocaleString("da-DK")} kr. om ugen${FL_BARSEL} før skat ved ${BARSEL_VIST.fullTimeHours} timer, svarende til ${BARSEL_VIST.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr. pr. time før skat${FL_BARSEL}. Hvis din timeløn er lavere, udbetales denne timeløn.` },
       { question: "Hvor længe kan jeg få barselsdagpenge?", answer: `Når forældrene bor sammen ved fødslen, har hver forælder som udgangspunkt ${BARSEL_VIST.afterBirthWeeks} uger efter fødslen. Det er ${BARSEL_VIST.earmarkedWeeks} øremærkede uger pr. forælder, og op til ${BARSEL_VIST.maxTransferableWeeks} uger fra hver lønmodtager kan overdrages under særlige betingelser og som udgangspunkt inden for barnets første år. Far/medmor kan efter aftale med arbejdsgiveren fordele de ${BARSEL_VIST.fatherAtBirthWeeks} uger ved fødslen fleksibelt inden for de første ${BARSEL_VIST.firstTenWeeksAfterBirth} uger. Mor kan også holde ${BARSEL_VIST.motherBeforeBirthWeeks} uger før fødslen.` },
       { question: "Skal jeg betale skat af barselsdagpenge?", answer: "Ja, barselsdagpenge er skattepligtig indkomst. Den konkrete skat afhænger af din skattekorttype, ATP og andre forhold." },
       { question: "Hvad er forskellen på barselsdagpenge og løn under barsel?", answer: "Mange overenskomster giver ret til løn under barsel. Hvis din arbejdsgiver betaler løn, kan arbejdsgiveren modtage barselsdagpenge som refusion. Ellers udbetales den direkte til dig." },
@@ -4375,18 +4357,18 @@ faqItems: kalorierFaqItems("da"),
       { question: "Betaler min arbejdsgiver løn under barsel?", answer: "Det afgøres af din overenskomst eller kontrakt, ikke af barselsloven. Betaler arbejdsgiveren løn, får arbejdsgiveren barselsdagpengene som refusion, og du får lønnen i stedet for dagpengene i de uger. I beregneren kan du angive antal uger med løn og se et gennemsnit for hele barslen." },
       { question: "Hvordan ansøger jeg om barselsdagpenge?", answer: `Får du løn under barsel, skal du som udgangspunkt søge senest ${BARSEL_VIST.applicationDeadlineWeeks} uger efter, at lønnen stopper. Hvis mor ikke får løn og holder mindst ${BARSEL_VIST.motherBeforeBirthWeeks} uger før fødslen, er fristen ${BARSEL_VIST.applicationDeadlineWeeks} uger efter fødslen. Far/medmor skal søge senest ${BARSEL_VIST.applicationDeadlineWeeks} uger efter første orlovsdag. En for sen ansøgning giver som udgangspunkt først ydelse fra den dag, Udbetaling Danmark modtager ansøgningen.` },
       { question: "Kan jeg arbejde deltid og stadig få barselsdagpenge?", answer: "Ja, du kan genoptage arbejdet delvist og få nedsat barselsdagpenge for de timer, du ikke arbejder. Det skal aftales med din arbejdsgiver." },
-      { question: "Hvor mange kroner får jeg i barselsdagpenge efter skat?", answer: `Ved den maksimale sats på ${BARSEL_VIST.maxWeeklyRate.toLocaleString("da-DK")} kr. om ugen${FL_BARSEL} er ydelsen ${Math.round(BARSEL_VIST.maxWeeklyRate * 52 / 12).toLocaleString("da-DK")} kr. om måneden før skat. Trækker du ca. 30 % skat fra, lander du på ca. ${Math.round(estimerNettoMaaned({ loen: 0, ydelse: BARSEL_VIST.maxWeeklyRate * 52 / 12, aar: AKTIVT_AAR }).netto).toLocaleString("da-DK")} kr. om måneden. Skatten afhænger af din kommuneskat, af om du er under 58 år, og af hvilken anden indkomst du har.` },
+      { question: "Hvor mange kroner får jeg i barselsdagpenge efter skat?", answer: `Ved den maksimale sats på ${BARSEL_VIST.maxWeeklyRate.toLocaleString("da-DK")} kr. om ugen${FL_BARSEL} er ydelsen ${Math.round(BARSEL_VIST.maxWeeklyRate * 52 / 12).toLocaleString("da-DK")} kr. om måneden før skat. Trækker du ca. 30 % skat fra, lander du på ca. ${Math.round(estimerNettoMaaned({ loen: 0, ydelse: BARSEL_VIST.maxWeeklyRate * 52 / 12, aar: aar }).netto).toLocaleString("da-DK")} kr. om måneden. Skatten afhænger af din kommuneskat, af om du er under 58 år, og af hvilken anden indkomst du har.` },
       { question: "Er barselsdagpenge AM-bidragspligtig?", answer: `Nej. Barselsdagpenge er ikke AM-bidragspligtige, fordi det er en offentlig ydelse — det er kun løn, der bliver fratrukket 8 % AM-bidrag. Den er derimod skattepligtig som personlig indkomst, så du stadig betaler bundskat, kommuneskat og evt. mellemskat. Regnestykket på siden bruger ${BARSEL_VIST.maxHourlyRate.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr. pr. time × ${BARSEL_VIST.fullTimeHours} timer × 52 uger ÷ 12 måneder${FL_BARSEL}.` },
       ],
     },
     "barselsplanlaegger": {
       slug: "barselsplanlaegger",
-      title: `Barselsplanlægger ${AKTIVT_AAR} – planlæg jeres barsel uge for uge`,
+      title: `Barselsplanlægger ${aar} – planlæg jeres barsel uge for uge`,
       description: "Læg jeres barselsplan i en kalender, se hvilke uger der er øremærkede, hvad I kan overføre, og hvad det betyder for økonomien måned for måned. Virker for mor og far, to mødre, to fædre, soloforældre, adoption og tvillinger. Gemmes kun i din browser.",
-      metaTitle: `Barselsplanlægger ${AKTIVT_AAR} – kalender, regler og økonomi`,
+      metaTitle: `Barselsplanlægger ${aar} – kalender, regler og økonomi`,
       metaDescription: "Fordel jeres orlov i en gratis barselsplanlægger. Se øremærkede uger, frister og økonomi uge for uge, og print planen til arbejdsgiveren.",
-      keywords: ["barselsplanlægger", "barselsplan", "barsel kalender", "planlæg barsel", `barselsorlov ${AKTIVT_AAR}`, "øremærket barsel", "fordeling af barsel", "barsel tvillinger", "barsel soloforælder", "barselsplan arbejdsgiver"],
-      ogTitle: `Barselsplanlægger ${AKTIVT_AAR} – planlæg jeres barsel uge for uge`,
+      keywords: ["barselsplanlægger", "barselsplan", "barsel kalender", "planlæg barsel", `barselsorlov ${aar}`, "øremærket barsel", "fordeling af barsel", "barsel tvillinger", "barsel soloforælder", "barselsplan arbejdsgiver"],
+      ogTitle: `Barselsplanlægger ${aar} – planlæg jeres barsel uge for uge`,
       ogDescription: "Kalender, regler, økonomi og besked til arbejdsgiveren – gratis og kun i din browser.",
       category: "Familie",
       breadcrumbCategory: "Familie",
@@ -4395,12 +4377,12 @@ faqItems: kalorierFaqItems("da"),
       schemaDescription: "Planlæg barselsorlov uge for uge efter barselsloven med kalender, validering, økonomi, print og besked til arbejdsgiveren.",
       schemaCategory: "FinanceApplication",
       faqItems: [
-        { question: `Hvor mange ugers barsel har vi i ${AKTIVT_AAR}?`, answer: `Når mor og far eller medmor bor sammen, har mor ${BARSEL_VIST.motherBeforeBirthWeeks} uger før fødslen og hver forælder ${BARSEL_VIST.afterBirthWeeks} uger med barselsdagpenge efter fødslen – i alt 52 uger. Soloforældre har 22 ekstra uger, og ved flerlinger får hver forælder 13 ekstra uger.` },
+        { question: `Hvor mange ugers barsel har vi i ${aar}?`, answer: `Når mor og far eller medmor bor sammen, har mor ${BARSEL_VIST.motherBeforeBirthWeeks} uger før fødslen og hver forælder ${BARSEL_VIST.afterBirthWeeks} uger med barselsdagpenge efter fødslen – i alt 52 uger. Soloforældre har 22 ekstra uger, og ved flerlinger får hver forælder 13 ekstra uger.` },
         { question: "Hvad er øremærket barsel?", answer: `Hver forælder har 11 uger, der ikke kan overdrages: de 2 uger lige efter fødslen og ${BARSEL_VIST.earmarkedWeeks} uger efter uge 10. De ${BARSEL_VIST.earmarkedWeeks} uger skal holdes, inden barnet fylder 1 år, ellers går de tabt. Øremærkningen af de ${BARSEL_VIST.earmarkedWeeks} uger gælder lønmodtagere – selvstændige og ledige kan overdrage dem.` },
         { question: "Hvor mange uger kan vi overføre til hinanden?", answer: `Far eller medmor kan overdrage op til ${BARSEL_VIST.maxTransferableWeeks} uger. Mor kan overdrage 5 af sine uger efter uge 10 og derudover op til 8 af sine uger 3-10, hvis hun går tilbage på fuld tid eller i stedet starter sin forældreorlov. Planlæggeren fordeler automatisk ugerne og viser, hvor mange der er overført.` },
         { question: "Kan vi holde barsel på samme tid?", answer: "Ja. I må gerne holde orlov samtidig, fx de første uger efter fødslen. Husk, at uger holdt samtidig bruger af begges uger, så barnet samlet har en forælder hjemme i kortere tid." },
         { question: "Hvornår skal jeg give min arbejdsgiver besked?", answer: "Mor skal give besked senest 3 måneder før forventet fødsel. Far eller medmor skal senest 4 uger før fødslen varsle de 2 uger og anden orlov i de første 10 uger. Orlov efter uge 10 skal varsles senest 6 uger efter fødslen. Planlæggeren beregner datoerne for jer (barselsloven §§ 15-16)." },
-        { question: `Hvad får man i barselsdagpenge i ${AKTIVT_AAR}?`, answer: `Højst ${BARSEL_VIST.maxWeeklyRate.toLocaleString("da-DK")} kr. om ugen${FL_BARSEL} før skat ved ${BARSEL_VIST.fullTimeHours} timer. Satsen beregnes af din timeløn efter AM-bidrag. Mange overenskomster giver løn under barsel i en del af perioden – det kan du lægge ind pr. forælder.` },
+        { question: `Hvad får man i barselsdagpenge i ${aar}?`, answer: `Højst ${BARSEL_VIST.maxWeeklyRate.toLocaleString("da-DK")} kr. om ugen${FL_BARSEL} før skat ved ${BARSEL_VIST.fullTimeHours} timer. Satsen beregnes af din timeløn efter AM-bidrag. Mange overenskomster giver løn under barsel i en del af perioden – det kan du lægge ind pr. forælder.` },
         { question: "Hvad gælder for soloforældre?", answer: "Har barnet kun én juridisk forælder, er der 22 ekstra uger med barselsdagpenge, i alt 46 uger efter fødslen. De ikke-øremærkede uger kan overdrages til forælderens egne forældre eller søskende over 18 år, som så varsler deres arbejdsgiver 8 uger før." },
         { question: "Hvad sker der ved tvillinger, eller hvis barnet bliver indlagt?", answer: "Ved flerlinger får hver forælder 13 ekstra uger, uanset antal børn. Er barnet indlagt inden for de første 46 uger, forlænges orloven med indlæggelsestiden – for børn født fra 1. januar 2026 med op til 12 måneder pr. forælder." },
         { question: "Kan man gemme barsel til senere?", answer: "Lønmodtagere kan udskyde op til 5 uger og holde dem, inden barnet fylder 9 år. Flere uger kræver en aftale med arbejdsgiveren. Man kan også aftale at gå delvist tilbage på arbejde, så orloven strækker sig over længere tid." },
@@ -4409,31 +4391,31 @@ faqItems: kalorierFaqItems("da"),
     },
     "su": {
       slug: "su",
-      title: `SU Beregner ${AKTIVT_AAR} - Beregn din SU og fribeløb`,
-      description: `Beregn din SU ${AKTIVT_AAR}. Udeboende får ${kr(SU_VIST.udeboende)} kr./md før skat, mens hjemmeboende har en samlet sats på ${kr(SU_VIST.homewardBase)}-${kr(SU_VIST.homewardMaximum)} kr. Se også fribeløb.`,
-      metaTitle: `SU-beregner ${AARSTAL_OVERGANG}: beregn SU og fribeløb`,
-      metaDescription: `Beregn din SU før skat i ${AKTIVT_AAR} som hjemmeboende eller udeboende. Tjek også, hvor meget du må tjene ved siden af din SU.`,
-      keywords: ["su beregner", `su ${AKTIVT_AAR}`, "beregn su", "fribeløb", "su satser", "hvad får jeg i su", "su udeboende", "su hjemmeboende", "statens uddannelsesstøtte", "su-klip"],
-      ogTitle: `SU-beregner ${AARSTAL_OVERGANG}: beregn SU og fribeløb`,
-      ogDescription: `Beregn din SU før skat i ${AKTIVT_AAR} som hjemmeboende eller udeboende. Tjek også, hvor meget du må tjene ved siden af din SU.`,
+      title: `SU Beregner ${aar} - Beregn din SU og fribeløb`,
+      description: `Beregn din SU ${aar}. Udeboende får ${kr(SU_VIST.udeboende)} kr./md før skat, mens hjemmeboende har en samlet sats på ${kr(SU_VIST.homewardBase)}-${kr(SU_VIST.homewardMaximum)} kr. Se også fribeløb.`,
+      metaTitle: `SU-beregner ${aarstal}: beregn SU og fribeløb`,
+      metaDescription: `Beregn din SU før skat i ${aar} som hjemmeboende eller udeboende. Tjek også, hvor meget du må tjene ved siden af din SU.`,
+      keywords: ["su beregner", `su ${aar}`, "beregn su", "fribeløb", "su satser", "hvad får jeg i su", "su udeboende", "su hjemmeboende", "statens uddannelsesstøtte", "su-klip"],
+      ogTitle: `SU-beregner ${aarstal}: beregn SU og fribeløb`,
+      ogDescription: `Beregn din SU før skat i ${aar} som hjemmeboende eller udeboende. Tjek også, hvor meget du må tjene ved siden af din SU.`,
       category: "Uddannelse",
       breadcrumbCategory: "Uddannelse",
       breadcrumbCategoryHref: "/kategori/uddannelse",
       schemaName: "SU Beregner - Statens Uddannelsesstøtte",
-      schemaDescription: `Gratis SU-beregner. Beregn din SU og fribeløb for ${AKTIVT_AAR}.`,
+      schemaDescription: `Gratis SU-beregner. Beregn din SU og fribeløb for ${aar}.`,
       schemaCategory: "FinanceApplication",
       faqItems: [
-      ...(FORRIGE ? [{ question: `Hvad var SU-satsen i ${FORRIGE_AAR}, og hvad er den i ${AKTIVT_AAR}?`, answer: `I ${FORRIGE_AAR} var SU'en ${kr(FORRIGE.su.udeboende)} kr. pr. måned før skat for udeboende og ${kr(FORRIGE.su.homewardBase)}-${kr(FORRIGE.su.homewardMaximum)} kr. for hjemmeboende. SU-satserne for ${AKTIVT_AAR} står i svaret nedenfor.` }] : []),
-      { question: `Hvor meget kan jeg få i SU ${AKTIVT_AAR}?`, answer: `Som udeboende får du ${kr(SU_VIST.udeboende)} kr. pr. måned før skat på videregående uddannelse og fra 20 år på ungdomsuddannelse. Aktuel hjemmeboende ordning er en samlet sats på ${kr(SU_VIST.homewardBase)}-${kr(SU_VIST.homewardMaximum)} kr., svarende til et tillæg på højst ${kr(SU_VIST.homewardMaximumSupplement)} kr.` },
-      { question: `Hvad er fribeløbet i ${AKTIVT_AAR}?`, answer: `Månedsgrænserne gælder indkomst efter AM-bidrag: ${kr(SU_VIST.freeAllowance.youthWithSu)} kr. på ungdomsuddannelse med SU og ${kr(SU_VIST.freeAllowance.videregaaendeWithSu)} kr. på videregående uddannelse med SU, dobbelt SU eller slutlån. En indskrevet studerende uden SU har ${kr(SU_VIST.freeAllowance.enrolledWithoutSu)} kr. Hvert barn under 18 år lægger ${kr(SU_VIST.freeAllowance.childUnder18Annual)} kr. til årsfribeløbet, og en måned med handicaptillæg har et fribeløb på ${kr(SU_VIST.freeAllowance.disabilityMonth)} kr.` },
+      ...(FORRIGE ? [{ question: `Hvad var SU-satsen i ${FORRIGE_AAR}, og hvad er den i ${aar}?`, answer: `I ${FORRIGE_AAR} var SU'en ${kr(FORRIGE.su.udeboende)} kr. pr. måned før skat for udeboende og ${kr(FORRIGE.su.homewardBase)}-${kr(FORRIGE.su.homewardMaximum)} kr. for hjemmeboende. SU-satserne for ${aar} står i svaret nedenfor.` }] : []),
+      { question: `Hvor meget kan jeg få i SU ${aar}?`, answer: `Som udeboende får du ${kr(SU_VIST.udeboende)} kr. pr. måned før skat på videregående uddannelse og fra 20 år på ungdomsuddannelse. Aktuel hjemmeboende ordning er en samlet sats på ${kr(SU_VIST.homewardBase)}-${kr(SU_VIST.homewardMaximum)} kr., svarende til et tillæg på højst ${kr(SU_VIST.homewardMaximumSupplement)} kr.` },
+      { question: `Hvad er fribeløbet i ${aar}?`, answer: `Månedsgrænserne gælder indkomst efter AM-bidrag: ${kr(SU_VIST.freeAllowance.youthWithSu)} kr. på ungdomsuddannelse med SU og ${kr(SU_VIST.freeAllowance.videregaaendeWithSu)} kr. på videregående uddannelse med SU, dobbelt SU eller slutlån. En indskrevet studerende uden SU har ${kr(SU_VIST.freeAllowance.enrolledWithoutSu)} kr. Hvert barn under 18 år lægger ${kr(SU_VIST.freeAllowance.childUnder18Annual)} kr. til årsfribeløbet, og en måned med handicaptillæg har et fribeløb på ${kr(SU_VIST.freeAllowance.disabilityMonth)} kr.` },
       { question: "Hvem kan få SU?", answer: "SU kræver en godkendt uddannelse, dansk statsborgerskab eller ligestillet status og overholdelse af studieaktivitetsreglerne. På ungdomsuddannelse starter SU i kvartallet efter det 18. år. Der er ingen nedre aldersgrænse for SU på videregående uddannelse." },
-      { question: "Hvor mange SU-klip får jeg?", answer: `Videregående uddannelser har i ${AKTIVT_AAR} normalt en samlet ramme på ${SU_VIST.suKlip} SU-klip. På ungdomsuddannelser fastsættes antallet efter uddannelsens længde.` },
+      { question: "Hvor mange SU-klip får jeg?", answer: `Videregående uddannelser har i ${aar} normalt en samlet ramme på ${SU_VIST.suKlip} SU-klip. På ungdomsuddannelser fastsættes antallet efter uddannelsens længde.` },
       { question: "Hvad sker der, hvis jeg tjener over fribeløbet?", answer: "Når årsindkomsten overstiger årsfribeløbet, kan en del af udbetalt SU og slutlån blive nedsat eller tilbagebetalt. Det endelige beløb afhænger af den konkrete situation og beregnes af Udbetaling Danmark." },
       { question: "Kan jeg få SU-lån?", answer: `Du kan optage op til ${kr(SU_VIST.loan.ordinaryMonthly)} kr. i almindeligt SU-lån pr. måned. Slutlån er op til ${kr(SU_VIST.loan.finalMonthly)} kr. pr. måned i de seneste ${SU_VIST.rules.finalLoanStandardMonths} måneder, i nogle tilfælde ${SU_VIST.rules.finalLoanExtendedMonths} måneder. Renten er ${kr(SU_VIST.loan.duringStudyRate * 100)} % under studiet og ${kr(SU_VIST.loan.afterGraduationRate * 100)} % fra ${SU_VIST.loan.afterGraduationRateFrom} efter uddannelsen.` },
       { question: "Hvad er forskellen på udeboende og hjemmeboende SU?", answer: `Udeboende på videregående uddannelse får ${kr(SU_VIST.udeboende)} kr. pr. måned. Hjemmeboende får i den aktuelle ordning en samlet sats på ${kr(SU_VIST.homewardBase)}-${kr(SU_VIST.homewardMaximum)} kr. Den afhænger af forældrenes indkomstgrundlag to år tidligere.` },
       { question: "Hvad afhænger hjemmeboende SU af?", answer: `Hjemmeboende SU er ${kr(SU_VIST.homewardBase)} kr. i grundsats plus et indkomstafhængigt tillæg på højst ${kr(SU_VIST.homewardMaximumSupplement)} kr. Du får fuldt tillæg, hvis forældrenes indkomstgrundlag i ${SU_VIST.parentalIncomeYear} er ${kr(SU_VIST.parentalIncome.maxSupplementAtOrBelow)} kr. eller lavere, og intet tillæg, hvis det er ${kr(SU_VIST.parentalIncome.noSupplementAtOrAbove)} kr. eller højere. For hver søskende under 18 år trækkes ${kr(SU_VIST.parentalIncome.siblingUnder18Deduction)} kr. fra forældrenes indkomst.` },
       { question: "Hvad er forsørgertillægget?", answer: `Forsørgertillægget er ${kr(SU_VIST.singleParentSupplement)} kr. pr. måned før skat til berettigede enlige forsørgere. Det er et tillæg til den øvrige SU, ikke en samlet SU-sats. Bor du sammen med en person på SU eller kontanthjælp efter sociallovens § 16, st. 1, er det ${kr(SU_VIST.singleParentSupplementSharedHome)} kr.` },
-      { question: "Kan jeg få et udlandsstudielån?", answer: `Ja. Udlandsstudielånet er op til ${kr(SU_VIST.loan.abroadTotal)} kr. i alt i ${AKTIVT_AAR} og dækker studieophold og/eller hel uddannelse i udlandet. Det er forudsat, at din egenbetaling er større end det, udlandsstipendiet dækker.` },
+      { question: "Kan jeg få et udlandsstudielån?", answer: `Ja. Udlandsstudielånet er op til ${kr(SU_VIST.loan.abroadTotal)} kr. i alt i ${aar} og dækker studieophold og/eller hel uddannelse i udlandet. Det er forudsat, at din egenbetaling er større end det, udlandsstipendiet dækker.` },
       { question: "Hvor er SU-satserne verificeret?", answer: `Se de linkede officielle kilder under SU-satserne, fribeløb og SU-lån. Alle tal er verificeret ${SU_VIST.verifiedAt}.` },
       ],
     },
@@ -4488,30 +4470,30 @@ faqItems: kalorierFaqItems("da"),
     },
     "befordringsfradrag": {
       slug: "befordringsfradrag",
-      title: `Befordringsfradrag ${AKTIVT_AAR} - Beregn dit kørselsfradrag`,
-      description: `Beregn dit befordringsfradrag for ${AKTIVT_AAR}. Se fradrag pr. dag, årlig skattebesparelse og ekstra fradrag. Opdateret med ${AKTIVT_AAR}-satser: ${koerselsTal(AKTIVT_AAR).lav} kr./km (25-120 km), ${koerselsTal(AKTIVT_AAR).hoej} kr./km (over 120 km).`,
-      metaTitle: `Kørselsfradrag ${AKTIVT_AAR}: beregn dit befordringsfradrag`,
-      metaDescription: `Beregn dit kørselsfradrag i ${AKTIVT_AAR} ud fra afstand og antal arbejdsdage. Se dit fradrag pr. dag og den forventede skattebesparelse for hele året.`,
-      keywords: ["befordringsfradrag", "kørselsfradrag", `befordringsfradrag ${AKTIVT_AAR}`, `kørselsfradrag ${AKTIVT_AAR}`, "skattefradrag kørsel", "beregn befordringsfradrag", "kørsel mellem hjem og arbejde", "km fradrag"],
-      ogTitle: `Kørselsfradrag ${AKTIVT_AAR}: beregn dit befordringsfradrag`,
-      ogDescription: `Beregn dit kørselsfradrag i ${AKTIVT_AAR} ud fra afstand og antal arbejdsdage. Se dit fradrag pr. dag og den forventede skattebesparelse for hele året.`,
+      title: `Befordringsfradrag ${aar} - Beregn dit kørselsfradrag`,
+      description: `Beregn dit befordringsfradrag for ${aar}. Se fradrag pr. dag, årlig skattebesparelse og ekstra fradrag. Opdateret med ${aar}-satser: ${koerselsTal(aar).lav} kr./km (25-120 km), ${koerselsTal(aar).hoej} kr./km (over 120 km).`,
+      metaTitle: `Kørselsfradrag ${aar}: beregn dit befordringsfradrag`,
+      metaDescription: `Beregn dit kørselsfradrag i ${aar} ud fra afstand og antal arbejdsdage. Se dit fradrag pr. dag og den forventede skattebesparelse for hele året.`,
+      keywords: ["befordringsfradrag", "kørselsfradrag", `befordringsfradrag ${aar}`, `kørselsfradrag ${aar}`, "skattefradrag kørsel", "beregn befordringsfradrag", "kørsel mellem hjem og arbejde", "km fradrag"],
+      ogTitle: `Kørselsfradrag ${aar}: beregn dit befordringsfradrag`,
+      ogDescription: `Beregn dit kørselsfradrag i ${aar} ud fra afstand og antal arbejdsdage. Se dit fradrag pr. dag og den forventede skattebesparelse for hele året.`,
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
       schemaName: "Befordringsfradrag beregner",
-      schemaDescription: `Beregn befordringsfradrag for kørsel mellem hjem og arbejde med ${AKTIVT_AAR}-satser. Se fradrag pr. dag, årlig skattebesparelse og ekstra fradrag.`,
+      schemaDescription: `Beregn befordringsfradrag for kørsel mellem hjem og arbejde med ${aar}-satser. Se fradrag pr. dag, årlig skattebesparelse og ekstra fradrag.`,
       schemaCategory: "FinanceApplication",
-      faqItems: befordringsfradragFaq(AKTIVT_AAR),
+      faqItems: befordringsfradragFaq(aar),
     },
     "koerselsgodtgoerelse": {
       slug: "koerselsgodtgoerelse",
       title: "Kørselsgodtgørelse",
       description: "Beregn skattefri kørselsgodtgørelse pr. tur, pr. måned og pr. år med statens takster.",
-      metaTitle: `Kørselsgodtgørelse ${KG_AAR[0]} og ${KG_AAR[1]}: beregn kilometerpenge`,
-      metaDescription: `Beregn skattefri kørselsgodtgørelse pr. tur, måned og år med statens takster for ${KG_AAR[0]} og ${KG_AAR[1]}. Se høj og lav sats og grænsen ved ${KG_KM} km.`,
+      metaTitle: `Kørselsgodtgørelse ${koerselsAar}: beregn kilometerpenge`,
+      metaDescription: `Beregn skattefri kørselsgodtgørelse pr. tur, måned og år med statens takster for ${koerselsAar}. Se høj og lav sats og grænsen ved ${KG_KM} km.`,
       keywords: ["kørselsgodtgørelse", "kilometerpenge", "kørselsgodtgørelse 2026", "kørselsgodtgørelse 2027", "statens takst kørsel", "skattefri kørselsgodtgørelse", "km penge", "befordringsgodtgørelse"],
-      ogTitle: `Kørselsgodtgørelse ${KG_AAR[0]} og ${KG_AAR[1]}: beregn kilometerpenge`,
-      ogDescription: `Beregn skattefri kørselsgodtgørelse pr. tur, måned og år med statens takster for ${KG_AAR[0]} og ${KG_AAR[1]}. Se høj og lav sats og grænsen ved ${KG_KM} km.`,
+      ogTitle: `Kørselsgodtgørelse ${koerselsAar}: beregn kilometerpenge`,
+      ogDescription: `Beregn skattefri kørselsgodtgørelse pr. tur, måned og år med statens takster for ${koerselsAar}. Se høj og lav sats og grænsen ved ${KG_KM} km.`,
       category: "Økonomi",
       breadcrumbCategory: "Økonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
@@ -5005,21 +4987,21 @@ faqItems: kalorierFaqItems("da"),
     },
     "boernebidrag": {
       slug: "boernebidrag",
-      title: `Børnebidrag ${AKTIVT_AAR}: beregn hvad du skal betale`,
-      description: `Beregn børnebidraget for ${AKTIVT_AAR} ud fra antal børn og din årlige indkomst. Normalbidraget er ${BOERNEBIDRAG_NORMAL_TEKST}, og et forhøjet bidrag lægger op til 300 % af grundbeløbet oveni.`,
-      metaTitle: `Børnebidrag ${AKTIVT_AAR} – normalbidrag ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned`,
-      metaDescription: `Beregn dit børnebidrag for ${AKTIVT_AAR}. Normalbidraget er ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned pr. barn, og et forhøjet bidrag lægger op til 300 % af grundbeløbet oveni.`,
-      keywords: ["børnebidrag", `børnebidrag ${AKTIVT_AAR}`, "beregn børnebidrag", "børnebidrag beregner", `normalbidrag ${AKTIVT_AAR}`, "forhøjet børnebidrag", "børnebidrag indkomstgrænser", "fradrag børnebidrag"],
-      ogTitle: `Børnebidrag ${AKTIVT_AAR} – normalbidrag ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned`,
-      ogDescription: `Beregn børnebidraget for ${AKTIVT_AAR} ud fra antal børn og indkomst. Normalbidraget er ${BOERNEBIDRAG_NORMAL_TEKST}, og et forhøjet bidrag regnes af grundbeløbet.`,
+      title: `Børnebidrag ${aar}: beregn hvad du skal betale`,
+      description: `Beregn børnebidraget for ${aar} ud fra antal børn og din årlige indkomst. Normalbidraget er ${BOERNEBIDRAG_NORMAL_TEKST}, og et forhøjet bidrag lægger op til 300 % af grundbeløbet oveni.`,
+      metaTitle: `Børnebidrag ${aar} – normalbidrag ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned`,
+      metaDescription: `Beregn dit børnebidrag for ${aar}. Normalbidraget er ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned pr. barn, og et forhøjet bidrag lægger op til 300 % af grundbeløbet oveni.`,
+      keywords: ["børnebidrag", `børnebidrag ${aar}`, "beregn børnebidrag", "børnebidrag beregner", `normalbidrag ${aar}`, "forhøjet børnebidrag", "børnebidrag indkomstgrænser", "fradrag børnebidrag"],
+      ogTitle: `Børnebidrag ${aar} – normalbidrag ${boernebidragKr(BOERNEBIDRAG_VIST.normalbidragMaaned)} kr. pr. måned`,
+      ogDescription: `Beregn børnebidraget for ${aar} ud fra antal børn og indkomst. Normalbidraget er ${BOERNEBIDRAG_NORMAL_TEKST}, og et forhøjet bidrag regnes af grundbeløbet.`,
       category: "Familie",
       breadcrumbCategory: "Familie",
       breadcrumbCategoryHref: "/kategori/familie",
       schemaName: "Børnebidragsberegner",
-      schemaDescription: `Beregn børnebidrag for ${AKTIVT_AAR} ud fra antal børn og den bidragsbetalendes årlige indkomst, med normalbidrag, forhøjet bidrag og skattefradrag.`,
+      schemaDescription: `Beregn børnebidrag for ${aar} ud fra antal børn og den bidragsbetalendes årlige indkomst, med normalbidrag, forhøjet bidrag og skattefradrag.`,
       schemaCategory: "FinanceApplication",
       faqItems: [
-        { question: `Hvad er normalbidraget for et barn i ${AKTIVT_AAR}?`, answer: `Normalbidraget for ${AKTIVT_AAR} er ${BOERNEBIDRAG_NORMAL_TEKST}. Det er det beløb, der gælder, når indkomsten ikke udløser et forhøjet bidrag.` },
+        { question: `Hvad er normalbidraget for et barn i ${aar}?`, answer: `Normalbidraget for ${aar} er ${BOERNEBIDRAG_NORMAL_TEKST}. Det er det beløb, der gælder, når indkomsten ikke udløser et forhøjet bidrag.` },
         { question: `Hvor meget skal jeg betale med ${boernebidragKr(BOERNEBIDRAG_FAKTA.aarligIndomst)} kr. i indkomst?`, answer: `Det er Familieretshusets eget regneeksempel: én bidragsbetaler med ${boernebidragKr(BOERNEBIDRAG_FAKTA.aarligIndomst)} kr. i årlig indkomst og ét barn rammer 100 %-niveauet, og bidraget bliver ${boernebidragKr(BOERNEBIDRAG_FAKTA.bidragPrBarnMaaned)} kr. pr. måned pr. barn — altså ${boernebidragKr(BOERNEBIDRAG_FAKTA.bidragSamletMaaned)} kr. pr. måned for ét barn.` },
         { question: "Hvordan regnes et forhøjet børnebidrag ud?", answer: `Et forhøjet bidrag er altid normalbidraget plus en procentsats af grundbeløbet — ikke af hele normalbidraget. Ved 100 % er regnestykket ${BOERNEBIDRAG_HUNDREDE_TEKST}. Regnede man af hele normalbidraget i stedet, ville beløbet blive for højt.` },
         { question: "Hvilke indkomstgrænser udløser et forhøjet bidrag?", answer: `For ét barn udløser en årlig indkomst fra ${formaterGrae(INDKOMSTNIVEUER_VIST[100][0])} et tillæg på 100 %, fra ${formaterGrae(INDKOMSTNIVEUER_VIST[200][0])} på 200 % og fra ${formaterGrae(INDKOMSTNIVEUER_VIST[300][0])} på 300 %${FL_BOERNEBIDRAG}. Grænserne stiger med antallet af børn, og beløbene er vejledende.` },
@@ -5027,8 +5009,10 @@ faqItems: kalorierFaqItems("da"),
         { question: "Er det beløb, beregneren viser, det endelige?", answer: "Nej. Tallene er vejledende: det er Familieretshuset eller en aftale mellem forældrene, der fastsætter det endelige bidrag, og samvær, hjemmetilskud og andre forhold kan ændre det. Brug beregneren til at forstå størrelsen, ikke som en afgørelse." },
       ],
     },
-    ...JOB_YDELSER_SIDER,
+    ...jobYdelserSiderFor(aar),
 };
+  return daPages;
+}
 
 // ─── NORWEGIAN (no) PAGE DATA ──────────────────────────────────────────────
 
@@ -7223,7 +7207,17 @@ const sePages: Record<string, PageData> = {
 // ─── LOOKUP FUNCTIONS ────────────────────────────────────────────────────────
 
 // /lommeregner and the random tools live in their own module (Danish only).
-const allPages: Record<Locale, Record<string, PageData>> = { da: { ...daPages, ...TILFAELDIG_PAGES }, no: noPages, se: sePages };
+const siderPrAar = new Map<number, Record<Locale, Record<string, PageData>>>();
+
+/** All pages for the rate year `aar`, built on first use. */
+function siderFor(aar: number): Record<Locale, Record<string, PageData>> {
+  let sider = siderPrAar.get(aar);
+  if (!sider) {
+    sider = { da: { ...byggDaSider(aar), ...TILFAELDIG_PAGES }, no: noPages, se: sePages };
+    siderPrAar.set(aar, sider);
+  }
+  return sider;
+}
 
 /**
  * Sider, hvis tekst afhænger af dagens dato, og derfor må regnes **ved
@@ -7287,11 +7281,15 @@ function medLevendeTekst(
   };
 }
 
-export function getPageData(slug: string, locale: Locale): PageData | undefined {
-  const side = allPages[locale]?.[slug];
+/**
+ * Page data for `slug`. `aar` is the rate year the copy describes; a year
+ * without a rate file falls back to the nearest one that has.
+ */
+export function getPageData(slug: string, locale: Locale, aar: number = AKTIVT_AAR): PageData | undefined {
+  const side = siderFor(aar === AKTIVT_AAR ? aar : naermesteSatsAar(aar))[locale]?.[slug];
   return side ? medLevendeTekst(side, slug, locale) : undefined;
 }
 
 export function getAvailableSlugs(locale: Locale): string[] {
-  return Object.keys(allPages[locale] || {});
+  return Object.keys(siderFor(AKTIVT_AAR)[locale] || {});
 }

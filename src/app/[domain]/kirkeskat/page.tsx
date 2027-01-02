@@ -4,6 +4,7 @@ import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import { KIRKESKAT_EKSEMPLER, KIRKESKAT_SATS_EKSEMPLER, KIRKESKAT_SNIT, KIRKESKAT_EKSEMPEL_INDKOMST, KIRKESKAT_SPAEND, beregnKirkeskat, kirkeskatSats } from "@/lib/kirkeskat";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { valgbareAar } from "@/lib/satser";
 import KirkeskatBeregner from "@/components/KirkeskatBeregner";
 import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
@@ -44,7 +45,7 @@ export default async function KirkeskatPage() {
           <p className="text-lg text-gray-600 dark:text-gray-400">{pageData.description}</p>
         </div>
 
-        <KirkeskatBeregner />
+        <KirkeskatBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
 
         {locale === "da" && (
           <div className="mt-12 prose max-w-none">

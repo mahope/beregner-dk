@@ -41,9 +41,9 @@ export interface KoerselResultat {
  * The year the page opens on: the site's active rate year when we have its
  * rates, otherwise the newest year we have. No clock involved.
  */
-export function standardAar(): KoerselAar {
-  return (KOERSEL_AAR as readonly number[]).includes(AKTIVT_AAR)
-    ? (AKTIVT_AAR as KoerselAar)
+export function standardAar(aar: number = AKTIVT_AAR): KoerselAar {
+  return (KOERSEL_AAR as readonly number[]).includes(aar)
+    ? (aar as KoerselAar)
     : KOERSEL_AAR[KOERSEL_AAR.length - 1];
 }
 

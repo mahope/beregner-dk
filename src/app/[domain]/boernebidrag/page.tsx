@@ -9,6 +9,7 @@ import RelatedCalculators from "@/components/RelatedCalculators";
 import RelateredeArtikler from "@/components/RelateredeArtikler";
 import Sidebar from "@/components/Sidebar";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
+import { valgbareAar } from "@/lib/satser";
 import {
   BOERNEBIDRAG_KILDE,
   BOERNEBIDRAG_KILDE_URL,
@@ -61,7 +62,7 @@ export default async function BoernebidragPage() {
           <p className="text-lg text-gray-600 dark:text-gray-400">{pageData.description}</p>
         </div>
 
-        <BoernebidragBeregner />
+        <BoernebidragBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
 
         <div className="mt-12 prose dark:prose-invert max-w-none">
           <h2>Sådan regnes børnebidraget ud</h2>
