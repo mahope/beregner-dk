@@ -20,16 +20,10 @@ import {
   rabatProcent,
   RABAT_EKSEMPEL,
   traekProcentFra,
+  decimalerFor,
   PROCENT_TILLAEG_EKSEMPEL,
 } from "@/lib/procent";
 import type { Locale } from "@/lib/i18n";
-
-/** Two decimals, or two significant digits below 0.1, so a small answer is not shown as 0. */
-function decimalerFor(value: number): number {
-  const stoerrelse = Math.abs(value);
-  if (stoerrelse === 0 || stoerrelse >= 0.1) return 2;
-  return Math.min(20, 1 - Math.floor(Math.log10(stoerrelse)));
-}
 
 type BeregningsMode = "find-procent" | "find-resultat" | "find-heltal" | "stigning" | "forskel" | "rabat" | "tillaeg";
 
@@ -98,6 +92,7 @@ const labels = {
       `Regnet fra ${a} er bevægelsen til ${b} ${pct} %.`,
     forklarDifferens: (pct: string) => `Regnet på middelværdien er forskellen ${pct} %.`,
     udefineretDifferens: "Middelværdien er 0, så forskellen kan ikke regnes i procent.",
+    forklarNulStart: (b: string) => `Ændringen fra 0 til ${b} kan ikke regnes i procent, fordi startværdien er 0.`,
     retningStigning: "stigning",
     retningFald: "fald",
     retningUaendret: "uændret",
@@ -183,6 +178,7 @@ const labels = {
       `Räknat från ${a} är förändringen till ${b} ${pct} %.`,
     forklarDifferens: (pct: string) => `Räknat på medelvärdet är skillnaden ${pct} %.`,
     udefineretDifferens: "Medelvärdet är 0, så skillnaden går inte att räkna i procent.",
+    forklarNulStart: (b: string) => `Förändringen från 0 till ${b} går inte att räkna i procent, eftersom startvärdet är 0.`,
     retningStigning: "ökning",
     retningFald: "minskning",
     retningUaendret: "oförändrat",
@@ -391,16 +387,21 @@ export default function ProcentBeregner() {
         // "kan ikke være nul"-regel fra de andre tilstande hører ikke til.
         const svar = procentForskelMellemTal(talA, talB);
         const negativStart = talA < 0 && talA !== talB;
+        // Der findes ingen procentvis ændring fra 0, og `procentForskel` svarer 0.
+        const nulStart = talA === 0 && talB !== 0;
         return {
           type: "forskel" as const,
           resultat: svar.differens,
           aendring: negativStart ? svar.aendring : Math.abs(svar.aendring),
           middel: svar.middel,
           udefineret: svar.udefineret,
-          retning: procentRetning(negativStart ? talB - talA : svar.aendring),
+          nulStart,
+          retning: procentRetning(negativStart || nulStart ? talB - talA : svar.aendring),
           forklaring: negativStart
             ? l.forklarNegativStart(talB > talA, num(talA), num(talB), kort(svar.aendring))
-            : l.forklarAendring(num(talA), num(talB), fixed(Math.abs(svar.aendring))),
+            : nulStart
+              ? l.forklarNulStart(num(talB))
+              : l.forklarAendring(num(talA), num(talB), fixed(Math.abs(svar.aendring))),
           forklaringDifferens: svar.udefineret
             ? l.udefineretDifferens
             : l.forklarDifferens(fixed(svar.differens)),
@@ -443,16 +444,20 @@ export default function ProcentBeregner() {
         const nyVaerdi = erTil
           ? laegProcentTil(tillaegBeloeb, tillaegProcent)
           : traekProcentFra(tillaegBeloeb, tillaegProcent);
+        const aendring = nyVaerdi - tillaegBeloeb;
+        // En lille ændring skal også kunne ses i det nye beløb: 150 kr. + 0,001 % er 150,0015 kr.
+        const decimaler = Math.max(decimalerFor(nyVaerdi), decimalerFor(aendring));
         return {
           type: "tillaeg" as const,
           resultat: nyVaerdi,
-          aendring: nyVaerdi - tillaegBeloeb,
+          decimaler,
+          aendring,
           erTil,
           forklaring: l.forklarTillaeg(
             erTil,
             num(tillaegBeloeb),
             num(tillaegProcent),
-            fixed(nyVaerdi),
+            formatNumber(nyVaerdi, locale as Locale, { minimumFractionDigits: 2, maximumFractionDigits: decimaler }),
           ),
         };
       }
@@ -542,7 +547,8 @@ export default function ProcentBeregner() {
 
   const erProcenttal =
     resultat?.type === "find-procent" || resultat?.type === "stigning" || resultat?.type === "forskel" || resultat?.type === "rabat";
-  const visTal = (n: number) => (erProcenttal ? `${n2(n)} %` : n2(n));
+  const visTal = (n: number, decimaler = decimalerFor(n)) =>
+    `${formatNumber(n, locale as Locale, { maximumFractionDigits: decimaler })}${erProcenttal ? " %" : ""}`;
 
   const panel = erDansk ? "bg-surface-2" : "bg-white/60 dark:bg-gray-900/30";
   const detaljer = resultat && (
@@ -557,8 +563,7 @@ export default function ProcentBeregner() {
               {l.forskelOverskrift}
             </h3>
             <p className="text-2xl font-bold mt-1">
-              {n2(resultat.aendring)}
-              {" %"}
+              {resultat.nulStart ? "—" : `${n2(resultat.aendring)} %`}
             </p>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
               {resultat.retning === "stigning"
@@ -567,6 +572,9 @@ export default function ProcentBeregner() {
                   ? l.retningFald
                   : l.retningUaendret}
             </p>
+            {resultat.nulStart && (
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{resultat.forklaring}</p>
+            )}
           </div>
           <div className={`rounded-lg p-4 ${panel}`}>
             <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
@@ -870,7 +878,7 @@ export default function ProcentBeregner() {
       {erDansk && (
         <ResultCard
           label={l.resultHeading}
-          value={!resultat || (resultat.type === "forskel" && resultat.udefineret) ? null : visTal(resultat.resultat)}
+          value={!resultat || (resultat.type === "forskel" && resultat.udefineret) ? null : visTal(resultat.resultat, resultat.type === "tillaeg" ? resultat.decimaler : undefined)}
           emptyText={resultat?.type === "forskel" ? resultat.forklaringDifferens : "Tallet, du deler med, må ikke være 0. Ret det, så står resultatet her."}
           explanation={
             resultat && (

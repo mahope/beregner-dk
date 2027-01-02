@@ -332,6 +332,60 @@ test("de to felter i forskel-tilstanden har hver sit navn", () => {
     expect(screen.getByLabelText("Procent (%)")).toBeDefined();
   });
 
+  test("a change from 0 is explained instead of shown as 0 %", () => {
+    renderProcent("da");
+    fireEvent.click(screen.getByRole("radio", { name: /Forskel mellem to tal/ }));
+    fireEvent.change(screen.getByLabelText("Første tal"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("Andet tal"), { target: { value: "100" } });
+
+    const boks = screen.getByRole("heading", { name: "Procentvis ændring" }).parentElement!;
+    expect(boks).toHaveTextContent("—");
+    expect(boks).toHaveTextContent("stigning");
+    expect(boks).toHaveTextContent("Ændringen fra 0 til 100 kan ikke regnes i procent, fordi startværdien er 0.");
+    expect(boks).not.toHaveTextContent("uændret");
+    expect(boks).not.toHaveTextContent("0 %");
+
+    // 0 to 0 is a real "no change".
+    fireEvent.change(screen.getByLabelText("Andet tal"), { target: { value: "0" } });
+    expect(screen.getByRole("heading", { name: "Procentvis ændring" }).parentElement).toHaveTextContent("uændret");
+  });
+
+  test("a change from 0 is explained in Swedish too", () => {
+    renderProcent("se");
+    fireEvent.click(screen.getByRole("radio", { name: /Skillnad mellan två tal/ }));
+    const [foerste, andet] = screen.getAllByRole("spinbutton");
+    fireEvent.change(foerste, { target: { value: "0" } });
+    fireEvent.change(andet, { target: { value: "-5" } });
+
+    const boks = screen.getByRole("heading", { name: "Procentuell förändring" }).parentElement!;
+    expect(boks).toHaveTextContent("minskning");
+    expect(boks).toHaveTextContent("går inte att räkna i procent, eftersom startvärdet är 0.");
+    expect(boks).not.toHaveTextContent("oförändrat");
+  });
+
+  test("a tiny added percentage is visible in the new amount as well", () => {
+    renderProcent("da");
+    fireEvent.click(screen.getByRole("radio", { name: /Læg til \/ træk fra/ }));
+    fireEvent.change(screen.getByLabelText("Procent (%)"), { target: { value: "0.001" } });
+
+    const kort = screen.getByRole("region", { name: "Resultat" });
+    expect(kort.querySelector("[data-result-value]")).toHaveTextContent(/^150,0015/);
+    expect(kort).toHaveTextContent("150 kr. + 0,001 % = 150,0015 kr.");
+    expect(kort).toHaveTextContent("+0,0015 kr.");
+  });
+
+  test("small numbers keep their mean and their change", () => {
+    renderProcent("da");
+    fireEvent.click(screen.getByRole("radio", { name: /Forskel mellem to tal/ }));
+    fireEvent.change(screen.getByLabelText("Første tal"), { target: { value: "0.002" } });
+    fireEvent.change(screen.getByLabelText("Andet tal"), { target: { value: "0.004" } });
+    expect(screen.getByRole("region", { name: "Resultat" })).toHaveTextContent("Middelværdi: 0,003");
+
+    fireEvent.change(screen.getByLabelText("Første tal"), { target: { value: "100000" } });
+    fireEvent.change(screen.getByLabelText("Andet tal"), { target: { value: "100001" } });
+    expect(screen.getByRole("heading", { name: "Procentvis ændring" }).parentElement).toHaveTextContent("0,001 %");
+  });
+
   test("the Danish result shows the calculation behind the number", () => {
     renderProcent("da");
     const kort = () => screen.getByRole("region", { name: "Resultat" });
