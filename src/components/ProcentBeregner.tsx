@@ -550,6 +550,9 @@ export default function ProcentBeregner() {
   const visTal = (n: number, decimaler = decimalerFor(n)) =>
     `${formatNumber(n, locale as Locale, { maximumFractionDigits: decimaler })}${erProcenttal ? " %" : ""}`;
 
+  /** The new amount needs the same decimals in the big number as in the explanation. */
+  const visSvar = (n: number) => visTal(n, resultat?.type === "tillaeg" ? resultat.decimaler : undefined);
+
   const panel = erDansk ? "bg-surface-2" : "bg-white/60 dark:bg-gray-900/30";
   const detaljer = resultat && (
     <>
@@ -878,7 +881,7 @@ export default function ProcentBeregner() {
       {erDansk && (
         <ResultCard
           label={l.resultHeading}
-          value={!resultat || (resultat.type === "forskel" && resultat.udefineret) ? null : visTal(resultat.resultat, resultat.type === "tillaeg" ? resultat.decimaler : undefined)}
+          value={!resultat || (resultat.type === "forskel" && resultat.udefineret) ? null : visSvar(resultat.resultat)}
           emptyText={resultat?.type === "forskel" ? resultat.forklaringDifferens : "Tallet, du deler med, må ikke være 0. Ret det, så står resultatet her."}
           explanation={
             resultat && (
@@ -912,7 +915,7 @@ export default function ProcentBeregner() {
           }`}>
             <AnimatedNumber
               value={resultat.resultat}
-              formatFn={visTal}
+              formatFn={visSvar}
             />
           </p>
           <p className="text-gray-600 dark:text-gray-400 mt-2">{resultat.forklaring}</p>
