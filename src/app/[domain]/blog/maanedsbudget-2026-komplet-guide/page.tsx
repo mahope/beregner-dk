@@ -5,17 +5,18 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { shareImage } from "@/lib/share-image/url";
+import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
   const baseUrl = dc.baseUrl;
 
   return {
-    title: { absolute: "Månedsbudget 2026 - Komplet guide til privatøkonomi" },
+    title: { absolute: "Månedsbudget 2027 - Komplet guide til privatøkonomi" },
     description:
-      "Komplet guide til månedsbudget i 2026: Faste og variable udgifter, 50/30/20-reglen, tommelfingerregler for bolig og opsparing. Få styr på din økonomi.",
+      "Komplet guide til månedsbudget i 2027: Faste og variable udgifter, 50/30/20-reglen og tommelfingerregler for bolig og opsparing.",
     keywords: [
-      "månedsbudget 2026",
+      "månedsbudget 2027",
       "privatøkonomi budget",
       "hvordan laver man et budget",
       "budget guide",
@@ -25,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
       "privatøkonomi",
     ],
     openGraph: {
-      images: shareImage("Månedsbudget 2026 - Komplet guide til privatøkonomi", "/blog/maanedsbudget-2026-komplet-guide"),
-      title: "Månedsbudget 2026 - Komplet guide til privatøkonomi",
+      images: shareImage("Månedsbudget 2027 - Komplet guide til privatøkonomi", "/blog/maanedsbudget-2026-komplet-guide"),
+      title: "Månedsbudget 2027 - Komplet guide til privatøkonomi",
       description: "Lær at lave et budget der holder: Faste/variable udgifter, tommelfingerregler og gratis budgetberegner.",
       url: `${baseUrl}/blog/maanedsbudget-2026-komplet-guide`,
       type: "article",
@@ -38,6 +39,8 @@ export async function generateMetadata(): Promise<Metadata> {
     },
   };
 }
+
+const OPDATERET = blogSynligDato(blogArtikel("maanedsbudget-2026-komplet-guide"));
 
 const faqItems = [
   {
@@ -62,7 +65,7 @@ const faqItems = [
   },
   {
     question: "Hvor meget koster en gennemsnitlig dansk husstand?",
-    answer: "En gennemsnitlig dansk husstand bruger ca. 25.000-35.000 kr/måned inkl. bolig, mad, transport og faste udgifter. Bolig er den største post (ca. 30-40 % af budgettet), derefter mad og dagligvarer (ca. 12-18 %), transport (ca. 8-12 %) og forsikring/faste udgifter (ca. 5-10 %).",
+    answer: "Et skøn fra 2026 er, at en gennemsnitlig dansk husstand bruger ca. 25.000-35.000 kr/måned inkl. bolig, mad, transport og faste udgifter. Bolig er den største post (ca. 30-40 % af budgettet), derefter mad og dagligvarer (ca. 12-18 %), transport (ca. 8-12 %) og forsikring/faste udgifter (ca. 5-10 %).",
   },
 ];
 
@@ -71,8 +74,8 @@ export default function MaanedsbudgetGuidePage() {
     <div className="max-w-3xl mx-auto">
       <BlogArticleSchema
         slug="maanedsbudget-2026-komplet-guide"
-        title="Månedsbudget 2026 - Komplet guide til privatøkonomi"
-        description="Komplet guide til at lave et månedsbudget i 2026: Faste og variable udgifter, 50/30/20-reglen, tommelfingerregler for bolig og opsparing. Få styr på din økonomi."
+        title="Månedsbudget 2027 - Komplet guide til privatøkonomi"
+        description="Komplet guide til månedsbudget i 2027: Faste og variable udgifter, 50/30/20-reglen og tommelfingerregler for bolig og opsparing."
       />
       <FAQSchema items={faqItems} />
 
@@ -81,21 +84,24 @@ export default function MaanedsbudgetGuidePage() {
         <span className="mx-2">/</span>
         <Link href="/blog" className="hover:text-blue-600">Blog</Link>
         <span className="mx-2">/</span>
-        <span>Månedsbudget 2026</span>
+        <span>Månedsbudget 2027</span>
       </nav>
 
       <article className="prose prose-lg dark:prose-invert max-w-none">
         <header className="not-prose mb-8">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Privatøkonomi</span>
-          <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">Månedsbudget 2026: Komplet guide til privatøkonomi</h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-2">23. august 2026 · 10 min læsetid</p>
+          <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">Månedsbudget 2027: Komplet guide til privatøkonomi</h1>
+          <p className="text-gray-500 dark:text-gray-400 mt-2">
+            Opdateret <time dateTime={OPDATERET}>{formatBlogDato(OPDATERET)}</time> · 10 min læsetid
+          </p>
         </header>
 
         <p className="lead">
           Et budget er fundamentet for en sund privatøkonomi. Alligevel har hver tredje dansker ifølge
           Finans Danmark ikke et overblik over deres månedlige udgifter. I denne guide får du en
-          komplet metode til at lave et månedsbudget i 2026 — med konkrete tommelfingerregler,
-          typiske danske tal og en gratis beregner der gør arbejdet for dig.
+          komplet metode til at lave et månedsbudget i 2027 med konkrete tommelfingerregler,
+          typiske danske tal og en gratis beregner der gør arbejdet for dig. Beløbene i guiden er
+          skøn fra 2026.
         </p>
 
         <h2>Hvorfor er et budget vigtigt?</h2>
@@ -126,7 +132,7 @@ export default function MaanedsbudgetGuidePage() {
           udlejning), lægger du dem alle sammen.
         </p>
         <p>
-          Den gennemsnitlige danske lønmodtager havde i 2026 en <strong>månedsløn før skat på ca. 47.000 kr</strong>,
+          Den gennemsnitlige danske lønmodtager havde i 2026 ifølge et skøn en <strong>månedsløn før skat på ca. 47.000 kr</strong>,
           svarende til en nettoindkomst på omkring <strong>28.000-32.000 kr/måned</strong> efter
           skat (afhænger af kommune og fradrag).
         </p>
@@ -141,14 +147,14 @@ export default function MaanedsbudgetGuidePage() {
         <h3>2. Notér dine faste udgifter</h3>
         <p>
           Faste udgifter er de regninger der er de samme hver måned. Her er de typiske poster
-          for en dansk husstand i 2026:
+          for en dansk husstand, skønnet i 2026:
         </p>
 
         <table>
           <thead>
             <tr>
               <th>Post</th>
-              <th>Typisk beløb/måned</th>
+              <th>Skøn 2026, pr. måned</th>
             </tr>
           </thead>
           <tbody>
@@ -196,7 +202,7 @@ export default function MaanedsbudgetGuidePage() {
           <thead>
             <tr>
               <th>Post</th>
-              <th>Typisk beløb/måned</th>
+              <th>Skøn 2026, pr. måned</th>
             </tr>
           </thead>
           <tbody>
@@ -243,12 +249,12 @@ export default function MaanedsbudgetGuidePage() {
         <p>
           En tommelfingerregel er at spare <strong>mindst 10-20 % af din nettoindkomst</strong> op
           hver måned. Har du gæld med høj rente (forbrugslån, kassekredit, kviklån), bør du
-          prioritere at betale den ud før du sparer op — det giver dig en garanteret gevinst på
-          15-25 % årligt.
+          prioritere at betale den ud før du sparer op. Det giver dig en sikker gevinst svarende til
+          renten, som vi i 2026 skønnede til 15-25 % om året.
         </p>
         <p>
-          <strong>Nødbufferen</strong> bør være på 3-6 måneders leveomkostninger, typisk
-          50.000-150.000 kr afhængigt af din husstandsstørrelse. Når bufferen er på plads, kan du
+          <strong>Nødbufferen</strong> bør være på 3-6 måneders leveomkostninger, efter et skøn fra 2026
+          typisk 50.000-150.000 kr afhængigt af din husstandsstørrelse. Når bufferen er på plads, kan du
           spare op til større mål: boligkøb, bil, rejser eller pension.
         </p>
 
@@ -295,15 +301,15 @@ export default function MaanedsbudgetGuidePage() {
 
         <h2>Hvor meget koster en gennemsnitlig dansk husstand?</h2>
         <p>
-          Ifølge Danmarks Statistik bruger en gennemsnitlig dansk husstand ca. <strong>28.000-35.000 kr/måned</strong>.
-          Her er et typisk regnestykke for en familie på 4 i 2026:
+          Ifølge tal fra Danmarks Statistik, som vi opgjorde i 2026, bruger en gennemsnitlig dansk husstand ca. <strong>28.000-35.000 kr/måned</strong>.
+          Her er et typisk regnestykke for en familie på 4, skønnet i 2026:
         </p>
 
         <table>
           <thead>
             <tr>
               <th>Post</th>
-              <th>Beløb/måned</th>
+              <th>Skøn 2026, pr. måned</th>
               <th>Andel</th>
             </tr>
           </thead>
@@ -419,7 +425,7 @@ export default function MaanedsbudgetGuidePage() {
           </Link>
           <Link href="/loen-efter-skat" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium text-gray-900 dark:text-white">Løn efter skat →</span>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Beregn din nettoindkomst med 2026-satser</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Beregn din nettoindkomst med 2027-satser</p>
           </Link>
           <Link href="/opsparing" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium text-gray-900 dark:text-white">Opsparingsberegner →</span>
@@ -448,11 +454,11 @@ export default function MaanedsbudgetGuidePage() {
           <Link href="/blog/pension-hvor-meget-skal-du-spare-op" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium text-gray-900 dark:text-white">Pension: Hvor meget skal du spare op? →</span>
           </Link>
-          <Link href="/blog/skat-2026-alt-du-skal-vide" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Skat 2026: Alt du skal vide →</span>
+          <Link href="/blog/skat-2027-personfradrag-og-graenser" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+            <span className="font-medium text-gray-900 dark:text-white">Skat 2027: personfradrag og grænser →</span>
           </Link>
           <Link href="/blog/fradrag-2026-komplet-guide" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Fradrag 2026: Komplet guide →</span>
+            <span className="font-medium text-gray-900 dark:text-white">Fradrag 2027: Komplet guide →</span>
           </Link>
           <Link href="/blog/30-procent-reglen-husleje" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium text-gray-900 dark:text-white">30% reglen: Hvor meget bør du bruge på husleje? →</span>

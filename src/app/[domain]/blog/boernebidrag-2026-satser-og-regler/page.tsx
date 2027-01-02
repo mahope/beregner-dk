@@ -7,17 +7,16 @@ import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { formatNumber } from "@/lib/format";
 import { shareImage } from "@/lib/share-image/url";
 import {
-  BOERNEBIDRAG_AAR,
-  BOERNEBIDRAG_2026,
-  BOERNEBIDRAG_KILDE,
   BOERNEBIDRAG_KILDE_URL,
   FRADRAGSVAERDI_PCT,
-  INDKOMSTNIVEUER_2026,
   MAX_ANTAL_BOERN,
-  SKATTEFRADRAG_NORMALBIDRAG_MAANED,
-  beregnBoernebidrag,
+  boernebidragEksempel,
+  boernebidragSatsKilde,
+  boernebidragSatserFor,
   indkomstNiveauRækker,
 } from "@/lib/boernebidrag";
+import { satserFor } from "@/lib/satser";
+import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
 import { SatsAarNote } from "@/components/SatsAarNote";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,8 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: titel },
     description: beskrivelse,
     keywords: [
-      "børnebidrag 2026",
-      "børnebidrag sats 2026",
+      "børnebidrag 2027",
+      "børnebidrag sats 2027",
       "børnebidrag beregner",
       "forhøjet børnebidrag",
       "hvor meget skal man betale i børnebidrag",
@@ -53,15 +52,23 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const da = (beloeb: number) => formatNumber(beloeb, "da");
 
-const satser = BOERNEBIDRAG_2026;
+const AAR = 2027;
+const FOER = 2026;
+const OPDATERET = blogSynligDato(blogArtikel("boernebidrag-2026-satser-og-regler"));
+const satser = boernebidragSatserFor(AAR);
+const gamle = boernebidragSatserFor(FOER);
+const graense100 = (aar: number) => satserFor(aar).boernebidrag.indkomstniveauer[100][0];
+const niveauer = satserFor(AAR).boernebidrag.indkomstniveauer;
+const kildeAar = boernebidragSatsKilde(AAR);
+const INDKOMSTOVERSIGT_URL = kildeAar.tekst.split(" ")[0];
 const normalbidragAar = satser.grundbeloebAar + satser.tillaegAar;
 
 /**
- * Eksemplet er Familieretshusets eget: én bidragsbetaler på 610.000 kr. med
- * ét barn. Alt i teksten læses af dette resultat, så ingen beløb, nedsættelse
- * eller fradrag i artiklen er skrevet ind med hånden.
+ * Eksemplet er indkomstoversigtens eget: én bidragsbetaler med ét barn. Alt i
+ * teksten læses af dette resultat, så ingen beløb, nedsættelse eller fradrag i
+ * artiklen er skrevet ind med hånden.
  */
-const eksempel = beregnBoernebidrag({ antalBorn: 1, aarligIndomst: 610_000 });
+const eksempel = boernebidragEksempel(AAR);
 const eksempelFradragVaerdi = Math.round(
   (eksempel.skattefradragMaaned * FRADRAGSVAERDI_PCT) / 100,
 );
@@ -83,17 +90,17 @@ const antalBorn = Array.from({ length: MAX_ANTAL_BOERN }, (_, i) => i + 1);
  * Titel og beskrivelse dannes af satserne, så de aldrig kan stå i modstrid
  * med tabellen og med beregneren på /boernebidrag.
  */
-const titel = `Børnebidrag ${BOERNEBIDRAG_AAR}: ${da(satser.normalbidragMaaned)} kr. pr. måned og forhøjet bidrag`;
+const titel = `Børnebidrag ${AAR}: ${da(satser.normalbidragMaaned)} kr. om måneden`;
 
 const beskrivelse =
-  `Normalbidraget i ${BOERNEBIDRAG_AAR} er ${da(satser.normalbidragMaaned)} kr. pr. måned. ` +
+  `Normalbidraget i ${AAR} er ${da(satser.normalbidragMaaned)} kr. pr. måned. ` +
   `Se hvordan forhøjet bidrag beregnes, de vejledende indkomstgrænser og skattefradraget.`;
 
 const faqItems = [
   {
-    question: `Hvor meget er børnebidrag i ${BOERNEBIDRAG_AAR}?`,
+    question: `Hvor meget er børnebidrag i ${AAR}?`,
     answer:
-      `Normalbidraget er ${da(satser.normalbidragMaaned)} kr. pr. måned i ${BOERNEBIDRAG_AAR}. ` +
+      `Normalbidraget er ${da(satser.normalbidragMaaned)} kr. pr. måned i ${AAR}. ` +
       `Det består af et grundbeløb på ${da(satser.grundbeloebMaaned)} kr. og et tillæg på ${da(satser.tillaegMaaned)} kr. ` +
       `Regnet om til et helt år er det ${da(normalbidragAar)} kr. Har du en høj indkomst, bliver bidraget forhøjet med en procentsats af grundbeløbet.`,
   },
@@ -107,16 +114,16 @@ const faqItems = [
   {
     question: "Hvornår skal man betale forhøjet børnebidrag?",
     answer:
-      `Der er ingen fast grænse i loven. Familieretshuset arbejder med de vejledende indkomstbeløb, Social- og Boligministeriet udgiver. ` +
-      `I ${BOERNEBIDRAG_AAR} udløser en indkomst fra ca. ${da(INDKOMSTNIVEUER_2026[100][0])} kr. 100 % ved ét barn, fra ${da(INDKOMSTNIVEUER_2026[200][0])} kr. 200 % og fra ${da(INDKOMSTNIVEUER_2026[300][0])} kr. 300 %. ` +
+      `Der er ingen fast grænse i loven. Familieretshuset arbejder med de vejledende indkomstbeløb, Socialministeriet udgiver. ` +
+      `I ${AAR} udløser en indkomst fra ca. ${da(niveauer[100][0])} kr. 100 % ved ét barn, fra ${da(niveauer[200][0])} kr. 200 % og fra ${da(niveauer[300][0])} kr. 300 %. ` +
       `Grænserne stiger med antallet af børn. Du eller forældrene kan også aftale et højere bidrag.`,
   },
   {
     question: "Hvor meget får jeg i skat tilbage for børnebidrag?",
     answer:
-      `Betaler du normalbidraget, er fradraget ${da(SKATTEFRADRAG_NORMALBIDRAG_MAANED)} kr. pr. måned, altså grundbeløbet. ` +
+      `Betaler du normalbidraget, er fradraget ${da(satser.grundbeloebMaaned)} kr. pr. måned, altså grundbeløbet. ` +
       `Er bidraget forhøjet eller aftalt, er fradraget hele beløbet minus tillægget på ${da(satser.tillaegMaaned)} kr. ` +
-      `Skattestyrelsen regner med en fradragsværdi på ca. ${FRADRAGSVAERDI_PCT} %, så fradraget i eksemplet her svarer til ca. ${da(eksempelFradragVaerdi)} kr. pr. måned.`,
+      `Skattestyrelsens tommelfingerregel fra ${FOER} er en fradragsværdi på ca. ${FRADRAGSVAERDI_PCT} %, så fradraget i eksemplet her svarer til ca. ${da(eksempelFradragVaerdi)} kr. pr. måned.`,
   },
   {
     question: "Er tallene fra beregneren bindende?",
@@ -151,12 +158,15 @@ export default function BoernebidragBlogPage() {
           Blog
         </Link>
         {" / "}
-        <span>Børnebidrag {BOERNEBIDRAG_AAR}</span>
+        <span>Børnebidrag {AAR}</span>
       </nav>
 
       <article className="prose dark:prose-invert max-w-none">
-        <h1>Børnebidrag {BOERNEBIDRAG_AAR}: satser, regler og hvad du får i skat</h1>
-        <SatsAarNote />
+        <h1>Børnebidrag {AAR}: satser, regler og hvad du får i skat</h1>
+        <SatsAarNote aar={AAR} />
+        <p className="not-prose text-sm text-gray-600 dark:text-gray-400">
+          Opdateret <time dateTime={OPDATERET}>{formatBlogDato(OPDATERET)}</time>
+        </p>
         <p className="lead">
           Børnebidrag er det bidrag, den ene forælder betaler til den anden, når
           barnet bor fast hos hende eller ham. Når der ikke er aftalt noget andet,
@@ -166,7 +176,7 @@ export default function BoernebidragBlogPage() {
           vejledende indkomstgrænser og skattefradraget.
         </p>
 
-        <h2>Normalbidraget i {BOERNEBIDRAG_AAR}</h2>
+        <h2>Normalbidraget i {AAR}</h2>
         <p>
           Normalbidraget består af to beløb, og det er nemmest at holde styr på
           dem hver for sig — især fordi skattefradraget følger grundbeløbet alene.
@@ -208,6 +218,45 @@ export default function BoernebidragBlogPage() {
           børn lægges bidraggene sammen, barn for barn.
         </p>
 
+        <h2>
+          {FOER} og {AAR} side om side
+        </h2>
+        <p>
+          Begge år bruges lige nu: {AAR}-beløbene gælder det, du betaler fra januar, mens
+          årsopgørelsen i foråret {AAR} handler om indkomståret {FOER}.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Pr. måned</th>
+              <th>{FOER}</th>
+              <th>{AAR}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Normalbidrag</td>
+              <td>{da(gamle.normalbidragMaaned)} kr.</td>
+              <td>{da(satser.normalbidragMaaned)} kr.</td>
+            </tr>
+            <tr>
+              <td>Grundbeløb, som er fradraget</td>
+              <td>{da(gamle.grundbeloebMaaned)} kr.</td>
+              <td>{da(satser.grundbeloebMaaned)} kr.</td>
+            </tr>
+            <tr>
+              <td>Tillæg</td>
+              <td>{da(gamle.tillaegMaaned)} kr.</td>
+              <td>{da(satser.tillaegMaaned)} kr.</td>
+            </tr>
+            <tr>
+              <td>Indkomstgrænse for 100 %, ét barn (årlig)</td>
+              <td>{da(graense100(FOER))} kr.</td>
+              <td>{da(graense100(AAR))} kr.</td>
+            </tr>
+          </tbody>
+        </table>
+
         <h2>Sådan beregnes et forhøjet bidrag</h2>
         <p>
           Har bidragsbetaleren en høj indkomst, bliver bidraget forhøjet med et
@@ -220,7 +269,7 @@ export default function BoernebidragBlogPage() {
         <p>
           <strong>Eksempel:</strong> Én forælder med en årlig indkomst på{" "}
           {da(eksempel.aarligIndomst)} kr. og ét barn. Indkomsten er over den
-          vejledende grænse på {da(INDKOMSTNIVEUER_2026[100][0])} kr., så bidraget
+          vejledende grænse på {da(niveauer[100][0])} kr., så bidraget
           forhøjes med 100 % af grundbeløbet:
         </p>
         <ul>
@@ -248,11 +297,11 @@ export default function BoernebidragBlogPage() {
           grundbeløbet værd at kende, før du aftaler et beløb.
         </p>
 
-        <h2>De vejledende indkomstgrænser for {BOERNEBIDRAG_AAR}</h2>
+        <h2>De vejledende indkomstgrænser for {AAR}</h2>
         <p>
           Familieretshuset arbejder med vejledende indkomstbeløb fra
-          indkomstoversigten, som Social- og Boligministeriet udgiver for{" "}
-          {BOERNEBIDRAG_AAR}. Tallene i rækkerne er den årlige indkomst, hvor
+          indkomstoversigten, som Socialministeriet udgiver for{" "}
+          {AAR}. Tallene i rækkerne er den årlige indkomst, hvor
           niveauet begynder, og de stiger med antallet af børn:
         </p>
         <table>
@@ -267,7 +316,7 @@ export default function BoernebidragBlogPage() {
             </tr>
           </thead>
           <tbody>
-            {indkomstNiveauRækker().map((niveau) => (
+            {indkomstNiveauRækker(AAR).map((niveau) => (
               <tr key={niveau.niveauPct}>
                 <td>{niveau.niveauPct} %</td>
                 {niveau.grae.map((grae, index) => (
@@ -292,7 +341,7 @@ export default function BoernebidragBlogPage() {
         <ul>
           <li>
             <strong>Betaler du normalbidraget:</strong> fradrag på{" "}
-            {da(SKATTEFRADRAG_NORMALBIDRAG_MAANED)} kr. pr. måned.
+            {da(satser.grundbeloebMaaned)} kr. pr. måned.
           </li>
           <li>
             <strong>Er bidraget aftalt:</strong> fradrag for beløbet minus tillægget
@@ -301,7 +350,7 @@ export default function BoernebidragBlogPage() {
         </ul>
         <p>
           I eksemplet herover bliver fradraget derfor {da(eksempel.skattefradragMaaned)}{" "}
-          kr. pr. måned. Skattestyrelsen regner med en fradragsværdi på ca.{" "}
+          kr. pr. måned. Skattestyrelsens tommelfingerregel fra {FOER} er en fradragsværdi på ca.{" "}
           {FRADRAGSVAERDI_PCT} %, så det svarer til ca. {da(eksempelFradragVaerdi)}{" "}
           kr. om måneden i lavere skat — eller ca.{" "}
           {da(eksempelFradragVaerdiAar)} kr. om året. Er du ikke
@@ -341,16 +390,23 @@ export default function BoernebidragBlogPage() {
         <h2>Kilder</h2>
         <ul>
           <li>
-            Normalbidragets størrelse og procentsatsen ved forhøjet bidrag:{" "}
+            Normalbidraget i {AAR}:{" "}
+            <a href={satserFor(AAR).boernebidrag.source} className="underline" rel="noopener noreferrer">
+              retsinformation.dk
+            </a>
+            .
+          </li>
+          <li>
+            Procentsatsen ved forhøjet bidrag:{" "}
             <a href={BOERNEBIDRAG_KILDE_URL.beregning} className="underline" rel="noopener noreferrer">
               familieretshuset.dk
             </a>
             .
           </li>
           <li>
-            De vejledende indkomstbeløb for {BOERNEBIDRAG_AAR}: indkomstoversigten
-            fra Social- og Boligministeriet,{" "}
-            <a href={BOERNEBIDRAG_KILDE_URL.indkomstoversigt} className="underline" rel="noopener noreferrer">
+            De vejledende indkomstbeløb for {AAR}: indkomstoversigten
+            fra Socialministeriet,{" "}
+            <a href={INDKOMSTOVERSIGT_URL} className="underline" rel="noopener noreferrer">
               retsinformation.dk
             </a>
             .
@@ -366,7 +422,7 @@ export default function BoernebidragBlogPage() {
         <p className="text-sm text-gray-600 dark:text-gray-400 italic">
           Alle tal i artiklen læses af modulet bag beregneren, så siden, tabellerne
           og værktøjet ikke kan komme til at stå med forskellige beløb. Verificeret{" "}
-          {BOERNEBIDRAG_KILDE.verifiedAt}.
+          {formatBlogDato(kildeAar.verifiedAt)}.
         </p>
 
         <h2>Ofte stillede spørgsmål</h2>
@@ -383,7 +439,7 @@ export default function BoernebidragBlogPage() {
       <NaesteSkridt
         href="/boernebidrag"
         handling="Beregn dit børnebidrag"
-        beskrivelse="Læg antal børn og din indkomst ind, og få normalbidrag, forhøjet bidrag og skattefradraget ud med 2026-satserne."
+        beskrivelse="Læg antal børn og din indkomst ind, og få normalbidrag, forhøjet bidrag og skattefradraget ud med 2027-satserne."
         sekundaer={{ href: "/skattefradrag", handling: "Sammenlign med dine øvrige skattefradrag" }}
       />
 
@@ -396,7 +452,7 @@ export default function BoernebidragBlogPage() {
           </Link>
           <Link href="/boernepenge" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium text-gray-900 dark:text-white">Børnepengeberegner →</span>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Se hvad du får i børne- og ungeydelse i 2026</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Se hvad du får i børne- og ungeydelse i 2027</p>
           </Link>
           <Link href="/skattefradrag" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium text-gray-900 dark:text-white">Skattefradragsberegner →</span>
@@ -412,16 +468,16 @@ export default function BoernebidragBlogPage() {
       <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
         <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Relaterede artikler</h2>
         <div className="grid gap-4">
-          <Link href="/blog/boernepenge-2026-satser-og-regler" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Børnepenge 2026: satser og regler →</span>
+          <Link href="/blog/boernepenge-2027-satser-og-udbetalingsdatoer" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+            <span className="font-medium text-gray-900 dark:text-white">Børnepenge 2027: satser og udbetalingsdatoer →</span>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Hvad du får udbetalt, og hvornår pengene står på konto</p>
           </Link>
           <Link href="/blog/fradrag-2026-komplet-guide" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Fradrag 2026: komplet guide →</span>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Alle fradragene på ét sted, med satser for 2026</p>
+            <span className="font-medium text-gray-900 dark:text-white">Fradrag 2027: komplet guide →</span>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Alle fradragene på ét sted, med satser for 2027</p>
           </Link>
-          <Link href="/blog/skat-2026-alt-du-skal-vide" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Skat 2026: alt du skal vide →</span>
+          <Link href="/blog/skat-2027-personfradrag-og-graenser" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+            <span className="font-medium text-gray-900 dark:text-white">Skat 2027: personfradrag og grænser →</span>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Ændringer i skatten, og hvad de betyder for din lønseddel</p>
           </Link>
         </div>

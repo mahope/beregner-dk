@@ -75,14 +75,14 @@ const blogPosts = [
   },
   {
     slug: "boernebidrag-2026-satser-og-regler",
-    title: "Børnebidrag 2026: Satser, regler og skattefradrag",
+    title: "Børnebidrag 2027: Satser, regler og skattefradrag",
     description: "Normalbidraget, regnestykket bag et forhøjet bidrag, de vejledende indkomstgrænser og hvad du får tilbage i skat.",
     category: "Familie & Økonomi",
   },
   {
     slug: "rentefradrag-2026-satser-og-regler",
-    title: "Rentefradrag 2026: Sats, regler og hvad du sparer",
-    description: "Satsen for 2026, eksempel på store renteudgifter, og hvilke lån der giver fradrag.",
+    title: "Rentefradrag 2027: Sats, regler og hvad du sparer",
+    description: "Satsen for 2027, eksempel på store renteudgifter, og hvilke lån der giver fradrag.",
     category: "Økonomi & Skat",
   },
   {
@@ -220,8 +220,8 @@ const blogPosts = [
   },
   {
     slug: "maanedsbudget-2026-komplet-guide",
-    title: "Månedsbudget 2026: Komplet guide til privatøkonomi",
-    description: "Komplet guide til at lave et månedsbudget i 2026: Faste og variable udgifter, 50/30/20-reglen, tommelfingerregler og gratis budgetberegner.",
+    title: "Månedsbudget 2027: Komplet guide til privatøkonomi",
+    description: "Komplet guide til at lave et månedsbudget i 2027: Faste og variable udgifter, 50/30/20-reglen, tommelfingerregler og gratis budgetberegner.",
     category: "Privatøkonomi",
   },
   {
