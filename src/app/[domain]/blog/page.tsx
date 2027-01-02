@@ -111,8 +111,8 @@ const blogPosts = [
   },
   {
     slug: "barsel-2026-regler-og-satser",
-    title: "Barsel 2026: Nye regler for barselsdagpenge og orlov",
-    description: "Komplet guide til barsel i 2026: Øremærket barsel, barselsdagpenge-satser, orlovsperioder for mor og far.",
+    title: "Barsel 2027: Nye satser for barselsdagpenge og orlov",
+    description: "Komplet guide til barsel i 2027: Øremærket barsel, barselsdagpenge-satser, orlovsperioder for mor og far.",
     category: "Familie & Barsel",
   },
   {
@@ -123,8 +123,8 @@ const blogPosts = [
   },
   {
     slug: "elpriser-2026-beregn-dit-forbrug",
-    title: "Elpriser 2026: Sådan beregner du dit elforbrug",
-    description: "Guide til elpriser i 2026: Hvad koster strøm, gennemsnitligt forbrug og 10 tips til at spare på strømmen.",
+    title: "Elpriser 2027: Sådan beregner du dit elforbrug",
+    description: "Guide til elpriser i 2027: Hvad koster strøm, gennemsnitligt forbrug og 10 tips til at spare på strømmen.",
     category: "Energi & Forbrug",
   },
   {
@@ -147,7 +147,7 @@ const blogPosts = [
   },
   {
     slug: "boligstoette-2026-nye-regler",
-    title: "Boligstøtte 2026: Maksima, formue og beregning",
+    title: "Boligstøtte 2027: Maksima, formue og beregning",
      description: "Standardmaksima for boligstøtte, formuegrænser og en tydelig næste handling til Udbetaling Danmarks officielle beregning.",
     category: "Bolig & Økonomi",
   },

@@ -2,17 +2,19 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { formatNumber } from "@/lib/format";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { BOLIGSTOETTE_2026 } from "@/lib/satser-2026";
+import { satserFor } from "@/lib/satser";
+import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { shareImage } from "@/lib/share-image/url";
-import { SatsAarNote } from "@/components/SatsAarNote";
 
+const BOLIGSTOETTE = satserFor(2027).boligstoette;
+const OPDATERET = blogSynligDato(blogArtikel("boligstoette-2026-nye-regler"));
 const kr = (value: number) => value.toLocaleString("da-DK");
-const tenPercent = formatNumber(BOLIGSTOETTE_2026.wealth.considerationRates.tenPercent * 100, "da");
+const tenPercent = formatNumber(BOLIGSTOETTE.wealth.considerationRates.tenPercent * 100, "da");
 const twentyPercent = formatNumber(
-  BOLIGSTOETTE_2026.wealth.considerationRates.twentyPercent * 100,
+  BOLIGSTOETTE.wealth.considerationRates.twentyPercent * 100,
   "da",
 );
 
@@ -21,23 +23,23 @@ export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = dc.baseUrl;
 
   return {
-    title: { absolute: "Boligstøtte 2026: Maksima, formue og beregning" },
+    title: { absolute: "Boligstøtte 2027: Maksima, formue og beregning" },
     description:
-       "Se boligstøtte-standardmaksima for 2026, formuegrænser og hvilke oplysninger Udbetaling Danmark bruger. Se standardintervallet og fortsæt hos myndigheden.",
+       "Se boligstøtte-standardmaksima for 2027, formuegrænser og hvilke oplysninger Udbetaling Danmark bruger. Se standardintervallet og fortsæt hos myndigheden.",
     keywords: [
-      "boligstøtte 2026",
+      "boligstøtte 2027",
       "boligstøtte nye regler",
-      "boligstøtte satser 2026",
-      "boligsikring 2026",
-      "boligydelse 2026",
+      "boligstøtte satser 2027",
+      "boligsikring 2027",
+      "boligydelse 2027",
       "udbetaling danmark boligstøtte",
-      "husleje tilskud 2026",
+      "husleje tilskud 2027",
       "boligstøtte beregning",
       "boligstøtte formue",
     ],
     openGraph: {
-      images: shareImage("Boligstøtte 2026: Maksima, formue og beregning", "/blog/boligstoette-2026-nye-regler"),
-      title: "Boligstøtte 2026: Maksima, formue og beregning",
+      images: shareImage("Boligstøtte 2027: Maksima, formue og beregning", "/blog/boligstoette-2026-nye-regler"),
+      title: "Boligstøtte 2027: Maksima, formue og beregning",
       description: "Officielle nøgletal og en tydelig næste handling, når du vil screen din boligstøtte.",
       url: `${baseUrl}/blog/boligstoette-2026-nye-regler`,
       type: "article",
@@ -52,8 +54,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const faqItems = [
   {
-     question: "Hvad er boligstøtte-standardmaksima i 2026?",
-     answer: `For lejere uden pension er standardmaksimum ${kr(BOLIGSTOETTE_2026.maximumMonthly.nonPensioner.noChildren)} kr. pr. måned uden børn, ${kr(BOLIGSTOETTE_2026.maximumMonthly.nonPensioner.oneToThreeChildren)} kr. med 1-3 børn og ${kr(BOLIGSTOETTE_2026.maximumMonthly.nonPensioner.fourPlusChildren)} kr. med 4 eller flere børn. Det er standardbeløb, ikke automatiske ydelser; særlige ordninger og enkelte boligforhold kan give højere satser.`,
+     question: "Hvad er boligstøtte-standardmaksima i 2027?",
+     answer: `For lejere uden pension er standardmaksimum ${kr(BOLIGSTOETTE.maximumMonthly.nonPensioner.noChildren)} kr. pr. måned uden børn, ${kr(BOLIGSTOETTE.maximumMonthly.nonPensioner.oneToThreeChildren)} kr. med 1-3 børn og ${kr(BOLIGSTOETTE.maximumMonthly.nonPensioner.fourPlusChildren)} kr. med 4 eller flere børn. Det er standardbeløb, ikke automatiske ydelser; særlige ordninger og enkelte boligforhold kan give højere satser.`,
   },
   {
     question: "Hvem kan få boligstøtte?",
@@ -67,7 +69,7 @@ const faqItems = [
   },
   {
     question: "Hvordan påvirker formue boligstøtten?",
-    answer: `Der er ingen øvre grænse for retten til boligstøtte. For ikke-pensionister og førtidspensionister efter nye regler regnes ${tenPercent} procent af den del af formuen, der ligger over ${kr(BOLIGSTOETTE_2026.wealth.nonPensioner.noEffect)} kr. og op til ${kr(BOLIGSTOETTE_2026.wealth.nonPensioner.tenPercent)} kr. Herfra regnes ${twentyPercent} procent af den del, der ligger over ${kr(BOLIGSTOETTE_2026.wealth.nonPensioner.tenPercent)} kr. Den 10-procentige del fortsætter også i det øverste interval. For folkepensionister og førtidspensionister før 2003 gælder tilsvarende grænser på ${kr(BOLIGSTOETTE_2026.wealth.pensioner.noEffect)} og ${kr(BOLIGSTOETTE_2026.wealth.pensioner.tenPercent)} kr.`,
+    answer: `Der er ingen øvre grænse for retten til boligstøtte. For ikke-pensionister og førtidspensionister efter nye regler regnes ${tenPercent} procent af den del af formuen, der ligger over ${kr(BOLIGSTOETTE.wealth.nonPensioner.noEffect)} kr. og op til ${kr(BOLIGSTOETTE.wealth.nonPensioner.tenPercent)} kr. Herfra regnes ${twentyPercent} procent af den del, der ligger over ${kr(BOLIGSTOETTE.wealth.nonPensioner.tenPercent)} kr. Den 10-procentige del fortsætter også i det øverste interval. For folkepensionister og førtidspensionister før 2003 gælder tilsvarende grænser på ${kr(BOLIGSTOETTE.wealth.pensioner.noEffect)} og ${kr(BOLIGSTOETTE.wealth.pensioner.tenPercent)} kr.`,
   },
   {
     question: "Hvilke udgifter skal trækkes fra huslejen?",
@@ -86,8 +88,8 @@ export default function Boligstoette2026Page() {
     <div className="mx-auto max-w-3xl">
       <BlogArticleSchema
         slug="boligstoette-2026-nye-regler"
-        title="Boligstøtte 2026: Maksima, formue og beregning"
-        description="Se boligstøtte-standardmaksima for 2026, formuegrænser og hvilke oplysninger Udbetaling Danmark bruger. Se standardintervallet og fortsæt hos myndigheden."
+        title="Boligstøtte 2027: Maksima, formue og beregning"
+        description="Se boligstøtte-standardmaksima for 2027, formuegrænser og hvilke oplysninger Udbetaling Danmark bruger. Se standardintervallet og fortsæt hos myndigheden."
       />
       <FAQSchema items={faqItems} />
 
@@ -96,18 +98,19 @@ export default function Boligstoette2026Page() {
           Blog
         </Link>
         <span className="mx-2 text-gray-400">/</span>
-        <span className="text-gray-600 dark:text-gray-400">Boligstøtte 2026</span>
+        <span className="text-gray-600 dark:text-gray-400">Boligstøtte 2027</span>
       </nav>
 
       <article className="prose prose-lg max-w-none dark:prose-invert">
         <header className="not-prose mb-8">
           <span className="text-sm font-medium text-blue-600 dark:text-blue-400">Bolig & Økonomi</span>
           <h1 className="mt-2 mb-4 text-3xl font-bold text-gray-900 md:text-4xl dark:text-white">
-             Boligstøtte 2026: standardmaksima, formue og beregning
+             Boligstøtte 2027: standardmaksima, formue og beregning
           </h1>
-          <SatsAarNote />
           <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-            <time dateTime="2026-09-24">Opdateret 24. september 2026</time>
+            <span>
+              Opdateret <time dateTime={OPDATERET}>{formatBlogDato(OPDATERET)}</time>
+            </span>
             <span>•</span>
             <span>8 min læsetid</span>
           </div>
@@ -116,7 +119,7 @@ export default function Boligstoette2026Page() {
         <p className="lead">
           Boligstøtte kan lette huslejen for lejere med en lavere husstandsindkomst, men det
           præcise beløb afhænger af flere oplysninger end huslejen alene. Her er de
-          dokumenterede 2026-nøgletal, og hvad du skal bruge den officielle beregner til.
+          dokumenterede 2027-nøgletal, og hvad du skal bruge den officielle beregner til.
         </p>
 
         <div className="not-prose my-6 rounded-lg border border-blue-200 bg-blue-50 p-5">
@@ -127,7 +130,7 @@ export default function Boligstoette2026Page() {
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             <a
-              href={BOLIGSTOETTE_2026.sources.officialCalculator}
+              href={BOLIGSTOETTE.sources.officialCalculator}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
@@ -143,9 +146,9 @@ export default function Boligstoette2026Page() {
           </div>
         </div>
 
-        <h2>Standardmaksimumsbeløb i 2026</h2>
+        <h2>Standardmaksimumsbeløb i 2027</h2>
         <p>
-          Borger.dk oplyser følgende standardsatser pr. måned for 2026. Særlige ordninger og
+          Borger.dk oplyser følgende standardsatser pr. måned for 2027. Særlige ordninger og
           enkelte boligforhold kan give højere beløb, og beløbet er ikke automatisk til enhver.
         </p>
 
@@ -159,12 +162,12 @@ export default function Boligstoette2026Page() {
           id="boligstoette-standardmaksima"
           className="not-prose my-6 overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           role="region"
-          aria-label="Standardmaksimum for boligstøtte i 2026"
+          aria-label="Standardmaksimum for boligstøtte i 2027"
           tabIndex={-1}
         >
           <table className="w-full text-sm">
             <caption className="sr-only">
-              Standardmaksimum pr. måned i 2026 efter pensionstatus og antal børn
+              Standardmaksimum pr. måned i 2027 efter pensionstatus og antal børn
             </caption>
             <thead>
               <tr className="border-b dark:border-gray-700">
@@ -177,21 +180,21 @@ export default function Boligstoette2026Page() {
             <tbody>
               <tr className="border-b dark:border-gray-700">
                 <th scope="row" className="py-2 text-left font-normal">Lejer, ikke-pensionist</th>
-                <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.nonPensioner.noChildren)} kr.</td>
-                <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.nonPensioner.oneToThreeChildren)} kr.</td>
-                <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.nonPensioner.fourPlusChildren)} kr.</td>
+                <td>{kr(BOLIGSTOETTE.maximumMonthly.nonPensioner.noChildren)} kr.</td>
+                <td>{kr(BOLIGSTOETTE.maximumMonthly.nonPensioner.oneToThreeChildren)} kr.</td>
+                <td>{kr(BOLIGSTOETTE.maximumMonthly.nonPensioner.fourPlusChildren)} kr.</td>
               </tr>
               <tr className="border-b dark:border-gray-700">
                 <th scope="row" className="py-2 text-left font-normal">Førtidspension efter nye regler</th>
-                <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.newDisabilityPension.noChildren)} kr.</td>
-                <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.newDisabilityPension.oneToThreeChildren)} kr.</td>
-                <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.newDisabilityPension.fourPlusChildren)} kr.</td>
+                <td>{kr(BOLIGSTOETTE.maximumMonthly.newDisabilityPension.noChildren)} kr.</td>
+                <td>{kr(BOLIGSTOETTE.maximumMonthly.newDisabilityPension.oneToThreeChildren)} kr.</td>
+                <td>{kr(BOLIGSTOETTE.maximumMonthly.newDisabilityPension.fourPlusChildren)} kr.</td>
               </tr>
               <tr>
                 <th scope="row" className="py-2 text-left font-normal">Folkepension eller førtidspension før 2003</th>
-                <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.oldPension.noChildren)} kr.</td>
-                <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.oldPension.oneToThreeChildren)} kr.</td>
-                <td>{kr(BOLIGSTOETTE_2026.maximumMonthly.oldPension.fourPlusChildren)} kr.</td>
+                <td>{kr(BOLIGSTOETTE.maximumMonthly.oldPension.noChildren)} kr.</td>
+                <td>{kr(BOLIGSTOETTE.maximumMonthly.oldPension.oneToThreeChildren)} kr.</td>
+                <td>{kr(BOLIGSTOETTE.maximumMonthly.oldPension.fourPlusChildren)} kr.</td>
               </tr>
             </tbody>
           </table>
@@ -200,7 +203,7 @@ export default function Boligstoette2026Page() {
         <p>
           Kilder:{" "}
           <a
-            href={BOLIGSTOETTE_2026.sources.officialRules}
+            href={BOLIGSTOETTE.sources.officialRules}
             target="_blank"
             rel="noopener noreferrer"
             className="underline"
@@ -209,7 +212,7 @@ export default function Boligstoette2026Page() {
           </a>
           ,{" "}
           <a
-            href={BOLIGSTOETTE_2026.sources.officialFormula}
+            href={BOLIGSTOETTE.sources.officialFormula}
             target="_blank"
             rel="noopener noreferrer"
             className="underline"
@@ -218,14 +221,14 @@ export default function Boligstoette2026Page() {
           </a>{" "}
           og{" "}
           <a
-            href={BOLIGSTOETTE_2026.sources.officialRates}
+            href={BOLIGSTOETTE.sources.officialRates}
             target="_blank"
             rel="noopener noreferrer"
             className="underline"
           >
-            VEJ nr. 9336 om 2026-satser
+            VEJ nr. 10334 om 2027-satser
           </a>
-          , verificeret {BOLIGSTOETTE_2026.verifiedAt}.
+          , verificeret {formatBlogDato(BOLIGSTOETTE.verifiedAt)}.
         </p>
         <p>
           Pensionsrækkerne er en ordningsafklaring, ikke et krav på boligstøtte. Nogle
@@ -250,13 +253,13 @@ export default function Boligstoette2026Page() {
           id="boligstoette-formuegraenser"
           className="not-prose my-6 overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           role="region"
-          aria-label="Formuegrænser for boligstøtte i 2026"
+          aria-label="Formuegrænser for boligstøtte i 2027"
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll region must be keyboard-scrollable (WCAG 2.1.1)
           tabIndex={0}
         >
           <table className="w-full text-sm">
             <caption className="sr-only">
-              Hvordan formue påvirker vurderingen af boligstøtte i 2026
+              Hvordan formue påvirker vurderingen af boligstøtte i 2027
             </caption>
             <thead>
               <tr className="border-b dark:border-gray-700">
@@ -271,21 +274,21 @@ export default function Boligstoette2026Page() {
             <tbody>
               <tr className="border-b dark:border-gray-700">
                 <th scope="row" className="py-2 text-left font-normal">Ikke-pensionister og førtidspensionister efter nye regler</th>
-                <td>0–{kr(BOLIGSTOETTE_2026.wealth.nonPensioner.noEffect)} kr.</td>
+                <td>0–{kr(BOLIGSTOETTE.wealth.nonPensioner.noEffect)} kr.</td>
                 <td>
-                  Over {kr(BOLIGSTOETTE_2026.wealth.nonPensioner.noEffect)} kr. til{" "}
-                  {kr(BOLIGSTOETTE_2026.wealth.nonPensioner.tenPercent)} kr.
+                  Over {kr(BOLIGSTOETTE.wealth.nonPensioner.noEffect)} kr. til{" "}
+                  {kr(BOLIGSTOETTE.wealth.nonPensioner.tenPercent)} kr.
                 </td>
-                <td>{kr(BOLIGSTOETTE_2026.wealth.nonPensioner.tenPercent)} kr. og derover</td>
+                <td>{kr(BOLIGSTOETTE.wealth.nonPensioner.tenPercent)} kr. og derover</td>
               </tr>
               <tr>
                 <th scope="row" className="py-2 text-left font-normal">Folkepensionister og førtidspensionister før 2003</th>
-                <td>0–{kr(BOLIGSTOETTE_2026.wealth.pensioner.noEffect)} kr.</td>
+                <td>0–{kr(BOLIGSTOETTE.wealth.pensioner.noEffect)} kr.</td>
                 <td>
-                  Over {kr(BOLIGSTOETTE_2026.wealth.pensioner.noEffect)} kr. til{" "}
-                  {kr(BOLIGSTOETTE_2026.wealth.pensioner.tenPercent)} kr.
+                  Over {kr(BOLIGSTOETTE.wealth.pensioner.noEffect)} kr. til{" "}
+                  {kr(BOLIGSTOETTE.wealth.pensioner.tenPercent)} kr.
                 </td>
-                <td>{kr(BOLIGSTOETTE_2026.wealth.pensioner.tenPercent)} kr. og derover</td>
+                <td>{kr(BOLIGSTOETTE.wealth.pensioner.tenPercent)} kr. og derover</td>
               </tr>
             </tbody>
           </table>
@@ -306,7 +309,7 @@ export default function Boligstoette2026Page() {
         </ul>
         <p>Træk følgende udgifter fra huslejen, når du bruger den officielle beregner:</p>
         <ul>
-          {BOLIGSTOETTE_2026.rentExcludes.map((item) => <li key={item}>{item}</li>)}
+          {BOLIGSTOETTE.rentExcludes.map((item) => <li key={item}>{item}</li>)}
         </ul>
         <p>
           Betaler du særskilt for forbedringer som et nyt køkken eller bad, skal beløbet
@@ -382,7 +385,7 @@ export default function Boligstoette2026Page() {
             className="rounded-lg bg-gray-50 p-4 text-gray-900 hover:bg-gray-100 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700"
           >
              <span className="font-medium">Boligstøtte-standardinterval →</span>
-             <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Se standardmaksimum 2026 for din profil.</p>
+             <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Se standardmaksimum 2027 for din profil.</p>
           </Link>
           <Link
             href="/husleje"

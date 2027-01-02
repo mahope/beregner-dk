@@ -110,6 +110,35 @@ const ARTIKLER: Artikel[] = [
       [/skøn fra 2026\./, "deduction value estimate"],
     ],
   },
+  {
+    slug: "barsel-2026-regler-og-satser",
+    load: () => import("./barsel-2026-regler-og-satser/page"),
+    om2026: [
+      ["2026-satsen", "the old rate applies until the first Monday"],
+      ["| 2026 |", "two-year rate table header"],
+      ["| 2026: ", "two-year rate table rows"],
+      ["1. januar 2026", "birth date the hospitalisation rule turns on"],
+      ["31. december 2025", "same rule"],
+      ["22. januar 2026", "name of the act"],
+      ["22. december 2026", "date the source was read"],
+    ],
+  },
+  {
+    slug: "boligstoette-2026-nye-regler",
+    load: () => import("./boligstoette-2026-nye-regler/page"),
+    om2026: [
+      ["verificeret 28. november 2026", "date the source was read"],
+    ],
+  },
+  {
+    slug: "elpriser-2026-beregn-dit-forbrug",
+    load: () => import("./elpriser-2026-beregn-dit-forbrug/page"),
+    om2026: [
+      ["skøn fra 2026", "prices and consumption without a 2027 source"],
+      ["skøn 2026", "estimate columns"],
+      ["skønnet i 2026", "appliance estimates"],
+    ],
+  },
 ];
 
 /* ---------------------------------------------------------------- */
