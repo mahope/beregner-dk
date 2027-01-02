@@ -30,6 +30,8 @@ interface Artikel {
   load: () => Promise<Side>;
   /** Sentences that name 2026 on purpose: a fragment of each, with the reason. */
   om2026: ReadonlyArray<readonly [fragment: string | RegExp, grund: string]>;
+  /** Amounts that only happen to equal a 2026 rate: a fragment of the sentence, with the reason. */
+  tilfaeldigt?: ReadonlyArray<readonly [fragment: string, grund: string]>;
 }
 
 const ARTIKLER: Artikel[] = [
@@ -139,6 +141,43 @@ const ARTIKLER: Artikel[] = [
       ["skønnet i 2026", "appliance estimates"],
     ],
   },
+  {
+    slug: "boliglaan-2026-renter-og-afdrag",
+    load: () => import("./boliglaan-2026-renter-og-afdrag/page"),
+    tilfaeldigt: [["Realkreditlån: 2.400.000 kr", "80 % of the 3 mio. kr. example house"]],
+    om2026: [
+      ["i 2026 efter vores skøn", "interest rate estimate"],
+      ["i starten af 2026", "interest rate estimate"],
+      ["i 2026 typisk", "rate estimates"],
+      ["skøn fra 2026", "interest rate table"],
+      ["skøn 2026", "estimate column"],
+    ],
+  },
+  {
+    slug: "koeb-af-bolig-2026-omkostninger",
+    load: () => import("./koeb-af-bolig-2026-omkostninger/page"),
+    om2026: [
+      ["skøn fra 2026", "price estimates without a 2027 source"],
+      ["Skøn fra 2026", "same"],
+      ["skøn 2026", "estimate columns"],
+      ["er fra 2026", "fixed registration fee estimate"],
+      ["1. januar 2026", "date the mortgage deed rate took effect"],
+    ],
+  },
+  {
+    slug: "leasing-af-bil-2026-pris-og-guide",
+    load: () => import("./leasing-af-bil-2026-pris-og-guide/page"),
+    om2026: [
+      ["skøn fra 2026", "price estimates without a 2027 source"],
+      ["skøn 2026", "estimate column"],
+      ["skønnet i 2026", "estimates"],
+      ["i 2026 skønnet", "estimate"],
+      ["I 2026 var over", "number of leased cars"],
+      ["i 2026 typisk", "2026 price"],
+      ["generelle danske leasingpriser 2026", "source note"],
+      ["i 2026 skønnet til", "estimate"],
+    ],
+  },
 ];
 
 /* ---------------------------------------------------------------- */
@@ -163,7 +202,7 @@ function moenstre(satser: unknown): Map<string, RegExp> {
     if (erAarstal(n) || n <= 0) continue;
     if (n < 1) tilfoej(da(n * 100), "\\s?%");
     else if (!Number.isInteger(n)) tilfoej(da(n), "\\s?(?:kr|øre)");
-    else if (n >= 1000) tilfoej(da(n), "(?![\\d]|[.,]\\d)");
+    else if (n >= 1000) tilfoej(da(n), "(?![\\d]|[.,]\\d|(?:[-, ][\\d.]+)*(?: eller [\\d.]+)?\\s?(?:km|kWh))");
     else if (n >= 100) tilfoej(da(n), "\\s?kr");
   }
   return ud;
@@ -262,7 +301,10 @@ describe.each(ARTIKLER)("$slug", (a) => {
 
   test("beløb, der kun gjaldt i 2026, står med årstallet", async () => {
     const s = await render(a);
-    expect(s.saetninger.filter((x) => !x.includes("2026") && KUN_2026.some((r) => r.test(x)))).toEqual([]);
+    const fund = s.saetninger.filter(
+      (x) => !x.includes("2026") && KUN_2026.some((r) => r.test(x)) && !a.tilfaeldigt?.some(([f]) => x.includes(f)),
+    );
+    expect(fund).toEqual([]);
   });
 
   test("2026 står kun, hvor teksten med vilje omtaler 2026", async () => {

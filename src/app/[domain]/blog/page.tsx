@@ -99,8 +99,8 @@ const blogPosts = [
   },
   {
     slug: "boliglaan-2026-renter-og-afdrag",
-    title: "Boliglån 2026: Renter, afdrag og hvad du har råd til",
-    description: "Komplet guide til boliglån i 2026: Aktuelle renter, realkreditlån vs. banklån, fast vs. variabel rente.",
+    title: "Boliglån 2027: Renter, afdrag og hvad du har råd til",
+    description: "Komplet guide til boliglån i 2027: Renter, realkreditlån vs. banklån, fast vs. variabel rente.",
     category: "Bolig & Lån",
   },
   {
@@ -135,8 +135,8 @@ const blogPosts = [
   },
   {
     slug: "koeb-af-bolig-2026-omkostninger",
-    title: "Køb af bolig 2026: Alle omkostninger du skal kende",
-    description: "Komplet guide til boligkøb i 2026: Tinglysningsafgift, advokat, udbetaling, ejendomsværdiskat og skjulte omkostninger.",
+    title: "Køb af bolig 2027: Alle omkostninger du skal kende",
+    description: "Komplet guide til boligkøb i 2027: Tinglysningsafgift, advokat, udbetaling, ejendomsværdiskat og skjulte omkostninger.",
     category: "Bolig & Økonomi",
   },
   {
@@ -214,8 +214,8 @@ const blogPosts = [
   },
   {
     slug: "leasing-af-bil-2026-pris-og-guide",
-    title: "Leasing af bil 2026: Pris, fordele, ulemper og guide",
-    description: "Komplet guide til leasing af bil i 2026: Privat leasing vs. billån, typiske priser, fordele og ulemper, km-grænser og hvordan du finder det bedste tilbud.",
+    title: "Leasing af bil 2027: Pris, fordele, ulemper og guide",
+    description: "Komplet guide til leasing af bil i 2027: Privat leasing vs. billån, typiske priser, fordele og ulemper, km-grænser og hvordan du finder det bedste tilbud.",
     category: "Transport & Økonomi",
   },
   {
