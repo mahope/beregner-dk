@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
@@ -73,6 +74,7 @@ export default async function SkatteprocentPage() {
         </div>
 
         <SkatteprocentBeregner aar={locale === "da" ? AKTIVT_AAR : 2026} />
+        <AdSlot />
 
         {locale === "da" && (
           <div className="mt-12 prose max-w-none">

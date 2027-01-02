@@ -72,6 +72,10 @@ across 1 December and 1 January. Written 28/11-2026 while adding 2027.
 | Barsels- og sygedagpenge, max uge- og timesats | BM, "Vejledning om satser m.v. <år>" (VEJ 10379 af 11/12-2026), and borger.dk (hourly rate, profit needed for the full rate) | first half of December |
 | SU-lånerente efter studiet | su.dk, "Renter på dit SU-lån" (diskonto + tillæg fra finansloven) | January |
 | Børnebidrag, vejledende indkomstniveauer | retsinformation.dk, "Indkomstoversigt for fastsættelse af børne- og ægtefællebidrag i <år>" (SKR 10378 af 7/12-2026) | early December |
+| Bropriser: Storebælt (`brokost.ts`) | storebaelt.dk/priser and /erhverv/priser show both years in December | December |
+| Bropriser: Øresundsbron (`oresundsbroen.ts`) | oresundsbron.com/da/priser | December |
+| Brevporto (`porto.ts`) | dao.as, "Prisjustering" | late December |
+| Nettoprisindeks og forbrugerprisindeks (`nettoprisindeks.ts`, `nutidskroner.ts`) | StatBank PRIS04 and PRIS01 | the 10th of each month; read again in January, when rents are regulated |
 | Elafgift | skat.dk, afgiftsnyhed (0,8 øre/kWh til og med 2027; fra 2028 normal sats) | with the finance act |
 
 Political agreements (fx skattereformen 12/11-2026) do not count until the bill
@@ -114,6 +118,10 @@ is passed. Use current law and mark the field `art: "afventer-lov"`.
     to today's run plus both coming switch dates: 1 December and the first Monday
     in January (`["", "2027-12-01", "2028-01-03"]` for 2028). Remove a date once
     it has passed, because it then only repeats the run for today.
+
+12. Between 27 and 31 December, read the new price lists for Storebælt, Øresundsbron,
+    dao and grundskyld. They live outside the rate files, and
+    `src/lib/aarlige-priser.test.ts` fails from 1 January until their `aar` is raised.
 
 ## After deploy
 

@@ -223,6 +223,10 @@ describe("dato page — antal dagar mellan datum (svar-först)", () => {
 });
 
 describe("dato page — antal dagar mellan datum i Excel", () => {
+  // The month table and the Excel example follow the current year.
+  beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-09-29T12:00:00Z") }));
+  afterEach(() => void vi.useRealTimers());
+
   test.each([
     {
       locale: "da" as const,

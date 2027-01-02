@@ -286,7 +286,6 @@ export default async function BoligstoettePage() {
         <FAQ items={pageData.faqItems} title="Ofte stillede spørgsmål om boligstøtte" />
       </section>
 
-      <AdSlot position="bottom" />
 
       <section className="mt-12">
         <RelatedCalculators current="/boligstoette" />

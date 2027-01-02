@@ -29,7 +29,7 @@
  * i DOM'en — det er præcis det blind spot, der lod bounce-problemet ligge.
  */
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getHomeCalculators, getHomePageData } from "@/lib/home-data";
@@ -142,6 +142,9 @@ describe("forsidens genvej til beregnerne", () => {
     // «Trending», og de svenske ligeså. Målt 5/10 i live-HTML: 6 forekomster
     // på minberegner.dk/forsiden (3 badger, hver et par gange — populærkortet
     // og kategorirækken kan ramme samme href).
+    // A fixed autumn day: in January the season has no card on the Swedish page.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-05T12:00:00Z") });
+    onTestFinished(() => void vi.useRealTimers());
     for (const locale of ["da", "se", "no"] as const) {
       vi.mocked(getLocale).mockResolvedValue(locale);
       vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale(locale));

@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -62,6 +63,7 @@ export default async function NutidskronerPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 md:p-8 mb-8">
           <NutidskronerBeregner />
         </div>
+        <AdSlot />
 
         <div className="prose dark:prose-invert max-w-none mb-8">
           <h2>Hvad er nutidskroner?</h2>

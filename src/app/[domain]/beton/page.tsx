@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { localizedPath } from "@/lib/locale-slugs";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
@@ -88,6 +89,7 @@ export default async function BetonPage() {
         </div>
 
         <BetonBeregner />
+        <AdSlot />
 
         <div className="mt-12 prose dark:prose-invert max-w-none">
           <h2>Sådan regner du mængden ud</h2>

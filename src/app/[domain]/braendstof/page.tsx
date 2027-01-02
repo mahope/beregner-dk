@@ -529,7 +529,6 @@ export default async function BraendstofPage() {
         <FAQ items={pageData.faqItems} />
       </div>
 
-      <AdSlot position="bottom" />
 
       {/* Related Calculators */}
       <RelatedCalculators current="/braendstof" />

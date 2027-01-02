@@ -289,7 +289,7 @@ Annoncer er slået fra som standard. Ved build tænder
 `NEXT_PUBLIC_ADSENSE_ENABLED=1` eller `true` for den manuelle annonceenhed,
 hvis `NEXT_PUBLIC_ADSENSE_SLOT_RESULT` indeholder dens numeriske slot-id
 (`NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM` er valgfri). Annoncer vises kun på det
-danske domæne, højst to pr. beregnerside via `CalculatorShell`, og aldrig på
+danske domæne, højst én pr. beregnerside, og aldrig på
 `/embed/*` eller siderne i `AD_FREE_PATHS`. Samtykket styres af Googles egen
 CMP fra AdSense, og **Annonceindstillinger** i sidefoden åbner den igen.
 Scriptet indlæses først, når browseren er ledig eller ved første interaktion.

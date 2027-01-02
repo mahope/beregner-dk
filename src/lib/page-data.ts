@@ -14,8 +14,8 @@ import { ELPRIS_SATSER, datoTekst, elafgiftFor, oereTekst, procentTekst } from "
 import { beregnElbilLading, elbilLadingStandard } from "./elbil-lading";
 import { HUSLEJE_EKSEMPEL, HUSLEJE_STANDARD } from "./husleje";
 import {
-  NETTOPRISINDEKS_2026M08,
-  FORBRUGERPRISINDEKS_2026M08,
+  NETTOPRISINDEKS_SENESTE,
+  FORBRUGERPRISINDEKS_SENESTE,
   NETTOPRISINDELS_MAANED,
   beregnHuslejestigning,
   nettoprisindeksUnderForbrugerprisindeks,
@@ -80,6 +80,7 @@ import {
   BROKOST_KATEGORIER,
   BROKOST_RABATTER,
   BROKOST_START,
+  BROPRISER_KILDE,
   brokostForskel,
   brokostKategori,
 } from "./brokost";
@@ -90,7 +91,7 @@ import {
   oresundKategori,
 } from "./oresundsbroen";
 import { NUTIDSKRONER_EKSEMPEL_AAR, omregnTilNutidskroner } from "./nutidskroner";
-import { PORTO_REKOMMANDERET_FRA_KR, beregnPorto } from "./porto";
+import { PORTO_KILDE, PORTO_REKOMMANDERET_FRA_KR, beregnPorto } from "./porto";
 import { beregnGaveafgift, gaveRelationerFor } from "./gaveafgift";
 import { KIRKESKAT_EKSEMPLER, KIRKESKAT_SNIT, KIRKESKAT_EKSEMPEL_INDKOMST, beregnKirkeskat, kirkeskatSats } from "./kirkeskat";
 import { beregnSkat } from "./skattefordeling";
@@ -523,6 +524,8 @@ const ISOLERING_META_BESKRIVELSE = `Beregn hvor tyk isoleringen skal være. Regn
  * brødteksten, FAQ'en og værktøjet ikke kan komme til at sige hver sit.
  */
 const BROKOST_START_KAT = brokostKategori(BROKOST_START)!;
+const BROPRISER_AAR = BROPRISER_KILDE.aar;
+const PORTO_AAR = PORTO_KILDE.aar;
 const BROKOST_START_KR = heleKroner(BROKOST_START_KAT.eksprespris);
 const BROKOST_KORT_KR = heleKroner(BROKOST_START_KAT.kortpris!);
 const BROKOST_FORSKEL_KR = heleKroner(brokostForskel(BROKOST_START_KAT)!);
@@ -540,6 +543,7 @@ const ORESUND_START_KAT = oresundKategori(ORESUND_START)!;
 const ORESUND_START_GO_KR = heleKroner(ORESUND_START_KAT.go);
 const ORESUND_START_ONLINE_KR = heleKroner(ORESUND_START_KAT.online);
 const ORESUND_START_NORMAL_KR = heleKroner(ORESUND_START_KAT.normal);
+const ORESUND_START_RETUR_KR = heleKroner(ORESUND_START_KAT.normal * 2);
 const ORESUND_GO_AARSAFGIFT_KR = heleKroner(ORESUND_GO_AARSAFGIFT);
 const ORESUND_START_AAR_GO_KR = heleKroner(
   ORESUND_GO_AARSAFGIFT + ORESUND_START_KAT.go * 2 * ORESUND_START_TURE
@@ -3269,16 +3273,16 @@ faqItems: kalorierFaqItems("da"),
       slug: "brokost",
       title: "Brokostberegner",
       description: "Beregn hvad det koster at krydse Storebæltsbroen eller Øresundsbroen — eksprespris, kortpris, onlinebillet, ØresundGO og fritidsrabatter.",
-      metaTitle: "Brokost: Storebælt 205 kr. og Øresund fra 182 kr.",
-      metaDescription: "Bropriser 2026 for Storebælt og Øresund. Personbil 3-6 m: 205 kr. over Storebælt og 182 kr. over Øresund med ØresundGO. Beregn turen og årsforbruget.",
-      keywords: ["brokost storebælt", "storebælt pris bil", "brokostberegner", "storebælt 2026", "pris for at krydse storebælt", "aftenrabat storebælt", "weekendrabat storebælt", "storebælt med trailer", "øresundsbroen pris", "øresundsbroen pris 2026", "hvad koster øresundsbroen", "øresundgo pris", "broafgift øresund"],
-      ogTitle: "Brokost: Storebælt 205 kr. og Øresund fra 182 kr.",
+      metaTitle: `Brokost: Storebælt ${BROKOST_START_KR} kr. og Øresund fra ${ORESUND_START_GO_KR} kr.`,
+      metaDescription: `Bropriser ${BROPRISER_AAR} for Storebælt og Øresund. Personbil 3-6 m: ${BROKOST_START_KR} kr. over Storebælt og ${ORESUND_START_GO_KR} kr. over Øresund med ØresundGO. Beregn turen og årsforbruget.`,
+      keywords: ["brokost storebælt", "storebælt pris bil", "brokostberegner", `storebælt ${BROPRISER_AAR}`, "pris for at krydse storebælt", "aftenrabat storebælt", "weekendrabat storebælt", "storebælt med trailer", "øresundsbroen pris", `øresundsbroen pris ${BROPRISER_AAR}`, "hvad koster øresundsbroen", "øresundgo pris", "broafgift øresund"],
+      ogTitle: `Brokost: Storebælt ${BROKOST_START_KR} kr. og Øresund fra ${ORESUND_START_GO_KR} kr.`,
       ogDescription: "Beregn hvad det koster at krydse Storebæltsbroen og Øresundsbroen, med betalingsformer, rabatter og årsforbrug.",
       category: "Praktisk",
       breadcrumbCategory: "Praktisk",
       breadcrumbCategoryHref: "/kategori/praktisk",
       schemaName: "Brokostberegner",
-      schemaDescription: "Gratis brokostberegner. Se prislisten for 2026 for Storebælt og Øresund for bil, varebil, autocamper og motorcykel, og beregn årsforbruget.",
+      schemaDescription: `Gratis brokostberegner. Se prislisten for ${BROPRISER_AAR} for Storebælt og Øresund for bil, varebil, autocamper og motorcykel, og beregn årsforbruget.`,
       schemaCategory: "FinanceApplication",
       faqItems: [
       { question: "Hvor meget koster det at køre over Storebælt?", answer: `En personbil 3-6 m koster ${BROKOST_START_KR} kr. for én tur med eksprespris, altså Bizz eller nummerpladebetaling i en grøn ekspresbane. Betaler du med kort eller kontanter, koster samme tur ${BROKOST_KORT_KR} kr.` },
@@ -3286,10 +3290,10 @@ faqItems: kalorierFaqItems("da"),
       { question: "Hvad er forskellen på eksprespris og kortpris?", answer: `Ekspresprisen kræver et automatisk betalingsmiddel. For en personbil 3-6 m er forskellen ${BROKOST_FORSKEL_KR} kr. pr. overfart, så betaler du med kort i de blå og gule baner, er turen dyrere.` },
       { question: "Hvad er en weekendrabat?", answer: `Weekendrabatten er ${BROKOST_WEEKEND_KR} kr. for tur og retur og gælder fra fredag kl. 12 til søndag kl. 24. Den kræver en Storebælt Privataftale og et køretøj under 6 m.` },
       { question: "Hvad koster en bil med anhænger over Storebælt?", answer: `En personbil med anhænger over 6 m totallængde koster ${BROKOST_ANHAENGER_KR} kr. med eksprespris. Anhængere over 6 m kan ikke bruge fritidsbilletterne, fordi betalingsanlægget måler hele køretøjets længde.` },
-      { question: "Hvad koster det at køre over Storebælt med en autocamper?", answer: `En autocamper op til 10 m koster ${BROKOST_CAMPER_KR} kr. med eksprespris, mens en autocamper under 3.500 kg og op til 6 m kun koster ${BROKOST_START_KR} kr. En autocamper under 3.500 kg og over 6 m med autocamperaftale koster ${BROKOST_CAMPERAFTALE_KR} kr., men kun med betalingsmiddel.` },
+      { question: "Hvad koster det at køre over Storebælt med en autocamper?", answer: `En autocamper på 6-10 m og over 2,7 m høj koster ${BROKOST_CAMPER_KR} kr. med eksprespris, mens en autocamper op til 6 m kun koster ${BROKOST_START_KR} kr. En autocamper over 6 m og højst 3.500 kg med autocamperaftale koster ${BROKOST_CAMPERAFTALE_KR} kr., men kun med betalingsmiddel.` },
       { question: "Hvad koster det at køre over Øresundsbroen?", answer: `En personbil på max 6 m koster ${ORESUND_START_GO_KR} kr. for én overfart med ØresundGO, ${ORESUND_START_ONLINE_KR} kr. som onlinebillet og ${ORESUND_START_NORMAL_KR} kr. i betalingsanlægget. Priserne er i danske kroner inklusive moms.` },
       { question: "Hvad koster ØresundGO?", answer: `ØresundGO er en rabataftale med en årsafgift på ${ORESUND_GO_AARSAFGIFT_KR} kr., der giver den laveste pris pr. overfart. For en personbil på max 6 m er årsafgiften tjent ind allerede på den første tur tur/retur, fordi hver overfart bliver billigere.` },
-      { question: "Hvad koster det at køre over Øresundsbroen tur/retur?", answer: `En personbil på max 6 m koster ${ORESUND_START_NORMAL_KR} kr. tur/retur til normalpris i betalingsanlægget. Med ØresundGO koster ${ORESUND_START_TURE} ture tur/retur ${ORESUND_START_AAR_GO_KR} kr. om året mod ${ORESUND_START_AAR_NORMAL_KR} kr. til normalpris.` },
+      { question: "Hvad koster det at køre over Øresundsbroen tur/retur?", answer: `En personbil på max 6 m koster ${ORESUND_START_RETUR_KR} kr. tur/retur til normalpris i betalingsanlægget. Med ØresundGO koster ${ORESUND_START_TURE} ture tur/retur ${ORESUND_START_AAR_GO_KR} kr. om året mod ${ORESUND_START_AAR_NORMAL_KR} kr. til normalpris.` },
       ],
     },
     "bil": {
@@ -3297,7 +3301,7 @@ faqItems: kalorierFaqItems("da"),
       title: "Bilomkostningsberegner",
       description: "Beregn hvad det reelt koster at eje og køre bil.",
       metaTitle: "Bilomkostningsberegner - Se hvad din bil koster",
-      metaDescription: "Se hvad din bil reelt koster. Typisk: 2,50-4,50 kr/km inkl. værditab, brændstof, forsikring og afgifter. Gratis beregner 2026.",
+      metaDescription: "Se hvad din bil reelt koster. Typisk: 2,50-4,50 kr/km inkl. værditab, brændstof, forsikring og afgifter. Gratis beregner.",
       keywords: ["bil beregner", "bilomkostninger", "biludgifter", "elbil vs benzin", "bil pris pr km", "værditab bil"],
       ogTitle: "Bilomkostningsberegner",
       ogDescription: "Gratis bilberegner. Beregn de reelle omkostninger ved at eje bil.",
@@ -3319,22 +3323,22 @@ faqItems: kalorierFaqItems("da"),
       title: "Portoberegner",
       description: "Beregn hvad et brev koster hos dao efter vægt og destination — almindeligt brev, hurtigt PLUS-brev og udlandsbrev.",
       metaTitle: `Portoberegner: Et brev i Danmark koster ${PORTO_DA_100.pris} kr.`,
-      metaDescription: `Hvad koster det at sende et brev? Almindeligt brev i Danmark ${PORTO_DA_100.pris} kr. op til 100 g og ${PORTO_DA_250.pris} kr. op til 250 g, PLUS ${PORTO_PLUS_100.pris} kr., udland ${PORTO_UDLAND_100.pris} kr. Dao's brevpriser 2026.`,
-      keywords: ["porto beregner", "portoberegner", "hvad koster et brev", "brevporto 2026", "hvad koster det at sende et brev", "frimærke pris 2026", "dao brevpriser", "porto til udlandet", "porto sverige", "porto tyskland"],
+      metaDescription: `Hvad koster det at sende et brev? Almindeligt brev i Danmark ${PORTO_DA_100.pris} kr. op til 100 g og ${PORTO_DA_250.pris} kr. op til 250 g, PLUS ${PORTO_PLUS_100.pris} kr., udland ${PORTO_UDLAND_100.pris} kr. Dao's brevpriser ${PORTO_AAR}.`,
+      keywords: ["porto beregner", "portoberegner", "hvad koster et brev", `brevporto ${PORTO_AAR}`, "hvad koster det at sende et brev", `frimærke pris ${PORTO_AAR}`, "dao brevpriser", "porto til udlandet", "porto sverige", "porto tyskland"],
       ogTitle: `Portoberegner: Et brev i Danmark koster ${PORTO_DA_100.pris} kr.`,
       ogDescription: `Se dao's brevpriser og beregn porto efter vægt og destination. Almindeligt brev ${PORTO_DA_100.pris} kr. op til 100 g, udland ${PORTO_UDLAND_100.pris} kr.`,
       category: "Hverdag",
       breadcrumbCategory: "Hverdag",
       breadcrumbCategoryHref: "/kategori/hverdag",
       schemaName: "Portoberegner",
-      schemaDescription: `Gratis portoberegner. Beregn hvad et brev koster hos dao efter vægt og destination, med dao's brevpriser gældende fra 1. januar 2026.`,
+      schemaDescription: `Gratis portoberegner. Beregn hvad et brev koster hos dao efter vægt og destination, med dao's brevpriser gældende fra 1. januar ${PORTO_AAR}.`,
       schemaCategory: "UtilitiesApplication",
       faqItems: [
       { question: "Hvad koster det at sende et brev i Danmark?", answer: `Et almindeligt brev op til 100 g koster ${PORTO_DA_100.pris} kr., og et brev på 101-250 g koster ${PORTO_DA_250.pris} kr. Prisen er den samme uanset om modtageren bor i København eller i Thy, for dao leverer til hele landet.` },
       { question: "Hvad koster et hurtigt brev?", answer: `Et PLUS-brev til dansk adresse koster ${PORTO_PLUS_100.pris} kr. op til 100 g og ${PORTO_PLUS_250.pris} kr. op til 250 g. Forskellen på ${PORTO_PLUS_100.pris - PORTO_DA_100.pris} kr. op til 100 g er leveringsfristen: et almindeligt brev ligger fremme inden for ${PORTO_DA_100.levering}, et PLUS-brev inden for ${PORTO_PLUS_100.levering}.` },
       { question: "Hvad koster det at sende et brev til udlandet?", answer: `Et almindeligt brev til udlandet koster ${PORTO_UDLAND_100.pris} kr. op til 100 g og ${PORTO_UDLAND_250.pris} kr. op til 250 g. Det er den samme pris til Tyskland, Norge, Sverige og resten af verden, og leveringstiden er typisk ${PORTO_UDLAND_100.levering} afhængig af landet.` },
       { question: "Hvor meget må et brev veje?", answer: `Et brev må højst veje ${PORTO_DA_250.vaegtKlasse} g og være højst 1 cm tykt. Vejer det mere, skal det sendes som pakke, og så bestemmer pakkens format — ikke brevets prisliste. Derfor er ${PORTO_DA_250.pris} kr. det dyreste brev i beregneren.` },
-      { question: "Hvem leverer breve i Danmark nu?", answer: `Fra 1. januar 2026 leverer dao breve i hele landet. PostNord stoppede brevomdelingen samme dato og står kun for pakker og for værdiforsendelser. Et rekommanderet brev til dansk adresse koster fra ${PORTO_REKOMMANDERET_FRA_KR} kr. op til 100 g og købes hos dao, mens et rekommanderet brev til udlandet stadig indleveres hos PostNord.` },
+      { question: "Hvem leverer breve i Danmark nu?", answer: `Fra 1. januar 2026 leverer dao breve i hele landet. PostNord stoppede brevomdelingen samme dato og står kun for pakker og for værdiforsendelser. Et rekommanderet brev til dansk adresse koster ${PORTO_REKOMMANDERET_FRA_KR} kr. op til 250 g og købes hos dao, mens et rekommanderet brev til udlandet stadig indleveres hos PostNord.` },
       { question: "Kan jeg købe ti frimærker?", answer: `Ja, dao sælger brevmærker i ark à 10 og 50, opdelt i vægtklasserne op til 100 g og 101-250 g. Sæt mærket på brevets øverste højre hjørne og aflever brevet i den røde kasse i en daoSHOP. Ti almindelige breve til dansk adresse koster ${PORTO_JULEKORT.total} kr. i alt.` },
       { question: "Hvad skal jeg gøre med gamle Post Danmark-frimærker?", answer: `De kan ikke bruges fra 1. januar 2026, for brevomdelingen er flyttet til dao. PostNord refunderer ubrugte frimærker i en begrænset periode — kontakt kundeservice, hvis du har ubrugte frimærker hjemme.` },
       { question: "Er portoet med i prisen når jeg sender fra en daoSHOP?", answer: `Ja. Du køber portoet som brevkode online eller i appen, eller som fysisk brevmærke. Skriver du koden øverst til højre på kuverten, er afsendelsen frankeret. Aflevering i den røde kasse i en daoSHOP koster ikke ekstra.` },
@@ -4276,8 +4280,8 @@ faqItems: kalorierFaqItems("da"),
       { question: "Er det bedre at leje eller købe?", answer: "Det afhænger af din situation. Leje giver fleksibilitet, køb opbygger formue. Som tommelfingerregel: Hvis du bliver 5+ år, kan køb ofte betale sig." },
       { question: "Hvad er typiske boligudgifter ud over husleje?", answer: "El (ca. 300-600 kr/md), internet (ca. 300 kr/md), indboforsikring (ca. 100-200 kr/md). Varme og vand er ofte a conto i huslejen." },
       { question: "Hvor kommer arealet fra?", answer: "I beregningen af husleje pr. m² kan du slå din adresse op, så henter vi boligens areal fra BBR (Bygnings- og Boligregistret) via Datafordeleren. For lejligheder bruges den konkrete lejligheds areal. Arealet i lejekontrakten kan afvige, så du kan altid rette tallet. Vi gemmer ikke adressen." },
-      { question: "Hvor meget stiger huslejen efter nettoprisindekset?", answer: `Nettoprisindekset steg ${npiPct(NETTOPRISINDEKS_2026M08.aarsVaeksningPct)} % i ${NETTOPRISINDELS_MAANED}, så en husleje på 8.000 kr stiger med ${krH(beregnHuslejestigning(8000, NETTOPRISINDEKS_2026M08.aarsVaeksningPct).stigning)} kr til ${krH(beregnHuslejestigning(8000, NETTOPRISINDEKS_2026M08.aarsVaeksningPct).efter)} kr om måneden. Nettoprisindekset er forbrugerprisindekset uden moms, told og afgifter, så de to kan stige hver for sig: i de samme 12 måneder steg nettoprisindekset ${npiRetning} forbrugerprisindeksets ${npiPct(FORBRUGERPRISINDEKS_2026M08.aarsVaeksningPct)} %. Skriv din egen husleje i feltet under "Hvor meget stiger huslejen efter nettoprisindekset?", så regner siden stigningen ud på dit beløb. Kilde: Danmarks Statistik PRIS04 og PRIS01, offentliggjort 10. september 2026.` },
-      { question: "Hvad er forskellen på pristalsregulering og nettoprisindeks?", answer: `Nettoprisindekset er prisudviklingen uden moms, told og afgifter — ${npiPct(NETTOPRISINDEKS_2026M08.aarsVaeksningPct)} % i ${NETTOPRISINDELS_MAANED} — og det er grundlaget for huslejereguleringen: lejeloven § 5 justerer den eksisterende husleje efter nettoprisindekset. Forbrugerprisindekset er samme prisudvikling *med* de indirekte afgifter — ${npiPct(FORBRUGERPRISINDEKS_2026M08.aarsVaeksningPct)} % — så det også stiger, når en afgiftssats ændrer sig. Når lejeaftaler og aviser skriver "pristallet", er det ofte nettoprisindekset der menes.` },
+      { question: "Hvor meget stiger huslejen efter nettoprisindekset?", answer: `Nettoprisindekset steg ${npiPct(NETTOPRISINDEKS_SENESTE.aarsVaeksningPct)} % i ${NETTOPRISINDELS_MAANED}, så en husleje på 8.000 kr stiger med ${krH(beregnHuslejestigning(8000, NETTOPRISINDEKS_SENESTE.aarsVaeksningPct).stigning)} kr til ${krH(beregnHuslejestigning(8000, NETTOPRISINDEKS_SENESTE.aarsVaeksningPct).efter)} kr om måneden. Nettoprisindekset er forbrugerprisindekset uden moms, told og afgifter, så de to kan stige hver for sig: i de samme 12 måneder steg nettoprisindekset ${npiRetning} forbrugerprisindeksets ${npiPct(FORBRUGERPRISINDEKS_SENESTE.aarsVaeksningPct)} %. Skriv din egen husleje i feltet under "Hvor meget stiger huslejen efter nettoprisindekset?", så regner siden stigningen ud på dit beløb. Kilde: Danmarks Statistik PRIS04 og PRIS01, offentliggjort 10. september 2026.` },
+      { question: "Hvad er forskellen på pristalsregulering og nettoprisindeks?", answer: `Nettoprisindekset er prisudviklingen uden moms, told og afgifter — ${npiPct(NETTOPRISINDEKS_SENESTE.aarsVaeksningPct)} % i ${NETTOPRISINDELS_MAANED} — og det er grundlaget for huslejereguleringen: lejeloven § 5 justerer den eksisterende husleje efter nettoprisindekset. Forbrugerprisindekset er samme prisudvikling *med* de indirekte afgifter — ${npiPct(FORBRUGERPRISINDEKS_SENESTE.aarsVaeksningPct)} % — så det også stiger, når en afgiftssats ændrer sig. Når lejeaftaler og aviser skriver "pristallet", er det ofte nettoprisindekset der menes.` },
       { question: "Hvem fastsætter huslejestigningen — huslejenævnet eller udlejeren?", answer: `Huslejestigningen for eksisterende lejemål fastsættes efter lejeloven § 5, som justerer huslejen efter nettoprisindekset. I kommuner med huslejenævnsvedtægt skal udlejeren indberette den påtænkte forhøjelse til huslejenævnet, som vurderer om den er urimelig — nævnet fastsætter altså ikke selv en sats pr. område. I øvrige kommuner afgør lejeaftalen alene, hvor meget huslejen må stige. Beregneren her kan derfor ikke sige, hvad din husleje bliver næste år — den viser, hvad du har til rådighed i dag. Er din husleje steget mere end din aftale tillader, kan du gøre ind på det over for udlejeren.` },
       ],
     },

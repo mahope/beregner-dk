@@ -560,7 +560,6 @@ export default async function PromillePage() {
           <FAQ items={pageData.faqItems} />
         </div>
 
-        <AdSlot position="bottom" />
 
         <RelatedCalculators current="/promille" />
       </div>

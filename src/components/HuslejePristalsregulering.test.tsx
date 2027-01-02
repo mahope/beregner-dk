@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import HuslejeNettoprisindeks from "./HuslejeNettoprisindeks";
 import {
-  NETTOPRISINDEKS_2026M08,
-  FORBRUGERPRISINDEKS_2026M08,
+  NETTOPRISINDEKS_SENESTE,
+  FORBRUGERPRISINDEKS_SENESTE,
   NETTOPRISINDELS_MAANED,
   senesteKompletteKvartal,
   udregnNettoprisindeks,
@@ -25,8 +25,8 @@ import {
  */
 
 const MAANED = NETTOPRISINDELS_MAANED;
-const NPI_PCT = NETTOPRISINDEKS_2026M08.aarsVaeksningPct;
-const CPI_PCT = FORBRUGERPRISINDEKS_2026M08.aarsVaeksningPct;
+const NPI_PCT = NETTOPRISINDEKS_SENESTE.aarsVaeksningPct;
+const CPI_PCT = FORBRUGERPRISINDEKS_SENESTE.aarsVaeksningPct;
 
 const norm = (value: string) => value.replace(/\s+/g, " ").replace(/ /g, " ");
 const kr = (value: number) =>
@@ -69,25 +69,25 @@ describe("Pristalsregulering på /husleje", () => {
     // Starttilstanden er 8.000 kr, så serverens HTML er uændret og
     // eksisterende porte stadig passerer.
     expect(laesTekst()).toContain(
-      `Din husleje stiger ${kr(232)} til ${kr(8232)} pr. måned ved ${pct(NPI_PCT)} % i ${MAANED}.`,
+      `Din husleje stiger ${kr(240)} til ${kr(8240)} pr. måned ved ${pct(NPI_PCT)} % i ${MAANED}.`,
     );
 
     skrivHusleje("12000");
     const r = beregnHuslejestigning(12000, NPI_PCT);
-    expect(r.stigning).toBe(348);
+    expect(r.stigning).toBe(360);
     const tekst = laesTekst();
     expect(tekst).toContain(
       `Din husleje stiger ${kr(r.stigning)} til ${kr(r.efter)} pr. måned ved ${pct(NPI_PCT)} % i ${MAANED}.`,
     );
     // Eksemplet må ikke stå tilbage som svaret på læserens eget spørgsmål.
-    expect(tekst).not.toContain(`Din husleje stiger ${kr(232)} til ${kr(8232)}`);
+    expect(tekst).not.toContain(`Din husleje stiger ${kr(240)} til ${kr(8240)}`);
   });
 
   it("følger feltet i regnestykket, der ligner mest en fast illustration", () => {
     render(<HuslejeNettoprisindeks />);
     skrivHusleje("9500");
     const r = beregnHuslejestigning(9500, NPI_PCT);
-    // "9.500 × 2,9 % = 276 → 9.500 + 276 = 9.776"
+    // "9.500 × 3 % = 285 → 9.500 + 285 = 9.785"
     expect(laesTekst()).toContain(
       `${kr(9500)} × ${pct(NPI_PCT)} % = ${kr(r.stigning)} → ${kr(9500)} + ${kr(r.stigning)} = ${kr(r.efter)}`,
     );
@@ -132,7 +132,7 @@ describe("Pristalsregulering på /husleje", () => {
       // Blokkens egen substans overlever et ugyldigt felt.
       expect(tekst).toContain(MAANED);
       expect(tekst).toContain("Lejeloven § 5");
-      expect(tekst).toContain(`${kr(232)}`); // eksemplet fra teksten
+      expect(tekst).toContain(`${kr(240)}`); // eksemplet fra teksten
     }
   });
 });

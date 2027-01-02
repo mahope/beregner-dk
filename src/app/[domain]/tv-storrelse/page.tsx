@@ -166,7 +166,6 @@ export default async function TvStorrelsePage() {
           <FAQ items={pageData.faqItems} title="Ofte stillede spørgsmål om tv-størrelser" />
         </section>
 
-        <AdSlot position="bottom" />
 
         <section className="mt-12">
           <RelatedCalculators current="/tv-storrelse" />

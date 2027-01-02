@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
@@ -56,6 +57,7 @@ export default async function AldersopsparingPage() {
 
           <section className="mb-12">
             <AldersopsparingsBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
+            <AdSlot />
           </section>
 
           {locale === "da" && (

@@ -352,7 +352,6 @@ export default async function ElberegnerPage() {
 
       <FAQ items={pageData.faqItems} />
 
-      <AdSlot position="bottom" />
 
       <RelatedCalculators current="/elberegner" />
     </div>

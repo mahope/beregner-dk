@@ -735,7 +735,6 @@ export default async function TidszonePage() {
         <FAQ items={pageData.faqItems} />
       </div>
 
-      <AdSlot position="bottom" />
 
       {/* Related Calculators */}
       <RelatedCalculators current="/tidszone" />

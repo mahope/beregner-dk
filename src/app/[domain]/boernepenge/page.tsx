@@ -223,7 +223,6 @@ export default async function BoernepengePage() {
 
       <FAQ items={pageData.faqItems} />
 
-      <AdSlot position="bottom" />
 
       <RelatedCalculators current="/boernepenge" />
       <RelateredeArtikler current="/boernepenge" locale={locale} />

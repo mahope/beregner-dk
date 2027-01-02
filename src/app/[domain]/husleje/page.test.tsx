@@ -4,8 +4,8 @@ import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import {
-  NETTOPRISINDEKS_2026M08,
-  FORBRUGERPRISINDEKS_2026M08,
+  NETTOPRISINDEKS_SENESTE,
+  FORBRUGERPRISINDEKS_SENESTE,
   NETTOPRISINDELS_MAANED,
   beregnHuslejestigning,
 } from "@/lib/nettoprisindeks";
@@ -49,12 +49,12 @@ describe("husleje side — nettoprisindeks", () => {
   test("brødtekstens beløb er beregnet af modulet, ikke skrevet i hånden", async () => {
     const html = renderToStaticMarkup(await HuslejePage());
     const tekst = norm(html.replace(/<[^>]*>/g, " ").replace(/<!-- -->/g, ""));
-    const r = beregnHuslejestigning(8000, NETTOPRISINDEKS_2026M08.aarsVaeksningPct);
+    const r = beregnHuslejestigning(8000, NETTOPRISINDEKS_SENESTE.aarsVaeksningPct);
     // C84's fejlklasse: indekseret tekst der modsiger sit eget beregningsmodul.
     expect(tekst).toContain(r.stigning.toLocaleString("da-DK"));
     expect(tekst).toContain(r.efter.toLocaleString("da-DK"));
     expect(tekst).toContain(
-      FORBRUGERPRISINDEKS_2026M08.aarsVaeksningPct.toLocaleString("da-DK") + " %",
+      FORBRUGERPRISINDEKS_SENESTE.aarsVaeksningPct.toLocaleString("da-DK") + " %",
     );
   });
 
@@ -75,13 +75,13 @@ describe("husleje side — nettoprisindeks", () => {
     // intet, og den næste skrivning kan genindføre den samme fejl.
     expect(fundet).not.toBeNull();
     const npiLavere =
-      NETTOPRISINDEKS_2026M08.aarsVaeksningPct < FORBRUGERPRISINDEKS_2026M08.aarsVaeksningPct;
+      NETTOPRISINDEKS_SENESTE.aarsVaeksningPct < FORBRUGERPRISINDEKS_SENESTE.aarsVaeksningPct;
     const retning = fundet?.[1] ?? "";
     expect(retning).not.toBe("");
     expect(retning === "lavere").toBe(npiLavere);
     // Og de to tal den sammenligner, skal stå i svaret begge.
-    expect(tekst).toContain(NETTOPRISINDEKS_2026M08.aarsVaeksningPct.toLocaleString("da-DK") + " %");
-    expect(tekst).toContain(FORBRUGERPRISINDEKS_2026M08.aarsVaeksningPct.toLocaleString("da-DK") + " %");
+    expect(tekst).toContain(NETTOPRISINDEKS_SENESTE.aarsVaeksningPct.toLocaleString("da-DK") + " %");
+    expect(tekst).toContain(FORBRUGERPRISINDEKS_SENESTE.aarsVaeksningPct.toLocaleString("da-DK") + " %");
   });
 
   test("beholder den eksisterende 30%-regel-tekst urørt", async () => {
@@ -125,10 +125,10 @@ describe("husleje FAQ — nettoprisindeks-spørgsmålene", () => {
     const faq = getPageData("husleje", "da")!.faqItems;
     const svar = faq.find((f) => f.question === "Hvor meget stiger huslejen efter nettoprisindekset?")!
       .answer;
-    const r = beregnHuslejestigning(8000, NETTOPRISINDEKS_2026M08.aarsVaeksningPct);
+    const r = beregnHuslejestigning(8000, NETTOPRISINDEKS_SENESTE.aarsVaeksningPct);
     expect(svar).toContain(r.stigning.toLocaleString("da-DK"));
     expect(svar).toContain(r.efter.toLocaleString("da-DK"));
-    expect(svar).toContain(NETTOPRISINDEKS_2026M08.aarsVaeksningPct.toLocaleString("da-DK") + " %");
+    expect(svar).toContain(NETTOPRISINDEKS_SENESTE.aarsVaeksningPct.toLocaleString("da-DK") + " %");
     // Kilden skal være nævnt, ellers er tallene bare et påstand.
     expect(svar).toContain("PRIS04");
     expect(svar).toContain("PRIS01");

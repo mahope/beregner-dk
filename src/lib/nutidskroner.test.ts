@@ -30,9 +30,9 @@ describe("forbrugerprisindeks", () => {
     expect(FORBRUGERPRISINDEKS_AARLIG[2025]).toBe(8343);
   });
 
-  test("2026-niveauet er PRIS01's august 2026 skaleret ind i PRIS8", () => {
-    // PRIS01 har 2025 = 100, PRIS8 har 2025 = 8343, og august 2026 er 102,58.
-    expect(FORBRUGERPRISINDEKS_NU).toBe(Math.round((8343 * 102.58) / 100));
+  test("2026-niveauet er PRIS01's november 2026 skaleret ind i PRIS8", () => {
+    // PRIS01 har 2025 = 100, PRIS8 har 2025 = 8343, og november 2026 er 102,83.
+    expect(FORBRUGERPRISINDEKS_NU).toBe(Math.round((8343 * 102.83) / 100));
     expect(forbrugerprisindeks(NUTIDSKRONER_NU_AAR)).toBe(FORBRUGERPRISINDEKS_NU);
     // Dagens niveau skal ligge over det seneste hele år, ellers er noget byttet om.
     expect(FORBRUGERPRISINDEKS_NU).toBeGreaterThan(FORBRUGERPRISINDEKS_AARLIG[NUTIDSKRONER_SENESTE_HELE_AAR]);
@@ -46,10 +46,10 @@ describe("forbrugerprisindeks", () => {
 });
 
 describe("omregnTilNutidskroner", () => {
-  test("10.000 kr. i 2000 svarer til ca. 16.292 kr. i dag", () => {
+  test("10.000 kr. i 2000 svarer til ca. 16.332 kr. i dag", () => {
     const r = omregnTilNutidskroner(10_000, 2000)!;
-    expect(Math.round(r.beloeb)).toBe(16_292);
-    expect(r.aendringPct).toBeCloseTo(62.92, 1);
+    expect(Math.round(r.beloeb)).toBe(16_332);
+    expect(r.aendringPct).toBeCloseTo(63.32, 1);
     expect(r.tilAar).toBe(NUTIDSKRONER_NU_AAR);
   });
 

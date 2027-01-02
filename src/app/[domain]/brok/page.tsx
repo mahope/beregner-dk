@@ -240,7 +240,6 @@ export default async function BrokPage() {
           <FAQ items={pageData.faqItems} />
         </div>
 
-        <AdSlot position="bottom" />
 
         <RelatedCalculators current="/brok" />
 

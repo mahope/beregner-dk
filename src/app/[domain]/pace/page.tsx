@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { localizedPath } from "@/lib/locale-slugs";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FAQ from "@/components/FAQ";
@@ -114,6 +115,7 @@ export default async function PacePage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 md:p-8 mb-8">
           <PaceBeregner />
         </div>
+        <AdSlot />
 
         {locale === "da" && (
           <div className="prose dark:prose-invert max-w-none mb-8">

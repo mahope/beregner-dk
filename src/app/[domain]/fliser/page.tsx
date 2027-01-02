@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -62,6 +63,7 @@ export default async function FliserPage() {
         </div>
 
         <FliserBeregner />
+        <AdSlot />
 
         <div className="mt-12 prose dark:prose-invert max-w-none">
           <h2>Hvor mange fliser skal du bruge?</h2>

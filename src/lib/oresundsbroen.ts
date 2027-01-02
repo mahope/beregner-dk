@@ -2,12 +2,12 @@
  * Brokost over Øresundsbroen for én overfart, plus årsforbrug.
  *
  * Kilde: oresundsbron.com/da/priser, afsnittet «Prisen for at køre over
- * Øresundsbron», læst 6. oktober 2026. Priserne er i DKK pr. enkelttur,
- * inklusive 25 % moms, og gælder fra 14. september 2026.
+ * Øresundsbron», læst 2. januar 2027. Priserne er i DKK pr. enkelttur,
+ * inklusive 25 % moms, og gælder fra 1. januar 2027.
  *
  * Øresundsbron har tre betalingsformer, ikke to som Storebælt:
  *
- * - **ØresundGO** er en rabataftale med en årsafgift på 370 kr., der giver den
+ * - **ØresundGO** er en rabataftale med en årsafgift på 380 kr., der giver den
  *   laveste pris pr. overfart.
  * - **Onlinebillet** købes på forhånd og er gyldig i 30 dage. Kilden angiver en
  *   pris med 10 % rabat ved tilmelding til nyhedsbrevet; rabatten er ikke trukket
@@ -36,25 +36,31 @@ export interface OresundKategori {
 }
 
 /**
- * Prisliste fra oresundsbron.com/da/priser, læst 6. oktober 2026. Rækkerne er
+ * Prisliste fra oresundsbron.com/da/priser, læst 2. januar 2027. Rækkerne er
  * kopieret i den rækkefølge, kilden lister dem i.
  */
 export const ORESUND_KATEGORIER: readonly OresundKategori[] = [
-  { nokkel: "personbil-max-6", etiket: "Personbil (max 6 m)", go: 182, online: 420, normal: 470, gruppe: "personbil" },
-  { nokkel: "personbil-anhaenger-15", etiket: "Personbil (max 6 m) med påhæng (max 15 m)", go: 364, online: 840, normal: 940, gruppe: "personbil" },
-  { nokkel: "personbil-anhaenger-over-15", etiket: "Personbil med påhæng (over 15 m)", go: 725, online: 1485, normal: 1655, gruppe: "personbil" },
-  { nokkel: "autocamper-max-6", etiket: "Autocamper (max 6 m)", go: 182, online: 420, normal: 470, gruppe: "autocamper" },
-  { nokkel: "autocamper-6-10", etiket: "Autocamper (6-10 m)", go: 364, online: 840, normal: 940, gruppe: "autocamper" },
-  { nokkel: "autocamper-over-10", etiket: "Autocamper (over 10 m)", go: 725, online: 1485, normal: 1655, gruppe: "autocamper" },
-  { nokkel: "autocamper-anhaenger", etiket: "Autocamper (over 6 m) med påhæng", go: 725, online: 1485, normal: 1655, gruppe: "autocamper" },
-  { nokkel: "minibus-6-10", etiket: "Minibus (6-10 m)", go: 364, online: 840, normal: 940, gruppe: "minibus" },
-  { nokkel: "motorcykel", etiket: "Motorcykel", go: 94, online: 215, normal: 240, gruppe: "motorcykel" },
-  { nokkel: "varebil-6-9", etiket: "Varebil (6-9 m)", go: 364, online: 840, normal: 940, gruppe: "varebil" },
-  { nokkel: "varebil-over-9", etiket: "Varebil (over 9 m)", go: 725, online: 1485, normal: 1655, gruppe: "varebil" },
+  { nokkel: "personbil-max-6", etiket: "Personbil (max 6 m)", go: 187, online: 428, normal: 480, gruppe: "personbil" },
+  { nokkel: "personbil-anhaenger-15", etiket: "Personbil (max 6 m) med påhæng (max 15 m)", go: 374, online: 856, normal: 960, gruppe: "personbil" },
+  { nokkel: "personbil-anhaenger-over-15", etiket: "Personbil med påhæng (over 15 m)", go: 732.5, online: 1500, normal: 1670, gruppe: "personbil" },
+  { nokkel: "autocamper-max-6", etiket: "Autocamper (max 6 m)", go: 187, online: 428, normal: 480, gruppe: "autocamper" },
+  { nokkel: "autocamper-6-10", etiket: "Autocamper (6-10 m)", go: 374, online: 856, normal: 960, gruppe: "autocamper" },
+  { nokkel: "autocamper-over-10", etiket: "Autocamper (over 10 m)", go: 732.5, online: 1500, normal: 1670, gruppe: "autocamper" },
+  { nokkel: "autocamper-anhaenger", etiket: "Autocamper (over 6 m) med påhæng", go: 732.5, online: 1500, normal: 1670, gruppe: "autocamper" },
+  { nokkel: "minibus-6-10", etiket: "Minibus (6-10 m)", go: 374, online: 856, normal: 960, gruppe: "minibus" },
+  { nokkel: "motorcykel", etiket: "Motorcykel", go: 97, online: 219, normal: 245, gruppe: "motorcykel" },
+  { nokkel: "varebil-6-9", etiket: "Varebil (6-9 m)", go: 374, online: 856, normal: 960, gruppe: "varebil" },
+  { nokkel: "varebil-over-9", etiket: "Varebil (over 9 m)", go: 732.5, online: 1500, normal: 1670, gruppe: "varebil" },
 ] as const;
 
 /** Årsafgiften for ØresundGO-aftalen, i kroner. */
-export const ORESUND_GO_AARSAFGIFT = 370;
+export const ORESUND_GO_AARSAFGIFT = 380;
+
+export const ORESUND_KILDE = {
+  aar: 2027,
+  source: "https://www.oresundsbron.com/da/priser",
+  verifiedAt: "2027-01-02",
+} as const;
 
 /** Den køretøjstype værktøjet er forudindstillet på, og sidens regneeksempel. */
 export const ORESUND_START = "personbil-max-6" as const;

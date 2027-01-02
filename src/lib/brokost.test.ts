@@ -15,17 +15,19 @@ import {
 
 const start = brokostKategori(BROKOST_START)!;
 
-describe("Storebælts prisliste 2026", () => {
-  test("ekspresprisen for en personbil 3-6 m er 205 kr., som kilden siger", () => {
-    expect(start.eksprespris).toBe(205);
-    expect(start.kortpris).toBe(235);
+describe("Storebælts prisliste 2027", () => {
+  test("ekspresprisen for en personbil 3-6 m er 209 kr., som kilden siger", () => {
+    expect(start.eksprespris).toBe(209);
+    expect(start.kortpris).toBe(240);
     expect(start.underSeksMeter).toBe(true);
   });
 
   test("kortprisen er dyrere end ekspresprisen for alle rækker, hvor den findes", () => {
     for (const k of BROKOST_KATEGORIER) {
       if (k.kortpris === null) continue;
-      expect(k.kortpris, k.nokkel).toBeGreaterThan(k.eksprespris);
+      expect(k.kortpris, k.nokkel).toBeGreaterThanOrEqual(k.eksprespris);
+      // Only the two business-only rows cost the same either way.
+      expect(k.kortpris === k.eksprespris, k.nokkel).toBe(["lastbil-100", "saertransport"].includes(k.nokkel));
     }
   });
 
@@ -33,7 +35,7 @@ describe("Storebælts prisliste 2026", () => {
     const aftale = brokostKategori("autocamper-aftale")!;
     expect(aftale.kortpris).toBeNull();
     expect(brokostPrisPrOverfart(aftale, "kort")).toBeNull();
-    expect(brokostPrisPrOverfart(aftale, "ekspres")).toBe(314);
+    expect(brokostPrisPrOverfart(aftale, "ekspres")).toBe(320);
   });
 
   test("der er ingen nøgle to gange, og alle nøgler er med i listen", () => {
@@ -53,31 +55,31 @@ describe("beregnBrokost", () => {
     rabat: "ingen" as const,
   };
 
-  test("tur/retur med eksprespris koster 410 kr. og 4.920 kr. om året", () => {
+  test("tur/retur med eksprespris koster 418 kr. og 5.016 kr. om året", () => {
     const r = beregnBrokost(grund)!;
-    expect(r.prisPrOverfart).toBe(205);
-    expect(r.turFoerRabat).toBe(410);
+    expect(r.prisPrOverfart).toBe(209);
+    expect(r.turFoerRabat).toBe(418);
     expect(r.rabatKr).toBe(0);
-    expect(r.turEfterRabat).toBe(410);
-    expect(r.prOverfartEfterRabat).toBe(205);
-    expect(r.aarsforbrug).toBe(4920);
-    expect(r.prMaaned).toBe(410);
+    expect(r.turEfterRabat).toBe(418);
+    expect(r.prOverfartEfterRabat).toBe(209);
+    expect(r.aarsforbrug).toBe(5016);
+    expect(r.prMaaned).toBe(418);
   });
 
-  test("kortbetaling lægger 30 kr. pr. overfart oveni", () => {
+  test("kortbetaling lægger 31 kr. pr. overfart oveni", () => {
     const r = beregnBrokost({ ...grund, betalingsform: "kort" })!;
-    expect(r.prisPrOverfart).toBe(235);
-    expect(r.turEfterRabat).toBe(470);
-    expect(r.aarsforbrug).toBe(5640);
+    expect(r.prisPrOverfart).toBe(240);
+    expect(r.turEfterRabat).toBe(480);
+    expect(r.aarsforbrug).toBe(5760);
   });
 
   test("aftenrabatten er en egen tur/retur-pris, ikke et fradrag", () => {
     const r = beregnBrokost({ ...grund, rabat: "aften" })!;
-    expect(r.turEfterRabat).toBe(246);
-    expect(r.rabatKr).toBe(164);
-    expect(r.prOverfartEfterRabat).toBe(123);
+    expect(r.turEfterRabat).toBe(251);
+    expect(r.rabatKr).toBe(167);
+    expect(r.prOverfartEfterRabat).toBe(125.5);
     expect(r.rabatForbehold).toBeNull();
-    expect(r.aarsforbrug).toBe(2952);
+    expect(r.aarsforbrug).toBe(3012);
   });
 
   test("fritidsrabat kræver betalingsmiddel, under 6 m og tur/retur", () => {
@@ -98,17 +100,17 @@ describe("beregnBrokost", () => {
     expect(enVej.rabatForbehold).toBe("ikke-tur-retur");
   });
 
-  test("et køretøj over 6 m koster 314 kr. og 7.536 kr. om året", () => {
+  test("et køretøj over 6 m koster 320 kr. og 7.680 kr. om året", () => {
     const r = beregnBrokost({ ...grund, nokkel: "personbil-over-6" })!;
-    expect(r.prisPrOverfart).toBe(314);
-    expect(r.aarsforbrug).toBe(314 * 2 * BROKOST_START_TURE);
+    expect(r.prisPrOverfart).toBe(320);
+    expect(r.aarsforbrug).toBe(320 * 2 * BROKOST_START_TURE);
   });
 
   test("ugyldige tal holdes inden for grænserne", () => {
     const r = beregnBrokost({ ...grund, overfarter: 0, ture: 1000 })!;
     expect(r.overfarter).toBe(1);
     expect(r.ture).toBe(365);
-    expect(r.turEfterRabat).toBe(205);
+    expect(r.turEfterRabat).toBe(209);
   });
 
   test("et køretøj uden kortpris giver intet svar i stedet for et forkert", () => {
@@ -121,12 +123,12 @@ describe("beregnBrokost", () => {
 });
 
 describe("forskellen mellem kort- og eksprespris", () => {
-  test("er 30 kr. for en personbil 3-6 m", () => {
-    expect(brokostForskel(start)).toBe(30);
+  test("er 31 kr. for en personbil 3-6 m", () => {
+    expect(brokostForskel(start)).toBe(31);
   });
 
-  test("er 720 kr. om året ved 12 ture tur/retur", () => {
-    expect(brokostAarsforskel(start, 2, BROKOST_START_TURE)).toBe(720);
+  test("er 744 kr. om året ved 12 ture tur/retur", () => {
+    expect(brokostAarsforskel(start, 2, BROKOST_START_TURE)).toBe(744);
   });
 
   test("er null for autocamperaftalen, hvor kortprisen ikke findes", () => {
@@ -136,15 +138,15 @@ describe("forskellen mellem kort- og eksprespris", () => {
 });
 
 describe("fritidsrabattene", () => {
-  test("er 246 kr. for aften og 346 kr. for weekend og helligdag", () => {
-    expect(BROKOST_RABATTER.aften).toBe(246);
-    expect(BROKOST_RABATTER.weekend).toBe(346);
-    expect(BROKOST_RABATTER.helligdag).toBe(346);
+  test("er 251 kr. for aften og 353 kr. for weekend og helligdag", () => {
+    expect(BROKOST_RABATTER.aften).toBe(251);
+    expect(BROKOST_RABATTER.weekend).toBe(353);
+    expect(BROKOST_RABATTER.helligdag).toBe(353);
   });
 
   test("en bil på 3 m kan ikke tjene på fritidsbilletterne", () => {
-    // 2 × 109 kr. = 218 kr. mod aftenbilletten på 246 kr. Billetten er dyrere,
-    // så værktøjet skal sige det i stedet for at vise en «besparelse» på -28 kr.
+    // 2 × 111 kr. = 222 kr. mod aftenbilletten på 251 kr. Billetten er dyrere,
+    // så værktøjet skal sige det i stedet for at vise en «besparelse» på -29 kr.
     const r = beregnBrokost({
       nokkel: "personbil-op-til-3",
       betalingsform: "ekspres",
@@ -152,8 +154,8 @@ describe("fritidsrabattene", () => {
       ture: 1,
       rabat: "aften",
     })!;
-    expect(r.turFoerRabat).toBe(218);
-    expect(r.turEfterRabat).toBe(218);
+    expect(r.turFoerRabat).toBe(222);
+    expect(r.turEfterRabat).toBe(222);
     expect(r.rabatKr).toBe(0);
     expect(r.rabatForbehold).toBe("ikke-billigere");
   });

@@ -93,13 +93,12 @@ describe("PensionBeregner — folkepensionsalder følger fødselsåret, ikke et 
     expect(screen.getByText(/husk at du skal selv søge om folkepensionen/)).toBeInTheDocument();
   });
 
-  test("følger alderen, så en 60-årig får 68 år", async () => {
+  test("følger alderen, så en født i 1966 får 68 år", async () => {
     renderPension();
-    fireEvent.change(screen.getByLabelText("Din alder"), { target: { value: "60" } });
+    fireEvent.change(screen.getByLabelText("Din alder"), { target: { value: String(new Date().getFullYear() - 1966) } });
 
-    const fodselsaar = new Date().getFullYear() - 60;
     await waitFor(() => {
-      expect(screen.getByText(`Din folkepensionsalder er ca. 68 år (født ca. ${fodselsaar})`)).toBeInTheDocument();
+      expect(screen.getByText(`Din folkepensionsalder er ca. 68 år (født ca. 1966)`)).toBeInTheDocument();
     });
   });
 });

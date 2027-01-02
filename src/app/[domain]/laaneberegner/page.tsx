@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -47,6 +48,7 @@ export default async function LaaneberegnerPage() {
       <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 mb-8">
         <LaaneBeregner />
       </div>
+      <AdSlot />
 
       {/* Informativ tekst - SEO */}
       {locale === "da" && (

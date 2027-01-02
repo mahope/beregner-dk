@@ -8,6 +8,7 @@ import { formatNumber } from "@/lib/format";
 import {
   ORESUND_GO_AARSAFGIFT,
   ORESUND_KATEGORIER,
+  ORESUND_KILDE,
   ORESUND_MAX_TURE,
   ORESUND_MIN_TURE,
   ORESUND_START,
@@ -23,7 +24,7 @@ import {
 const labels = {
   calcName: "Øresundsbroberegner",
   intro:
-    "Vælg køretøj, betalingsform og antal ture om året. Priserne er Øresundsbrons prisliste fra 14. september 2026 for én overfart.",
+    "Vælg køretøj, betalingsform og antal ture om året. Priserne er Øresundsbrons prisliste fra 1. januar {aar} for én overfart.",
   køretøj: "Køretøj",
   betaling: "Betalingsform",
   betalingGo: "ØresundGO (aftale)",
@@ -49,7 +50,7 @@ export default function OresundsbroenBeregner() {
   const locale = "da" as const;
   const l = labels;
   const kr = (n: number) =>
-    formatNumber(n, locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    formatNumber(n, locale, { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 
   const [nokkel, setNokkel] = useState<string>(ORESUND_START);
   const [betalingsform, setBetalingsform] = useState<OresundBetalingsform>("go");
@@ -80,7 +81,7 @@ export default function OresundsbroenBeregner() {
         <Waves className="w-5 h-5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
         <h3 className="text-xl font-semibold text-gray-900 dark:text-white">{l.calcName}</h3>
       </div>
-      <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">{l.intro}</p>
+      <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">{l.intro.replace("{aar}", String(ORESUND_KILDE.aar))}</p>
 
       <div className="grid md:grid-cols-2 gap-4 mb-6">
         <div className="flex flex-col">
@@ -158,7 +159,7 @@ export default function OresundsbroenBeregner() {
         <p className="text-sm text-gray-600 dark:text-gray-300">
           {resultat.ture} {resultat.ture === 1 ? "tur" : "ture"} tur/retur ·{" "}
           {l.prisPrOverfart.toLowerCase()} {kr(resultat.prisPrOverfart)} kr. ·{" "}
-          {l.prMaaned.toLowerCase()} {kr(resultat.prMaaned)} kr.
+          {l.prMaaned.toLowerCase()} {kr(Math.round(resultat.prMaaned))} kr.
         </p>
       </div>
 
@@ -183,7 +184,7 @@ export default function OresundsbroenBeregner() {
         </div>
         <div className="flex justify-between gap-4">
           <dt>{l.prMaaned}</dt>
-          <dd className="font-medium">{kr(resultat.prMaaned)} kr.</dd>
+          <dd className="font-medium">{kr(Math.round(resultat.prMaaned))} kr.</dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt>{l.normalAarsforbrug}</dt>

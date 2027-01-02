@@ -216,18 +216,15 @@ describe("ad slots in the shell", () => {
     expect(shell(<p>Fagtekst</p>)).not.toContain("data-ad-slot");
   });
 
-  test("puts one slot after the result and next calculations and one after the long content", () => {
+  test("puts one slot after the result and next calculations, above the long content", () => {
     vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "1");
     vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT_RESULT", "1234567890");
     const html = shell(<p>Fagtekst</p>);
     expect(html.match(/data-ad-slot-reserved=/g)).toHaveLength(MAX_ADS_PER_CALCULATOR_PAGE);
     const result = html.indexOf('data-ad-slot-reserved="result"');
-    const bottom = html.indexOf('data-ad-slot-reserved="bottom"');
     expect(html.indexOf("Beregner og resultat")).toBeLessThan(result);
     expect(html.indexOf("Næste beregning")).toBeLessThan(result);
     expect(result).toBeLessThan(html.indexOf("Fagtekst"));
-    expect(html.indexOf("Fagtekst")).toBeLessThan(bottom);
-    expect(bottom).toBeLessThan(html.indexOf("Kilder og senest kontrolleret"));
   });
 
   test("a page without long content gets only the slot after the result", () => {

@@ -273,7 +273,6 @@ export default async function RentefradragPage() {
 
           <section className="mb-12">
             <FAQ items={pageData.faqItems} />
-            <AdSlot position="bottom" />
           </section>
 
           <section>
