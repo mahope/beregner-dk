@@ -165,3 +165,18 @@ describe("tilgængelighed", () => {
     }
   });
 });
+
+describe("små tal", () => {
+  test.each([
+    ["da", "2.25", "2.5", "Regn ud", "0,25", "11,1 %"],
+    ["da", "2", "2.04", "Regn ud", "0,04", "2 %"],
+    ["da", "50", "50.01", "Regn ud", "0,01", "0,02 %"],
+    ["da", "4.8", "6.4", "Regn ud", "1,6", "33,3 %"],
+    ["se", "2.25", "2.5", "Räkna ut", "0,25", "11,1 %"],
+  ] as const)("%s: %s til %s viser alle decimaler", (sprog, gammel, ny, knap, point, procent) => {
+    const { container } = renderVærktøj(sprog);
+    skrivOgRegn(container, gammel, ny, knap);
+    expect(screen.getByText(point)).toBeTruthy();
+    expect(screen.getByText(procent)).toBeTruthy();
+  });
+});

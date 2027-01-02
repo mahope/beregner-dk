@@ -5,6 +5,7 @@ import { useLocale } from "@/components/LocaleProvider";
 import { CopyResultButton, ResetButton } from "@/components/ui";
 import { trackCalculation } from "@/lib/analytics";
 import { formatNumber } from "@/lib/format";
+import { decimalerFor } from "@/lib/procent";
 import {
   PROCENTPOINT_START,
   procentpointForskel,
@@ -73,14 +74,15 @@ export default function ProcentpointBeregner() {
   const point = harSvar ? procentpointForskel(gammel, ny) : 0;
   const relativ = harSvar ? procentpointRelativ(gammel, ny) : 0;
 
-  const gammelTekst = `${formatNumber(gammel, locale, { maximumFractionDigits: 1 })} %`;
-  const nyTekst = `${formatNumber(ny, locale, { maximumFractionDigits: 1 })} %`;
+  // Point er en ren subtraktion, så alle brugerens decimaler skal med. De 10 fjerner kun regnestøj.
+  const gammelTekst = `${formatNumber(gammel, locale, { maximumFractionDigits: 10 })} %`;
+  const nyTekst = `${formatNumber(ny, locale, { maximumFractionDigits: 10 })} %`;
   const pointTekst = formatNumber(point, locale, {
     minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
+    maximumFractionDigits: 10,
   });
   const relativTekst = formatNumber(relativ, locale, {
-    maximumFractionDigits: 1,
+    maximumFractionDigits: Math.abs(relativ) >= 1 ? 1 : decimalerFor(relativ),
   });
   const retning =
     point > 0 ? l.stigning : point < 0 ? l.fald : l.uændret;
@@ -163,9 +165,7 @@ export default function ProcentpointBeregner() {
                     {l.relativt}
                   </div>
                   <div className="text-2xl font-bold text-gray-900 dark:text-white">
-                    {`${formatNumber(relativ, locale, {
-                      maximumFractionDigits: 1,
-                    })} %`}
+                    {`${relativTekst} %`}
                   </div>
                 </div>
               )}

@@ -77,6 +77,13 @@ export interface ProcentForskelSvar {
   udefineret: boolean;
 }
 
+/** Two decimals, or two significant digits below 0.1, so a small answer is not shown as 0. */
+export function decimalerFor(value: number): number {
+  const stoerrelse = Math.abs(value);
+  if (stoerrelse === 0 || stoerrelse >= 0.1) return 2;
+  return Math.min(20, 1 - Math.floor(Math.log10(stoerrelse)));
+}
+
 /** Both answers to the same pair of numbers, in one call. */
 export function procentForskelMellemTal(gammel: number, ny: number): ProcentForskelSvar {
   const middel = (gammel + ny) / 2;
