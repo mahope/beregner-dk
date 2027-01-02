@@ -316,13 +316,13 @@ export default function LeasingAfBilPage() {
         <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Relaterede artikler</h2>
         <div className="grid gap-4">
           <Link href="/blog/biloekonomi-2026-hvad-koster-det-at-eje-bil" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Biløkonomi 2026: Hvad koster det at eje bil? →</span>
+            <span className="font-medium text-gray-900 dark:text-white">Biløkonomi 2027: Hvad koster det at eje bil? →</span>
           </Link>
           <Link href="/blog/spar-penge-paa-braendstof" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium text-gray-900 dark:text-white">Spar penge på brændstof →</span>
           </Link>
           <Link href="/blog/elpriser-2026-beregn-dit-forbrug" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Elpriser 2026: Beregn dit forbrug →</span>
+            <span className="font-medium text-gray-900 dark:text-white">Elpriser 2027: Beregn dit forbrug →</span>
           </Link>
           <Link href="/blog/guide-til-laan-og-renter" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium text-gray-900 dark:text-white">Guide til lån og renter →</span>

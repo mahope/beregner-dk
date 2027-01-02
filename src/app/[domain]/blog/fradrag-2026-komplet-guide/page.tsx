@@ -3,14 +3,17 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { formatNumber } from "@/lib/format";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { RENTEFRADRAG_2026, SATSER_2026, SKATTEFRADRAG_2026 } from "@/lib/satser-2026";
+import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { shareImage } from "@/lib/share-image/url";
-import { SatsAarNote } from "@/components/SatsAarNote";
 import { satserFor } from "@/lib/satser";
 
-const SATSER_2027 = satserFor(2027);
+const AAR = 2027;
+const FOER = 2026;
+const NYE = satserFor(AAR);
+const GAMLE = satserFor(FOER);
+const OPDATERET = blogSynligDato(blogArtikel("fradrag-2026-komplet-guide"));
 
 const kr = (amount: number) => `${formatNumber(amount, "da")} kr`;
 const krPerKm = (amount: number) =>
@@ -22,22 +25,22 @@ export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = dc.baseUrl;
 
   return {
-    title: { absolute: "Fradrag 2026: Komplet guide til skattefradrag i Danmark" },
+    title: { absolute: "Fradrag 2027: Komplet guide til skattefradrag i Danmark" },
     description:
-      "Overblik over alle skattefradrag i 2026: Rentefradrag, kørselsfradrag, håndværkerfradrag, fagforening og mere. Se hvad du kan trække fra.",
+      "Overblik over alle skattefradrag i 2027: Rentefradrag, kørselsfradrag, håndværkerfradrag, fagforening og mere. Se hvad du kan trække fra.",
     keywords: [
-      "skattefradrag 2026",
-      "fradrag 2026",
-      "rentefradrag 2026",
-      "kørselsfradrag 2026",
-      "håndværkerfradrag 2026",
+      "skattefradrag 2027",
+      "fradrag 2027",
+      "rentefradrag 2027",
+      "kørselsfradrag 2027",
+      "håndværkerfradrag 2027",
       "befordringsfradrag",
       "fagforening fradrag",
     ],
     openGraph: {
-      images: shareImage("Fradrag 2026: Komplet guide til skattefradrag i Danmark", "/blog/fradrag-2026-komplet-guide"),
-      title: "Fradrag 2026: Komplet guide til skattefradrag i Danmark",
-      description: "Alle skattefradrag i 2026 — rentefradrag, kørsel, håndværker og mere.",
+      images: shareImage("Fradrag 2027: Komplet guide til skattefradrag i Danmark", "/blog/fradrag-2026-komplet-guide"),
+      title: "Fradrag 2027: Komplet guide til skattefradrag i Danmark",
+      description: "Alle skattefradrag i 2027: rentefradrag, kørsel, håndværker og mere.",
       url: `${baseUrl}/blog/fradrag-2026-komplet-guide`,
       type: "article",
       siteName: dc.siteName,
@@ -51,27 +54,27 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const faqItems = [
   {
-    question: "Hvilke fradrag kan man få i 2026?",
+    question: "Hvilke fradrag kan man få i 2027?",
     answer:
-      "De vigtigste fradrag i 2026 er: rentefradrag (boliglån), befordringsfradrag (over 24 km), fagforeningskontingent, A-kasse, servicefradrag (rengøring, havearbejde) og pensionsindbetaling.",
+      "De vigtigste fradrag i 2027 er: rentefradrag (boliglån), befordringsfradrag (over 24 km), fagforeningskontingent, A-kasse, servicefradrag (rengøring, havearbejde) og pensionsindbetaling.",
   },
   {
-    question: "Hvad er servicefradraget i 2026?",
+    question: "Hvad er servicefradraget i 2027?",
     answer: `Servicefradraget for rengøring, havearbejde og børnepasning i hjemmet er ${kr(
-      SKATTEFRADRAG_2026.servicefradragMax
-    )} pr. person i 2026. Beløbet er vejledende, indtil det er bekræftet mod en primærkilde. Håndværkerfradraget er et separat fradrag på ${kr(
-      SKATTEFRADRAG_2026.haandvaerkerMax
+      NYE.skattefradrag.servicefradragMax
+    )} pr. person i 2027. Håndværkerfradraget er et separat fradrag på ${kr(
+      NYE.skattefradrag.haandvaerkerMax
     )} for grønne og energibesparende arbejder.`,
   },
   {
     question: "Hvor meget sparer jeg på rentefradraget?",
     answer: `De første ${kr(
-      RENTEFRADRAG_2026.highRateLimitSingle
+      NYE.rentefradrag.highRateLimitSingle
     )} i renteudgifter (${kr(
-      RENTEFRADRAG_2026.highRateLimitCouple
+      NYE.rentefradrag.highRateLimitCouple
     )} for par) har en fradragsværdi på ${pct(
-      RENTEFRADRAG_2026.highRate
-    )}, og beløbet over grænsen ${pct(RENTEFRADRAG_2026.lowRate)}. Satserne er gennemsnit: værdien er din kommune- og kirkeskat plus 8 % af beløbet under grænsen, så den afhænger også af din kommune.`,
+      NYE.rentefradrag.highRate
+    )}, og beløbet over grænsen ${pct(NYE.rentefradrag.lowRate)}. Satserne er gennemsnit: værdien er din kommune- og kirkeskat plus 8 % af beløbet under grænsen, så den afhænger også af din kommune.`,
   },
 ];
 
@@ -80,8 +83,8 @@ export default function FradragGuidePage() {
     <div className="max-w-3xl mx-auto">
       <BlogArticleSchema
         slug="fradrag-2026-komplet-guide"
-        title="Fradrag 2026: Komplet guide til skattefradrag i Danmark"
-        description="Overblik over alle skattefradrag i 2026: Rentefradrag, kørselsfradrag, håndværkerfradrag, fagforening og mere. Se hvad du kan trække fra."
+        title="Fradrag 2027: Komplet guide til skattefradrag i Danmark"
+        description="Overblik over alle skattefradrag i 2027: Rentefradrag, kørselsfradrag, håndværkerfradrag, fagforening og mere. Se hvad du kan trække fra."
       />
       <FAQSchema items={faqItems} />
 
@@ -90,18 +93,19 @@ export default function FradragGuidePage() {
         <span className="mx-2">/</span>
         <Link href="/blog" className="hover:text-blue-600">Blog</Link>
         <span className="mx-2">/</span>
-        <span className="text-gray-900 dark:text-white">Fradrag 2026</span>
+        <span className="text-gray-900 dark:text-white">Fradrag 2027</span>
       </nav>
 
       <article className="prose dark:prose-invert max-w-none">
         <header className="mb-8 not-prose">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Økonomi & Skat</span>
           <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">
-            Fradrag 2026: Komplet guide til skattefradrag i Danmark
+            Fradrag 2027: Komplet guide til skattefradrag i Danmark
           </h1>
-          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
-            <time dateTime="2026-02-17">17. februar 2026</time>
+            <span>
+              Opdateret <time dateTime={OPDATERET}>{formatBlogDato(OPDATERET)}</time>
+            </span>
             <span>•</span>
             <span>8 min læsetid</span>
           </div>
@@ -110,63 +114,74 @@ export default function FradragGuidePage() {
         <p className="text-lg">
           Skattefradrag kan spare dig tusindvis af kroner hvert år — men mange danskere udnytter
           ikke alle de fradrag, de har ret til. Her er din komplette guide til de vigtigste
-          skattefradrag i 2026.
+          skattefradrag i 2027. Årsopgørelsen, der kommer i foråret 2027, handler om indkomståret
+          2026 og bruger tallene for 2026.
         </p>
 
-        <h2>Oversigt: Fradrag i 2026</h2>
+        <h2>Oversigt: fradrag i 2026 og 2027</h2>
         <div className="overflow-x-auto">
           <table>
             <thead>
               <tr>
                 <th>Fradrag</th>
-                <th>Max beløb (2026)</th>
+                <th>Maks. 2026</th>
+                <th>Maks. 2027</th>
                 <th>Type</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>Beskæftigelsesfradrag</td>
-                <td>{kr(SATSER_2026.beskaeftigelsesfradragMax)}</td>
+                <td>{kr(GAMLE.skat.beskaeftigelsesfradragMax)}</td>
+                <td>{kr(NYE.skat.beskaeftigelsesfradragMax)}</td>
                 <td>Automatisk</td>
               </tr>
               <tr>
                 <td>Personfradrag</td>
-                <td>{kr(SATSER_2026.personfradrag)}</td>
+                <td>{kr(GAMLE.skat.personfradrag)}</td>
+                <td>{kr(NYE.skat.personfradrag)}</td>
                 <td>Automatisk</td>
               </tr>
               <tr>
                 <td>Rentefradrag</td>
+                <td>Ingen grænse</td>
                 <td>Ingen grænse</td>
                 <td>Automatisk*</td>
               </tr>
               <tr>
                 <td>Befordringsfradrag</td>
                 <td>Variabelt</td>
+                <td>Variabelt</td>
                 <td>Selvoplyst</td>
               </tr>
               <tr>
                 <td>Fagforening</td>
-                <td>{kr(SKATTEFRADRAG_2026.fagforeningMax)}</td>
+                <td>{kr(GAMLE.skattefradrag.fagforeningMax)}</td>
+                <td>{kr(NYE.skattefradrag.fagforeningMax)}</td>
                 <td>Automatisk*</td>
               </tr>
               <tr>
                 <td>A-kasse</td>
                 <td>Fuldt beløb</td>
+                <td>Fuldt beløb</td>
                 <td>Automatisk*</td>
               </tr>
               <tr>
                 <td>Servicefradrag (renøring, havearbejde)</td>
-                <td>{kr(SKATTEFRADRAG_2026.servicefradragMax)}</td>
+                <td>{kr(GAMLE.skattefradrag.servicefradragMax)}</td>
+                <td>{kr(NYE.skattefradrag.servicefradragMax)}</td>
                 <td>Selvoplyst</td>
               </tr>
               <tr>
                 <td>Håndværkerfradrag (grønne arbejder)</td>
-                <td>{kr(SKATTEFRADRAG_2026.haandvaerkerMax)}</td>
+                <td>{kr(GAMLE.skattefradrag.haandvaerkerMax)}</td>
+                <td>{kr(NYE.skattefradrag.haandvaerkerMax)}</td>
                 <td>Selvoplyst</td>
               </tr>
               <tr>
                 <td>Ratepension</td>
-                <td>{kr(SATSER_2026.ratepensionMax)}</td>
+                <td>{kr(GAMLE.skat.ratepensionMax)}</td>
+                <td>{kr(NYE.skat.ratepensionMax)}</td>
                 <td>Automatisk</td>
               </tr>
             </tbody>
@@ -184,13 +199,13 @@ export default function FradragGuidePage() {
         <ul>
           <li>
             <strong>
-              De første {kr(RENTEFRADRAG_2026.highRateLimitSingle)} (
-              {kr(RENTEFRADRAG_2026.highRateLimitCouple)} for par):
+              De første {kr(NYE.rentefradrag.highRateLimitSingle)} (
+              {kr(NYE.rentefradrag.highRateLimitCouple)} for par):
             </strong>{" "}
-            {pct(RENTEFRADRAG_2026.highRate)} fradragsværdi
+            {pct(NYE.rentefradrag.highRate)} fradragsværdi
           </li>
           <li>
-            <strong>Beløbet over grænsen:</strong> {pct(RENTEFRADRAG_2026.lowRate)}{" "}
+            <strong>Beløbet over grænsen:</strong> {pct(NYE.rentefradrag.lowRate)}{" "}
             fradragsværdi
           </li>
         </ul>
@@ -204,21 +219,32 @@ export default function FradragGuidePage() {
 
         <h2>2. Befordringsfradrag (kørselsfradrag)</h2>
         <p>
-          Har du mere end <strong>{SATSER_2026.koerselBundgraense} km</strong> mellem din bopæl
-          og arbejdsplads, kan du få befordringsfradrag. Satsen for 2026 er:
+          Har du mere end <strong>{NYE.skat.koerselBundgraense} km</strong> mellem din bopæl
+          og arbejdsplads, kan du få befordringsfradrag. Satsen pr. km, begge veje:
         </p>
-        <ul>
-          <li>
-            <strong>
-              {SATSER_2026.koerselBundgraense}-{SATSER_2026.koerselHoejGraense} km:
-            </strong>{" "}
-            {krPerKm(SATSER_2026.koerselSatsLav)} (begge veje tæller)
-          </li>
-          <li>
-            <strong>Over {SATSER_2026.koerselHoejGraense} km:</strong>{" "}
-            {krPerKm(SATSER_2026.koerselSatsHoej)}
-          </li>
-        </ul>
+        <table>
+          <thead>
+            <tr>
+              <th>Km pr. dag</th>
+              <th>{FOER}</th>
+              <th>{AAR}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                {NYE.skat.koerselBundgraense}-{NYE.skat.koerselHoejGraense} km
+              </td>
+              <td>{krPerKm(GAMLE.skat.koerselSatsLav)}</td>
+              <td>{krPerKm(NYE.skat.koerselSatsLav)}</td>
+            </tr>
+            <tr>
+              <td>Over {NYE.skat.koerselHoejGraense} km</td>
+              <td>{krPerKm(GAMLE.skat.koerselSatsHoej)}</td>
+              <td>{krPerKm(NYE.skat.koerselSatsHoej)}</td>
+            </tr>
+          </tbody>
+        </table>
         <p>
           Fradraget beregnes for den normale transportvej mellem hjem og arbejde (Ligningsloven
           § 9 C), uanset om du kører bil, cykler eller tager bus og tog. Du skal selv oplyse det
@@ -230,10 +256,7 @@ export default function FradragGuidePage() {
           .
         </p>
         <p className="text-sm text-gray-600 dark:text-gray-400">
-          2026-satserne er midlertidigt forhøjet. I {SATSER_2027.aar} falder de til{" "}
-          {krPerKm(SATSER_2027.skat.koerselSatsLav)} for 25-120 km og{" "}
-          {krPerKm(SATSER_2027.skat.koerselSatsHoej)} over 120 km (Skatterådets satser for{" "}
-          {SATSER_2027.aar}, retsinformation.dk).
+          Satserne for 2026 var midlertidigt forhøjet, og derfor falder satsen i 2027.
         </p>
 
         <h2>3. Servicefradrag og håndværkerfradrag</h2>
@@ -243,13 +266,13 @@ export default function FradragGuidePage() {
         </p>
         <ul>
           <li>
-            <strong>Servicefradrag ({kr(SKATTEFRADRAG_2026.servicefradragMax)} pr. person):</strong>{" "}
+            <strong>Servicefradrag ({kr(NYE.skattefradrag.servicefradragMax)} pr. person):</strong>{" "}
             rengøring, vinduespudsning, havearbejde (plæneklipning, hækklipning) og
             børnepasning i hjemmet
           </li>
           <li>
             <strong>
-              Håndværkerfradrag ({kr(SKATTEFRADRAG_2026.haandvaerkerMax)} pr. person):
+              Håndværkerfradrag ({kr(NYE.skattefradrag.haandvaerkerMax)} pr. person):
             </strong>{" "}
             grønne og energibesparende forbedringer af din bolig, fx isolering, energirigtige
             vinduer og døre, varmepumpe, solceller og ladestander
@@ -261,15 +284,14 @@ export default function FradragGuidePage() {
           fradraget indberettes selv i TastSelv på skat.dk.
         </p>
         <p className="text-sm text-gray-600 dark:text-gray-400">
-          * Beløbsloftet og fradragsværdien (ca.{" "}
-          {pct(SKATTEFRADRAG_2026.boligfradragSkattevaerdi)}) er vejledende, indtil de er
-          bekræftet mod en primærkilde for 2026 — se IMPLEMENTATION_PLAN.md, opgave S1.
+          Fradragsværdien på ca. {pct(NYE.skattefradrag.boligfradragSkattevaerdi)} er et skøn fra
+          2026.
         </p>
 
         <h2>4. Fagforening og A-kasse</h2>
         <p>
           Kontingent til fagforening kan fradrages med op til{" "}
-          {kr(SKATTEFRADRAG_2026.fagforeningMax)} om året. A-kasse-kontingent er fuldt
+          {kr(NYE.skattefradrag.fagforeningMax)} om året. A-kasse-kontingent er fuldt
           fradragsberettiget. Begge indberettes typisk automatisk, men tjek at beløbene er
           korrekte på din forskudsopgørelse.
         </p>
@@ -277,8 +299,8 @@ export default function FradragGuidePage() {
         <h2>5. Pension</h2>
         <p>
           Indbetalinger til ratepension er fradragsberettigede med op til{" "}
-          {kr(SATSER_2026.ratepensionMax)} i 2026. Indbetalinger til livrente har ingen loft.
-          Bemærk at aldersopsparing over {kr(SATSER_2026.aldersopsparingMax)} ikke giver
+          {kr(NYE.skat.ratepensionMax)} i 2027. Indbetalinger til livrente har ingen loft.
+          Bemærk at aldersopsparing over {kr(NYE.skat.aldersopsparingMax)} ikke giver
           fradrag (til gengæld er udbetalingen skattefri).
         </p>
         <p>
@@ -289,14 +311,14 @@ export default function FradragGuidePage() {
         <h2>6. Gaver til velgørenhed</h2>
 
         <p>
-          Du kan trække gaver til godkendte velgørende organisationer fra med op til <strong>{kr(SKATTEFRADRAG_2026.velgoerenhedMax)}</strong> i
-          2026. Gaverne indberettes automatisk af organisationen.
+          Du kan trække gaver til godkendte velgørende organisationer fra med op til <strong>{kr(NYE.skattefradrag.velgoerenhedMax)}</strong> i
+          2027. Gaverne indberettes automatisk af organisationen.
         </p>
 
         <h2>Sådan tjekker du dine fradrag</h2>
         <ol>
           <li>Log ind på <strong>skat.dk</strong> med MitID</li>
-          <li>Gå til din forskudsopgørelse for 2026</li>
+          <li>Gå til din forskudsopgørelse for 2027</li>
           <li>Tjek at alle fradrag er korrekte (renter, kørsel, fagforening)</li>
           <li>Tilføj eventuelle manglende fradrag (befordring, håndværker)</li>
           <li>Gem og få en ny trækprocent</li>
@@ -337,7 +359,7 @@ export default function FradragGuidePage() {
       <NaesteSkridt
         href="/rentefradrag"
         handling="Beregn dit rentefradrag"
-        beskrivelse="Se hvor mange renter du kan trække fra på dit lån i 2026, og hvad fradraget er værd."
+        beskrivelse="Se hvor mange renter du kan trække fra på dit lån i 2027, og hvad fradraget er værd."
         sekundaer={{
           href: "/befordringsfradrag",
           handling: "Beregn dit befordringsfradrag",
@@ -347,8 +369,8 @@ export default function FradragGuidePage() {
       <div className="mt-12 pt-8 border-t">
         <h2 className="text-xl font-bold mb-4">Relaterede artikler</h2>
         <div className="grid gap-4">
-          <Link href="/blog/skat-2026-alt-du-skal-vide" className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium">Skat 2026: Alt du skal vide →</span>
+          <Link href="/blog/skat-2027-personfradrag-og-graenser" className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+            <span className="font-medium">Skat 2027: personfradrag og grænser →</span>
           </Link>
           <Link href="/blog/guide-til-laan-og-renter" className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium">Guide til lån og renter →</span>

@@ -25,8 +25,8 @@ const staleLiterals = [
 ];
 
 describe("blogartikel fradrag-2026-komplet-guide", () => {
-  test("læser 2026-satser fra det delte satsmodul", () => {
-    expect(article).toContain('from "@/lib/satser-2026"');
+  test("læser satserne fra det delte satsmodul", () => {
+    expect(article).toContain('from "@/lib/satser"');
   });
 
   test.each(staleLiterals)("indeholder ikke den forældede sats %s", (literal) => {

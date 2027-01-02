@@ -105,8 +105,8 @@ const blogPosts = [
   },
   {
     slug: "fradrag-2026-komplet-guide",
-    title: "Fradrag 2026: Komplet guide til skattefradrag",
-    description: "Overblik over alle skattefradrag i 2026: Rentefradrag, kørselsfradrag, håndværkerfradrag, fagforening og mere.",
+    title: "Fradrag 2027: Komplet guide til skattefradrag",
+    description: "Overblik over alle skattefradrag i 2027: Rentefradrag, kørselsfradrag, håndværkerfradrag, fagforening og mere.",
     category: "Økonomi & Skat",
   },
   {
@@ -208,8 +208,8 @@ const blogPosts = [
   },
   {
     slug: "biloekonomi-2026-hvad-koster-det-at-eje-bil",
-    title: "Biløkonomi 2026: Hvad koster en bil om måneden?",
-    description: "Se, hvad det koster at eje bil i 2026. Sammenlign biløkonomi for el og benzin i tre prisklasser, og læg dit eget budget med værditab og renter.",
+    title: "Biløkonomi 2027: Hvad koster en bil om måneden?",
+    description: "Se, hvad det koster at eje bil i 2027. Sammenlign biløkonomi for el og benzin i tre prisklasser, og læg dit eget budget med værditab og renter.",
     category: "Transport & Økonomi",
   },
   {
@@ -232,8 +232,8 @@ const blogPosts = [
   },
   {
     slug: "boligsalg-2026-guide-til-omkostninger-og-provenu",
-    title: "Boligsalg 2026: Guide til omkostninger og salgsprovenu",
-    description: "Komplet guide til omkostninger ved boligsalg i 2026: Ejendomsmægler, energimærke, tilstandsrapport, ejerskifteforsikring og alle andre salgsomkostninger. Beregn dit nettoprovenu.",
+    title: "Boligsalg 2027: Guide til omkostninger og salgsprovenu",
+    description: "Komplet guide til omkostninger ved boligsalg i 2027: Ejendomsmægler, energimærke, tilstandsrapport, ejerskifteforsikring og alle andre salgsomkostninger. Beregn dit nettoprovenu.",
     category: "Bolig & Økonomi",
   },
   {

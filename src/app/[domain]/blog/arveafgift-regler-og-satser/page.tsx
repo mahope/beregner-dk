@@ -331,7 +331,7 @@ export default function ArveafgiftGuidePage() {
             <span className="font-medium">Pension: Hvor meget skal du spare op? →</span>
           </Link>
           <Link href="/blog/fradrag-2026-komplet-guide" className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium">Fradrag 2026: Komplet guide →</span>
+            <span className="font-medium">Fradrag 2027: Komplet guide →</span>
           </Link>
         </div>
       </div>

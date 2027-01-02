@@ -66,6 +66,50 @@ const ARTIKLER: Artikel[] = [
       ["opgjorde i 2026", "Statistics Denmark figure read in 2026"],
     ],
   },
+  {
+    slug: "biloekonomi-2026-hvad-koster-det-at-eje-bil",
+    load: () => import("./biloekonomi-2026-hvad-koster-det-at-eje-bil/page"),
+    om2026: [
+      ["FDMs tal for 2026", "lead-in to the FDM table"],
+      ["FDMs bilbudget for 2026", "no 2027 budget from FDM in the repo"],
+      ["for nye biler i 2026", "caption of the FDM table"],
+      ["hentet 20. december 2026", "date the source was read"],
+    ],
+  },
+  {
+    slug: "boligsalg-2026-guide-til-omkostninger-og-provenu",
+    load: () => import("./boligsalg-2026-guide-til-omkostninger-og-provenu/page"),
+    om2026: [
+      ["skøn fra 2026", "price estimates without a 2027 source"],
+      ["markedsestimater 2026", "source note"],
+      ["2026-estimat", "energy label estimates"],
+      ["kr i 2026 (lister", "2026 estimate"],
+      ["poster i 2026 var", "2026 estimate"],
+      ["Skøn fra 2026", "same, in the FAQ"],
+      ["skøn 2026", "estimate columns"],
+      ["skønnet i 2026", "estimates"],
+      ["kostede i 2026", "2026 prices"],
+      ["I 2026", "2026 prices and market"],
+      ["i 2026 ca. 1.377", "energy label rebate"],
+      ["i 2026)", "2026 price"],
+      ["er fra 2026", "fixed registration fee estimate"],
+      ["1. januar 2026", "date the mortgage deed rate took effect"],
+    ],
+  },
+  {
+    slug: "fradrag-2026-komplet-guide",
+    load: () => import("./fradrag-2026-komplet-guide/page"),
+    om2026: [
+      ["indkomståret 2026", "the assessment in spring 2027 is for 2026"],
+      ["tallene for 2026", "same sentence"],
+      ["Maks. 2026", "two-year overview table"],
+      ["fradrag i 2026 og 2027", "heading of the overview table"],
+      ["| 2026 | 2027", "two-year mileage table header"],
+      ["| 2026: ", "two-year mileage table rows"],
+      ["for 2026 var midlertidigt", "why the mileage rate falls"],
+      [/skøn fra 2026\./, "deduction value estimate"],
+    ],
+  },
 ];
 
 /* ---------------------------------------------------------------- */

@@ -298,7 +298,7 @@ export default function BoligkoebGuidePage() {
         <h2 className="text-xl font-bold mb-4">Relaterede artikler</h2>
         <div className="grid gap-4">
           <Link href="/blog/boliglaan-2026-renter-og-afdrag" className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium">Boliglån 2026: Renter og afdrag →</span>
+            <span className="font-medium">Boliglån 2027: Renter og afdrag →</span>
           </Link>
           <Link href="/blog/guide-til-laan-og-renter" className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium">Guide til lån og renter →</span>

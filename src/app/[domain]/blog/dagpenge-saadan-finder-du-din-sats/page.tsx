@@ -329,8 +329,8 @@ export default function DagpengeGuidePage() {
       <div className="mt-12 pt-8 border-t">
         <h2 className="text-xl font-bold mb-4">Relaterede artikler</h2>
         <div className="grid gap-4">
-          <Link href="/blog/skat-2026-alt-du-skal-vide" className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium">Skat 2026: Alt du skal vide →</span>
+          <Link href="/blog/skat-2027-personfradrag-og-graenser" className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+            <span className="font-medium">Skat 2027: personfradrag og grænser →</span>
           </Link>
           <Link href="/blog/guide-feriepenge-hvornaar-og-hvor-meget" className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <span className="font-medium">Guide: Feriepenge — hvornår og hvor meget? →</span>
