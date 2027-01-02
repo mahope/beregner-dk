@@ -41,7 +41,7 @@ The app is deployed via Dokploy (`Dockerfile` with `next build` → standalone) 
 1. Stage only the specific files you changed (never `git add .`).
 2. Commit with an English imperative message and open a PR.
 3. Merge when CI is green. The next batch releases it, so one merge means at most one release per batch window.
-4. After the batch, verify on production: `curl -fsI https://minberegner.dk/api/health` must return `200`.
+4. After the batch, verify on production: `node scripts/smoke.mjs` must exit with 0 (1 is a wrong answer, 2 is not measured). It checks salaries, VAT, BMI, pages and their scripts.
 5. Cached HTML can point at the previous build's JavaScript chunks, which are gone after a release. Load a few pages and purge the Cloudflare cache for the domains if they are broken or stale.
 
 A release is not done until it is verified on production. To roll back, revert the merge commit and wait for green CI and the next batch.
