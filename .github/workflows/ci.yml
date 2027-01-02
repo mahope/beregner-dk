@@ -136,6 +136,9 @@ jobs:
           done
           cat standalone.log
           exit 1
+      # The same script decides whether a release is rolled back. Run here, a changed title turns the pull request red, not the release.
+      - name: Smoke test
+        run: node scripts/smoke.mjs http://127.0.0.1:3000
       - name: Run Lighthouse
         uses: treosh/lighthouse-ci-action@v13
         env:

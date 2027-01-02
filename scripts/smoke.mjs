@@ -11,6 +11,9 @@
  * measured (no connection, timeout, blocked) or was wrong only some of the time,
  * which is no reason to roll back.
  *
+ * CI runs it against the built site on every pull request (job `lhci`), so a new
+ * title or heading must change PAGES there and cannot turn a release red.
+ *
  * A change of the tax rates must change SALARY in the same pull request;
  * src/smoke.test.ts fails until it does. After a rollback, use the script from
  * the commit that is live again.
@@ -56,6 +59,7 @@ async function get(base, path, type = "") {
   if (response.status !== 200) throw new Wrong(`${path}: status ${response.status}`);
   const got = response.headers.get("content-type") ?? "";
   if (!got.includes(type)) throw new Wrong(`${path}: content type ${got}`);
+  if (!body.trim()) throw new Wrong(`${path}: empty`);
   return body;
 }
 
@@ -96,7 +100,8 @@ function checks(base) {
       const html = await get(base, path, "text/html");
       const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
       if (!title.toLowerCase().includes(text.toLowerCase())) throw new Wrong(`${path}: the title is "${title}"`);
-      if (!/<h1[^>]*>[^<]/.test(html) || !html.includes("<input")) throw new Wrong(`${path}: no heading or no field to fill in`);
+      const heading = html.match(/<h1[\s>].*?<\/h1>/s)?.[0].replace(/<[^>]*>/g, "").trim();
+      if (!heading || !html.includes("<input")) throw new Wrong(`${path}: no heading or no field to fill in`);
       // A page that points at files from another build looks fine, but the calculator on it does not work.
       const files = new Set(html.match(/\/_next\/static\/[^"'\\ ]+\.(?:js|css)/g));
       if (![".js", ".css"].every((end) => [...files].some((file) => file.endsWith(end)))) throw new Wrong(`${path}: no scripts or no styles`);

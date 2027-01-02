@@ -31,8 +31,8 @@ function site(change: (path: string) => Response | undefined) {
       const row = expected[2027].find(([gross]) => String(gross) === input.searchParams.get("brutto"));
       return Response.json({ skat: { total: row?.[1] }, netto_aarlig: row?.[2] });
     }
-    if (path.endsWith(".js")) return new Response("", { headers: { "content-type": "application/javascript" } });
-    if (path.endsWith(".css")) return new Response("", { headers: { "content-type": "text/css" } });
+    if (path.endsWith(".js")) return new Response("1", { headers: { "content-type": "application/javascript" } });
+    if (path.endsWith(".css")) return new Response("a{}", { headers: { "content-type": "text/css" } });
     return page(title[path]);
   });
   return smoke(BASE, { pause: 0, log: () => {} });
@@ -59,7 +59,13 @@ describe("smoke test", () => {
     expect(await site((p) => (p.endsWith(".js") ? new Response("", { status: 404 }) : undefined))).toBe(1);
   });
 
+  it("accepts a heading with tags in it", async () => {
+    expect(await site((p) => (p === "/moms" ? page("Momsberegner", undefined, '<h1 class="a"><span>Moms</span></h1><input>') : undefined))).toBe(0);
+  });
+
   it("is red when a page has the right title but does not work", async () => {
+    expect(await site((p) => (p === "/moms" ? page("Momsberegner", undefined, "<h1><span></span></h1><input>") : undefined))).toBe(1);
+    expect(await site((p) => (p.endsWith(".js") ? new Response("", { headers: { "content-type": "application/javascript" } }) : undefined))).toBe(1);
     expect(await site((p) => (p === "/moms" ? page("Momsberegner", undefined, "Application error") : undefined))).toBe(1);
     expect(await site((p) => (p === "/moms" ? page("Momsberegner", "/_next/static/old.js") : p.endsWith("old.js") ? new Response("", { status: 404 }) : undefined))).toBe(1);
     expect(await site((p) => (p.endsWith(".js") ? new Response("<h1>Error</h1>", html) : undefined))).toBe(1);
