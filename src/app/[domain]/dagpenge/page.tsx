@@ -84,7 +84,7 @@ function Brodtekst({ aar }: { aar: number }) {
         uden forsørgelsespligt, og <strong>{kr(DAGPENGE_VIST.dimittendFuldtidMedForsorgerpligt)}</strong> hvis
         du har forsørgelsespligt. Uden forsørgelsespligt gælder satsen kun de første 481 timer, ca. tre måneder ved fuld ledighed. Derefter er den{" "}
         <strong>{kr(DAGPENGE_VIST.dimittendEfter481Under30)}</strong> under 30 år og{" "}
-        <strong>{kr(DAGPENGE_VIST.dimittendEfter481Fyldt30)}</strong> fra 30 år. Dimittendsatsen gælder, når din uddannelse har varet mindst{" "}
+        <strong>{kr(DAGPENGE_VIST.dimittendEfter481Fyldt30)}</strong> fra 30 år. Deltidsforsikrede får 2/3 af beløbene, og for dem er grænsen {DAGPENGE_VIST.dimittendSkiftTimerDeltid} timer. Dimittendsatsen gælder, når din uddannelse har varet mindst{" "}
         <strong>{DAGPENGE_VIST.dimittendUddannelseMdr} måneder</strong>, og du har
         tilmeldt dig A-kassen senest{" "}
         <strong>{DAGPENGE_VIST.dimittendTilmeldingDage} dage</strong> efter at uddannelsen

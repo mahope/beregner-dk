@@ -265,6 +265,8 @@ export interface DagpengeSatser {
   dimittendDeltidUdenForsorgerpligt: number;
   /** Hours at the first graduate rate, and the age that decides the next one. */
   dimittendSkiftTimer: number;
+  /** The same limit for a part-time insured member. */
+  dimittendSkiftTimerDeltid: number;
   dimittendSkiftAlder: number;
   /** Full-time graduates without children, after the first 481 hours (about three months). */
   dimittendEfter481Under30: number;

@@ -110,7 +110,7 @@ export default async function HuslejePage() {
 <li>Brug flere boligportaler og sociale medier</li>
     </ul>
     <p>
-      Læs vores <Link href="/blog/maanedsbudget-2026-komplet-guide" className="text-blue-600 hover:underline">komplette guide til månedsbudget 2026</Link> for at se hvordan husleje passer ind i det samlede budget.
+      Læs vores <Link href="/blog/maanedsbudget-2026-komplet-guide" className="text-blue-600 hover:underline">komplette guide til månedsbudget 2027</Link> for at se hvordan husleje passer ind i det samlede budget.
     </p>
       </div>
       )}

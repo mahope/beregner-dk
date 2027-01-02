@@ -22,6 +22,11 @@
 import { satserFor } from "./satser";
 
 export const ALDERSOPSPARING_KILDER = {
+  // The two skat.dk pages below still quote 2026 on 2 January 2027.
+  beloebsgraenser2027: {
+    url: satserFor(2027).aldersopsparing.source,
+    beskrivelse: `Skatteministeriet, beløbsgrænser for 2027: ${satserFor(2027).aldersopsparing.grundbeloeb.toLocaleString("da-DK")} kr. for alle og ${satserFor(2027).aldersopsparing.hoejtBeloeb.toLocaleString("da-DK")} kr., når du har højst 7 år til folkepensionsalderen`,
+  },
   beloebsgraenser: {
     url: "https://skat.dk/borger/pension-og-efterloen/aldersopsparing-og-aldersforsikring",
     beskrivelse: "«Alle kan indbetale grundbeløbet på 9.900 kr. i 2026 (9.400 kr. i 2025)» og «Når du har maks. 7 år til din folkepensionsalder, kan du indbetale 64.200 kr. i 2026 (61.200 kr. i 2025)»",

@@ -100,7 +100,7 @@ const faqItems = [
   },
   {
     question: "Hvad er dimittendsatsen i 2027?",
-    answer: `Dimittendsatsen i 2027 er ${DIMITTEND_UDEN} pr. måned for fuldtidsforsikrede uden forsørgelsespligt (${DIMITTEND_UDEN_PCT} % af max) og ${DIMITTEND_MED} pr. måned med forsørgelsespligt (${DIMITTEND_MED_PCT} % af max). Uden forsørgelsespligt gælder satsen kun de første 481 timer, ca. tre måneder ved fuld ledighed. Derefter er den ${DIMITTEND_U30}, hvis du er under 30 år, og ${DIMITTEND_O30}, hvis du er fyldt 30. Deltidsforsikrede får 2/3 af beløbene, og for dem er grænsen 390 timer.`,
+    answer: `Dimittendsatsen i 2027 er ${DIMITTEND_UDEN} pr. måned for fuldtidsforsikrede uden forsørgelsespligt (${DIMITTEND_UDEN_PCT} % af max) og ${DIMITTEND_MED} pr. måned med forsørgelsespligt (${DIMITTEND_MED_PCT} % af max). Uden forsørgelsespligt gælder satsen kun de første 481 timer, ca. tre måneder ved fuld ledighed. Derefter er den ${DIMITTEND_U30}, hvis du er under 30 år, og ${DIMITTEND_O30}, hvis du er fyldt 30. Deltidsforsikrede får 2/3 af beløbene, og for dem er grænsen ${DAGPENGE.dimittendSkiftTimerDeltid} timer.`,
   },
   {
     question: "Hvornår rammer man maxsatsen?",
@@ -161,7 +161,8 @@ export default function DagpengeGuidePage() {
           {DIMITTEND_UDEN} pr. måned ({DIMITTEND_UDEN_PCT} % af max) uden forsørgelsespligt og{" "}
           {DIMITTEND_MED} pr. måned ({DIMITTEND_MED_PCT} % af max) med forsørgelsespligt.
           Uden forsørgelsespligt gælder satsen kun de første 481 timer, ca. tre måneder ved fuld ledighed. Derefter er den{" "}
-          {DIMITTEND_U30} under 30 år og {DIMITTEND_O30} fra 30 år. Tallene er verificeret mod vejledningen om satserne for 2027 på retsinformation.dk.
+          {DIMITTEND_U30} under 30 år og {DIMITTEND_O30} fra 30 år. Deltidsforsikrede får 2/3 af beløbene, og for dem er
+          grænsen {DAGPENGE.dimittendSkiftTimerDeltid} timer. Tallene er verificeret mod vejledningen om satserne for 2027 på retsinformation.dk.
         </p>
 
         <div className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 p-4 my-6 not-prose">

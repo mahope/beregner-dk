@@ -189,7 +189,7 @@ const OTHER_YEAR: Record<string, RegExp[]> = {
   boernepenge: [/stiger fra 961\.100 kr\. i 2026 til/],
   su: [/3,1 % fra oktober 2026/],
   aeldrecheck: [/^202[67] 2[67]\.[79]00 kr\./, /mere end i 2026\.$/],
-  aldersopsparing: [/^skat\.dk «Alle kan indbetale/, /^info\.skat\.dk \(C\.A\.10\.2\.6\.3\.3\.1\)/],
+  aldersopsparing: [/Skatteministeriet, beløbsgrænser for 2027/, /^skat\.dk «Alle kan indbetale/, /^info\.skat\.dk \(C\.A\.10\.2\.6\.3\.3\.1\)/],
   boligsikring: [/VEJ nr 9336 af 24\/03\/2026/, /^Maksimum i 2026: bm\.dk/],
   "tidlig-pension": [/fra 2027 få op til 4 år/, /tidlig pension i 2027/, /^Fra 1\. januar 2027 kan du få/],
 };

@@ -56,7 +56,7 @@ const faq: FaqPunkt[] = [
   },
   {
     question: `Hvad er dimittendsatsen i ${BLOG_AAR}?`,
-    answer: `Som nyuddannet får du ${kr(d.dimittendFuldtidUdenForsorgerpligt)} om måneden uden forsørgelsespligt og ${kr(d.dimittendFuldtidMedForsorgerpligt)} med forsørgelsespligt, som fuldtidsforsikret. Uden forsørgelsespligt gælder satsen kun de første ${d.dimittendSkiftTimer} timer, ca. tre måneder ved fuld ledighed. Derefter er den ${kr(d.dimittendEfter481Under30)} under ${d.dimittendSkiftAlder} år og ${kr(d.dimittendEfter481Fyldt30)} fra ${d.dimittendSkiftAlder} år.`,
+    answer: `Som nyuddannet får du ${kr(d.dimittendFuldtidUdenForsorgerpligt)} om måneden uden forsørgelsespligt og ${kr(d.dimittendFuldtidMedForsorgerpligt)} med forsørgelsespligt, som fuldtidsforsikret. Uden forsørgelsespligt gælder satsen kun de første ${d.dimittendSkiftTimer} timer, ca. tre måneder ved fuld ledighed. Derefter er den ${kr(d.dimittendEfter481Under30)} under ${d.dimittendSkiftAlder} år og ${kr(d.dimittendEfter481Fyldt30)} fra ${d.dimittendSkiftAlder} år. Deltidsforsikrede får 2/3 af beløbene, og for dem er grænsen ${d.dimittendSkiftTimerDeltid} timer.`,
   },
   {
     question: `Hvad er indkomstkravet for dagpenge i ${BLOG_AAR}?`,
@@ -110,6 +110,7 @@ export default function Dagpenge2027Page() {
           den {pct(dimittendAndel)} af den højeste sats. Har du forsørgelsespligt over for børn, er den{" "}
           {kr(d.dimittendFuldtidMedForsorgerpligt)}. Uden forsørgelsespligt gælder satsen kun de første {d.dimittendSkiftTimer} timer, ca. tre måneder ved fuld ledighed. Derefter er den{" "}
           {kr(d.dimittendEfter481Under30)} under {d.dimittendSkiftAlder} år og {kr(d.dimittendEfter481Fyldt30)} fra {d.dimittendSkiftAlder} år.
+          Deltidsforsikrede får 2/3 af beløbene, og for dem er grænsen {d.dimittendSkiftTimerDeltid} timer.
         </p>
 
         <h2>Dagpenge efter skat {BLOG_AAR}</h2>

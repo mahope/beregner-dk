@@ -26,6 +26,13 @@ export const EJENDOMSVAERDISKAT = {
 } as const;
 
 
+/** The year the limit and the rates above were last checked for. The law fixes them from 1 January. */
+export const EJENDOMSVAERDISKAT_KILDE = {
+  aar: 2027,
+  source: "https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/ejendomsskatteloven",
+  verifiedAt: "2027-01-02",
+} as const;
+
 /** Andelen af værdien, der betales skat af: 80 %, fordi fradraget er 20 %. */
 export const BESKATTET_ANDEL = 1 - EJENDOMSVAERDISKAT.forsigtighedsfradrag;
 

@@ -140,6 +140,13 @@ export function ContentSection({
   );
 }
 
+/** The question without its year, so an open answer stays open when the year selector changes the copy. */
+function faqKey(items: Array<{ question: string }>, index: number): string {
+  const key = (i: number) => items[i].question.replace(/\b20\d\d\b/g, "");
+  const same = items.slice(0, index).filter((_, i) => key(i) === key(index)).length;
+  return `${key(index)}#${same}`;
+}
+
 /**
  * FAQ for the shell: every answer is in the HTML (the old FAQ component only
  * rendered an answer after a click), each question its own <details>.
@@ -149,8 +156,8 @@ export function FaqSection({ items, title = "Ofte stillede spørgsmål" }: { ite
   return (
     <ContentSection title={title} id="faq">
       <div className="not-prose divide-y divide-line rounded-md border border-line bg-surface">
-        {items.map((item) => (
-          <details key={item.question} className="mb-details group">
+        {items.map((item, index) => (
+          <details key={faqKey(items, index)} className="mb-details group">
             <summary className="flex min-h-12 items-center justify-between gap-4 px-4 py-3 font-medium text-ink">
               <h3 className="min-w-0 text-base font-medium">{item.question}</h3>
               <ChevronDown aria-hidden="true" className="mb-chevron size-5 shrink-0 text-ink-3" />
@@ -184,7 +191,8 @@ export function SourcesNote({ verifiedAt, items, note }: { verifiedAt?: string; 
       {note && <div className="mt-1">{note}</div>}
       <ul className="mt-3 space-y-1.5">
         {items.map((s) => (
-          <li key={s.url}>
+          // Two labels may share an address, so the address alone is not a unique key.
+          <li key={`${s.label} ${s.url}`}>
             <a href={s.url} rel="noopener" className="text-accent underline underline-offset-2 hover:text-accent-hover">
               {s.label}
             </a>

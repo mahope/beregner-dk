@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { aarFraSoegning, urlMedValgtAar } from "@/lib/aar-fra-url";
 import { setValgtAar } from "@/lib/valgt-aar";
 
@@ -31,6 +31,8 @@ export interface AarVaelgerProps {
 export function AarVaelger({ aar, valg, onChange, label = "Satser for" }: AarVaelgerProps) {
   const name = useId();
   const anvendt = useRef(false);
+  // Announced only after the reader has chosen a year, never on load.
+  const [harValgt, setHarValgt] = useState(false);
   // The first render carries the page's default year.
   const standardAar = useRef(aar);
   useEffect(() => {
@@ -78,7 +80,10 @@ export function AarVaelger({ aar, valg, onChange, label = "Satser for" }: AarVae
                 name={name}
                 value={v}
                 checked={valgt}
-                onChange={() => onChange(v)}
+                onChange={() => {
+                  setHarValgt(true);
+                  onChange(v);
+                }}
                 className="sr-only"
               />
               {v}
@@ -86,6 +91,9 @@ export function AarVaelger({ aar, valg, onChange, label = "Satser for" }: AarVae
           );
         })}
       </div>
+      <span role="status" className="sr-only">
+        {harValgt ? `Beregneren og teksten på siden bruger nu ${aar}.` : ""}
+      </span>
     </fieldset>
   );
 }

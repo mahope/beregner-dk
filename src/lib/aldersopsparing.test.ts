@@ -210,9 +210,9 @@ describe("referencetabeller", () => {
     expect(PENSIONSUDBETALINGSALDER[7]).toMatchObject({ til: null, alderTekst: "67 år (kan ændres)" });
   });
 
-  it("henviser til skat.dk's egne sider for hver sats", () => {
+  it("henviser til skattemyndighedernes egne sider for hver sats", () => {
     for (const [noegle, kilde] of Object.entries(ALDERSOPSPARING_KILDER)) {
-      expect(kilde.url, `${noegle} mangler kilde`).toMatch(/^https:\/\/(www\.)?(skat|info\.skat)\.dk/);
+      expect(kilde.url, `${noegle} mangler kilde`).toMatch(/^https:\/\/(www\.)?(skat|info\.skat|svmn)\.dk/);
     }
   });
 

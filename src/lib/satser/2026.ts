@@ -274,6 +274,7 @@ export const SATSER_2026_DATA: DanskeSatser = {
     dimittendFuldtidUdenForsorgerpligt: 15759,
     dimittendDeltidUdenForsorgerpligt: 10506,
     dimittendSkiftTimer: 481,
+    dimittendSkiftTimerDeltid: 390,
     dimittendSkiftAlder: 30,
     dimittendEfter481Under30: 10838,
     dimittendEfter481Fyldt30: 13690,

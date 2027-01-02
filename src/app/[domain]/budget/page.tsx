@@ -72,7 +72,7 @@ export default async function BudgetPage() {
               <li><strong>Betal dig selv først:</strong> Overfør til opsparing samme dag, du får løn</li>
             </ul>
             <p>
-              Læs vores <Link href="/blog/maanedsbudget-2026-komplet-guide" className="text-blue-600 hover:underline">komplette guide til månedsbudget 2026</Link> for en trin-for-trin metode til at strukturere din økonomi.
+              Læs vores <Link href="/blog/maanedsbudget-2026-komplet-guide" className="text-blue-600 hover:underline">komplette guide til månedsbudget 2027</Link> for en trin-for-trin metode til at strukturere din økonomi.
             </p>
           </div>
         )}
