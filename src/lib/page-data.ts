@@ -627,7 +627,7 @@ import {
 import { konfirmationFaqSvar } from "./konfirmation-eksempler";
 import { fartOmregningsFakta } from "./fart-omregner";
 import { PROMILLEGRANSE, PROMILLEGRANSE_UDLAND, PROMILLEGROV_SE } from "./promille";
-import { SVENSK_SKATT_2026 as SV_SKATT, SVENSK_SKATT_TAL } from "./svensk-skatt";
+import { SVENSK_SKATT as SV_SKATT, SVENSK_SKATT_TAL } from "./svensk-skatt";
 import {
   PROMILLE_GENSTANDE_RAEKKER,
   formatPromilleTabel,
@@ -6487,24 +6487,24 @@ const sePages: Record<string, PageData> = {
     "lon-efter-skatt": {
       slug: "lon-efter-skatt",
       title: "Lön efter skatt",
-      description: "Beräkna din nettolön efter skatt 2026. Se kommunalskatt, statlig skatt, jobbskatteavdrag och grundavdrag – vad får du kvar efter skatt?",
-      metaTitle: "Lön efter skatt 2026 – Beräkna din nettolön",
-      metaDescription: "Beräkna lön efter skatt 2026. Ange bruttolön och kommunalskatt och se nettolön per månad, jobbskatteavdrag, statlig skatt och effektiv skatt. Gratis kalkylator.",
-      keywords: ["lön efter skatt", "nettolön", "lönekalkylator", "skatt 2026", "jobbskatteavdrag", "kommunalskatt", "statlig skatt"],
-      ogTitle: "Lön efter skatt 2026 – Beräkna din nettolön",
-      ogDescription: "Beräkna din nettolön efter skatt 2026 med jobbskatteavdrag och kommunalskatt.",
+      description: "Beräkna din nettolön efter skatt 2027. Se kommunalskatt, statlig skatt, jobbskatteavdrag och grundavdrag – vad får du kvar efter skatt?",
+      metaTitle: "Lön efter skatt 2027 – Beräkna din nettolön",
+      metaDescription: "Beräkna lön efter skatt 2027. Ange bruttolön och kommunalskatt och se nettolön per månad, jobbskatteavdrag, statlig skatt och effektiv skatt. Gratis kalkylator.",
+      keywords: ["lön efter skatt", "nettolön", "lönekalkylator", "skatt 2027", "jobbskatteavdrag", "kommunalskatt", "statlig skatt"],
+      ogTitle: "Lön efter skatt 2027 – Beräkna din nettolön",
+      ogDescription: "Beräkna din nettolön efter skatt 2027 med jobbskatteavdrag och kommunalskatt.",
       category: "Ekonomi",
       breadcrumbCategory: "Ekonomi",
       breadcrumbCategoryHref: "/kategori/oekonomi",
       schemaName: "Lön efter skatt",
-      schemaDescription: "Gratis lönekalkylator. Beräkna din nettolön efter skatt 2026 med jobbskatteavdrag, kommunalskatt och statlig skatt.",
+      schemaDescription: "Gratis lönekalkylator. Beräkna din nettolön efter skatt 2027 med jobbskatteavdrag, kommunalskatt och statlig skatt.",
       schemaCategory: "FinanceApplication",
       faqItems: [
-        { question: "Hur mycket skatt betalar jag på min lön 2026?", answer: `Skatten består av kommunalskatt (i genomsnitt ${pctSe(SV_SKATT.kommunalskattSnitt, 2)} % 2026) på din beskattningsbara inkomst, plus statlig inkomstskatt på ${pctSe(SV_SKATT.statligSkatt)} % för beskattningsbar inkomst över ${krSe(SV_SKATT.skiktgrans)} kr. Jobbskatteavdraget sänker skatten med upp till cirka ${krSe(SVENSK_SKATT_TAL.jobbskatteavdragMaxManad)} kr per månad.` },
-        { question: "Vad är jobbskatteavdrag?", answer: "Jobbskatteavdraget är en skattereduktion för arbetsinkomst som räknas av mot din kommunalskatt. Storleken beror på din inkomst och kommunalskattesats. För 2026 slopas avtrappningen vid höga inkomster." },
-        { question: "Vad är grundavdrag?", answer: `Grundavdraget är en del av inkomsten du inte betalar skatt på. Det varierar mellan cirka ${krSe(SVENSK_SKATT_TAL.grundavdragMin)} och ${krSe(SVENSK_SKATT_TAL.grundavdragMax)} kr per år 2026 beroende på din inkomst (prisbasbelopp ${krSe(SV_SKATT.prisbasbelopp)} kr).` },
-        { question: "När betalar man statlig inkomstskatt?", answer: `Statlig inkomstskatt på ${pctSe(SV_SKATT.statligSkatt)} % tas ut på beskattningsbar förvärvsinkomst över skiktgränsen ${krSe(SV_SKATT.skiktgrans)} kr 2026, vilket motsvarar en bruttolön (brytpunkt) på cirka ${krSe(SVENSK_SKATT_TAL.statligBrytpunkt)} kr per år för den som är under 66 år.` },
-        { question: "Ingår pensionsavgift och public service-avgift?", answer: `Allmän pensionsavgift (${pctSe(SV_SKATT.pensionsavgift)} %) dras men krediteras fullt ut via skattereduktion, så den påverkar normalt inte din nettolön. Public service-avgiften är ${pctSe(SV_SKATT.publicServiceSats)} % av inkomsten, högst ${krSe(SV_SKATT.publicServiceMax)} kr per år 2026.` },
+        { question: "Hur mycket skatt betalar jag på min lön 2027?", answer: `Skatten består av kommunalskatt (i genomsnitt ${pctSe(SV_SKATT.kommunalskattSnitt, 2)} % 2027) på din beskattningsbara inkomst, plus statlig inkomstskatt på ${pctSe(SV_SKATT.statligSkatt)} % för beskattningsbar inkomst över ${krSe(SV_SKATT.skiktgrans)} kr. Jobbskatteavdraget sänker skatten med upp till cirka ${krSe(SVENSK_SKATT_TAL.jobbskatteavdragMaxManad)} kr per månad.` },
+        { question: "Vad är jobbskatteavdrag?", answer: "Jobbskatteavdraget är en skattereduktion för arbetsinkomst som räknas av mot din kommunalskatt. Storleken beror på din inkomst och kommunalskattesats. Den trappas inte längre av vid höga inkomster." },
+        { question: "Vad är grundavdrag?", answer: `Grundavdraget är en del av inkomsten du inte betalar skatt på. Det varierar mellan cirka ${krSe(SVENSK_SKATT_TAL.grundavdragMin)} och ${krSe(SVENSK_SKATT_TAL.grundavdragMax)} kr per år 2027 beroende på din inkomst (prisbasbelopp ${krSe(SV_SKATT.prisbasbelopp)} kr).` },
+        { question: "När betalar man statlig inkomstskatt?", answer: `Statlig inkomstskatt på ${pctSe(SV_SKATT.statligSkatt)} % tas ut på beskattningsbar förvärvsinkomst över skiktgränsen ${krSe(SV_SKATT.skiktgrans)} kr 2027, vilket motsvarar en bruttolön (brytpunkt) på cirka ${krSe(SVENSK_SKATT_TAL.statligBrytpunkt)} kr per år för den som är under 67 år.` },
+        { question: "Ingår pensionsavgift och public service-avgift?", answer: `Allmän pensionsavgift (${pctSe(SV_SKATT.pensionsavgift)} %) dras men krediteras fullt ut via skattereduktion, så den påverkar normalt inte din nettolön. Public service-avgiften är ${pctSe(SV_SKATT.publicServiceSats)} % av inkomsten, högst ${krSe(SV_SKATT.publicServiceMax)} kr per år 2027.` },
       ],
     },
     "bmi": {

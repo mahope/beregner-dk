@@ -6,9 +6,12 @@ import { ShareCalculation } from "@/components/ShareCalculation";
 import { CopyResultButton, ResetButton } from "@/components/ui";
 import { generateShareableLink, getStateFromUrl, CalculationState } from "@/lib/calculation-state";
 import { trackCalculation, initScrollDepthTracking } from "@/lib/analytics";
-import { beregnSvenskSkatt, SVENSK_SKATT_2026 } from "@/lib/svensk-skatt";
+import { beregnSvenskSkatt, SVENSK_SKATT } from "@/lib/svensk-skatt";
 
 const fmt = (n: number) => Math.round(n).toLocaleString("sv-SE");
+
+/** Average municipal tax in percent, rounded so 0.324 * 100 does not show its float error. */
+const SNITT = Math.round(SVENSK_SKATT.kommunalskattSnitt * 10000) / 100;
 
 // F5c 3/10: procenterne er kommatal (32,38), så de må ikke gå gennom `fmt`
 // — den runder — men skal have svensk decimalkomma og et mellemrum.
@@ -17,7 +20,7 @@ const fmtPct = (n: number) => n.toLocaleString("sv-SE", { maximumFractionDigits:
 export default function LonEfterSkattBeregner() {
   const [lon, setLon] = useState<number>(35000);
   const [periode, setPeriode] = useState<"manad" | "ar">("manad");
-  const [kommunalskatt, setKommunalskatt] = useState<number>(32.38);
+  const [kommunalskatt, setKommunalskatt] = useState<number>(SNITT);
   const [kyrkomedlem, setKyrkomedlem] = useState(false);
 
   const hasLoadedUrl = useRef(false);
@@ -49,7 +52,7 @@ export default function LonEfterSkattBeregner() {
   const handleReset = useCallback(() => {
     setLon(35000);
     setPeriode("manad");
-    setKommunalskatt(32.38);
+    setKommunalskatt(SNITT);
     setKyrkomedlem(false);
   }, []);
 
@@ -137,7 +140,7 @@ export default function LonEfterSkattBeregner() {
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">%</span>
             </div>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Genomsnitt i Sverige 2026: 32,38 % (kommun + region)
+              Genomsnitt i Sverige 2027: 32,40 % (kommun + region)
             </p>
           </div>
 
@@ -230,7 +233,7 @@ export default function LonEfterSkattBeregner() {
               </div>
 
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Beräkningen följer Skatteverkets regler för 2026 (jobbskatteavdrag,
+                Beräkningen följer Skatteverkets regler för 2027 (jobbskatteavdrag,
                 grundavdrag, statlig skatt). Allmän pensionsavgift (7 %) krediteras
                 fullt ut. Begravnings- och kyrkoavgift varierar mellan församlingar.
               </p>

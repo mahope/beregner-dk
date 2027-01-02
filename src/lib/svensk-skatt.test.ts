@@ -4,29 +4,37 @@ import {
   beregnJobbskatteavdrag,
   beregnSvenskSkatt,
   kommunalskattSkillnadPerManad,
-  SVENSK_SKATT_2026 as S,
+  SVENSK_SKATT as S,
   SVENSK_SKATT_TAL,
 } from "./svensk-skatt";
 
-// Values verified against Skatteverket SKV 433 (utgåva 36), inkomstår 2026.
-describe("beregnGrundavdrag (2026, under 66)", () => {
+// Values verified against Skatteverket SKV 433 (utgåva 37), inkomstår 2027.
+describe("beregnGrundavdrag (2027, under 67)", () => {
+  test("matches the worked examples in SKV 433", () => {
+    expect(beregnGrundavdrag(90000)).toBe(31500);
+    expect(beregnGrundavdrag(120000)).toBe(37500);
+    expect(beregnGrundavdrag(240000)).toBe(40500);
+    expect(beregnGrundavdrag(324000)).toBe(32100);
+  });
   test("tier boundaries match the official table", () => {
-    expect(beregnGrundavdrag(55000)).toBe(25100); // 0,423 PBB → 25 041,6, ceil 100
-    expect(beregnGrundavdrag(170000)).toBe(45600); // 0,423 PBB + 20% over 0,99 PBB
-    expect(beregnGrundavdrag(175000)).toBe(45600); // plateau 0,77 PBB = 45 584
-    expect(beregnGrundavdrag(400000)).toBe(24000); // 0,77 PBB − 10% over 3,11 PBB
-    expect(beregnGrundavdrag(700000)).toBe(17400); // floor 0,293 PBB = 17 345,6
+    expect(beregnGrundavdrag(55000)).toBe(25300); // 0,423 PBB = 25 210,8, ceil 100
+    expect(beregnGrundavdrag(175000)).toBe(45900); // plateau 0,77 PBB = 45 892
+    expect(beregnGrundavdrag(700000)).toBe(17500); // floor 0,293 PBB = 17 462,8
   });
   test("never exceeds income", () => {
     expect(beregnGrundavdrag(10000)).toBeLessThanOrEqual(10000);
   });
 });
 
-describe("beregnJobbskatteavdrag (2026, under 66)", () => {
-  test("plateaus near the 2026 maximum (~52 400 kr) for high incomes", () => {
-    const jsa = beregnJobbskatteavdrag(900000, 17400, S.kommunalskattSnitt);
+describe("beregnJobbskatteavdrag (2027, under 67)", () => {
+  test("plateaus near the 2027 maximum (~52 800 kr) for high incomes", () => {
+    const jsa = beregnJobbskatteavdrag(900000, 17500, S.kommunalskattSnitt);
     expect(jsa).toBeGreaterThan(51000);
-    expect(jsa).toBeLessThan(53000);
+    expect(jsa).toBeLessThan(54000);
+  });
+  test("matches the worked examples in SKV 433", () => {
+    expect(Math.floor(beregnJobbskatteavdrag(90000, 31500, 0.3284))).toBe(12016);
+    expect(Math.floor(beregnJobbskatteavdrag(240000, 40500, 0.3284))).toBe(26050);
   });
   test("is zero for zero underlag", () => {
     expect(beregnJobbskatteavdrag(0, 0, S.kommunalskattSnitt)).toBe(0);
@@ -42,8 +50,8 @@ describe("beregnSvenskSkatt", () => {
   test("typical salary 400 000 kr/år: ~20% effective, no state tax", () => {
     const r = beregnSvenskSkatt(400000, S.kommunalskattSnitt)!;
     expect(r.statligSkatt).toBe(0);
-    expect(r.grundavdrag).toBe(24000);
-    expect(r.beskattningsbar).toBe(376000);
+    expect(r.grundavdrag).toBe(24500);
+    expect(r.beskattningsbar).toBe(375500);
     expect(r.publicService).toBe(S.publicServiceMax);
     expect(r.effektivSkattProcent).toBeGreaterThan(18);
     expect(r.effektivSkattProcent).toBeLessThan(22);
@@ -51,7 +59,7 @@ describe("beregnSvenskSkatt", () => {
     expect(r.nettoMaaned).toBeLessThan(27500);
   });
 
-  test("state tax starts just above the 2026 brytpunkt (~660 400 kr)", () => {
+  test("state tax starts just above the 2027 brytpunkt (~677 800 kr)", () => {
     expect(beregnSvenskSkatt(650000)!.statligSkatt).toBe(0);
     expect(beregnSvenskSkatt(680000)!.statligSkatt).toBeGreaterThan(0);
   });
