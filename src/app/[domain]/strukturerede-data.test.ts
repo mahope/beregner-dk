@@ -75,7 +75,7 @@ describe("FAQPage på hver side med en synlig FAQ", () => {
     const mangler = filer
       .filter((f) => {
         const kilde = readFileSync(f, "utf8");
-        return /<FAQ[\s>]/.test(kilde) && !kilde.includes("<FAQSchema");
+        return /<(?:FAQ|AarFaq)[\s>]/.test(kilde) && !kilde.includes("<FAQSchema");
       })
       .map((f) => f.replace(process.cwd() + "/", ""));
     expect(mangler).toEqual([]);

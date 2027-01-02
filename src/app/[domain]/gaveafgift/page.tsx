@@ -175,7 +175,7 @@ export default async function GaveafgiftPage() {
         <Breadcrumbs
           items={[
             { name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref },
-            { name: pageData.title, href: "/gaveafgift" },
+            { name: pageData.title, label: <AarTitel slug="gaveafgift" locale={locale} />, href: "/gaveafgift" },
           ]}
         />
 

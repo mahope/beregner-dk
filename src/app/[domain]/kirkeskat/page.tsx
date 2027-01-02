@@ -132,7 +132,7 @@ export default async function KirkeskatPage() {
         <Breadcrumbs
           items={[
             { name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref },
-            { name: pageData.title, href: "/kirkeskat" },
+            { name: pageData.title, label: <AarTitel slug="kirkeskat" locale={locale} />, href: "/kirkeskat" },
           ]}
         />
 

@@ -78,7 +78,7 @@ export default async function TopskatPage() {
           category={pageData.schemaCategory}
         />
         <FAQSchema items={pageData.faqItems} />
-        <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/topskat" }]} />
+        <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="topskat" locale={locale} />, href: "/topskat" }]} />
 
         <h1 className="text-3xl font-bold mb-2 dark:text-white"><AarTitel slug="topskat" locale={locale} /></h1>
         <p className="text-gray-600 dark:text-gray-300 mb-8">

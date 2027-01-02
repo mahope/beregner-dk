@@ -151,7 +151,7 @@ export default async function BoligsikringPage() {
       <Breadcrumbs
         items={[
           { name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref },
-          { name: pageData.title, href: "/boligsikring" },
+          { name: pageData.title, label: <AarTitel slug="boligsikring" locale={locale} />, href: "/boligsikring" },
         ]}
       />
 

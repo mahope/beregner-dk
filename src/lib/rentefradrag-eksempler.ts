@@ -86,7 +86,7 @@ export function rentefradragFor(aar: number = AKTIVT_AAR) {
     fradragsvaerdi: () =>
       `I ${aar} er fradragsværdien ${pct(HOEJ)} for de første ${krDot(ENLIG_GRÆNSE)} renteudgifter (${krDot(PAR_GRÆNSE)} for par) og ${pct(LAV)} for beløbet derudover. Værdien afhænger altså af beløbsgrænsen — ikke af din kommune og ikke af om du betaler topskat.`,
     falder: () =>
-      `I ${aar} er den høje fradragsværdi ${pct(HOEJ)} for de første ${krDot(ENLIG_GRÆNSE)} (${krDot(PAR_GRÆNSE)} for par), og beløbet over grænsen har den lave værdi på ${pct(LAV)}. Satserne og grænserne står i RENTEFRADRAG_VIST med kilde til skat.dk, verificeret ${RENTEFRADRAG_VIST.verifiedAt}.`,
+      `I ${aar} er den høje fradragsværdi ${pct(HOEJ)} for de første ${krDot(ENLIG_GRÆNSE)} (${krDot(PAR_GRÆNSE)} for par), og beløbet over grænsen har den lave værdi på ${pct(LAV)}. Satserne og grænserne er fra skat.dk, kontrolleret ${RENTEFRADRAG_VIST.verifiedAt}.`,
     loft: () =>
       `Nej. Du kan trække fra alle dine renteudgifter — der er intet loft på selve beløbet. Det, der er begrænset, er kun hvor stor en andel der giver den høje fradragsværdi på ${pct(HOEJ)}: de første ${krDot(ENLIG_GRÆNSE)} (${krDot(PAR_GRÆNSE)} for par). Resten giver ${pct(LAV)}.`,
     effektiv: () =>

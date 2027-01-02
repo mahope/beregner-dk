@@ -252,9 +252,9 @@ export function topskatFor(aar: number = AKTIVT_AAR) {
       {
         question: "Hvad er den nye top-topskat?",
         answer:
-          `I ${aar} er der indført en top-topskat på ${TOPTOPSKAT} for indkomster ` +
-          `over ${krI(TOPTOPSKAT_GRAENSE)} (efter AM-bidrag). Den rammer kun de ` +
-          `allerhøjeste indkomster og er et nyt tredje skattetrin.`,
+          `Top-topskatten kom i 2026 og er på ${TOPTOPSKAT}. I ${aar} gælder den for ` +
+          `indkomster over ${krI(TOPTOPSKAT_GRAENSE)} (efter AM-bidrag). Den rammer ` +
+          `kun de allerhøjeste indkomster og er et ekstra skattetrin over topskatten.`,
       },
       {
         question: "Kan jeg undgå topskat?",

@@ -56,7 +56,7 @@ export const BOLIGSIKRING_KILDER = {
     "Beskæftigelsesministeriets vejledning om regulering pr. 1. januar 2026 af satser, VEJ nr 9336 af 24/03/2026, Tabel 2 (boligsikring).",
   lov: "Lov om individuel boligstøtte, LBK nr 995 af 1. juli 2025 med senere ændringer, §§ 8 a, 14, 22 og 23.",
   regler: "Styrelsen for Arbejdsmarked og Rekruttering, star.dk: Boligsikring — hvem der kan få den, arealgrænsen og de særlige regler.",
-  maksimummer: "bm.dk, Satser for 2026 — boligstøtte: boligsikring.",
+  maksimummer: "Maksimum i 2026: bm.dk, Satser for 2026, boligstøtte: boligsikring.",
 } as const;
 
 export interface BoligsikringInput {

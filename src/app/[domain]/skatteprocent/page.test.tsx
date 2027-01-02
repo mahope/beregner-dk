@@ -13,7 +13,7 @@ vi.mock("@/lib/aktivt-aar", () => ({ AKTIVT_AAR: 2027 }));
 
 const beregnerAar = vi.fn();
 vi.mock("@/components/SkatteprocentBeregner", () => ({
-  default: ({ aar }: { aar?: number }) => {
+  default: ({ standardAar: aar }: { standardAar?: number }) => {
     beregnerAar(aar);
     return <div>Værktøj</div>;
   },
@@ -59,7 +59,7 @@ describe("/skatteprocent follows AKTIVT_AAR", () => {
     expect(side).toContain("2027-satserne");
     expect(side).not.toMatch(/2026-sats/);
     // 2027's threshold awaits the tax reform, so the page carries the notice.
-    expect(side).toContain('data-foreloebig="skat.mellemskatGraense"');
+    expect(side).toContain('data-foreloebig="skat.mellemskatGraense skat.bundskat"');
   });
 
   test("passes the shown year to the calculator", async () => {

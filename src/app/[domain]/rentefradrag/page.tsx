@@ -251,7 +251,7 @@ export default async function RentefradragPage() {
         category={pageData.schemaCategory}
       />
       <FAQSchema items={pageData.faqItems} />
-      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/rentefradrag" }]} />
+      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="rentefradrag" locale={locale} />, href: "/rentefradrag" }]} />
 
       <main className="container mx-auto px-4 py-8 max-w-4xl">
 

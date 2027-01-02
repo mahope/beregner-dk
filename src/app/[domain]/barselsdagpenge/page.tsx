@@ -294,7 +294,7 @@ export default async function BarselPage() {
         />
         <FAQSchema items={pageData.faqItems} />
         <CalculatorShell
-          breadcrumbs={<Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/barselsdagpenge" }]} />}
+          breadcrumbs={<Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="barselsdagpenge" locale={locale} />, href: "/barselsdagpenge" }]} />}
           title={<AarTitel slug="barselsdagpenge" locale={locale} />}
           intro={<AarIndhold>{(aar) => <Intro aar={aar} />}</AarIndhold>}
           next={[
@@ -306,7 +306,7 @@ export default async function BarselPage() {
             <>
               <p className="py-5 text-ink-2">
                 Vil du have den korte version af reglerne, så læs{" "}
-                <Link href="/blog/barsel-2026-regler-og-satser" className="font-medium text-accent underline underline-offset-2">barsel 2026-guiden</Link>{" "}
+                <Link href="/blog/barsel-2026-regler-og-satser" className="font-medium text-accent underline underline-offset-2">guiden til barsel</Link>{" "}
                 med sats, perioder, overdragelse og ansøgningsfrister.
               </p>
               <AarIndhold>{(aar) => <Indhold aar={aar} />}</AarIndhold>
@@ -330,7 +330,7 @@ export default async function BarselPage() {
         category={pageData.schemaCategory}
       />
       <FAQSchema items={pageData.faqItems} />
-      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/barselsdagpenge" }]} />
+      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="barselsdagpenge" locale={locale} />, href: "/barselsdagpenge" }]} />
 
       <main className="container mx-auto px-4 py-8 max-w-4xl">
 
@@ -354,7 +354,7 @@ export default async function BarselPage() {
           <div className="mb-12 rounded-xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-800 dark:bg-blue-900/20">
             <p className="font-semibold text-blue-900 dark:text-blue-200">Vil du se den korte version af reglerne?</p>
             <p className="mt-2 text-blue-800 dark:text-blue-300">
-              Læs <Link href="/blog/barsel-2026-regler-og-satser" className="font-medium underline">barsel 2026-guiden</Link> med sats, perioder, overdragelse og ansøgningsfrister.
+              Læs <Link href="/blog/barsel-2026-regler-og-satser" className="font-medium underline">guiden til barsel</Link> med sats, perioder, overdragelse og ansøgningsfrister.
             </p>
             <p className="mt-2 text-blue-800 dark:text-blue-300">
               Skal I fordele ugerne? Brug <Link href="/barselsplanlaegger" className="font-medium underline">barselsplanlæggeren</Link> med kalender, økonomi og besked til arbejdsgiveren.

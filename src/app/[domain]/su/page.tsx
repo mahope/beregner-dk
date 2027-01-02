@@ -23,7 +23,6 @@ function Indhold({ aar }: { aar: number }) {
 
   return (
     <>
-        <SuIndtaegtsgraense aar={aar} />
         <ContentSection title={<>Om SU (Statens Uddannelsesstøtte)</>}>
       <p>
         <strong>SU</strong> er statens månedlige støtte til godkendte videregående uddannelser,
@@ -284,7 +283,7 @@ function Indhold({ aar }: { aar: number }) {
         <p className="font-medium text-green-800 dark:text-green-300">Kilder verificeret {SU_VIST.verifiedAt}</p>
         <p className="text-green-700 dark:text-green-400">
           Alle viste {aar}-beløb er hentet fra de officielle su.dk-sider ovenfor. Læs også vores{" "}
-          <Link href="/blog/su-2026-satser-og-regler" className="underline">komplette guide til SU 2026</Link>.
+          <Link href={`/blog/su-${aar}-satser-og-regler`} className="underline">guide til SU {aar}</Link>.
         </p>
       </div>
         </ContentSection>
@@ -335,7 +334,7 @@ export default async function SUPage() {
         />
         <FAQSchema items={pageData.faqItems} />
         <CalculatorShell
-          breadcrumbs={<Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/su" }]} />}
+          breadcrumbs={<Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="su" locale={locale} />, href: "/su" }]} />}
           title={<AarTitel slug="su" locale={locale} />}
           intro={<AarIndhold>{(aar) => `Vælg uddannelse og boform, så får du din SU i ${aar === AKTIVT_AAR ? AARSTAL_OVERGANG : aar} før skat.`}</AarIndhold>}
           next={[
@@ -346,11 +345,16 @@ export default async function SUPage() {
           content={
             <>
             <p className="py-5 text-ink-2">
-              <Link href="/blog/su-2026-satser-og-regler" className="font-medium text-accent underline underline-offset-2">
-                Læs guiden til SU 2026
-              </Link>{" "}
+              <AarIndhold>
+                {(aar) => (
+                  <Link href={`/blog/su-${aar}-satser-og-regler`} className="font-medium text-accent underline underline-offset-2">
+                    Læs guiden til SU {aar}
+                  </Link>
+                )}
+              </AarIndhold>{" "}
               med aldersgrænser, forældreindkomst, fribeløb og officielle kilder.
             </p>
+            <SuIndtaegtsgraense standardAar={AKTIVT_AAR} />
             <AarIndhold>{(aar) => <Indhold aar={aar} />}</AarIndhold>
             <RelatedCalculators current="/su" />
             <RelateredeArtikler current="/su" locale={locale} />
@@ -375,7 +379,7 @@ export default async function SUPage() {
         currency={domainConfig.currency}
       />
       <FAQSchema items={pageData.faqItems} />
-      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/su" }]} />
+      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="su" locale={locale} />, href: "/su" }]} />
 
       <h1 className="text-3xl font-bold mb-2">{pageData.title}</h1>
       <p className="text-gray-600 mb-8">

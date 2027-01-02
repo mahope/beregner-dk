@@ -344,7 +344,7 @@ export default async function PensionPage() {
         category={pageData.schemaCategory}
       />
       <FAQSchema items={pageData.faqItems} />
-      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/pension" }]} />
+      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="pension" locale={locale} />, href: "/pension" }]} />
       <h1 className="text-3xl font-bold mb-2"><AarTitel slug="pension" locale={locale} /></h1>
       <p className="text-gray-600 mb-8">
         <AarBeskrivelse slug="pension" locale={locale} />

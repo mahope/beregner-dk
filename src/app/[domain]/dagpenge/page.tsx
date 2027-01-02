@@ -146,7 +146,7 @@ export default async function DagpengePage() {
         category={pageData.schemaCategory}
       />
       <FAQSchema items={pageData.faqItems} />
-      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/dagpenge" }]} />
+      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="dagpenge" locale={locale} />, href: "/dagpenge" }]} />
 
       {/* Header */}
       <div className="text-center mb-8">

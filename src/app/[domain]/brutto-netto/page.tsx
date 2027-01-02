@@ -67,7 +67,7 @@ export default async function BruttoNettoPage() {
           category={pageData.schemaCategory}
         />
         <FAQSchema items={pageData.faqItems} />
-        <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/brutto-netto" }]} />
+        <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="brutto-netto" locale={locale} />, href: "/brutto-netto" }]} />
 
         <h1 className="text-3xl font-bold mb-2 dark:text-white"><AarTitel slug="brutto-netto" locale={locale} /></h1>
         <p className="text-gray-600 dark:text-gray-300 mb-8">

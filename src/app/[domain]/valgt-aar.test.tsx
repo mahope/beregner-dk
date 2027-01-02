@@ -2,7 +2,9 @@
  * The copy of every rate page follows the year selector. Each Danish page is
  * rendered without its calculator, the year is published the way `AarVaelger`
  * does it, and the visible text must not quote an amount that only exists in the
- * other year's rate file, unless the sentence names that year.
+ * other year's rate file, unless the sentence names that year. A page whose copy is
+ * locked to one year names that year everywhere, so every sentence that names only
+ * the other year must be listed in `OTHER_YEAR`.
  */
 import { act, cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -173,6 +175,35 @@ const leaks = (slug: string, container: HTMLElement, aar: number, other: number)
     .flatMap((s) => foreign.filter((a) => contains(s, a)).map((a) => `${a}: ${s}`));
 };
 
+/** Sentences that name only the other year on purpose, per page. */
+const OTHER_YEAR: Record<string, RegExp[]> = {
+  befordringsfradrag: [/^Hvad bliver kørselsfradraget i 2027/],
+  // The 2026 tax reform is still the current system.
+  "loen-efter-skat": [/^Fra 2026 er den gamle topskat/, /^Opdateret med 2026-skattereform/, /nye skattesystem fra 2026/],
+  topskat: [/^Siden 2026 har Danmark/],
+  // The rule for siblings changed on 1 January 2027.
+  gaveafgift: [/^Til og med 2026 beskattes/, /^For gaver, der gives efter 1\. januar 2027/],
+  arveafgift: [/^Til og med 2026 betalte/, /Fra 1\. januar 2027 er tillægsafgiften/, /^Ændres reglerne for søskende i 2027/],
+  koerselsgodtgoerelse: [/^Skattestyrelsen: Skatterådet fastsætter/],
+  // Comparisons and quoted sources that state their year.
+  boernepenge: [/stiger fra 961\.100 kr\. i 2026 til/],
+  su: [/3,1 % fra oktober 2026/],
+  aeldrecheck: [/^202[67] 2[67]\.[79]00 kr\./, /mere end i 2026\.$/],
+  aldersopsparing: [/^skat\.dk «Alle kan indbetale/, /^info\.skat\.dk \(C\.A\.10\.2\.6\.3\.3\.1\)/],
+  boligsikring: [/VEJ nr 9336 af 24\/03\/2026/, /^Maksimum i 2026: bm\.dk/],
+  "tidlig-pension": [/fra 2027 få op til 4 år/, /tidlig pension i 2027/, /^Fra 1\. januar 2027 kan du få/],
+};
+
+/** "Verificeret 2026-12-24": when a source was read, not which year the copy is about. */
+const READ_DATE = /(verificeret|kontrolleret|læst|hentet|gennemgået)\b.*2026/i;
+
+const strayYears = (slug: string, container: HTMLElement, aar: number, other: number) =>
+  blocks(container, other)
+    .flatMap(sentences)
+    .filter((s) => new RegExp(`(?<!\\d)${other}(?!\\d)`).test(s) && !new RegExp(`(?<!\\d)${aar}(?!\\d)`).test(s))
+    .filter((s) => !READ_DATE.test(s))
+    .filter((s) => !OTHER_YEAR[slug]?.some((r) => r.test(s)));
+
 const numbers = (container: HTMLElement) => (container.textContent?.match(/\d[\d.,]*/g) ?? []).join(" ");
 
 describe("page copy follows the chosen rate year", () => {
@@ -201,6 +232,7 @@ describe("page copy follows the chosen rate year", () => {
     ]) {
       act(() => setValgtAar(aar));
       expect(leaks(slug, container, aar, other), `copy for ${aar}`).toEqual([]);
+      expect(strayYears(slug, container, aar, other), `copy for ${aar} names ${other}`).toEqual([]);
       expect(container.querySelectorAll("h1")).toHaveLength(1);
       shown[aar] = numbers(container);
     }

@@ -112,7 +112,7 @@ export default async function AldersopsparingPage() {
       <Breadcrumbs
         items={[
           { name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref },
-          { name: pageData.title, href: "/aldersopsparing" },
+          { name: pageData.title, label: <AarTitel slug="aldersopsparing" locale={locale} />, href: "/aldersopsparing" },
         ]}
       />
 

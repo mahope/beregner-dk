@@ -215,7 +215,7 @@ export default async function FolkepensionPage() {
           <Breadcrumbs
             items={[
               { name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref },
-              { name: pageData.title, href: "/folkepension" },
+              { name: pageData.title, label: <AarTitel slug="folkepension" locale="da" />, href: "/folkepension" },
             ]}
           />
         }

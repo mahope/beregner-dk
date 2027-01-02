@@ -165,7 +165,7 @@ export default async function BoernebidragPage() {
         <Breadcrumbs
           items={[
             { name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref },
-            { name: pageData.title, href: "/boernebidrag" },
+            { name: pageData.title, label: <AarTitel slug="boernebidrag" locale={locale} />, href: "/boernebidrag" },
           ]}
         />
 

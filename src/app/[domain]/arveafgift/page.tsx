@@ -107,8 +107,8 @@ function Brodtekst({ aar }: { aar: number }) {
         <p>
           I 2026 betaler søskende <strong>{BOAFGIFT_PCT} % boafgift</strong> plus <strong>{TILLAEG_PCT} % tillægsafgift</strong> af arven efter
           boafgift. Den <strong>effektive marginale sats</strong> er for store arvebeløb <strong>{EFFEKTIV_PCT} %</strong>.{" "}
-          <strong>Bemærk:</strong> Fra 1. januar 2027 afskaffes tillægsafgiften for
-          søskende, så de fremover kun betaler {BOAFGIFT_PCT} % boafgift.
+          <strong>Bemærk:</strong> Fra 1. januar 2027 er tillægsafgiften for
+          søskende afskaffet, så de kun betaler {BOAFGIFT_PCT} % boafgift.
         </p>
       )}
 
@@ -169,7 +169,7 @@ export default async function ArveafgiftPage() {
         category={pageData.schemaCategory}
       />
       <FAQSchema items={pageData.faqItems} />
-      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/arveafgift" }]} />
+      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="arveafgift" locale={locale} />, href: "/arveafgift" }]} />
       <h1 className="text-3xl font-bold mb-2"><AarTitel slug="arveafgift" locale={locale} /></h1>
       <p className="text-gray-600 mb-8">
         <AarBeskrivelse slug="arveafgift" locale={locale} />

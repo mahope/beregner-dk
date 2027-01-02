@@ -199,7 +199,7 @@ export default async function AeldrecheckPage() {
           <Breadcrumbs
             items={[
               { name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref },
-              { name: pageData.title, href: "/aeldrecheck" },
+              { name: pageData.title, label: <AarTitel slug="aeldrecheck" locale="da" />, href: "/aeldrecheck" },
             ]}
           />
         }

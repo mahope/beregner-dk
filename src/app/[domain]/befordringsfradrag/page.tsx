@@ -116,7 +116,7 @@ export default async function BefordringsfradragPage() {
         <Breadcrumbs
           items={[
             { name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref },
-            { name: pageData.title, href: "/befordringsfradrag" },
+            { name: pageData.title, label: <AarTitel slug="befordringsfradrag" locale={locale} />, href: "/befordringsfradrag" },
           ]}
         />
 

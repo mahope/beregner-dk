@@ -240,7 +240,7 @@ export default async function BoligstoettePage() {
       <Breadcrumbs
         items={[
           { name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref },
-          { name: pageData.title, href: "/boligstoette" },
+          { name: pageData.title, label: <AarTitel slug="boligstoette" locale={locale} />, href: "/boligstoette" },
         ]}
       />
 

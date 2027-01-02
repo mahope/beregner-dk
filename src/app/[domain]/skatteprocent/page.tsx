@@ -118,7 +118,7 @@ export default async function SkatteprocentPage() {
         <Breadcrumbs
           items={[
             { name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref },
-            { name: pageData.title, href: "/skatteprocent" },
+            { name: pageData.title, label: <AarTitel slug="skatteprocent" locale={locale} />, href: "/skatteprocent" },
           ]}
         />
 

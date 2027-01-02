@@ -223,7 +223,7 @@ export default async function KoerselsgodtgoerelsePage() {
           <Breadcrumbs
             items={[
               { name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref },
-              { name: pageData.title, href: "/koerselsgodtgoerelse" },
+              { name: pageData.title, label: <AarTitel slug="koerselsgodtgoerelse" locale="da" />, href: "/koerselsgodtgoerelse" },
             ]}
           />
         }

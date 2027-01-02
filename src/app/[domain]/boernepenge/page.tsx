@@ -85,7 +85,7 @@ function Brodtekst({ aar }: { aar: number }) {
         <strong>Ungeydelsen</strong> (15-17 år) udbetales <strong>månedligt</strong> den 20., som udgangspunkt til forældrene.
       </p>
       <p>
-        Læs vores <Link href="/blog/boernepenge-2026-satser-og-regler" className="text-blue-600 hover:underline">komplette guide til børnepenge 2026</Link> for en dybdegående gennemgang af satser, delingsregler og ekstra tilskud til enlige forsørgere.
+        Læs vores <Link href={`/blog/boernepenge-${aar}-${aar === 2026 ? "satser-og-regler" : "satser-og-udbetalingsdatoer"}`} className="text-blue-600 hover:underline">guide til børnepenge {aar}</Link> for en gennemgang af satser, udbetaling og ekstra tilskud til enlige forsørgere.
       </p>
 
       <h2>Aftrapning for høje indkomster</h2>
@@ -212,7 +212,7 @@ export default async function BoernepengePage() {
         category={pageData.schemaCategory}
       />
       <FAQSchema items={pageData.faqItems} />
-      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/boernepenge" }]} />
+      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="boernepenge" locale={locale} />, href: "/boernepenge" }]} />
 
       <h1 className="text-3xl font-bold mb-2"><AarTitel slug="boernepenge" locale={locale} /></h1>
       <p className="text-gray-600 mb-8">

@@ -95,7 +95,7 @@ function Brodtekst({ aar }: { aar: number }) {
             <p>
               Som lønmodtager får du et ekstra fradrag på{" "}
               {pct(SATSER_VIST.beskaeftigelsesfradragPct)} % af din lønindkomst (før
-              AM-bidrag), dog maks. {da(SATSER_VIST.beskaeftigelsesfradragMax)} kr i
+              AM-bidrag), dog maks. {da(SATSER_VIST.beskaeftigelsesfradragMax)} kr i{" "}
               {aar}. Derudover får du et <strong>jobfradrag</strong> på{" "}
               {pct(SATSER_VIST.jobfradragPct)} % af lønindkomsten over{" "}
               {da(SATSER_VIST.jobfradragBundgraense)} kr, dog maks.{" "}
@@ -121,7 +121,7 @@ function Brodtekst({ aar }: { aar: number }) {
             <p>
               <small>
                 Beregnerens forudindstillede sats er et andet gennemsnit:{" "}
-                {pct(SATSER_VIST.kommuneskatSnit)} % ifølge svmn.dk's
+                {pct(SATSER_VIST.kommuneskatSnit)} % ifølge svmn.dk's{" "}
                 {aar}-gennemsnit. Det er ikke det samme som tabellens middeltal.
               </small>
             </p>
@@ -251,7 +251,7 @@ export default async function LoenPage() {
         category={pageData.schemaCategory}
       />
       <FAQSchema items={pageData.faqItems} />
-      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/loen-efter-skat" }]} />
+      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="loen-efter-skat" locale={locale} />, href: "/loen-efter-skat" }]} />
 
       <h1 className="text-3xl font-bold mb-2"><AarTitel slug="loen-efter-skat" locale={locale} /></h1>
       <p className="text-gray-600 mb-8">

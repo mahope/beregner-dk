@@ -35,7 +35,7 @@ export default async function EfterloenPage() {
         category={pageData.schemaCategory}
       />
       <FAQSchema items={pageData.faqItems} />
-      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/efterloen" }]} />
+      <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="efterloen" locale={locale} />, href: "/efterloen" }]} />
 
       <main className="container mx-auto px-4 py-8 max-w-4xl">
 

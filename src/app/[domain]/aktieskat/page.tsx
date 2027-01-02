@@ -88,7 +88,7 @@ export default async function AktieskatPage() {
           category={pageData.schemaCategory}
         />
         <FAQSchema items={pageData.faqItems} />
-        <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/aktieskat" }]} />
+        <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, label: <AarTitel slug="aktieskat" locale={locale} />, href: "/aktieskat" }]} />
 
         <h1 className="text-3xl font-bold mb-2 dark:text-white"><AarTitel slug="aktieskat" locale={locale} /></h1>
         <p className="text-gray-600 dark:text-gray-300 mb-8">
