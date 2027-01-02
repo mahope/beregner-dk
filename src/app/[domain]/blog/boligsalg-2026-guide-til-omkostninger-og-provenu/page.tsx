@@ -28,9 +28,13 @@ const eksempelInput = {
   istaendsaettelse: 25_000,
   flytning: 5_000,
 };
-const eksempel = beregnBoligsalg(eksempelInput);
-const medTinglysning = beregnBoligsalg({ ...eksempelInput, tinglysningInkluderet: true, nyBoligPris: NY_BOLIG });
-if (!eksempel || !medTinglysning) throw new Error("Intet eksempel på boligsalg");
+function beregn(input: typeof eksempelInput) {
+  const resultat = beregnBoligsalg(input);
+  if (!resultat) throw new Error("Intet eksempel på boligsalg");
+  return resultat;
+}
+const eksempel = beregn(eksempelInput);
+const medTinglysning = beregn({ ...eksempelInput, tinglysningInkluderet: true, nyBoligPris: NY_BOLIG });
 const tinglysning = medTinglysning.samledeOmkostninger - eksempel.samledeOmkostninger;
 
 const TITEL = "Boligsalg 2027: Guide til omkostninger og salgsprovenu";

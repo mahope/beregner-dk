@@ -183,7 +183,7 @@ describe("links both ways", () => {
 
   test("the 2026 article on the same topic points to the 2027 article at the top", () => {
     const medForgaenger = BLOG_2027.filter((i) => i.forgaenger);
-    expect(medForgaenger.length).toBeGreaterThanOrEqual(4);
+    expect(medForgaenger.length).toBeGreaterThanOrEqual(3);
     for (const i of medForgaenger) {
       const gammel = side(i.forgaenger as string);
       const note = gammel.indexOf(`<NyereUdgave slug="${i.forgaenger}"`);

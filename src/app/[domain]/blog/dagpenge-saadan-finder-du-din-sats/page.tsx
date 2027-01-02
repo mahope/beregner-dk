@@ -4,71 +4,77 @@ import { FAQSchema } from "@/components/StructuredData";
 import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
 import { formatNumber } from "@/lib/format";
-import { DAGPENGE_2026, SATSER_2026 } from "@/lib/satser-2026";
+import { satserFor } from "@/lib/satser";
+import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { shareImage } from "@/lib/share-image/url";
-import { SatsAarNote } from "@/components/SatsAarNote";
-import { NyereUdgave } from "@/components/blog/Artikel2027";
 
 const kr = (belob: number) => `${formatNumber(belob, "da")} kr`;
+
+const AAR = 2027;
+const DAGPENGE = satserFor(AAR).dagpenge;
+const AM_BIDRAG = satserFor(AAR).skat.amBidrag;
+const OPDATERET = blogSynligDato(blogArtikel("dagpenge-saadan-finder-du-din-sats"));
 
 const VERIFICERET = new Intl.DateTimeFormat("da-DK", {
   day: "numeric",
   month: "long",
   year: "numeric",
-}).format(new Date(DAGPENGE_2026.verifiedAt));
+}).format(new Date(DAGPENGE.verifiedAt));
 
-const MAX = kr(DAGPENGE_2026.fuldtid);
-const DELTID = kr(DAGPENGE_2026.deltid);
-const DIMITTEND_MED = kr(DAGPENGE_2026.dimittendFuldtidMedForsorgerpligt);
-const DIMITTEND_UDEN = kr(DAGPENGE_2026.dimittendFuldtidUdenForsorgerpligt);
+const MAX = kr(DAGPENGE.fuldtid);
+const DELTID = kr(DAGPENGE.deltid);
+const DIMITTEND_MED = kr(DAGPENGE.dimittendFuldtidMedForsorgerpligt);
+const DIMITTEND_UDEN = kr(DAGPENGE.dimittendFuldtidUdenForsorgerpligt);
 
 const DIMITTEND_MED_PCT = Math.round(
-  (DAGPENGE_2026.dimittendFuldtidMedForsorgerpligt / DAGPENGE_2026.fuldtid) * 100,
+  (DAGPENGE.dimittendFuldtidMedForsorgerpligt / DAGPENGE.fuldtid) * 100,
 );
 const DIMITTEND_UDEN_PCT = Math.round(
-  (DAGPENGE_2026.dimittendFuldtidUdenForsorgerpligt / DAGPENGE_2026.fuldtid) * 100,
+  (DAGPENGE.dimittendFuldtidUdenForsorgerpligt / DAGPENGE.fuldtid) * 100,
 );
 
 // Dagpenge = 90 % af løn efter AM-bidrag. Den maanedsløn, der netop rammer
-// loftet, findes ved at løse 22.041 = løn × (1 − AM-bidrag) × 90 %.
+// loftet, findes ved at løse loftet = løn × (1 − AM-bidrag) × 90 %.
 const LOEN_FOR_MAX = Math.ceil(
-  DAGPENGE_2026.fuldtid / (1 - SATSER_2026.amBidrag) / DAGPENGE_2026.dagpengeProcent,
+  DAGPENGE.fuldtid / (1 - AM_BIDRAG) / DAGPENGE.dagpengeProcent,
 );
 
 function dagpengeForLøn(maanedsloen: number) {
-  const grundlag = maanedsloen * (1 - SATSER_2026.amBidrag);
-  const beregnet = grundlag * DAGPENGE_2026.dagpengeProcent;
-  const rammerLoft = beregnet > DAGPENGE_2026.fuldtid;
-  return { grundlag, beregnet, rammerLoft, sats: rammerLoft ? DAGPENGE_2026.fuldtid : beregnet };
+  const grundlag = maanedsloen * (1 - AM_BIDRAG);
+  const beregnet = grundlag * DAGPENGE.dagpengeProcent;
+  const rammerLoft = beregnet > DAGPENGE.fuldtid;
+  return { grundlag, beregnet, rammerLoft, sats: rammerLoft ? DAGPENGE.fuldtid : beregnet };
 }
 
 const EKSEMPEL_UNDER_LOFT = dagpengeForLøn(20000);
 const EKSEMPEL_OVER_LOFT = dagpengeForLøn(30000);
 
+const TITEL = `Dagpenge ${AAR}: Max sats er ${MAX}. pr. måned`;
+const BESKRIVELSE = `Dagpenge ${AAR}: max ${MAX} for fuldtid og ${DELTID} for deltid. Dimittendsats ${DIMITTEND_UDEN}–${DIMITTEND_MED}. Se krav og eksempler.`;
+
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
   const baseUrl = dc.baseUrl;
-  const title = "Dagpenge 2026: Max sats er 22.041 kr. pr. måned";
+  const title = TITEL;
 
   return {
     title: { absolute: title },
-    // intervalet står lav–høj: 15.759 kr uden forsørgelsespligt og 18.074 kr
-    // med. Det stod omvendt, så siden sagde "18.074 kr–15.759 kr".
-    description: `Dagpenge 2026: max sats ${MAX} for fuldtidsforsikrede og ${DELTID} for deltidsforsikrede. Dimittendsats ${DIMITTEND_UDEN}–${DIMITTEND_MED}. Se krav, periode og eksempler.`,
+    // Intervallet står lav–høj: uden forsørgelsespligt først.
+    description: BESKRIVELSE,
     keywords: [
-      "dagpenge 2026",
-      "dagpengesats 2026",
-      "max dagpenge 2026",
+      "dagpenge 2027",
+      "dagpengesats 2027",
+      "max dagpenge 2027",
       "dagpenge beregner",
       "dagpenge krav",
-      "dimittendsats 2026",
+      "dimittendsats 2027",
       "a-kasse dagpenge",
     ],
     openGraph: {
       images: shareImage(title, "/blog/dagpenge-saadan-finder-du-din-sats"),
       title,
-      description: `Max dagpenge 2026 er ${MAX} pr. måned. Dimittend, krav, periode og to regneeksempler.`,
+      description: `Max dagpenge 2027 er ${MAX} pr. måned. Dimittend, krav, periode og to regneeksempler.`,
       url: `${baseUrl}/blog/dagpenge-saadan-finder-du-din-sats`,
       type: "article",
       siteName: dc.siteName,
@@ -82,16 +88,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const faqItems = [
   {
-    question: "Hvad er den maksimale dagpengesats i 2026?",
-    answer: `Den maksimale dagpengesats i 2026 er ${MAX} pr. måned for fuldtidsforsikrede og ${DELTID} pr. måned for deltidsforsikrede. Beløbene er vist før skat.`,
+    question: "Hvad er den maksimale dagpengesats i 2027?",
+    answer: `Den maksimale dagpengesats i 2027 er ${MAX} pr. måned for fuldtidsforsikrede og ${DELTID} pr. måned for deltidsforsikrede. Beløbene er vist før skat.`,
   },
   {
     question: "Hvor lang tid kan man få dagpenge?",
-    answer: `Du kan som hovedregel få dagpenge i op til 2 år, svarende til ${formatNumber(DAGPENGE_2026.dagpengeperiodeTimer, "da")} timer for en fuldtidsforsikret, inden for en 3-årig periode.`,
+    answer: `Du kan som hovedregel få dagpenge i op til 2 år, svarende til ${formatNumber(DAGPENGE.dagpengeperiodeTimer, "da")} timer for en fuldtidsforsikret, inden for en 3-årig periode.`,
   },
   {
-    question: "Hvad er dimittendsatsen i 2026?",
-    answer: `Dimittendsatsen i 2026 er ${DIMITTEND_UDEN} pr. måned for fuldtidsforsikrede uden forsørgelsespligt (${DIMITTEND_UDEN_PCT} % af max) og ${DIMITTEND_MED} pr. måned med forsørgelsespligt (${DIMITTEND_MED_PCT} % af max). Deltidsforsikrede får 2/3 af begge beløb.`,
+    question: "Hvad er dimittendsatsen i 2027?",
+    answer: `Dimittendsatsen i 2027 er ${DIMITTEND_UDEN} pr. måned for fuldtidsforsikrede uden forsørgelsespligt (${DIMITTEND_UDEN_PCT} % af max) og ${DIMITTEND_MED} pr. måned med forsørgelsespligt (${DIMITTEND_MED_PCT} % af max). Deltidsforsikrede får 2/3 af begge beløb.`,
   },
   {
     question: "Hvornår rammer man maxsatsen?",
@@ -99,7 +105,7 @@ const faqItems = [
   },
   {
     question: "Hvad er en G-dag?",
-    answer: `En G-dag er en dag, hvor din arbejdsgiver betaler dagpengegodtgørelse til din A-kasse. Hel godtgørelse er ${kr(DAGPENGE_2026.gaDag)} pr. dag og halv godtgørelse ${kr(DAGPENGE_2026.gaDagHalv)} pr. dag i 2026.`,
+    answer: `En G-dag er en dag, hvor din arbejdsgiver betaler dagpengegodtgørelse til din A-kasse. Hel godtgørelse er ${kr(DAGPENGE.gaDag)} pr. dag og halv godtgørelse ${kr(DAGPENGE.gaDagHalv)} pr. dag i 2027.`,
   },
 ];
 
@@ -108,8 +114,8 @@ export default function DagpengeGuidePage() {
     <div className="max-w-3xl mx-auto">
       <BlogArticleSchema
         slug="dagpenge-saadan-finder-du-din-sats"
-        title="Dagpenge 2026: Max sats er 22.041 kr. pr. måned"
-        description="dagpenge 2026"
+        title={TITEL}
+        description={BESKRIVELSE}
       />
       <FAQSchema items={faqItems} />
 
@@ -118,19 +124,19 @@ export default function DagpengeGuidePage() {
         <span className="mx-2">/</span>
         <Link href="/blog" className="hover:text-blue-600">Blog</Link>
         <span className="mx-2">/</span>
-        <span className="text-gray-900 dark:text-white">Dagpenge 2026</span>
+        <span className="text-gray-900 dark:text-white">Dagpenge 2027</span>
       </nav>
 
-      <NyereUdgave slug="dagpenge-saadan-finder-du-din-sats" />
       <article className="prose dark:prose-invert max-w-none">
         <header className="mb-8 not-prose">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Arbejde & Dagpenge</span>
           <h1 className="text-3xl md:text-4xl font-bold mt-2 text-gray-900 dark:text-white">
-            Dagpenge 2026: Max sats er 22.041 kr. pr. måned
+            {TITEL}
           </h1>
-          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
-            <time dateTime="2026-02-17">17. februar 2026</time>
+            <span>
+              Opdateret <time dateTime={OPDATERET}>{formatBlogDato(OPDATERET)}</time>
+            </span>
             <span>•</span>
             <span>7 min læsetid</span>
             <span>•</span>
@@ -140,18 +146,18 @@ export default function DagpengeGuidePage() {
 
         <p className="text-lg">
           Dagpenge er din økonomiske sikkerhedsnet, hvis du mister dit job. Men hvor meget kan du
-          faktisk få? I denne guide gennemgår vi dagpengesatser, krav og beregning i 2026, så du
+          faktisk få? I denne guide gennemgår vi dagpengesatser, krav og beregning i 2027, så du
           ved præcist, hvad du har ret til.
         </p>
 
         <p>
-          <strong>Kort svar:</strong> Den maksimale dagpengesats i 2026 er{" "}
+          <strong>Kort svar:</strong> Den maksimale dagpengesats i 2027 er{" "}
           <strong>{MAX} pr. måned</strong> for fuldtidsforsikrede og{" "}
           <strong>{DELTID} pr. måned</strong> for deltidsforsikrede — begge beløb før skat.
           Nyuddannede uden tilstrækkelig arbejdserfaring får i stedet dimittendsats, som er{" "}
           {DIMITTEND_UDEN} pr. måned ({DIMITTEND_UDEN_PCT} % af max) uden forsørgelsespligt og{" "}
           {DIMITTEND_MED} pr. måned ({DIMITTEND_MED_PCT} % af max) med forsørgelsespligt.
-          Tallene er verificeret mod Beskæftigelsesministeriets sats-tabel for 2026.
+          Tallene er verificeret mod vejledningen om satserne for 2027 på retsinformation.dk.
         </p>
 
         <div className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 p-4 my-6 not-prose">
@@ -163,17 +169,24 @@ export default function DagpengeGuidePage() {
           </p>
         </div>
 
-        <h2>Dagpenge-satser 2026</h2>
+        <h2>Dagpenge-satser 2027</h2>
         <p>
-          Satserne gælder fra 1. januar 2026 og er oplyst af Beskæftigelsesministeriet, der
-          henviser til Styrelsen for Arbejdsmarked og Rekruttering som primærkilde.
+          Satserne gælder fra 1. januar 2027. De står i{" "}
+          <a href={DAGPENGE.source} className="underline" rel="noopener noreferrer">
+            vejledningen om satser på arbejdsløshedsforsikringens område
+          </a>
+          . Se også{" "}
+          <Link href="/blog/dagpenge-2027-satser-og-regler" className="underline">
+            beløbene efter skat i 2027
+          </Link>
+          .
         </p>
         <div className="overflow-x-auto">
           <table>
             <thead>
               <tr>
                 <th>Type</th>
-                <th>Sats 2026 (før skat)</th>
+                <th>Sats 2027 (før skat)</th>
               </tr>
             </thead>
             <tbody>
@@ -191,7 +204,7 @@ export default function DagpengeGuidePage() {
               </tr>
               <tr>
                 <td>Dimittend, deltid, med forsørgelsespligt</td>
-                <td>{kr(DAGPENGE_2026.dimittendDeltidMedForsorgerpligt)} pr. md</td>
+                <td>{kr(DAGPENGE.dimittendDeltidMedForsorgerpligt)} pr. md</td>
               </tr>
               <tr>
                 <td>Dimittend, fuldtid, uden forsørgelsespligt</td>
@@ -199,15 +212,15 @@ export default function DagpengeGuidePage() {
               </tr>
               <tr>
                 <td>Dimittend, deltid, uden forsørgelsespligt</td>
-                <td>{kr(DAGPENGE_2026.dimittendDeltidUdenForsorgerpligt)} pr. md</td>
+                <td>{kr(DAGPENGE.dimittendDeltidUdenForsorgerpligt)} pr. md</td>
               </tr>
               <tr>
                 <td>G-dag, hel dagpengegodtgørelse</td>
-                <td>{kr(DAGPENGE_2026.gaDag)} pr. dag</td>
+                <td>{kr(DAGPENGE.gaDag)} pr. dag</td>
               </tr>
               <tr>
                 <td>G-dag, halv dagpengegodtgørelse</td>
-                <td>{kr(DAGPENGE_2026.gaDagHalv)} pr. dag</td>
+                <td>{kr(DAGPENGE.gaDagHalv)} pr. dag</td>
               </tr>
             </tbody>
           </table>
@@ -215,13 +228,13 @@ export default function DagpengeGuidePage() {
 
         <h2>Sådan beregnes din dagpengesats</h2>
         <p>
-          Dagpenge er <strong>{DAGPENGE_2026.dagpengeProcent * 100} % af din løn efter
+          Dagpenge er <strong>{DAGPENGE.dagpengeProcent * 100} % af din løn efter
           AM-bidrag</strong>. Beregningen ser sådan ud:
         </p>
         <ol>
           <li>Find din gennemsnitlige månedsindkomst fra de bedste 12 måneder inden for de seneste 24 måneder</li>
           <li>Træk 8 % AM-bidrag fra månedslønnen</li>
-          <li>Gang resten med {DAGPENGE_2026.dagpengeProcent * 100} %</li>
+          <li>Gang resten med {DAGPENGE.dagpengeProcent * 100} %</li>
           <li>Satsen kan aldrig overstige max på {MAX} pr. md for en fuldtidsforsikret</li>
         </ol>
         <p>
@@ -243,8 +256,8 @@ export default function DagpengeGuidePage() {
         <h2>Krav til dagpenge</h2>
         <p>For at få dagpenge skal du opfylde en række betingelser:</p>
         <ul>
-          <li><strong>A-kasse-medlemskab:</strong> Du skal have været medlem af en A-kasse i mindst {DAGPENGE_2026.aKasseMedlemskabMdr / 12} år</li>
-          <li><strong>Beskæftigelseskrav:</strong> Du skal have haft fuldtidsarbejde i mindst {formatNumber(DAGPENGE_2026.indkomstkravTimer, "da")} timer inden for de seneste {DAGPENGE_2026.indkomstkravAar} år — alternativt opfylde dit A-kasses indkomstkrav</li>
+          <li><strong>A-kasse-medlemskab:</strong> Du skal have været medlem af en A-kasse i mindst {DAGPENGE.aKasseMedlemskabMdr / 12} år</li>
+          <li><strong>Indkomstkrav:</strong> Som fuldtidsforsikret skal du have haft en indkomst på mindst {kr(DAGPENGE.indkomstkrav)} inden for de seneste {DAGPENGE.indkomstkravAar} år</li>
           <li><strong>Tilmelding:</strong> Du skal tilmelde dig som ledig på Jobnet.dk den første ledighedsdag</li>
           <li><strong>Rådighed:</strong> Du skal stå til rådighed for arbejdsmarkedet og aktivt søge job</li>
         </ul>
@@ -252,7 +265,7 @@ export default function DagpengeGuidePage() {
         <h2>Dagpengeperioden</h2>
         <p>
           Du kan få dagpenge i op til <strong>2 år</strong>, svarende til{" "}
-          {formatNumber(DAGPENGE_2026.dagpengeperiodeTimer, "da")} timer for en
+          {formatNumber(DAGPENGE.dagpengeperiodeTimer, "da")} timer for en
           fuldtidsforsikret, inden for en 3-årig referenceperiode. Perioden tæller kun de timer,
           du modtager dagpenge for — ikke timer med arbejde, sygdom eller barsel.
         </p>
@@ -260,9 +273,8 @@ export default function DagpengeGuidePage() {
 
         <h2>Dimittendsats for nyuddannede</h2>
         <p>
-          Nyuddannede, der ikke har nok arbejdserfaring til at opfylde beskæftigelseskravet på{" "}
-          {formatNumber(DAGPENGE_2026.indkomstkravTimer, "da")} timer, kan få dagpenge til
-          dimittendsatsen. I 2026 er den:
+          Nyuddannede, der ikke har nok arbejdserfaring til at opfylde indkomstkravet, kan få dagpenge til
+          dimittendsatsen. I 2027 er den:
         </p>
         <ul>
           <li><strong>Uden forsørgelsespligt, fuldtid:</strong> {DIMITTEND_UDEN} pr. md ({DIMITTEND_UDEN_PCT} % af max)</li>
@@ -271,8 +283,8 @@ export default function DagpengeGuidePage() {
         </ul>
         <p>
           For at få dimittendsats skal du have afsluttet en uddannelse af mindst{" "}
-          {DAGPENGE_2026.dimittendUddannelseMdr} måneders varighed og tilmeldt dig A-kassen senest{" "}
-          {DAGPENGE_2026.dimittendTilmeldingDage} dage efter uddannelsens afslutning.
+          {DAGPENGE.dimittendUddannelseMdr} måneders varighed og tilmeldt dig A-kassen senest{" "}
+          {DAGPENGE.dimittendTilmeldingDage} dage efter uddannelsens afslutning.
         </p>
 
         <h2>Supplerende dagpenge</h2>
@@ -280,17 +292,17 @@ export default function DagpengeGuidePage() {
           Arbejder du på deltid, kan du i visse tilfælde få supplerende dagpenge. Det kræver:
         </p>
         <ul>
-          <li>Du skal arbejde under {DAGPENGE_2026.supplerendeTimestraenPerMdr} timer om måneden</li>
+          <li>Du skal arbejde under {DAGPENGE.supplerendeTimestraenPerMdr} timer om måneden</li>
           <li>Din arbejdsgiver skal godkende, at du kan overtage fuldtidsarbejde med dags varsel</li>
-          <li>Du kan kun få supplerende dagpenge i op til {DAGPENGE_2026.supplerendeUger} uger inden for {DAGPENGE_2026.supplerendePeriodeUger} uger</li>
+          <li>Du kan kun få supplerende dagpenge i op til {DAGPENGE.supplerendeUger} uger inden for {DAGPENGE.supplerendePeriodeUger} uger</li>
         </ul>
 
         <h2>G-dag: hvad din arbejdsgiver betaler</h2>
         <p>
           En G-dag er en dag, hvor din arbejdsgiver betaler dagpengegodtgørelse til din A-kasse,
           fordi du er tilmeldt som arbejdssøgende. Hel godtgørelse er{" "}
-          {kr(DAGPENGE_2026.gaDag)} pr. dag i 2026 og halv godtgørelse{" "}
-          {kr(DAGPENGE_2026.gaDagHalv)} pr. dag. Det er en udgift for arbejdsgiveren, ikke en
+          {kr(DAGPENGE.gaDag)} pr. dag i 2027 og halv godtgørelse{" "}
+          {kr(DAGPENGE.gaDagHalv)} pr. dag. Det er en udgift for arbejdsgiveren, ikke en
           ydelse til dig.
         </p>
 

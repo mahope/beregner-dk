@@ -5,29 +5,42 @@ import BlogArticleSchema from "@/components/BlogArticleSchema";
 import { formatNumber } from "@/lib/format";
 import { NaesteSkridt } from "@/components/BlogNaesteSkridt";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
-import { SATSER_2026 } from "@/lib/satser-2026";
-import { FOLKEPENSION_2026 } from "@/lib/folkepension";
+import { satserFor } from "@/lib/satser";
+import { simulerOpsparing } from "@/lib/opsparing";
+import { PENSION_ATP_MD } from "@/lib/pension-eksempler";
+import { blogArtikel, blogSynligDato, formatBlogDato } from "@/lib/blog-artikler";
 
+const AAR = 2027;
+const SATSER = satserFor(AAR).skat;
+const FOLKEPENSION = satserFor(AAR).folkepension;
 const fpKr = (n: number) => n.toLocaleString("da-DK");
+const OPDATERET = blogSynligDato(blogArtikel("pension-hvor-meget-skal-du-spare-op"));
+
+/** 3.000 kr. a month at 5 % a year, computed by the function behind /opsparing. */
+const SPARE_EKSEMPLER = [
+  { alder: 25, aar: 40 },
+  { alder: 35, aar: 30 },
+  { alder: 45, aar: 20 },
+].map((e) => ({ ...e, ...simulerOpsparing(0, 3000, 5, e.aar, "maanedlig") }));
+const rundet = (n: number) => fpKr(Math.round(n / 10_000) * 10_000);
 import { shareImage } from "@/lib/share-image/url";
 import { AlertTriangle } from "lucide-react";
-import { SatsAarNote } from "@/components/SatsAarNote";
 
 /**
- * Loftene for ratepension og aldersopsparing leses fra SATSER_2026, saa denne
+ * Loftene for ratepension og aldersopsparing leses fra satsfilen, saa denne
  * guide ikke kan glide fra `/pension`, `/blog/fradrag-2026-komplet-guide` og
  * satsmodulet, naar et aarstal reguleres.
  */
-const ratepensionMax = () => `${formatNumber(SATSER_2026.ratepensionMax, "da")} kr`;
+const ratepensionMax = () => `${formatNumber(SATSER.ratepensionMax, "da")} kr`;
 const aldersopsparingMax = () =>
-  `${formatNumber(SATSER_2026.aldersopsparingMax, "da")} kr`;
+  `${formatNumber(SATSER.aldersopsparingMax, "da")} kr`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const dc = await getCurrentDomainConfig();
   const baseUrl = dc.baseUrl;
 
   return {
-    title: { absolute: "Pension: Hvor Meget Skal Du Spare Op? Komplet Guide 2026" },
+    title: { absolute: "Pension 2027: Hvor meget skal du spare op?" },
     description:
       "Hvor meget skal du spare op til pension? Lær om tommelfingerregler, beregn dit behov, og forstå de tre pensionssøjler. Gratis pensionsberegner inkluderet.",
     keywords: [
@@ -36,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "pensionsopsparing",
       "hvor meget skal jeg spare op",
       "pension guide",
-      "pension 2026",
+      "pension 2027",
       "pensionsplanlægning",
       "folkepension",
       "arbejdsmarkedspension",
@@ -44,9 +57,9 @@ export async function generateMetadata(): Promise<Metadata> {
       "aldersopsparing",
     ],
     openGraph: {
-      images: shareImage("Pension: Hvor Meget Skal Du Spare Op?", "/blog/pension-hvor-meget-skal-du-spare-op"),
-      title: "Pension: Hvor Meget Skal Du Spare Op?",
-      description: "Komplet guide til pensionsopsparing i 2026: Tommelfingerregler, beregninger og de tre pensionssøjler.",
+      images: shareImage("Pension 2027: Hvor meget skal du spare op?", "/blog/pension-hvor-meget-skal-du-spare-op"),
+      title: "Pension 2027: Hvor meget skal du spare op?",
+      description: "Komplet guide til pensionsopsparing i 2027: Tommelfingerregler, beregninger og de tre pensionssøjler.",
       url: `${baseUrl}/blog/pension-hvor-meget-skal-du-spare-op`,
       type: "article",
       siteName: dc.siteName,
@@ -69,11 +82,11 @@ const faqItems = [
   },
   {
     question: "Kan jeg leve af folkepension alene?",
-    answer: `Folkepensionen er ${fpKr(FOLKEPENSION_2026.iAlt.enlig)} kr/måned før skat for enlige (grundbeløb ${fpKr(FOLKEPENSION_2026.grundbeloeb)} kr + pensionstillæg ${fpKr(FOLKEPENSION_2026.tillaeg.enlig)} kr) og ${fpKr(FOLKEPENSION_2026.iAlt.samlevende)} kr for gifte/samlevende i 2026. Pensionstillægget sættes ned af andre indkomster, fx arbejdsmarkedspension og ATP. De fleste har svært ved at opretholde deres levestandard kun på folkepension, så supplerende opsparing er vigtig.`,
+    answer: `Folkepensionen er ${fpKr(FOLKEPENSION.iAlt.enlig)} kr/måned før skat for enlige (grundbeløb ${fpKr(FOLKEPENSION.grundbeloeb)} kr + pensionstillæg ${fpKr(FOLKEPENSION.tillaeg.enlig)} kr) og ${fpKr(FOLKEPENSION.iAlt.samlevende)} kr for gifte/samlevende i 2027. Pensionstillægget sættes ned af andre indkomster, fx arbejdsmarkedspension og ATP. De fleste har svært ved at opretholde deres levestandard kun på folkepension, så supplerende opsparing er vigtig.`,
   },
   {
     question: "Hvad er forskellen på ratepension og aldersopsparing?",
-    answer: `Ratepension giver fradrag nu og beskattes ved udbetaling. Aldersopsparing giver ingen fradrag, men udbetales skattefrit. Max aldersopsparing er ${aldersopsparingMax()}/år (2026), mens ratepension kan være op til ${ratepensionMax()}/år.`,
+    answer: `Ratepension giver fradrag nu og beskattes ved udbetaling. Aldersopsparing giver ingen fradrag, men udbetales skattefrit. Max aldersopsparing er ${aldersopsparingMax()}/år (2027), mens ratepension kan være op til ${ratepensionMax()}/år.`,
   },
   {
     question: "Hvad sker der med min pension hvis jeg dør før pensionsalderen?",
@@ -90,7 +103,7 @@ export default function PensionGuidePage() {
     <div className="max-w-3xl mx-auto">
       <BlogArticleSchema
         slug="pension-hvor-meget-skal-du-spare-op"
-        title="Pension: Hvor Meget Skal Du Spare Op? Komplet Guide 2026"
+        title="Pension 2027: Hvor meget skal du spare op?"
         description="Hvor meget skal du spare op til pension? Lær om tommelfingerregler, beregn dit behov, og forstå de tre pensionssøjler. Gratis pensionsberegner inkluderet."
       />
       <FAQSchema items={faqItems} />
@@ -105,11 +118,12 @@ export default function PensionGuidePage() {
         <header className="mb-8 not-prose">
           <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Pension & Opsparing</span>
           <h1 className="text-3xl md:text-4xl font-bold mt-2 mb-4 text-gray-900 dark:text-white">
-            Pension: Hvor Meget Skal Du Spare Op?
+            Pension 2027: Hvor meget skal du spare op?
           </h1>
-          <SatsAarNote />
           <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-            <span>13. februar 2026</span>
+            <span>
+              Opdateret <time dateTime={OPDATERET}>{formatBlogDato(OPDATERET)}</time>
+            </span>
             <span>•</span>
             <span>10 min læsetid</span>
           </div>
@@ -129,7 +143,7 @@ export default function PensionGuidePage() {
         </p>
 
         <div className="bg-blue-50 dark:bg-blue-900/30 p-6 rounded-lg not-prose my-6">
-          <h3 className="font-bold text-lg mb-3 text-gray-900 dark:text-white">Typisk pensionsindbetaling</h3>
+          <h3 className="font-bold text-lg mb-3 text-gray-900 dark:text-white">Typisk pensionsindbetaling (skøn 2026)</h3>
           <table className="w-full text-sm">
             <tbody className="text-gray-700 dark:text-gray-300">
               <tr className="border-b border-blue-200 dark:border-blue-700">
@@ -172,28 +186,32 @@ export default function PensionGuidePage() {
         </p>
 
         <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 p-4 rounded-lg not-prose my-6">
-          <h4 className="font-bold mb-2 text-gray-900 dark:text-white">Folkepension + ATP (2026 satser)</h4>
+          <h4 className="font-bold mb-2 text-gray-900 dark:text-white">Folkepension i 2027 + ATP (skøn 2026)</h4>
           <table className="w-full text-sm">
             <tbody className="text-gray-700 dark:text-gray-300">
               <tr className="border-b border-green-200 dark:border-green-700">
                 <td className="py-2">Grundbeløb</td>
-                <td className="text-right">~{fpKr(FOLKEPENSION_2026.grundbeloeb)} kr/md</td>
+                <td className="text-right">~{fpKr(FOLKEPENSION.grundbeloeb)} kr/md</td>
               </tr>
               <tr className="border-b border-green-200 dark:border-green-700">
                 <td className="py-2">Pensionstillæg (enlig)</td>
-                <td className="text-right">~{fpKr(FOLKEPENSION_2026.tillaeg.enlig)} kr/md</td>
+                <td className="text-right">~{fpKr(FOLKEPENSION.tillaeg.enlig)} kr/md</td>
               </tr>
               <tr className="border-b border-green-200 dark:border-green-700">
                 <td className="py-2">Pensionstillæg (par)</td>
-                <td className="text-right">~{fpKr(FOLKEPENSION_2026.tillaeg.samlevende)} kr/md</td>
+                <td className="text-right">~{fpKr(FOLKEPENSION.tillaeg.samlevende)} kr/md</td>
               </tr>
               <tr className="border-b border-green-200 dark:border-green-700">
                 <td className="py-2">ATP (typisk)</td>
-                <td className="text-right">2.000-3.000 kr/md</td>
+                <td className="text-right">
+                  {fpKr(PENSION_ATP_MD.min)}-{fpKr(PENSION_ATP_MD.maks)} kr/md (skøn 2026)
+                </td>
               </tr>
               <tr className="font-bold">
                 <td className="py-2">I alt (enlig, max)</td>
-                <td className="text-right text-green-700 dark:text-green-400">~17.000-18.000 kr/md</td>
+                <td className="text-right text-green-700 dark:text-green-400">
+                  {fpKr(FOLKEPENSION.iAlt.enlig + PENSION_ATP_MD.min)}-{fpKr(FOLKEPENSION.iAlt.enlig + PENSION_ATP_MD.maks)} kr/md
+                </td>
               </tr>
             </tbody>
           </table>
@@ -232,7 +250,7 @@ export default function PensionGuidePage() {
         </p>
 
         <div className="bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 p-4 rounded-lg not-prose my-6">
-          <h3 className="font-bold mb-2 text-gray-900 dark:text-white">Eksempel: Hvad har du brug for?</h3>
+          <h3 className="font-bold mb-2 text-gray-900 dark:text-white">Eksempel: Hvad har du brug for? (skøn 2026)</h3>
           <table className="w-full text-sm">
             <tbody className="text-gray-700 dark:text-gray-300">
               <tr className="border-b border-yellow-200 dark:border-yellow-700">
@@ -349,27 +367,19 @@ export default function PensionGuidePage() {
               </tr>
             </thead>
             <tbody>
-              <tr className="border-b dark:border-gray-700">
-                <td className="py-2 px-2">Start som 25-årig, 3.000 kr/md, 40 år</td>
-                <td className="text-right px-2">1.440.000 kr</td>
-                <td className="text-right px-2 font-bold text-green-600 dark:text-green-400">~3.500.000 kr</td>
-                <td className="text-right px-2">+2.060.000 kr</td>
-              </tr>
-              <tr className="border-b dark:border-gray-700">
-                <td className="py-2 px-2">Start som 35-årig, 3.000 kr/md, 30 år</td>
-                <td className="text-right px-2">1.080.000 kr</td>
-                <td className="text-right px-2 font-bold">~2.000.000 kr</td>
-                <td className="text-right px-2">+920.000 kr</td>
-              </tr>
-              <tr className="border-b dark:border-gray-700">
-                <td className="py-2 px-2">Start som 45-årig, 3.000 kr/md, 20 år</td>
-                <td className="text-right px-2">720.000 kr</td>
-                <td className="text-right px-2">~1.050.000 kr</td>
-                <td className="text-right px-2">+330.000 kr</td>
-              </tr>
+              {SPARE_EKSEMPLER.map((e) => (
+                <tr key={e.alder} className="border-b dark:border-gray-700">
+                  <td className="py-2 px-2">
+                    Start som {e.alder}-årig, 3.000 kr/md, {e.aar} år
+                  </td>
+                  <td className="text-right px-2">{fpKr(e.samletIndskud)} kr</td>
+                  <td className="text-right px-2 font-bold">~{rundet(e.slutSaldo)} kr</td>
+                  <td className="text-right px-2">+{rundet(e.samletRente)} kr</td>
+                </tr>
+              ))}
             </tbody>
           </table>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">*Med 5 % årligt afkast</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">*Med 5 % årligt afkast før skat, tilskrevet månedligt</p>
         </div>
 
         <p>

@@ -178,6 +178,32 @@ const ARTIKLER: Artikel[] = [
       ["i 2026 skønnet til", "estimate"],
     ],
   },
+  {
+    slug: "arveafgift-regler-og-satser",
+    load: () => import("./arveafgift-regler-og-satser/page"),
+    om2026: [
+      ["dødsfald i 2026", "estates after a death in 2026 use the 2026 figures"],
+      ["2026 til 2027", "heading of the comparison"],
+      ["| 2026 | 2027", "comparison table header"],
+      ["| 2026: ", "comparison table rows"],
+    ],
+  },
+  {
+    slug: "pension-hvor-meget-skal-du-spare-op",
+    load: () => import("./pension-hvor-meget-skal-du-spare-op/page"),
+    tilfaeldigt: [["(240.000 kr/år)", "12 times the example need of 20.000 kr."]],
+    om2026: [
+      ["skøn 2026", "estimates without a 2027 source"],
+    ],
+  },
+  {
+    slug: "dagpenge-saadan-finder-du-din-sats",
+    load: () => import("./dagpenge-saadan-finder-du-din-sats/page"),
+    tilfaeldigt: [["månedsløn på 20.000 kr", "example salary"]],
+    om2026: [
+      ["verificeret 24. december 2026", "date the source was read"],
+    ],
+  },
 ];
 
 /* ---------------------------------------------------------------- */

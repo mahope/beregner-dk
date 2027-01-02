@@ -7,7 +7,7 @@
  * scans the article pages. Slugs and paths are the only strings allowed to
  * contain a year.
  */
-import { BLOG_AAR, FORRIGE_AAR, GAMLE, kr, krOere, NYE, retning } from "./blog-2027";
+import { BLOG_AAR, GAMLE, kr, krOere, NYE, retning } from "./blog-2027";
 import { boerneSatserFor } from "./borneungeydelse";
 import { helligdagAntal } from "./helligdage";
 
@@ -52,10 +52,10 @@ const R = {
   dagpenge: { slug: "dagpenge-2027-satser-og-regler", titel: `Dagpengesats ${BLOG_AAR}: alle satser` },
   su: { slug: "su-2027-satser-og-regler", titel: `SU ${BLOG_AAR}: satser, fribeløb og lån` },
   pension: { slug: "pension-hvor-meget-skal-du-spare-op", titel: "Pension: hvor meget skal du spare op?" },
-  fradrag: { slug: "fradrag-2026-komplet-guide", titel: `Fradrag ${FORRIGE_AAR}: komplet guide` },
-  barsel: { slug: "barsel-2026-regler-og-satser", titel: `Barsel ${FORRIGE_AAR}: regler og satser` },
+  fradrag: { slug: "fradrag-2026-komplet-guide", titel: `Fradrag ${BLOG_AAR}: komplet guide` },
+  barsel: { slug: "barsel-2026-regler-og-satser", titel: `Barsel ${BLOG_AAR}: regler og satser` },
   feriepenge: { slug: "guide-feriepenge-hvornaar-og-hvor-meget", titel: "Hvornår får man feriepenge?" },
-  boernebidrag: { slug: "boernebidrag-2026-satser-og-regler", titel: `Børnebidrag ${FORRIGE_AAR}: satser og regler` },
+  boernebidrag: { slug: "boernebidrag-2026-satser-og-regler", titel: `Børnebidrag ${BLOG_AAR}: satser og regler` },
   unge: { slug: "privatoekonomi-for-unge", titel: "Privatøkonomi for unge" },
 } as const satisfies Record<string, RelateretIndlaeg>;
 
@@ -203,7 +203,6 @@ export const BLOG_2027: readonly Blog2027Indlaeg[] = [
     ],
     beregner: "/dagpenge",
     relaterede: [R.skat, R.barsel, R.koersel],
-    forgaenger: "dagpenge-saadan-finder-du-din-sats",
   },
   {
     slug: R.su.slug,

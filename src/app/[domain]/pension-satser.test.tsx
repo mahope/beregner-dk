@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
-import { SATSER_2026 } from "@/lib/satser-2026";
+import { satserFor } from "@/lib/satser";
 import PensionGuidePage from "./blog/pension-hvor-meget-skal-du-spare-op/page";
 
 vi.mock("@/components/StructuredData", () => ({ FAQSchema: () => null, ArticleSchema: () => null, BreadcrumbSchema: () => null }));
@@ -27,7 +27,7 @@ const guide = readFileSync(guidePath, "utf8");
  *
  * Testen er en vagt mod samme fejltype som S2/S3: ingen pensionsrate må
  * genangives som tekstliteral i artiklen eller på siden — de skal læses fra
- * `SATSER_2026`, så et aarstalregulering ikke kan glide fra paa een side.
+ * satsfilen, så et aarstalregulering ikke kan glide fra paa een side.
  */
 const staleLiterals = [
   "63.000", // gammelt ratepension-loft i pensionsguiden
@@ -42,19 +42,18 @@ describe("pensionssatserne i `/pension` og pensionsguiden", () => {
     vi.mocked(getCurrentDomainConfig).mockResolvedValue(getDomainConfigByLocale("da"));
   });
 
-  test("2026-loftet i satsmodulet er SKAT's dokumenterede værdi", () => {
-    // Kilde: https://skat.dk/borger/pension-og-efterloen/fradrag-for-indbetalinger-til-pension
-    // ("op til 68.700 kr. i 2026") og info.skat.dk C.A.10.2.2.3.3
-    expect(SATSER_2026.ratepensionMax).toBe(68700);
-    expect(SATSER_2026.aldersopsparingMax).toBe(9900);
+  test("2027-loftet i satsfilen er den dokumenterede værdi", () => {
+    // PSL § 20-listen for 2027, se `src/lib/satser/2027.ts`.
+    expect(satserFor(2027).skat.ratepensionMax).toBe(70700);
+    expect(satserFor(2027).skat.aldersopsparingMax).toBe(10200);
   });
 
   test("begge sider læser loftene fra det delte satsmodul", () => {
-    expect(guide).toContain('from "@/lib/satser-2026"');
+    expect(guide).toContain('from "@/lib/satser"');
     // `/pension` follows the displayed rate year (`AKTIVT_AAR`), so it reads `satserFor(...)`.
     expect(pensionPage).toContain('from "@/lib/satser"');
-    expect(guide).toContain("SATSER_2026.ratepensionMax");
-    expect(guide).toContain("SATSER_2026.aldersopsparingMax");
+    expect(guide).toContain("SATSER.ratepensionMax");
+    expect(guide).toContain("SATSER.aldersopsparingMax");
     expect(pensionPage).toContain("satserVist.skat.ratepensionMax");
     expect(pensionPage).toContain("satserVist.skat.aldersopsparingMax");
   });
@@ -64,13 +63,13 @@ describe("pensionssatserne i `/pension` og pensionsguiden", () => {
     expect(pensionPage).not.toContain(literal);
   });
 
-  test("guiden viser 2026-loftet for både ratepension og aldersopsparing", async () => {
+  test("guiden viser 2027-loftet for både ratepension og aldersopsparing", async () => {
     const markup = renderToStaticMarkup(await PensionGuidePage());
-    const rate = new Intl.NumberFormat("da-DK").format(SATSER_2026.ratepensionMax);
-    const alders = new Intl.NumberFormat("da-DK").format(SATSER_2026.aldersopsparingMax);
+    const rate = new Intl.NumberFormat("da-DK").format(satserFor(2027).skat.ratepensionMax);
+    const alders = new Intl.NumberFormat("da-DK").format(satserFor(2027).skat.aldersopsparingMax);
 
-    expect(rate).toBe("68.700");
-    expect(alders).toBe("9.900");
+    expect(rate).toBe("70.700");
+    expect(alders).toBe("10.200");
     expect(markup).toContain(`${rate} kr/år`);
     expect(markup).toContain(`${alders} kr/år`);
     expect(markup).not.toContain("63.000");

@@ -93,8 +93,8 @@ const blogPosts = [
   },
   {
     slug: "dagpenge-saadan-finder-du-din-sats",
-    title: "Dagpenge 2026: Sådan finder du din dagpengesats",
-    description: "Komplet guide til dagpenge i 2026: Max dagpengesats, beregningsgrundlag, krav til optjening og dimittendsats.",
+    title: "Dagpenge 2027: Sådan finder du din dagpengesats",
+    description: "Komplet guide til dagpenge i 2027: Max dagpengesats, beregningsgrundlag, krav til optjening og dimittendsats.",
     category: "Arbejde & Dagpenge",
   },
   {
@@ -118,7 +118,7 @@ const blogPosts = [
   {
     slug: "arveafgift-regler-og-satser",
     title: "Arveafgift i Danmark: Regler, satser og eksempler",
-    description: "Komplet guide til arveafgift (boafgift) i 2026: Bundfradrag, satser, tillægsafgift og beregningseksempler.",
+    description: "Komplet guide til arveafgift (boafgift) i 2027: Bundfradrag, satser, søskendereglen og beregningseksempler.",
     category: "Arv & Økonomi",
   },
   {
@@ -142,7 +142,7 @@ const blogPosts = [
   {
     slug: "pension-hvor-meget-skal-du-spare-op",
     title: "Pension: Hvor Meget Skal Du Spare Op?",
-    description: "Komplet guide til pensionsopsparing i 2026: Tommelfingerregler, de tre pensionssøjler, og hvor meget du faktisk har brug for.",
+    description: "Komplet guide til pensionsopsparing i 2027: Tommelfingerregler, de tre pensionssøjler, og hvor meget du faktisk har brug for.",
     category: "Pension & Opsparing",
   },
   {
