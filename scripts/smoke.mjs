@@ -6,10 +6,10 @@
  * It only makes ordinary GET requests to public addresses: no keys, no forms,
  * nothing is stored. It ends within a minute.
  *
- * Exit code 0: everything is right. 1: the site gave a wrong answer three times
- * in a row, so the release should be rolled back. 2: the site could not be
- * measured (no connection, timeout, blocked), which says nothing about the
- * release.
+ * Exit code 0: everything is right. 1: the same check got a wrong answer in all
+ * three attempts, so the release should be rolled back. 2: something could not be
+ * measured (no connection, timeout, blocked) or was wrong only some of the time,
+ * which is no reason to roll back.
  *
  * A change of the tax rates must change SALARY in the same pull request;
  * src/smoke.test.ts fails until it does. After a rollback, use the script from
@@ -39,13 +39,13 @@ const PAGES = [
 class Wrong extends Error {}
 class Unmeasured extends Error {}
 
-async function get(base, path) {
+async function get(base, path, type = "") {
   let response;
   let body;
   try {
     response = await fetch(new URL(path, base), {
       headers: { "user-agent": "minberegner-smoke" },
-      signal: AbortSignal.timeout(8_000),
+      signal: AbortSignal.timeout(7_000),
     });
     body = await response.text();
   } catch (error) {
@@ -54,6 +54,8 @@ async function get(base, path) {
   // A firewall or rate limit in front of the site answered, not the site.
   if (response.status === 403 || response.status === 429) throw new Unmeasured(`${path}: status ${response.status}`);
   if (response.status !== 200) throw new Wrong(`${path}: status ${response.status}`);
+  const got = response.headers.get("content-type") ?? "";
+  if (!got.includes(type)) throw new Wrong(`${path}: content type ${got}`);
   return body;
 }
 
@@ -70,43 +72,56 @@ function same(what, got, expected) {
   if (got !== expected) throw new Wrong(`${what}: got ${got}, expected ${expected}`);
 }
 
-const checks = (base) => [
-  async () => same("/api/health status", (await json(base, "/api/health")).status, "ok"),
-  async () => same("moms of 1000", (await json(base, "/api/v1/moms?beloeb=1000")).moms, 250),
-  async () => same("bmi of 70 kg and 175 cm", (await json(base, "/api/v1/bmi?vaegt=70&hoejde=175")).bmi, 22.9),
-  ...[0, 1, 2].map((i) => async () => {
-    const year = (await json(base, "/api/health")).satser?.aktivtAar;
-    if (!SALARY[year]) throw new Unmeasured(`no expected salary for the rate year ${year}`);
-    const [gross, tax, net] = SALARY[year][i];
-    const answer = await json(base, `/api/v1/loen?brutto=${gross}&${SALARY_QUERY}`);
-    same(`tax of ${gross}`, answer.skat?.total, tax);
-    same(`net salary of ${gross}`, answer.netto_aarlig, net);
-  }),
-  ...PAGES.map(([path, text]) => async () => {
-    const heading = (await get(base, path)).match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
-    if (!heading.toLowerCase().includes(text.toLowerCase())) throw new Wrong(`${path}: the title is "${heading}"`);
-  }),
-  // A page that points at files from another build looks fine, but no calculator on it works.
-  async () => {
-    const files = new Set((await get(base, "/loen-efter-skat")).match(/\/_next\/static\/[^"'\\ ]+\.(?:js|css)/g));
-    if (files.size < 2) throw new Wrong("/loen-efter-skat: no scripts or styles on the page");
-    await Promise.all([...files].map((file) => get(base, file)));
-  },
-];
+/** The checks of one attempt. Pages share most files, so each file is fetched once per attempt. */
+function checks(base) {
+  const files = new Map();
+  const load = (file) => {
+    if (!files.has(file)) files.set(file, get(base, file, file.endsWith(".js") ? "javascript" : "text/css"));
+    return files.get(file);
+  };
+  return [
+    async () => same("/api/health status", (await json(base, "/api/health")).status, "ok"),
+    async () => same("moms of 1000", (await json(base, "/api/v1/moms?beloeb=1000")).moms, 250),
+    async () => same("bmi of 70 kg and 175 cm", (await json(base, "/api/v1/bmi?vaegt=70&hoejde=175")).bmi, 22.9),
+    ...[0, 1, 2].map((i) => async () => {
+      const year = (await json(base, "/api/health")).satser?.aktivtAar;
+      if (typeof year !== "number") throw new Wrong("/api/health: no rate year");
+      if (!SALARY[year]) throw new Unmeasured(`no expected salary for the rate year ${year}`);
+      const [gross, tax, net] = SALARY[year][i];
+      const answer = await json(base, `/api/v1/loen?brutto=${gross}&${SALARY_QUERY}`);
+      same(`tax of ${gross}`, answer.skat?.total, tax);
+      same(`net salary of ${gross}`, answer.netto_aarlig, net);
+    }),
+    ...PAGES.map(([path, text]) => async () => {
+      const html = await get(base, path, "text/html");
+      const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
+      if (!title.toLowerCase().includes(text.toLowerCase())) throw new Wrong(`${path}: the title is "${title}"`);
+      if (!/<h1[^>]*>[^<]/.test(html) || !html.includes("<input")) throw new Wrong(`${path}: no heading or no field to fill in`);
+      // A page that points at files from another build looks fine, but the calculator on it does not work.
+      const files = new Set(html.match(/\/_next\/static\/[^"'\\ ]+\.(?:js|css)/g));
+      if (![".js", ".css"].every((end) => [...files].some((file) => file.endsWith(end)))) throw new Wrong(`${path}: no scripts or no styles`);
+      await Promise.all([...files].map((file) => load(file)));
+    }),
+  ];
+}
 
-/** Runs all checks; what fails is tried again after a pause, three times in all. */
+/** Runs all checks; those that fail are tried again after a pause, three times in all. */
 export async function smoke(base, { pause = 5_000, log = console.log } = {}) {
-  let left = checks(base);
-  let errors = [];
+  let left = checks(base).map((_, i) => ({ i, wrong: 0 }));
   for (let attempt = 1; attempt <= 3 && left.length; attempt++) {
     if (attempt > 1) await new Promise((done) => setTimeout(done, pause));
-    const results = await Promise.allSettled(left.map((check) => check()));
-    errors = results.filter((r) => r.status === "rejected").map((r) => r.reason);
-    left = left.filter((_, i) => results[i].status === "rejected");
-    for (const error of errors) log(`attempt ${attempt}: ${error.message}`);
+    const all = checks(base);
+    const results = await Promise.allSettled(left.map(({ i }) => all[i]()));
+    left = left.filter((check, n) => {
+      if (results[n].status === "fulfilled") return false;
+      const error = results[n].reason;
+      if (!(error instanceof Unmeasured)) check.wrong++;
+      log(`attempt ${attempt}: ${error.message}`);
+      return true;
+    });
   }
-  if (!errors.length) return 0;
-  return errors.some((error) => !(error instanceof Unmeasured)) ? 1 : 2;
+  if (!left.length) return 0;
+  return left.some((check) => check.wrong === 3) ? 1 : 2;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

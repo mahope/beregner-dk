@@ -10,6 +10,10 @@ const BASE = "https://example.test";
 
 afterEach(() => vi.unstubAllGlobals());
 
+const html = { headers: { "content-type": "text/html" } };
+const page = (title: string, script = "/_next/static/b.js", body = "<h1>Beregner</h1><input>") =>
+  new Response(`<title>${title}</title><link href="/_next/static/a.css"><script src="${script}">${body}`, html);
+
 /** A site that answers as it should, except for what `change` returns. */
 function site(change: (path: string) => Response | undefined) {
   const title: Record<string, string> = {
@@ -27,8 +31,9 @@ function site(change: (path: string) => Response | undefined) {
       const row = expected[2027].find(([gross]) => String(gross) === input.searchParams.get("brutto"));
       return Response.json({ skat: { total: row?.[1] }, netto_aarlig: row?.[2] });
     }
-    if (path.startsWith("/_next/")) return new Response("");
-    return new Response(`<title>${title[path]}</title><link href="/_next/static/a.css"><script src="/_next/static/b.js">`);
+    if (path.endsWith(".js")) return new Response("", { headers: { "content-type": "application/javascript" } });
+    if (path.endsWith(".css")) return new Response("", { headers: { "content-type": "text/css" } });
+    return page(title[path]);
   });
   return smoke(BASE, { pause: 0, log: () => {} });
 }
@@ -52,6 +57,22 @@ describe("smoke test", () => {
     expect(await site((p) => (p.includes("/loen?") ? Response.json({ skat: { total: 1 }, netto_aarlig: 1 }) : undefined))).toBe(1);
     expect(await site((p) => (p === "/su" ? new Response("", { status: 500 }) : undefined))).toBe(1);
     expect(await site((p) => (p.endsWith(".js") ? new Response("", { status: 404 }) : undefined))).toBe(1);
+  });
+
+  it("is red when a page has the right title but does not work", async () => {
+    expect(await site((p) => (p === "/moms" ? page("Momsberegner", undefined, "Application error") : undefined))).toBe(1);
+    expect(await site((p) => (p === "/moms" ? page("Momsberegner", "/_next/static/old.js") : p.endsWith("old.js") ? new Response("", { status: 404 }) : undefined))).toBe(1);
+    expect(await site((p) => (p.endsWith(".js") ? new Response("<h1>Error</h1>", html) : undefined))).toBe(1);
+    expect(await site((p) => (p === "/api/health" ? Response.json({ status: "ok" }) : undefined))).toBe(1);
+  });
+
+  it("needs three wrong answers from the same check to be red", async () => {
+    let n = 0;
+    expect(await site((p) => {
+      if (p !== "/moms") return undefined;
+      if (++n < 3) throw new TypeError("fetch failed");
+      return new Response("", { status: 502 });
+    })).toBe(2);
   });
 
   it("does not blame the release for what it could not measure", async () => {
