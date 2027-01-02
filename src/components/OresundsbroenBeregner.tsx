@@ -8,6 +8,7 @@ import { formatNumber } from "@/lib/format";
 import {
   ORESUND_GO_AARSAFGIFT,
   ORESUND_KATEGORIER,
+  ORESUND_KILDE,
   ORESUND_MAX_TURE,
   ORESUND_MIN_TURE,
   ORESUND_START,
@@ -23,7 +24,7 @@ import {
 const labels = {
   calcName: "Øresundsbroberegner",
   intro:
-    "Vælg køretøj, betalingsform og antal ture om året. Priserne er Øresundsbrons prisliste fra 1. januar 2027 for én overfart.",
+    "Vælg køretøj, betalingsform og antal ture om året. Priserne er Øresundsbrons prisliste fra 1. januar {aar} for én overfart.",
   køretøj: "Køretøj",
   betaling: "Betalingsform",
   betalingGo: "ØresundGO (aftale)",
@@ -80,7 +81,7 @@ export default function OresundsbroenBeregner() {
         <Waves className="w-5 h-5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
         <h3 className="text-xl font-semibold text-gray-900 dark:text-white">{l.calcName}</h3>
       </div>
-      <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">{l.intro}</p>
+      <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">{l.intro.replace("{aar}", String(ORESUND_KILDE.aar))}</p>
 
       <div className="grid md:grid-cols-2 gap-4 mb-6">
         <div className="flex flex-col">

@@ -93,7 +93,7 @@ export interface NutidskroneResultat {
   indeksTil: number;
   /** `indeksTil / indeksFra` — hvor mange gange dyrere `tilAar` er. */
   faktor: number;
-  /** Prisstigningen i procent, fx 62,9 for 2000 -> august 2026. */
+  /** Prisstigningen i procent, fra `fraAar` til `tilAar`. */
   aendringPct: number;
 }
 

@@ -526,15 +526,15 @@ const ISOLERING_META_BESKRIVELSE = `Beregn hvor tyk isoleringen skal være. Regn
 const BROKOST_START_KAT = brokostKategori(BROKOST_START)!;
 const BROPRISER_AAR = BROPRISER_KILDE.aar;
 const PORTO_AAR = PORTO_KILDE.aar;
-const BROKOST_START_KR = heleKroner(BROKOST_START_KAT.eksprespris!);
+const BROKOST_START_KR = heleKroner(BROKOST_START_KAT.eksprespris);
 const BROKOST_KORT_KR = heleKroner(BROKOST_START_KAT.kortpris!);
 const BROKOST_FORSKEL_KR = heleKroner(brokostForskel(BROKOST_START_KAT)!);
-const BROKOST_RETUR_KR = heleKroner(BROKOST_START_KAT.eksprespris! * 2);
-const BROKOST_AFTEN_KR = heleKroner(BROKOST_START_KAT.eksprespris! * 2 - BROKOST_RABATTER.aften);
+const BROKOST_RETUR_KR = heleKroner(BROKOST_START_KAT.eksprespris * 2);
+const BROKOST_AFTEN_KR = heleKroner(BROKOST_START_KAT.eksprespris * 2 - BROKOST_RABATTER.aften);
 const BROKOST_WEEKEND_KR = heleKroner(BROKOST_RABATTER.weekend);
-const BROKOST_ANHAENGER_KR = heleKroner(brokostKategori("personbil-anhaenger-over-6")!.eksprespris!);
-const BROKOST_CAMPER_KR = heleKroner(brokostKategori("autocamper-10")!.eksprespris!);
-const BROKOST_CAMPERAFTALE_KR = heleKroner(brokostKategori("autocamper-aftale")!.eksprespris!);
+const BROKOST_ANHAENGER_KR = heleKroner(brokostKategori("personbil-anhaenger-over-6")!.eksprespris);
+const BROKOST_CAMPER_KR = heleKroner(brokostKategori("autocamper-10")!.eksprespris);
+const BROKOST_CAMPERAFTALE_KR = heleKroner(brokostKategori("autocamper-aftale")!.eksprespris);
 
 /**
  * Sidens egne tal til Øresundsbroen, samme princip som for Storebælt.
@@ -3290,7 +3290,7 @@ faqItems: kalorierFaqItems("da"),
       { question: "Hvad er forskellen på eksprespris og kortpris?", answer: `Ekspresprisen kræver et automatisk betalingsmiddel. For en personbil 3-6 m er forskellen ${BROKOST_FORSKEL_KR} kr. pr. overfart, så betaler du med kort i de blå og gule baner, er turen dyrere.` },
       { question: "Hvad er en weekendrabat?", answer: `Weekendrabatten er ${BROKOST_WEEKEND_KR} kr. for tur og retur og gælder fra fredag kl. 12 til søndag kl. 24. Den kræver en Storebælt Privataftale og et køretøj under 6 m.` },
       { question: "Hvad koster en bil med anhænger over Storebælt?", answer: `En personbil med anhænger over 6 m totallængde koster ${BROKOST_ANHAENGER_KR} kr. med eksprespris. Anhængere over 6 m kan ikke bruge fritidsbilletterne, fordi betalingsanlægget måler hele køretøjets længde.` },
-      { question: "Hvad koster det at køre over Storebælt med en autocamper?", answer: `En autocamper op til 10 m koster ${BROKOST_CAMPER_KR} kr. med eksprespris, mens en autocamper under 3.500 kg og op til 6 m kun koster ${BROKOST_START_KR} kr. En autocamper under 3.500 kg og over 6 m med autocamperaftale koster ${BROKOST_CAMPERAFTALE_KR} kr., men kun med betalingsmiddel.` },
+      { question: "Hvad koster det at køre over Storebælt med en autocamper?", answer: `En autocamper på 6-10 m og over 2,7 m høj koster ${BROKOST_CAMPER_KR} kr. med eksprespris, mens en autocamper op til 6 m kun koster ${BROKOST_START_KR} kr. En autocamper over 6 m og højst 3.500 kg med autocamperaftale koster ${BROKOST_CAMPERAFTALE_KR} kr., men kun med betalingsmiddel.` },
       { question: "Hvad koster det at køre over Øresundsbroen?", answer: `En personbil på max 6 m koster ${ORESUND_START_GO_KR} kr. for én overfart med ØresundGO, ${ORESUND_START_ONLINE_KR} kr. som onlinebillet og ${ORESUND_START_NORMAL_KR} kr. i betalingsanlægget. Priserne er i danske kroner inklusive moms.` },
       { question: "Hvad koster ØresundGO?", answer: `ØresundGO er en rabataftale med en årsafgift på ${ORESUND_GO_AARSAFGIFT_KR} kr., der giver den laveste pris pr. overfart. For en personbil på max 6 m er årsafgiften tjent ind allerede på den første tur tur/retur, fordi hver overfart bliver billigere.` },
       { question: "Hvad koster det at køre over Øresundsbroen tur/retur?", answer: `En personbil på max 6 m koster ${ORESUND_START_RETUR_KR} kr. tur/retur til normalpris i betalingsanlægget. Med ØresundGO koster ${ORESUND_START_TURE} ture tur/retur ${ORESUND_START_AAR_GO_KR} kr. om året mod ${ORESUND_START_AAR_NORMAL_KR} kr. til normalpris.` },
@@ -3338,7 +3338,7 @@ faqItems: kalorierFaqItems("da"),
       { question: "Hvad koster et hurtigt brev?", answer: `Et PLUS-brev til dansk adresse koster ${PORTO_PLUS_100.pris} kr. op til 100 g og ${PORTO_PLUS_250.pris} kr. op til 250 g. Forskellen på ${PORTO_PLUS_100.pris - PORTO_DA_100.pris} kr. op til 100 g er leveringsfristen: et almindeligt brev ligger fremme inden for ${PORTO_DA_100.levering}, et PLUS-brev inden for ${PORTO_PLUS_100.levering}.` },
       { question: "Hvad koster det at sende et brev til udlandet?", answer: `Et almindeligt brev til udlandet koster ${PORTO_UDLAND_100.pris} kr. op til 100 g og ${PORTO_UDLAND_250.pris} kr. op til 250 g. Det er den samme pris til Tyskland, Norge, Sverige og resten af verden, og leveringstiden er typisk ${PORTO_UDLAND_100.levering} afhængig af landet.` },
       { question: "Hvor meget må et brev veje?", answer: `Et brev må højst veje ${PORTO_DA_250.vaegtKlasse} g og være højst 1 cm tykt. Vejer det mere, skal det sendes som pakke, og så bestemmer pakkens format — ikke brevets prisliste. Derfor er ${PORTO_DA_250.pris} kr. det dyreste brev i beregneren.` },
-      { question: "Hvem leverer breve i Danmark nu?", answer: `Fra 1. januar 2026 leverer dao breve i hele landet. PostNord stoppede brevomdelingen samme dato og står kun for pakker og for værdiforsendelser. Et rekommanderet brev til dansk adresse koster fra ${PORTO_REKOMMANDERET_FRA_KR} kr. op til 100 g og købes hos dao, mens et rekommanderet brev til udlandet stadig indleveres hos PostNord.` },
+      { question: "Hvem leverer breve i Danmark nu?", answer: `Fra 1. januar 2026 leverer dao breve i hele landet. PostNord stoppede brevomdelingen samme dato og står kun for pakker og for værdiforsendelser. Et rekommanderet brev til dansk adresse koster ${PORTO_REKOMMANDERET_FRA_KR} kr. op til 250 g og købes hos dao, mens et rekommanderet brev til udlandet stadig indleveres hos PostNord.` },
       { question: "Kan jeg købe ti frimærker?", answer: `Ja, dao sælger brevmærker i ark à 10 og 50, opdelt i vægtklasserne op til 100 g og 101-250 g. Sæt mærket på brevets øverste højre hjørne og aflever brevet i den røde kasse i en daoSHOP. Ti almindelige breve til dansk adresse koster ${PORTO_JULEKORT.total} kr. i alt.` },
       { question: "Hvad skal jeg gøre med gamle Post Danmark-frimærker?", answer: `De kan ikke bruges fra 1. januar 2026, for brevomdelingen er flyttet til dao. PostNord refunderer ubrugte frimærker i en begrænset periode — kontakt kundeservice, hvis du har ubrugte frimærker hjemme.` },
       { question: "Er portoet med i prisen når jeg sender fra en daoSHOP?", answer: `Ja. Du køber portoet som brevkode online eller i appen, eller som fysisk brevmærke. Skriver du koden øverst til højre på kuverten, er afsendelsen frankeret. Aflevering i den røde kasse i en daoSHOP koster ikke ekstra.` },

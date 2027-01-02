@@ -119,8 +119,8 @@ på alle sider.
    Det styres kun i AdSense-kontoen, for koden aktiverer ikke Auto ads.
 2. Sæt build-argumenterne `NEXT_PUBLIC_ADSENSE_ENABLED=1` (eller `true`) og
    `NEXT_PUBLIC_ADSENSE_SLOT_RESULT` til den numeriske slot-id på den manuelle
-   enhed. `NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM` er valgfri og giver pladsen nederst
-   sin egen enhed. Uden den genbruges resultatenheden. Next.js indlejrer
+   enhed. `NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM` er valgfri og gælder kun en plads
+   med `position="bottom"`, som ingen side bruger i dag. Uden den genbruges resultatenheden. Next.js indlejrer
    værdierne ved build, så en ændring af runtime-miljøet alene gør intet.
 3. `NEXT_PUBLIC_ADSENSE_ENABLED=0` (standard i Dockerfile) eller en manglende
    eller ikke-numerisk slot-id fjerner alt: pladser, script, linket i

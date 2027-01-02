@@ -119,6 +119,10 @@ is passed. Use current law and mark the field `art: "afventer-lov"`.
     in January (`["", "2027-12-01", "2028-01-03"]` for 2028). Remove a date once
     it has passed, because it then only repeats the run for today.
 
+12. Between 27 and 31 December, read the new price lists for Storebælt, Øresundsbron,
+    dao and grundskyld. They live outside the rate files, and
+    `src/lib/aarlige-priser.test.ts` fails from 1 January until their `aar` is raised.
+
 ## After deploy
 
 - Check `/befordringsfradrag`, `/loen-efter-skat` and `/su` show the new year

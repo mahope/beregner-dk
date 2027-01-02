@@ -36,7 +36,7 @@ export const NETTOPRISINDELS_PERIODE = "2026M11";
 export const NETTOPRISINDELS_MAANED = "november 2026";
 
 /** When the figures were read from StatBank. */
-export const NETTOPRISINDEKS_LAEST = "2027-01-02";
+export const NETTOPRISINDEKS_LAEST = "2. januar 2027";
 
 /** StatBank tables the two indices come from. */
 export const NETTOPRISINDELS_KILDE = {

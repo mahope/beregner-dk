@@ -48,14 +48,14 @@ export default async function BrokostPage() {
   // bruger. Skriver brødteksten dem i hånden, kan den og værktøjet sige hver sit,
   // og de står i Googles svar via FAQSchema.
   const start = BROKOST_KATEGORIER.find((k) => k.nokkel === BROKOST_START)!;
-  const startEkspres = start.eksprespris!;
+  const startEkspres = start.eksprespris;
   const forskel = brokostForskel(start)!;
   const aarsForskel = brokostAarsforskel(start, BROKOST_START_OVERFARTER, BROKOST_START_TURE)!;
   const kr = (n: number) => formatNumber(n, locale, { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 
   const rækker = BROKOST_KATEGORIER.map((k) => {
     const kort = k.kortpris === null ? "Kun eksprespris" : `${kr(k.kortpris)} kr.`;
-    return { etiket: k.etiket, eksprespris: k.eksprespris === null ? "Oplyses af Storebælt" : `${kr(k.eksprespris)} kr.`, kort };
+    return { etiket: k.etiket, eksprespris: `${kr(k.eksprespris)} kr.`, kort };
   });
 
   // Øresundsbron har tre betalingsformer. Tallene læses samme sted som værktøjet.
@@ -118,7 +118,10 @@ export default async function BrokostPage() {
           <h2>Prisliste {BROPRISER_KILDE.aar} for en tur over Storebælt</h2>
           <p>
             Priserne er Storebælts egen prisliste for {BROPRISER_KILDE.aar}. Ekspresprisen kræver et automatisk
-            betalingsmiddel, altså en Bizz eller en nummerpladebetaling.
+            betalingsmiddel, altså en Bizz eller en nummerpladebetaling. Listen viser privatpriser.
+            Som erhvervskunde betaler du kort- og kontantprisen for lastbiler, varebiler over 2,7 m og
+            store busser, medmindre du har Grøn rabat. De to længste lastbiltyper findes kun på
+            erhvervslisten og koster det samme i begge baner.
           </p>
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">

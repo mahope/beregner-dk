@@ -17,6 +17,7 @@ import {
   MIN_TURE,
   beregnBrokost,
   brokostAarsforskel,
+  BROPRISER_KILDE,
   type Betalingsform,
   type Rabat,
 } from "@/lib/brokost";
@@ -28,7 +29,7 @@ import {
 const labels = {
   calcName: "Brokostberegner",
   intro:
-    "Vælg køretøj, betalingsform og antal gange du kører over. Priserne er Storebælts prisliste 2027 for én overfart.",
+    "Vælg køretøj, betalingsform og antal gange du kører over. Priserne er Storebælts prisliste {aar} for én overfart.",
   køretøj: "Køretøj",
   betaling: "Betalingsform",
   betalingEkspres: "Eksprespris (Bizz eller nummerplade)",
@@ -117,11 +118,10 @@ export default function BrokostBeregner() {
     [nokkel, betalingsform, overfarter, ture, rabat]
   );
 
-  // Autocamperaftalen har kun en eksprespris, og for lange vogntog og
-  // særtransport oplyser kilden kun kort- og kontantprisen. Værktøjet må ikke
-  // stå med et tomt svar, så betalingsformen skifter til den, der findes.
+  // Autocamperaftalen har kun en eksprespris. Værktøjet må ikke stå med et tomt
+  // svar, så betalingsformen skifter tilbage.
   useEffect(() => {
-    if (resultat === null) setBetalingsform((form) => (form === "ekspres" ? "kort" : "ekspres"));
+    if (resultat === null) setBetalingsform("ekspres");
   }, [resultat]);
 
   if (!resultat) return null;
@@ -135,7 +135,7 @@ export default function BrokostBeregner() {
         <Waves className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
         <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{l.calcName}</h2>
       </div>
-      <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">{l.intro}</p>
+      <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">{l.intro.replace("{aar}", String(BROPRISER_KILDE.aar))}</p>
 
       <div className="grid md:grid-cols-2 gap-4 mb-6">
         <div className="flex flex-col">

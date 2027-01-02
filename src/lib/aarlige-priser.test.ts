@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { BROPRISER_KILDE } from "./brokost";
+import { GRUNDSKYLD_KILDE } from "./ejendomsvaerdiskat";
 import { ORESUND_KILDE } from "./oresundsbroen";
 import { PORTO_KILDE } from "./porto";
 import { danskDato, SATS_AAR, satsDato, satserFor } from "./satser";
@@ -13,15 +14,18 @@ const AARLIGE_PRISER = {
   "Storebælt (/brokost)": BROPRISER_KILDE,
   "Øresundsbron (/brokost)": ORESUND_KILDE,
   "dao, breve (/porto)": { ...PORTO_KILDE, source: PORTO_KILDE.priser },
+  "Grundskyld (/ejendomsvaerdiskat)": GRUNDSKYLD_KILDE,
 };
 
 const iDag = danskDato(satsDato());
+/** The real date, not SATS_DATO: next year's prices are published in late December. */
+const nu = danskDato(new Date());
 
 describe.each(Object.entries(AARLIGE_PRISER))("%s", (_navn, kilde) => {
   test("has a source, a date and the prices of the current year", () => {
     expect(kilde.source).toMatch(/^https:\/\//);
     expect(kilde.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(kilde.aar, `read the ${iDag.aar} prices at ${kilde.source}`).toBeGreaterThanOrEqual(iDag.aar);
+    expect(kilde.aar, `read the ${nu.aar} prices at ${kilde.source}`).toBeGreaterThanOrEqual(nu.aar);
   });
 });
 

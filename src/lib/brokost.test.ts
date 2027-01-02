@@ -25,7 +25,9 @@ describe("Storebælts prisliste 2027", () => {
   test("kortprisen er dyrere end ekspresprisen for alle rækker, hvor den findes", () => {
     for (const k of BROKOST_KATEGORIER) {
       if (k.kortpris === null) continue;
-      expect(k.kortpris, k.nokkel).toBeGreaterThan(k.eksprespris ?? 0);
+      expect(k.kortpris, k.nokkel).toBeGreaterThanOrEqual(k.eksprespris);
+      // Only the two business-only rows cost the same either way.
+      expect(k.kortpris === k.eksprespris, k.nokkel).toBe(["lastbil-100", "saertransport"].includes(k.nokkel));
     }
   });
 
@@ -163,7 +165,7 @@ describe("fritidsrabattene", () => {
       for (const rabat of ["aften", "weekend", "helligdag"] as const) {
         const r = beregnBrokost({
           nokkel: k.nokkel,
-          betalingsform: k.eksprespris === null ? "kort" : "ekspres",
+          betalingsform: "ekspres",
           overfarter: 2,
           ture: 1,
           rabat,

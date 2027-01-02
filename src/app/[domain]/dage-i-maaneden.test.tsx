@@ -5,7 +5,7 @@
  * mellem domænerne og sitemap — og alle tal i brødteksten og i tabellen mod de
  * funktioner der har regnet dem.
  */
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { getDomainConfigByLocale } from "@/lib/domain-config";
 import {
@@ -58,6 +58,10 @@ const ROUTE_FOR = {
 } as const;
 
 const I_DAG = new Date("2026-10-02T12:00:00.000Z");
+
+// The pages read the clock, so they must be rendered on the same day.
+beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: I_DAG }));
+afterEach(() => void vi.useRealTimers());
 
 async function render(sprog: "da" | "se") {
   host.locale = sprog;

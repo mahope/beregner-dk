@@ -5,6 +5,7 @@ import {
   FORBRUGERPRISINDEKS_SENESTE,
   NETTOPRISINDEKS_SENESTE,
   FAKTISK_HUSLEJE_SENESTE,
+  NETTOPRISINDEKS_LAEST,
   NETTOPRISINDELS_MAANED,
   NETTOPRISINDELS_KILDE,
   senesteKompletteKvartal,
@@ -264,7 +265,7 @@ export default function HuslejeNettoprisindeks() {
         >
           {NETTOPRISINDELS_KILDE.forbrugerprisindeks}
         </a>{" "}
-        (forbrugerprisindeks), begge læst 2. januar 2027. Tal for {NETTOPRISINDELS_MAANED}.
+        (forbrugerprisindeks), begge læst {NETTOPRISINDEKS_LAEST}. Tal for {NETTOPRISINDELS_MAANED}.
         Den sats din husleje faktisk reguleres til, står i din huslejestigning.
       </p>
     </div>
