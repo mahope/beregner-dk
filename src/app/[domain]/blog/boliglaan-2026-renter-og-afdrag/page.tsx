@@ -176,8 +176,9 @@ export default function BoliglånGuidePage() {
         <h3>Fastforrentet lån</h3>
         <p>
           Med et fastforrentet lån kender du din ydelse i hele lånets løbetid. Det giver tryghed
-          og forudsigelighed. Til gengæld er renten typisk højere end variable lån. Et fastforrentet
-          lån kan desuden indfries til kurs 100, hvilket giver en fordel, hvis renten stiger.
+          og forudsigelighed. Til gengæld er renten typisk højere end variable lån. Falder renten, kan
+          du som regel indfri lånet til kurs 100 og lægge om til en lavere rente. Stiger renten, falder
+          kursen, og så kan du købe lånet tilbage for mindre, end du skylder.
         </p>
 
         <h3>Variabelt forrentet lån (F-lån)</h3>

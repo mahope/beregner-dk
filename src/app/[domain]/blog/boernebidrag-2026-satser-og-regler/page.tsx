@@ -353,8 +353,8 @@ export default function BoernebidragBlogPage() {
           kr. pr. måned. Skattestyrelsens tommelfingerregel fra {FOER} er en fradragsværdi på ca.{" "}
           {FRADRAGSVAERDI_PCT} %, så det svarer til ca. {da(eksempelFradragVaerdi)}{" "}
           kr. om måneden i lavere skat — eller ca.{" "}
-          {da(eksempelFradragVaerdiAar)} kr. om året. Er du ikke
-          topskattepligtig, er værdien mindre.
+          {da(eksempelFradragVaerdiAar)} kr. om året. Fradraget er et
+          ligningsmæssigt fradrag, så værdien er den samme, om du betaler topskat eller ej.
         </p>
         <p>
           Fradraget slår igennem på din{" "}

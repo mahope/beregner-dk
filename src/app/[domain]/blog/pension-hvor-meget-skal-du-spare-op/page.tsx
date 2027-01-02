@@ -417,7 +417,7 @@ export default function PensionGuidePage() {
               </tr>
               <tr className="border-b dark:border-gray-700">
                 <td className="py-2">Efter 1970</td>
-                <td>70+ år (forventet)</td>
+                <td>70 år, og sandsynligvis højere for de yngste</td>
               </tr>
             </tbody>
           </table>
@@ -425,7 +425,8 @@ export default function PensionGuidePage() {
 
         <p>
           Du kan dog gå på <strong>tidlig pension</strong> (fra din egen opsparing) 
-          op til 5 år før folkepensionsalderen. Men det kræver tilstrækkelig opsparing, 
+          op til 3 år før folkepensionsalderen, hvis ordningen er oprettet i 2018 eller senere.
+          Er den oprettet mellem 1. maj 2007 og 31. december 2017, er det 5 år. Det kræver tilstrækkelig opsparing, 
           da folkepensionen først starter ved den officielle alder.
         </p>
 

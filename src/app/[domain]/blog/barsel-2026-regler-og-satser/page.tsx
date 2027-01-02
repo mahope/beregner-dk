@@ -67,7 +67,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const faqItems = [
   {
     question: "Hvad er barselsdagpengesatsen i 2027?",
-    answer: `For en lønmodtager er den maksimale sats ${maxWeeklyRate} kr. pr. uge før skat ved ${BARSEL.fullTimeHours} timer, svarende til ${maxHourlyRate} kr. pr. time før skat. Satsen gælder fra mandag den ${FOERSTE_MANDAG}. Hvis din timeløn er lavere, får du din normale timeløn.`,
+    answer: `For en lønmodtager er den maksimale sats ${maxWeeklyRate} kr. pr. uge før skat ved ${BARSEL.fullTimeHours} timer, svarende til ${maxHourlyRate} kr. pr. time før skat. Satsen gælder fra mandag den ${FOERSTE_MANDAG}. Er din timeløn efter AM-bidrag lavere, får du den.`,
   },
   {
     question: "Hvor lang tid kan man holde barselsorlov?",
@@ -136,7 +136,7 @@ export default function BarselGuidePage() {
         <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 not-prose dark:border-blue-800 dark:bg-blue-900/20">
           <p className="font-semibold text-blue-900 dark:text-blue-200">Maks. {maxWeeklyRate} kr. pr. uge før skat</p>
           <p className="mt-1 text-blue-800 dark:text-blue-300">
-            Det svarer til {maxHourlyRate} kr. pr. time ved {BARSEL.fullTimeHours} timer. Hvis din timeløn er lavere, udbetales din normale timeløn for de timer, du holder orlov.
+            Det svarer til {maxHourlyRate} kr. pr. time ved {BARSEL.fullTimeHours} timer. Er din timeløn efter AM-bidrag lavere, får du den for de timer, du holder orlov.
           </p>
           <p className="mt-3">
             <Link href="/barselsdagpenge" className="font-medium text-blue-700 underline dark:text-blue-300">Beregn dine barselsdagpenge</Link>
@@ -170,8 +170,8 @@ export default function BarselGuidePage() {
               </tr>
               <tr>
                 <td>Under maksimum</td>
-                <td>Din normale timeløn × orlovstimer</td>
-                <td>Din normale timeløn × orlovstimer</td>
+                <td>Din timeløn efter AM-bidrag × orlovstimer</td>
+                <td>Din timeløn efter AM-bidrag × orlovstimer</td>
               </tr>
             </tbody>
           </table>

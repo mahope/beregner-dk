@@ -279,7 +279,7 @@ export default function ArveafgiftGuidePage() {
         <ol>
           <li>Bobeholdning: {GUIDE_BARN_TEKST} kr</li>
           <li>Bundfradrag: −{BUND_FAEDRET} kr</li>
-          <li>Afgiftspliktigt beløb: {kr(GUIDE.barn.grundlag)} kr</li>
+          <li>Afgiftspligtigt beløb: {kr(GUIDE.barn.grundlag)} kr</li>
           <li>Boafgift ({pct(BOAFGIFT_PCT)} %): {kr(GUIDE.barn.boafgift)} kr</li>
           <li>
             Til fordeling mellem børn: {kr(GUIDE.barn.modtager)} kr (ca.{" "}
@@ -295,7 +295,7 @@ export default function ArveafgiftGuidePage() {
         <ol>
           <li>Bobeholdning: {GUIDE_SOESKENDE_TEKST} kr</li>
           <li>Bundfradrag: −{BUND_FAEDRET} kr</li>
-          <li>Afgiftspliktigt beløb: {kr(GUIDE.soeskende.grundlag)} kr</li>
+          <li>Afgiftspligtigt beløb: {kr(GUIDE.soeskende.grundlag)} kr</li>
           <li>Boafgift ({pct(BOAFGIFT_PCT)} %): {kr(GUIDE.soeskende.boafgift)} kr</li>
           <li>Arving modtager: {kr(GUIDE.soeskende.modtager)} kr</li>
         </ol>
@@ -324,8 +324,9 @@ export default function ArveafgiftGuidePage() {
         <h2>Pensioner og forsikringer</h2>
         <p>
           Visse pensioner og forsikringer indgår ikke i boet, men udbetales direkte til
-          begunstigede. De beskattes efter pensionsbeskatningsreglerne (typisk 40% afgift)
-          i stedet for boafgiftsreglerne. Tjek din{" "}
+          begunstigede. Der betales typisk 40 % i afgift efter
+          pensionsreglerne, og af resten kan der også være boafgift. Ægtefæller betaler ikke
+          boafgift. Når pengene udbetales uden om boet, kan bundfradraget ikke bruges. Tjek din{" "}
           <Link href="/pension" className="text-blue-600 hover:underline">pensionsordning</Link> for
           at se, hvem der er begunstiget.
         </p>

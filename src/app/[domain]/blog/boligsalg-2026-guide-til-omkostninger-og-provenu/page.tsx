@@ -89,7 +89,7 @@ const faqItems = [
   },
   {
     question: "Hvilke rapporter kræves ved boligsalg?",
-    answer: "Ved salg af ejerbolig kræves normalt (priser skønnet i 2026): tilstandsrapport (5.000-8.000 kr), elinstallationsrapport (3.000-5.000 kr), energimærke (6.900-8.700 kr) og ejendomsdatarapport (ca. 105 kr). Disse skal være udarbejdet inden for de seneste 6-12 måneder.",
+    answer: "Ved salg af ejerbolig kræves normalt (priser skønnet i 2026): tilstandsrapport (5.000-8.000 kr), elinstallationsrapport (3.000-5.000 kr), energimærke (6.900-8.700 kr) og ejendomsdatarapport (ca. 105 kr). Rapporterne skal være højst 6-12 måneder gamle, mens energimærket gælder i op til 10 år.",
   },
   {
     question: "Hvordan optimerer jeg mit salgsprovenu?",
@@ -253,8 +253,8 @@ export default function Boligsalg2026GuidePage() {
         <h2>Obligatoriske rapporter og mærker</h2>
         <p>
           Ved salg af ejerbolig skal du som sælger sørge for flere rapporter og
-          et energimærke. Disse skal være udarbejdet inden for de seneste 6-12
-          måneder før salget.
+          et energimærke. Rapporterne skal være højst 6-12 måneder gamle ved
+          salget, mens energimærket gælder i op til 10 år.
         </p>
 
         <h3>Energimærke</h3>
@@ -336,7 +336,7 @@ export default function Boligsalg2026GuidePage() {
         <ul>
           <li>
             <strong>Skøde:</strong> {pct(TINGLYSNING_SKOEDEPROCENT)} af købesummen plus{" "}
-            {kr(TINGLYSNING_SKOEDEBELOB)} i fast afgift (beløbet er fra 2026)
+            {kr(TINGLYSNING_SKOEDEBELOB)} i fast afgift 
           </li>
           <li>
             <strong>Pantebrev (nyt lån):</strong> {pct(TINGLYSNING_PANTEBREVPROCENT)} af lånebeløbet plus{" "}

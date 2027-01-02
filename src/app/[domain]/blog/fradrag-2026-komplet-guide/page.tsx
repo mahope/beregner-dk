@@ -167,7 +167,7 @@ export default function FradragGuidePage() {
                 <td>Automatisk*</td>
               </tr>
               <tr>
-                <td>Servicefradrag (renøring, havearbejde)</td>
+                <td>Servicefradrag (rengøring, havearbejde)</td>
                 <td>{kr(GAMLE.skattefradrag.servicefradragMax)}</td>
                 <td>{kr(NYE.skattefradrag.servicefradragMax)}</td>
                 <td>Selvoplyst</td>
@@ -219,8 +219,9 @@ export default function FradragGuidePage() {
 
         <h2>2. Befordringsfradrag (kørselsfradrag)</h2>
         <p>
-          Har du mere end <strong>{NYE.skat.koerselBundgraense} km</strong> mellem din bopæl
-          og arbejdsplads, kan du få befordringsfradrag. Satsen pr. km, begge veje:
+          Kører du mere end <strong>{NYE.skat.koerselBundgraense} km om dagen</strong> tur-retur mellem din bopæl og
+          arbejdsplads, altså mere end {NYE.skat.koerselBundgraense / 2} km hver vej, kan du få befordringsfradrag.
+          Du får kun fradrag for de kilometer, der ligger over grænsen. Satsen pr. km:
         </p>
         <table>
           <thead>
@@ -284,8 +285,7 @@ export default function FradragGuidePage() {
           fradraget indberettes selv i TastSelv på skat.dk.
         </p>
         <p className="text-sm text-gray-600 dark:text-gray-400">
-          Fradragsværdien på ca. {pct(NYE.skattefradrag.boligfradragSkattevaerdi)} er et skøn fra
-          2026.
+          Et fradrag på 1.000 kr. sænker din skat med ca. {kr(NYE.skattefradrag.boligfradragSkattevaerdi * 1000)}. Det er et skøn fra 2026.
         </p>
 
         <h2>4. Fagforening og A-kasse</h2>
@@ -300,8 +300,7 @@ export default function FradragGuidePage() {
         <p>
           Indbetalinger til ratepension er fradragsberettigede med op til{" "}
           {kr(NYE.skat.ratepensionMax)} i 2027. Indbetalinger til livrente har ingen loft.
-          Bemærk at aldersopsparing over {kr(NYE.skat.aldersopsparingMax)} ikke giver
-          fradrag (til gengæld er udbetalingen skattefri).
+          Aldersopsparing giver ikke fradrag, men udbetalingen er skattefri. Du kan indbetale op til {kr(NYE.skat.aldersopsparingMax)} i 2027.
         </p>
         <p>
           Beregn din pension med vores{" "}

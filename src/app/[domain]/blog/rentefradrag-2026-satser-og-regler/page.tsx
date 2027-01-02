@@ -100,8 +100,8 @@ const faqItems = [
     question: "Kan vi fordele renteudgifter mellem os, når vi er par?",
     answer:
       `Ja. Ægtepar og registrerede partnere med fælles økonomi har en fælles beløbsgrænse på ${da(PAR_GRAENSE)} kr. ` +
-      `I eksemplet her med ${da(EKSEMPEL_RENTER)} kr. i renter sparer parret ${da(ekstraForPar)} kr. mere om året ` +
-      `end to enlige ville gjort hver for sig, fordi hele beløbet rammer den høje sats.`,
+      `Har den ene alle ${da(EKSEMPEL_RENTER)} kr. i renter, sparer parret ${da(ekstraForPar)} kr. mere om året ` +
+      `end en enlig med de samme renter, fordi hele beløbet får den høje sats.`,
   },
   {
     question: "Kan jeg trække afdrag fra?",
@@ -241,7 +241,7 @@ export default function RentefradragBlogPage() {
         </ul>
         <p>
           Renteindtægter og renteudgifter modregnes først, så det er den samlede negative
-          kapitalindkomst, der giver fradrag. Har du fået renter af dine opspguldfri penge,
+          kapitalindkomst, der giver fradrag. Har du fået renter af dine opsparing,
           trækkes dem fra, før fradraget beregnes.
         </p>
 

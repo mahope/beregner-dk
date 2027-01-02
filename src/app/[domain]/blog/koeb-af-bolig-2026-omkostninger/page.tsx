@@ -28,9 +28,11 @@ const UDBETALING = PRIS * 0.05;
 const SKOEDE = oprundTil100(TINGLYSNING_SKOEDEPROCENT * PRIS) + TINGLYSNING_SKOEDEBELOB;
 const PANT =
   oprundTil100(TINGLYSNING_PANTEBREVPROCENT * PRIS * TINGLYSNING_PANTEBREVLAANEDEL) + TINGLYSNING_PANTEBREVBELOB;
+/** The bank loan from 80 to 95 %. The duty covers every mortgage deed, but not all banks require a new one. */
+const PANT_BANK = oprundTil100(TINGLYSNING_PANTEBREVPROCENT * PRIS * 0.15) + TINGLYSNING_PANTEBREVBELOB;
 /** Estimates from 2026: adviser, change-of-ownership insurance and bank fees, low and high. */
 const SKOEN = { advokat: [5_000, 15_000], ejerskifte: [5_000, 15_000], bank: [5_000, 20_000] } as const;
-const ekstra = (i: 0 | 1) => SKOEDE + PANT + SKOEN.advokat[i] + SKOEN.ejerskifte[i] + SKOEN.bank[i];
+const ekstra = (i: 0 | 1) => SKOEDE + PANT + i * PANT_BANK + SKOEN.advokat[i] + SKOEN.ejerskifte[i] + SKOEN.bank[i];
 const OPDATERET = blogSynligDato(blogArtikel("koeb-af-bolig-2026-omkostninger"));
 const BESKRIVELSE =
   "Komplet guide til boligkøb i 2027: Tinglysningsafgift, advokat, udbetaling, ejendomsværdiskat og alle skjulte omkostninger. Se det fulde billede.";
@@ -154,6 +156,10 @@ export default function BoligkoebGuidePage() {
                 <td>{kr(PANT)}</td>
               </tr>
               <tr>
+                <td>Tinglysning pant på banklån (15 %), hvis banken kræver et nyt pantebrev</td>
+                <td>op til {kr(PANT_BANK)}</td>
+              </tr>
+              <tr>
                 <td>Advokat/køberrådgiver</td>
                 <td>{interval(...SKOEN.advokat)}</td>
               </tr>
@@ -196,7 +202,7 @@ export default function BoligkoebGuidePage() {
         <ul>
           <li>
             <strong>Skøde:</strong> {pct(TINGLYSNING_SKOEDEPROCENT)} af købsprisen + fast afgift{" "}
-            {kr(TINGLYSNING_SKOEDEBELOB)} (beløbet er fra 2026)
+            {kr(TINGLYSNING_SKOEDEBELOB)} 
           </li>
           <li>
             <strong>Pantebrev:</strong> {pct(TINGLYSNING_PANTEBREVPROCENT)} af lånebeløbet + fast afgift{" "}

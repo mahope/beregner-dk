@@ -82,7 +82,9 @@ function Brodtekst({ aar }: { aar: number }) {
         Er du nyuddannet, altså <strong>dimittend</strong>, får du dagpenge efter en lavere
         sats end maxsatsen: <strong>{kr(DAGPENGE_VIST.dimittendFuldtidUdenForsorgerpligt)}</strong> pr. måned
         uden forsørgelsespligt, og <strong>{kr(DAGPENGE_VIST.dimittendFuldtidMedForsorgerpligt)}</strong> hvis
-        du har forsørgelsespligt. Dimittendsatsen gælder, når din uddannelse har varet mindst{" "}
+        du har forsørgelsespligt. Uden forsørgelsespligt gælder satsen kun de første 481 timer, ca. tre måneder ved fuld ledighed. Derefter er den{" "}
+        <strong>{kr(DAGPENGE_VIST.dimittendEfter481Under30)}</strong> under 30 år og{" "}
+        <strong>{kr(DAGPENGE_VIST.dimittendEfter481Fyldt30)}</strong> fra 30 år. Dimittendsatsen gælder, når din uddannelse har varet mindst{" "}
         <strong>{DAGPENGE_VIST.dimittendUddannelseMdr} måneder</strong>, og du har
         tilmeldt dig A-kassen senest{" "}
         <strong>{DAGPENGE_VIST.dimittendTilmeldingDage} dage</strong> efter at uddannelsen
@@ -92,7 +94,7 @@ function Brodtekst({ aar }: { aar: number }) {
       <h3>Hvad påvirker din dagpengesats?</h3>
       <ul>
         <li><strong>Din tidligere løn:</strong> Dagpenge = {formatNumber(DAGPENGE_VIST.dagpengeProcent * 100, "da", { maximumFractionDigits: 0 })} % af løn efter {formatNumber(SATSER_VIST.amBidrag * 100, "da", { maximumFractionDigits: 0 })} % AM-bidrag</li>
-        <li><strong>Maxsatsen:</strong> Uanset din løn kan du højst få {kr(DAGPENGE_VIST.fuldtid)}/md i {aar}</li>
+        <li><strong>Maxsatsen:</strong> Uanset din løn kan du højst få {kr(DAGPENGE_VIST.fuldtid)}/md i {aar}. Med beskæftigelsestillæg er loftet {kr(DAGPENGE_VIST.beskaeftigelsestillaeg)}/md de første 481 timer</li>
         <li><strong>Beskæftigelsestillæg:</strong> Op til {kr(DAGPENGE_VIST.beskaeftigelsestillaeg)}/md de første 3 måneder</li>
         <li><strong>Arbejdstid:</strong> Deltidsforsikrede får {kr(DAGPENGE_VIST.deltid)}/md — 2/3 af fuldtidssatsen</li>
         <li><strong>A-kasse medlemskab:</strong> Du skal have været medlem i mindst 1 år</li>

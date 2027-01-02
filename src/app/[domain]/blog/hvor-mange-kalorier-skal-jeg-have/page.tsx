@@ -393,7 +393,7 @@ export default function KaloriebehovBlogPage() {
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">WHO's grænser, og hvad BMI ikke kan fortælle dig</p>
           </Link>
           <Link href="/blog/maanedsbudget-2026-komplet-guide" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span className="font-medium text-gray-900 dark:text-white">Månedsbudget 2026: komplet guide →</span>
+            <span className="font-medium text-gray-900 dark:text-white">Månedsbudget 2027: komplet guide →</span>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Læg madbudgettet ind i et budget, der holder</p>
           </Link>
           <Link href="/blog/spar-penge-paa-braendstof" className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">

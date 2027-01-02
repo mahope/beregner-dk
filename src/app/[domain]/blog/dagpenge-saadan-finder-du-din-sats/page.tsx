@@ -26,6 +26,9 @@ const MAX = kr(DAGPENGE.fuldtid);
 const DELTID = kr(DAGPENGE.deltid);
 const DIMITTEND_MED = kr(DAGPENGE.dimittendFuldtidMedForsorgerpligt);
 const DIMITTEND_UDEN = kr(DAGPENGE.dimittendFuldtidUdenForsorgerpligt);
+const DIMITTEND_U30 = kr(DAGPENGE.dimittendEfter481Under30);
+const DIMITTEND_O30 = kr(DAGPENGE.dimittendEfter481Fyldt30);
+const MED_TILLAEG = kr(DAGPENGE.beskaeftigelsestillaeg);
 
 const DIMITTEND_MED_PCT = Math.round(
   (DAGPENGE.dimittendFuldtidMedForsorgerpligt / DAGPENGE.fuldtid) * 100,
@@ -97,7 +100,7 @@ const faqItems = [
   },
   {
     question: "Hvad er dimittendsatsen i 2027?",
-    answer: `Dimittendsatsen i 2027 er ${DIMITTEND_UDEN} pr. måned for fuldtidsforsikrede uden forsørgelsespligt (${DIMITTEND_UDEN_PCT} % af max) og ${DIMITTEND_MED} pr. måned med forsørgelsespligt (${DIMITTEND_MED_PCT} % af max). Deltidsforsikrede får 2/3 af begge beløb.`,
+    answer: `Dimittendsatsen i 2027 er ${DIMITTEND_UDEN} pr. måned for fuldtidsforsikrede uden forsørgelsespligt (${DIMITTEND_UDEN_PCT} % af max) og ${DIMITTEND_MED} pr. måned med forsørgelsespligt (${DIMITTEND_MED_PCT} % af max). Uden forsørgelsespligt gælder satsen kun de første 481 timer, ca. tre måneder ved fuld ledighed. Derefter er den ${DIMITTEND_U30}, hvis du er under 30 år, og ${DIMITTEND_O30}, hvis du er fyldt 30. Deltidsforsikrede får 2/3 af beløbene.`,
   },
   {
     question: "Hvornår rammer man maxsatsen?",
@@ -105,7 +108,7 @@ const faqItems = [
   },
   {
     question: "Hvad er en G-dag?",
-    answer: `En G-dag er en dag, hvor din arbejdsgiver betaler dagpengegodtgørelse til din A-kasse. Hel godtgørelse er ${kr(DAGPENGE.gaDag)} pr. dag og halv godtgørelse ${kr(DAGPENGE.gaDagHalv)} pr. dag i 2027.`,
+    answer: `Når du bliver opsagt eller sendt hjem, betaler din arbejdsgiver dig dagpengegodtgørelse for de to første ledighedsdage. De kaldes G-dage. Hel godtgørelse er ${kr(DAGPENGE.gaDag)} pr. dag og halv godtgørelse ${kr(DAGPENGE.gaDagHalv)} pr. dag i 2027.`,
   },
 ];
 
@@ -157,7 +160,8 @@ export default function DagpengeGuidePage() {
           Nyuddannede uden tilstrækkelig arbejdserfaring får i stedet dimittendsats, som er{" "}
           {DIMITTEND_UDEN} pr. måned ({DIMITTEND_UDEN_PCT} % af max) uden forsørgelsespligt og{" "}
           {DIMITTEND_MED} pr. måned ({DIMITTEND_MED_PCT} % af max) med forsørgelsespligt.
-          Tallene er verificeret mod vejledningen om satserne for 2027 på retsinformation.dk.
+          Uden forsørgelsespligt gælder satsen kun de første 481 timer, ca. tre måneder ved fuld ledighed. Derefter er den{" "}
+          {DIMITTEND_U30} under 30 år og {DIMITTEND_O30} fra 30 år. Tallene er verificeret mod vejledningen om satserne for 2027 på retsinformation.dk.
         </p>
 
         <div className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 p-4 my-6 not-prose">
@@ -165,7 +169,7 @@ export default function DagpengeGuidePage() {
           <p className="text-blue-700 dark:text-blue-400">
             Vores <Link href="/dagpenge" className="underline font-medium">dagpengeberegner</Link>{" "}
             regner din sats ud fra din månedsløn og dit timetal, så du kan se dine{" "}
-            {MAX} kroner i praksis.
+            {MAX} i praksis.
           </p>
         </div>
 
@@ -207,11 +211,19 @@ export default function DagpengeGuidePage() {
                 <td>{kr(DAGPENGE.dimittendDeltidMedForsorgerpligt)} pr. md</td>
               </tr>
               <tr>
-                <td>Dimittend, fuldtid, uden forsørgelsespligt</td>
+                <td>Dimittend, fuldtid, uden forsørgelsespligt, de første 481 timer</td>
                 <td>{DIMITTEND_UDEN} pr. md</td>
               </tr>
               <tr>
-                <td>Dimittend, deltid, uden forsørgelsespligt</td>
+                <td>Derefter, under 30 år</td>
+                <td>{DIMITTEND_U30} pr. md</td>
+              </tr>
+              <tr>
+                <td>Derefter, fyldt 30 år</td>
+                <td>{DIMITTEND_O30} pr. md</td>
+              </tr>
+              <tr>
+                <td>Dimittend, deltid, uden forsørgelsespligt, i starten</td>
                 <td>{kr(DAGPENGE.dimittendDeltidUdenForsorgerpligt)} pr. md</td>
               </tr>
               <tr>
@@ -235,7 +247,7 @@ export default function DagpengeGuidePage() {
           <li>Find din gennemsnitlige månedsindkomst fra de bedste 12 måneder inden for de seneste 24 måneder</li>
           <li>Træk 8 % AM-bidrag fra månedslønnen</li>
           <li>Gang resten med {DAGPENGE.dagpengeProcent * 100} %</li>
-          <li>Satsen kan aldrig overstige max på {MAX} pr. md for en fuldtidsforsikret</li>
+          <li>Satsen er højst {MAX} pr. md for en fuldtidsforsikret. Med beskæftigelsestillæg kan den være op til {MED_TILLAEG} de første 481 timer</li>
         </ol>
         <p>
           <strong>Eksempel 1 — under loftet:</strong> Med en gennemsnitlig månedsløn på 20.000 kr
@@ -277,9 +289,9 @@ export default function DagpengeGuidePage() {
           dimittendsatsen. I 2027 er den:
         </p>
         <ul>
-          <li><strong>Uden forsørgelsespligt, fuldtid:</strong> {DIMITTEND_UDEN} pr. md ({DIMITTEND_UDEN_PCT} % af max)</li>
+          <li><strong>Uden forsørgelsespligt, fuldtid:</strong> {DIMITTEND_UDEN} pr. md ({DIMITTEND_UDEN_PCT} % af max) de første 481 timer, ca. tre måneder. Derefter {DIMITTEND_U30} under 30 år og {DIMITTEND_O30} fra 30 år</li>
           <li><strong>Med forsørgelsespligt, fuldtid:</strong> {DIMITTEND_MED} pr. md ({DIMITTEND_MED_PCT} % af max)</li>
-          <li><strong>Deltidsforsikret:</strong> 2/3 af begge beløb</li>
+          <li><strong>Deltidsforsikret:</strong> 2/3 af beløbene</li>
         </ul>
         <p>
           For at få dimittendsats skal du have afsluttet en uddannelse af mindst{" "}
@@ -299,11 +311,11 @@ export default function DagpengeGuidePage() {
 
         <h2>G-dag: hvad din arbejdsgiver betaler</h2>
         <p>
-          En G-dag er en dag, hvor din arbejdsgiver betaler dagpengegodtgørelse til din A-kasse,
-          fordi du er tilmeldt som arbejdssøgende. Hel godtgørelse er{" "}
+          Bliver du opsagt eller sendt hjem, skal din arbejdsgiver som hovedregel betale dig
+          dagpengegodtgørelse for de to første ledighedsdage. De kaldes G-dage. Hel godtgørelse er{" "}
           {kr(DAGPENGE.gaDag)} pr. dag i 2027 og halv godtgørelse{" "}
-          {kr(DAGPENGE.gaDagHalv)} pr. dag. Det er en udgift for arbejdsgiveren, ikke en
-          ydelse til dig.
+          {kr(DAGPENGE.gaDagHalv)} pr. dag. Pengene kommer fra arbejdsgiveren, ikke fra a-kassen,
+          og du får ikke dagpenge for de samme dage.
         </p>
 
         <h2>Dagpenge vs. kontanthjælp</h2>
@@ -335,7 +347,7 @@ export default function DagpengeGuidePage() {
       <NaesteSkridt
         href="/dagpenge"
         handling="Beregn din dagpenge"
-        beskrivelse="Din egen sats afhænger af timeløn, feriedage og orlovsuger. Læg dem ind, og se dagpengen for hver uge."
+        beskrivelse="Din egen sats afhænger af din løn, og om du er fuldtids- eller deltidsforsikret. Tast den ind, og se dit beløb pr. måned."
       />
 
       <div className="mt-12 pt-8 border-t">

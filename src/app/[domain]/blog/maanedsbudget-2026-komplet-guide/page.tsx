@@ -395,7 +395,7 @@ export default function MaanedsbudgetGuidePage() {
         </p>
         <p>
           Uanset hvilket værktøj du vælger, er det vigtigste at du <strong>starter i dag</strong>.
-          Et budget taget 30 minutter at lægge — og det kan spare dig for tusindvis af kroner om året.
+          Et budget tager 30 minutter at lægge — og det kan spare dig for tusindvis af kroner om året.
         </p>
 
         <div className="not-prose my-8">

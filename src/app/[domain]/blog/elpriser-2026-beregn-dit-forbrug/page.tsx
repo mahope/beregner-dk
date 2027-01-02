@@ -157,22 +157,22 @@ export default function ElpriserGuidePage() {
               <tr>
                 <td>Lejlighed (1-2 pers.)</td>
                 <td>2.000-2.500</td>
-                <td>6.000-8.000 kr</td>
+                <td>2.000-7.250 kr</td>
               </tr>
               <tr>
                 <td>Rækkehus (2-3 pers.)</td>
                 <td>3.000-4.000</td>
-                <td>9.000-12.000 kr</td>
+                <td>3.000-11.600 kr</td>
               </tr>
               <tr>
                 <td>Parcelhus (3-4 pers.)</td>
                 <td>4.000-6.000</td>
-                <td>12.000-18.000 kr</td>
+                <td>4.000-17.400 kr</td>
               </tr>
               <tr>
                 <td>Parcelhus m/varmepumpe</td>
                 <td>6.000-10.000</td>
-                <td>18.000-30.000 kr</td>
+                <td>6.000-29.000 kr</td>
               </tr>
             </tbody>
           </table>
