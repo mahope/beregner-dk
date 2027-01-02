@@ -2,7 +2,6 @@ import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import BoligsikringBeregner from "@/components/BoligsikringBeregner";
-import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -10,11 +9,125 @@ import { formatBelob } from "@/lib/format";
 import { boligsikringSatserFor, BOLIGSIKRING_KILDER } from "@/lib/boligsikring";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { valgbareAar } from "@/lib/satser";
-
-/** Boligsikring rates for the displayed year. */
-const BS = boligsikringSatserFor(AKTIVT_AAR);
+import { AarTitel, AarBeskrivelse, AarFaq } from "@/components/AarSide";
+import { AarIndhold } from "@/components/AarIndhold";
 
 const kr = (vaerdi: number) => `${formatBelob(vaerdi, "da")} kr.`;
+
+/** Copy for one rate year. */
+function Brodtekst({ aar }: { aar: number }) {
+  const BS = boligsikringSatserFor(aar);
+
+  return (
+    <>
+      <section className="mb-12">
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">
+          Hvem kan få boligsikring?
+        </h2>
+        <div className="prose max-w-none text-gray-700 space-y-4">
+          <p>
+            Boligsikring er boligstøtte til lejere, der ikke er pensionister. Førtidspensionister,
+            som er tilkendt efter 1. januar 2003, kan også få boligsikring. Boligsikring gives
+            som udgangspunkt kun til boliger med eget køkken, og du skal bruge en ansøgning hos
+            Udbetaling Danmark.
+          </p>
+          <p>
+            Der er tre satser du skal kende, når du skal regne på det: huslejeandelen på{" "}
+            {formatBelob(BS.huslejeandelPct * 100, "da")} pct. af huslejen,
+            indkomstandelen på {formatBelob(BS.indkomstandelPct * 100, "da")} pct. af
+            husstandsindkomsten over indkomstgrænsen, og indkomstgrænsen selv på{" "}
+            <strong>{kr(BS.indkomstGraense)}</strong> i {aar}.
+          </p>
+        </div>
+        <table className="w-full border-collapse mt-4 text-sm">
+          <thead>
+            <tr className="bg-gray-100">
+              <th className="border p-3 text-left">Sats</th>
+              <th className="border p-3 text-left">Beløb i {aar}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className="border p-3">Indkomstgrænse (§ 22, stk. 1)</td>
+              <td className="border p-3">{kr(BS.indkomstGraense)}</td>
+            </tr>
+            <tr>
+              <td className="border p-3">Forøgelse for 2. til 4. barn (§ 22, stk. 1)</td>
+              <td className="border p-3">{kr(BS.indkomstGraensePrBarn)}</td>
+            </tr>
+            <tr>
+              <td className="border p-3">Mindste egenbetaling (§ 22, stk. 2)</td>
+              <td className="border p-3">{kr(BS.mindstEgenbetaling)}</td>
+            </tr>
+            <tr>
+              <td className="border p-3">Maksimal årlig boligsikring (§ 23, stk. 1)</td>
+              <td className="border p-3">{kr(BS.maksBoligsikring)}</td>
+            </tr>
+            <tr>
+              <td className="border p-3">Maksimal husleje (§ 14, stk. 1)</td>
+              <td className="border p-3">{kr(BS.maksHusleje)}</td>
+            </tr>
+            <tr>
+              <td className="border p-3">Formuegrænse for 10 pct. (§ 8 a)</td>
+              <td className="border p-3">{kr(BS.formueGraenseLav)}</td>
+            </tr>
+            <tr>
+              <td className="border p-3">Formuegrænse for 20 pct. (§ 8 a)</td>
+              <td className="border p-3">{kr(BS.formueGraenseHoej)}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p className="text-sm text-gray-600 mt-2">
+          Beløbene er de satser, der gælder fra 1. januar {aar}. De reguleres én gang årligt.
+        </p>
+      </section>
+
+      <section className="mb-12">
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">
+          Sådan beregnes boligsikring
+        </h2>
+        <div className="prose max-w-none text-gray-700 space-y-3">
+          <p>
+            <strong>Huslejeandelen:</strong> {formatBelob(BS.huslejeandelPct * 100, "da")} pct. af
+            huslejen, du betaler. Varme- og antennebidrag tæller ikke med, men huslejen forhøjes
+            med faste beløb pr. kvadratmeter, hvis du selv betaler for vand, har vedligeholdelsespligt,
+            eller hvis boligen opvarmes fra et kollektivt anlæg eller udelukkende med el eller gas.
+          </p>
+          <p>
+            <strong>Arealgrænsen:</strong> de første{" "}
+            {formatBelob(BS.arealFoerstePerson, "da")} m² i husstanden medtælles, og{" "}
+            {formatBelob(BS.arealEkstraPerson, "da")} pr. ekstra person. Bor to
+            personer på 100 m², medgår derfor kun 85 af 100 kvadratmeter i beregningen.
+          </p>
+          <p>
+            <strong>Indkomstandelen:</strong>{" "}
+            {formatBelob(BS.indkomstandelPct * 100, "da")} pct. af husstandsindkomsten
+            over indkomstgrænsen. Alle voksne i husstandens indtægter medregnes — børns gør ikke.
+            Indkomstgrænsen forhøjes med {kr(BS.indkomstGraensePrBarn)} for hvert barn fra
+            det 2. til det 4.
+          </p>
+          <p>
+            <strong>Egenbetaling:</strong> du skal altid selv betale mindst{" "}
+            {kr(BS.mindstEgenbetaling)} af boligudgiften om året. Boligsikringen kan
+            aldrig være større end den del af huslejen, der ligger over det beløb.
+          </p>
+          <p>
+            <strong>Loftet uden børn:</strong> er der ikke børn under 18 år i husstanden, kan
+            boligsikringen uanset indkomst ikke være højere end{" "}
+            {formatBelob(BS.loftUdenBoernPct * 100, "da")} pct. af huslejen. Undtaget
+            er førtidspensionister og stærkt bevægelseshæmmede i en egnet bolig, og husstande med
+            døgnhjælp.
+          </p>
+          <p>
+            <strong>Maksimum:</strong> højst {kr(BS.maksBoligsikring)} om året, der
+            forhøjes med 25 pct., hvis der er fire børn eller flere. Boligsikringen udbetales, når
+            den når mindst {kr(BS.minimumsBeloeb)} om året.
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}
 
 export async function generateMetadata() {
   return generatePageMetadata("boligsikring");
@@ -44,119 +157,15 @@ export default async function BoligsikringPage() {
       <main className="container mx-auto px-4 py-8 max-w-4xl">
         <article>
           <header className="mb-8">
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{pageData.title}</h1>
-            <p className="text-lg text-gray-600 leading-relaxed">{pageData.description}</p>
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4"><AarTitel slug="boligsikring" locale={locale} /></h1>
+            <p className="text-lg text-gray-600 leading-relaxed"><AarBeskrivelse slug="boligsikring" locale={locale} /></p>
           </header>
 
           <section className="mb-12">
             <BoligsikringBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
           </section>
 
-          <section className="mb-12">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
-              Hvem kan få boligsikring?
-            </h2>
-            <div className="prose max-w-none text-gray-700 space-y-4">
-              <p>
-                Boligsikring er boligstøtte til lejere, der ikke er pensionister. Førtidspensionister,
-                som er tilkendt efter 1. januar 2003, kan også få boligsikring. Boligsikring gives
-                som udgangspunkt kun til boliger med eget køkken, og du skal bruge en ansøgning hos
-                Udbetaling Danmark.
-              </p>
-              <p>
-                Der er tre satser du skal kende, når du skal regne på det: huslejeandelen på{" "}
-                {formatBelob(BS.huslejeandelPct * 100, "da")} pct. af huslejen,
-                indkomstandelen på {formatBelob(BS.indkomstandelPct * 100, "da")} pct. af
-                husstandsindkomsten over indkomstgrænsen, og indkomstgrænsen selv på{" "}
-                <strong>{kr(BS.indkomstGraense)}</strong> i {AKTIVT_AAR}.
-              </p>
-            </div>
-            <table className="w-full border-collapse mt-4 text-sm">
-              <thead>
-                <tr className="bg-gray-100">
-                  <th className="border p-3 text-left">Sats</th>
-                  <th className="border p-3 text-left">Beløb i {AKTIVT_AAR}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="border p-3">Indkomstgrænse (§ 22, stk. 1)</td>
-                  <td className="border p-3">{kr(BS.indkomstGraense)}</td>
-                </tr>
-                <tr>
-                  <td className="border p-3">Forøgelse for 2. til 4. barn (§ 22, stk. 1)</td>
-                  <td className="border p-3">{kr(BS.indkomstGraensePrBarn)}</td>
-                </tr>
-                <tr>
-                  <td className="border p-3">Mindste egenbetaling (§ 22, stk. 2)</td>
-                  <td className="border p-3">{kr(BS.mindstEgenbetaling)}</td>
-                </tr>
-                <tr>
-                  <td className="border p-3">Maksimal årlig boligsikring (§ 23, stk. 1)</td>
-                  <td className="border p-3">{kr(BS.maksBoligsikring)}</td>
-                </tr>
-                <tr>
-                  <td className="border p-3">Maksimal husleje (§ 14, stk. 1)</td>
-                  <td className="border p-3">{kr(BS.maksHusleje)}</td>
-                </tr>
-                <tr>
-                  <td className="border p-3">Formuegrænse for 10 pct. (§ 8 a)</td>
-                  <td className="border p-3">{kr(BS.formueGraenseLav)}</td>
-                </tr>
-                <tr>
-                  <td className="border p-3">Formuegrænse for 20 pct. (§ 8 a)</td>
-                  <td className="border p-3">{kr(BS.formueGraenseHoej)}</td>
-                </tr>
-              </tbody>
-            </table>
-            <p className="text-sm text-gray-600 mt-2">
-              Beløbene er de satser, der gælder fra 1. januar {AKTIVT_AAR}. De reguleres én gang årligt.
-            </p>
-          </section>
-
-          <section className="mb-12">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
-              Sådan beregnes boligsikring
-            </h2>
-            <div className="prose max-w-none text-gray-700 space-y-3">
-              <p>
-                <strong>Huslejeandelen:</strong> {formatBelob(BS.huslejeandelPct * 100, "da")} pct. af
-                huslejen, du betaler. Varme- og antennebidrag tæller ikke med, men huslejen forhøjes
-                med faste beløb pr. kvadratmeter, hvis du selv betaler for vand, har vedligeholdelsespligt,
-                eller hvis boligen opvarmes fra et kollektivt anlæg eller udelukkende med el eller gas.
-              </p>
-              <p>
-                <strong>Arealgrænsen:</strong> de første{" "}
-                {formatBelob(BS.arealFoerstePerson, "da")} m² i husstanden medtælles, og{" "}
-                {formatBelob(BS.arealEkstraPerson, "da")} pr. ekstra person. Bor to
-                personer på 100 m², medgår derfor kun 85 af 100 kvadratmeter i beregningen.
-              </p>
-              <p>
-                <strong>Indkomstandelen:</strong>{" "}
-                {formatBelob(BS.indkomstandelPct * 100, "da")} pct. af husstandsindkomsten
-                over indkomstgrænsen. Alle voksne i husstandens indtægter medregnes — børns gør ikke.
-                Indkomstgrænsen forhøjes med {kr(BS.indkomstGraensePrBarn)} for hvert barn fra
-                det 2. til det 4.
-              </p>
-              <p>
-                <strong>Egenbetaling:</strong> du skal altid selv betale mindst{" "}
-                {kr(BS.mindstEgenbetaling)} af boligudgiften om året. Boligsikringen kan
-                aldrig være større end den del af huslejen, der ligger over det beløb.
-              </p>
-              <p>
-                <strong>Loftet uden børn:</strong> er der ikke børn under 18 år i husstanden, kan
-                boligsikringen uanset indkomst ikke være højere end{" "}
-                {formatBelob(BS.loftUdenBoernPct * 100, "da")} pct. af huslejen. Undtaget
-                er førtidspensionister og stærkt bevægelseshæmmede i en egnet bolig, og husstande med
-                døgnhjælp.
-              </p>
-              <p>
-                <strong>Maksimum:</strong> højst {kr(BS.maksBoligsikring)} om året, der
-                forhøjes med 25 pct., hvis der er fire børn eller flere. Boligsikringen udbetales, når
-                den når mindst {kr(BS.minimumsBeloeb)} om året.
-              </p>
-            </div>
-          </section>
+          <AarIndhold>{(aar) => <Brodtekst aar={aar} />}</AarIndhold>
 
           <section className="mb-12">
             <h2 className="text-2xl font-bold text-gray-900 mb-4">
@@ -180,7 +189,7 @@ export default async function BoligsikringPage() {
           </section>
 
           <section className="mb-12">
-            <FAQ items={pageData.faqItems} title="Ofte stillede spørgsmål om boligsikring" />
+            <AarFaq slug="boligsikring" locale={locale} title="Ofte stillede spørgsmål om boligsikring" />
           </section>
 
           <section className="mb-12">

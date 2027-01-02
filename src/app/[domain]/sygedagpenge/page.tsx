@@ -4,11 +4,11 @@ import { getPageData } from "@/lib/page-data";
 import SygedagpengeBeregner from "@/components/SygedagpengeBeregner";
 import { AKTIVT_AAR } from "@/lib/aktivt-aar";
 import { valgbareAar } from "@/lib/satser";
-import FAQ from "@/components/FAQ";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import Sidebar from "@/components/Sidebar";
+import { AarTitel, AarBeskrivelse, AarFaq } from "@/components/AarSide";
 
 export async function generateMetadata() {
   return generatePageMetadata("sygedagpenge");
@@ -31,9 +31,9 @@ export default async function SygedagpengePage() {
         <FAQSchema items={pageData.faqItems} />
         <Breadcrumbs items={[{ name: pageData.breadcrumbCategory, href: pageData.breadcrumbCategoryHref }, { name: pageData.title, href: "/sygedagpenge" }]} />
 
-        <h1 className="text-3xl font-bold mb-2 dark:text-white">{pageData.title}</h1>
+        <h1 className="text-3xl font-bold mb-2 dark:text-white"><AarTitel slug="sygedagpenge" locale={locale} /></h1>
         <p className="text-gray-600 dark:text-gray-300 mb-8">
-          {pageData.description}
+          <AarBeskrivelse slug="sygedagpenge" locale={locale} />
         </p>
 
         <SygedagpengeBeregner standardAar={locale === "da" ? AKTIVT_AAR : 2026} valgbareAar={valgbareAar()} />
@@ -64,7 +64,7 @@ export default async function SygedagpengePage() {
         </div>
         )}
 
-        <FAQ items={pageData.faqItems} />
+        <AarFaq slug="sygedagpenge" locale={locale} />
         <RelatedCalculators current="/sygedagpenge" />
       </div>
 

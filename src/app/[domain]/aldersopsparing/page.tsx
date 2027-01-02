@@ -3,7 +3,6 @@ import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
 import AldersopsparingsBeregner from "@/components/AldersopsparingsBeregner";
-import FAQ from "@/components/FAQ";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import RelateredeArtikler from "@/components/RelateredeArtikler";
 import { CalculatorSchema, FAQSchema } from "@/components/StructuredData";
@@ -16,11 +15,80 @@ import {
   ALDERSOPSPARING_KILDER,
   PENSIONSUDBETALINGSALDER,
 } from "@/lib/aldersopsparing";
-
-/** Contribution limits for the displayed year. */
-const AKTIV = satserFor(AKTIVT_AAR).aldersopsparing;
+import { AarTitel, AarBeskrivelse, AarFaq } from "@/components/AarSide";
+import { AarIndhold } from "@/components/AarIndhold";
 
 const kr = (vaerdi: number) => `${formatBelob(vaerdi, "da")} kr.`;
+
+/** Copy for one rate year. */
+function Brodtekst({ aar }: { aar: number }) {
+  const AKTIV = satserFor(aar).aldersopsparing;
+
+  return (
+    <section className="mb-12">
+      <h2 className="text-2xl font-bold text-gray-900 mb-4">
+        Hvor meget må du indbetale til aldersopsparing?
+      </h2>
+      <div className="prose max-w-none text-gray-700 space-y-4">
+        <p>
+          Der er to beløbsgrænser i {aar}: <strong>{kr(AKTIV.grundbeloeb)}</strong>{" "}
+          er grundbeløbet, alle kan indbetale uden at betale afgift. Fra det syvende indkomstår
+          før det indkomstår, hvor du når din folkepensionsalder, kan beløbet normalt stige til{" "}
+          <strong>{kr(AKTIV.hoejtBeloeb)}</strong> pr. år.
+        </p>
+        <p>
+          Grænsen gælder for dine og din arbejdsgivers indbetalinger tilsammen. Indbetaler arbejdsgiveren
+          allerede til din aldersopsparing, trækkes det fra, før du selv kan indbetale
+          restbeløbet.
+        </p>
+        <p>
+          <strong>Der er intet fradrag.</strong> Det er den forskel, der skiller
+          aldersopsparing fra ratepension og livrente: du indbetaler penge, du allerede har
+          betalt skat for. Skattefordelen kommer først ved udbetalingen, som er skatte- og
+          afgiftsfri.
+        </p>
+      </div>
+      <div className="mt-4 overflow-x-auto">
+      <table className="w-full border-collapse text-sm">
+        <thead>
+          <tr className="bg-gray-100">
+            <th className="border p-3 text-left">År til din folkepensionsalder</th>
+            <th className="border p-3 text-left">Du må indbetale</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td className="border p-3">8 år eller mere</td>
+            <td className="border p-3">{kr(AKTIV.grundbeloeb)}</td>
+          </tr>
+          <tr>
+            <td className="border p-3">7 år eller mindre, hvis 10-års-reglen ikke gælder dig</td>
+            <td className="border p-3">{kr(AKTIV.hoejtBeloeb)}</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <p className="text-sm text-gray-600 mt-2">
+        <a className="underline" href={AKTIV.source}>Beløbsgrænser for {aar}</a>, kontrolleret 20. december 2026.
+      </p>
+      <h3 id="ti-aars-reglen" className="mt-6 text-xl font-semibold">Hvornår gælder 10-års-reglen?</h3>
+      <p className="mt-2">
+        Er du begyndt at få fx ratepension efter 1. april 2018 og højst ti år før din
+        folkepensionsalder, kan du miste retten til den høje grænse fra året efter første
+        udbetaling. Brug i så fald grundbeløbet, også når du har syv år eller mindre tilbage.
+      </p>
+      <p className="mt-2">
+        Find årets indbetalinger i din pensionsoversigt, og træk dem fra den grænse, der
+        gælder for dig. Husk aftalte indbetalinger resten af året. Vil du spare mere op,
+        kan du <Link className="underline" href="/opsparing">beregne væksten i en almindelig opsparing</Link>.
+      </p>
+      <p className="mt-2 text-sm text-gray-600">
+        <a className="underline" href="https://skat.dk/borger/pension-og-efterloen/aldersopsparing-og-aldersforsikring">Skattestyrelsens eksempler</a> og{" "}
+        <a className="underline" href="https://info.skat.dk/data.aspx?oid=2090385">Den juridiske vejledning om afgift</a>, hentet 20. december 2026.
+      </p>
+    </section>
+  );
+}
 
 export async function generateMetadata() {
   return generatePageMetadata("aldersopsparing");
@@ -50,78 +118,15 @@ export default async function AldersopsparingPage() {
       <main className="container mx-auto px-4 py-8 max-w-4xl">
         <article>
           <header className="mb-8">
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{pageData.title}</h1>
-            <p className="text-lg text-gray-600 leading-relaxed">{pageData.description}</p>
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4"><AarTitel slug="aldersopsparing" locale={locale} /></h1>
+            <p className="text-lg text-gray-600 leading-relaxed"><AarBeskrivelse slug="aldersopsparing" locale={locale} /></p>
           </header>
 
           <section className="mb-12">
             <AldersopsparingsBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
           </section>
 
-          {locale === "da" && (
-            <section className="mb-12">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                Hvor meget må du indbetale til aldersopsparing?
-              </h2>
-              <div className="prose max-w-none text-gray-700 space-y-4">
-                <p>
-                  Der er to beløbsgrænser i {AKTIVT_AAR}: <strong>{kr(AKTIV.grundbeloeb)}</strong>{" "}
-                  er grundbeløbet, alle kan indbetale uden at betale afgift. Fra det syvende indkomstår
-                  før det indkomstår, hvor du når din folkepensionsalder, kan beløbet normalt stige til{" "}
-                  <strong>{kr(AKTIV.hoejtBeloeb)}</strong> pr. år.
-                </p>
-                <p>
-                  Grænsen gælder for dine og din arbejdsgivers indbetalinger tilsammen. Indbetaler arbejdsgiveren
-                  allerede til din aldersopsparing, trækkes det fra, før du selv kan indbetale
-                  restbeløbet.
-                </p>
-                <p>
-                  <strong>Der er intet fradrag.</strong> Det er den forskel, der skiller
-                  aldersopsparing fra ratepension og livrente: du indbetaler penge, du allerede har
-                  betalt skat for. Skattefordelen kommer først ved udbetalingen, som er skatte- og
-                  afgiftsfri.
-                </p>
-              </div>
-              <div className="mt-4 overflow-x-auto">
-              <table className="w-full border-collapse text-sm">
-                <thead>
-                  <tr className="bg-gray-100">
-                    <th className="border p-3 text-left">År til din folkepensionsalder</th>
-                    <th className="border p-3 text-left">Du må indbetale</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className="border p-3">8 år eller mere</td>
-                    <td className="border p-3">{kr(AKTIV.grundbeloeb)}</td>
-                  </tr>
-                  <tr>
-                    <td className="border p-3">7 år eller mindre, hvis 10-års-reglen ikke gælder dig</td>
-                    <td className="border p-3">{kr(AKTIV.hoejtBeloeb)}</td>
-                  </tr>
-                </tbody>
-              </table>
-              </div>
-              <p className="text-sm text-gray-600 mt-2">
-                <a className="underline" href={AKTIV.source}>Beløbsgrænser for {AKTIVT_AAR}</a>, kontrolleret 20. december 2026.
-              </p>
-              <h3 id="ti-aars-reglen" className="mt-6 text-xl font-semibold">Hvornår gælder 10-års-reglen?</h3>
-              <p className="mt-2">
-                Er du begyndt at få fx ratepension efter 1. april 2018 og højst ti år før din
-                folkepensionsalder, kan du miste retten til den høje grænse fra året efter første
-                udbetaling. Brug i så fald grundbeløbet, også når du har syv år eller mindre tilbage.
-              </p>
-              <p className="mt-2">
-                Find årets indbetalinger i din pensionsoversigt, og træk dem fra den grænse, der
-                gælder for dig. Husk aftalte indbetalinger resten af året. Vil du spare mere op,
-                kan du <Link className="underline" href="/opsparing">beregne væksten i en almindelig opsparing</Link>.
-              </p>
-              <p className="mt-2 text-sm text-gray-600">
-                <a className="underline" href="https://skat.dk/borger/pension-og-efterloen/aldersopsparing-og-aldersforsikring">Skattestyrelsens eksempler</a> og{" "}
-                <a className="underline" href="https://info.skat.dk/data.aspx?oid=2090385">Den juridiske vejledning om afgift</a>, hentet 20. december 2026.
-              </p>
-            </section>
-          )}
+          {locale === "da" && <AarIndhold>{(aar) => <Brodtekst aar={aar} />}</AarIndhold>}
 
           {locale === "da" && (
             <section className="mb-12">
@@ -195,7 +200,7 @@ export default async function AldersopsparingPage() {
           )}
 
           <section className="mb-12">
-            <FAQ items={pageData.faqItems} title="Ofte stillede spørgsmål om aldersopsparing" />
+            <AarFaq slug="aldersopsparing" locale={locale} title="Ofte stillede spørgsmål om aldersopsparing" />
           </section>
 
           <section className="mb-12">

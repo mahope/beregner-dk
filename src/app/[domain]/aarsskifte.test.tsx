@@ -197,7 +197,11 @@ async function forventTal(container: HTMLElement, vist: string[], ikkeVist: stri
   expect(ikkeVist.filter((t) => harTal(tekst, t)), "står på siden med det forkerte år").toEqual([]);
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  // A chosen year is written to the address and would follow into the next page.
+  window.history.replaceState({}, "", "/");
+});
 afterAll(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
@@ -377,12 +381,12 @@ describe("alle danske sider 1/1-2027", () => {
   }, 180_000);
 });
 
-test.each([
-  [DEC, true],
-  [JAN, false],
-])("kørselsgodtgørelse bygget %s nævner kun forhøjelsen i 2026", async (dato, forhoejet) => {
+test.each([DEC, JAN])("kørselsgodtgørelse bygget %s nævner kun forhøjelsen i 2026", async (dato) => {
   byg(dato);
-  const tekst = (await visSide("koerselsgodtgoerelse")).textContent ?? "";
-  expect(tekst.includes("men forhøjelsen gælder ikke godtgørelsen")).toBe(forhoejet);
-  expect(tekst).not.toContain("den sats gælder ikke godtgørelsen");
+  const side = await visSide("koerselsgodtgoerelse");
+  const NOTE = "men forhøjelsen gælder ikke godtgørelsen";
+  expect(side.textContent).not.toContain(NOTE);
+  await vaelgAar(side, 2026);
+  expect(side.textContent).toContain(NOTE);
+  expect(side.textContent).not.toContain("den sats gælder ikke godtgørelsen");
 });

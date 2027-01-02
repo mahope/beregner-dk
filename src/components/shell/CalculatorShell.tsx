@@ -43,6 +43,8 @@ export interface CalculatorShellProps {
   /** Long content: ContentSection elements, FAQ, related links. */
   content?: ReactNode;
   sources?: { verifiedAt?: string; items: SourceLink[]; note?: ReactNode };
+  /** Replaces `sources` when the sources note has its own rendering, e.g. per rate year. */
+  sourcesNote?: ReactNode;
   /** Desktop-only right rail (popular calculators). */
   rail?: ReactNode;
   stickyLabel?: string;
@@ -56,6 +58,7 @@ export function CalculatorShell({
   next,
   content,
   sources,
+  sourcesNote,
   rail,
   stickyLabel,
 }: CalculatorShellProps) {
@@ -75,7 +78,7 @@ export function CalculatorShell({
       {content && <div className="mt-10 border-t border-line">{content}</div>}
       {content && <AdSlot position="bottom" />}
 
-      {sources && sources.items.length > 0 && <SourcesNote {...sources} />}
+      {sourcesNote ?? (sources && sources.items.length > 0 && <SourcesNote {...sources} />)}
     </article>
   );
 
