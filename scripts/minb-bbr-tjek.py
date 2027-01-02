@@ -72,8 +72,7 @@ def send(title, text, level):
 
 def main(argv):
     if "--test-varsel" in argv:
-        notice("Prøve: minberegner.dk adresseopslag", "Dette er kun en prøve af alarmen.", "info")
-        return 0
+        return 0 if notice("Prøve: minberegner.dk adresseopslag", "Dette er kun en prøve af alarmen.", "info") else 1
     dry = "--toer" in argv
     states = {}
     if not dry and os.path.exists(STATE):
