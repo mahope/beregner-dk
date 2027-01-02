@@ -3,6 +3,7 @@ import { BROPRISER_KILDE } from "./brokost";
 import { GRUNDSKYLD_KILDE } from "./ejendomsvaerdiskat";
 import { ORESUND_KILDE } from "./oresundsbroen";
 import { PORTO_KILDE } from "./porto";
+import { SVENSK_SKATT } from "./svensk-skatt";
 import { danskDato, SATS_AAR, satsDato, satserFor } from "./satser";
 
 /**
@@ -15,6 +16,7 @@ const AARLIGE_PRISER = {
   "Øresundsbron (/brokost)": ORESUND_KILDE,
   "dao, breve (/porto)": { ...PORTO_KILDE, source: PORTO_KILDE.priser },
   "Grundskyld (/ejendomsvaerdiskat)": GRUNDSKYLD_KILDE,
+  "Swedish income tax (/lon-efter-skatt)": SVENSK_SKATT,
 };
 
 const iDag = danskDato(satsDato());

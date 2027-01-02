@@ -5,7 +5,7 @@ import { getCurrentDomainConfig, getLocale } from "@/lib/get-locale";
 import { formatSvenskText } from "@/lib/format";
 import { getPageData } from "@/lib/page-data";
 import {
-  SVENSK_SKATT_2026 as S,
+  SVENSK_SKATT as S,
   SVENSK_SKATT_TAL,
   kommunalskattSkillnadPerManad,
 } from "@/lib/svensk-skatt";
@@ -54,11 +54,11 @@ describe("lon-efter-skatt page", () => {
     const tekst = svenskText(renderToStaticMarkup(await LonEfterSkattPage()));
 
     expect(tekst).toContain(
-      `Grundavdraget är mellan cirka ${krSe(SVENSK_SKATT_TAL.grundavdragMin)} och ${krSe(SVENSK_SKATT_TAL.grundavdragMax)} kr per år 2026`
+      `Grundavdraget är mellan cirka ${krSe(SVENSK_SKATT_TAL.grundavdragMin)} och ${krSe(SVENSK_SKATT_TAL.grundavdragMax)} kr per år 2027`
     );
     expect(tekst).toContain(`prisbasbeloppet ${krSe(S.prisbasbelopp)} kr`);
-    expect(tekst).toContain(`Snittet i Sverige 2026 är ${pctSe(S.kommunalskattSnitt, 2)} %`);
-    expect(tekst).toContain(`skiktgränsen ${krSe(S.skiktgrans)} kr 2026`);
+    expect(tekst).toContain(`Snittet i Sverige 2027 är ${pctSe(S.kommunalskattSnitt, 2)} %`);
+    expect(tekst).toContain(`skiktgränsen ${krSe(S.skiktgrans)} kr 2027`);
     expect(tekst).toContain(`brytpunkt cirka ${krSe(SVENSK_SKATT_TAL.statligBrytpunkt)} kr i bruttolön`);
     expect(tekst).toContain(`upp till cirka ${krSe(SVENSK_SKATT_TAL.jobbskatteavdragMaxManad)} kr per månad`);
     expect(tekst).toContain(`högst ${krSe(S.publicServiceMax)} kr per år`);
@@ -83,16 +83,16 @@ describe("lon-efter-skatt page", () => {
     const faq = getPageData("lon-efter-skatt", "se")!.faqItems;
     const svar = faq.map((f) => f.answer).join(" ");
 
-    expect(svar).toContain(`i genomsnitt ${pctSe(S.kommunalskattSnitt, 2)} % 2026`);
+    expect(svar).toContain(`i genomsnitt ${pctSe(S.kommunalskattSnitt, 2)} % 2027`);
     expect(svar).toContain(`statlig inkomstskatt på ${pctSe(S.statligSkatt)} %`);
     expect(svar).toContain(`över ${krSe(S.skiktgrans)} kr`);
     expect(svar).toContain(`upp till cirka ${krSe(SVENSK_SKATT_TAL.jobbskatteavdragMaxManad)} kr per månad`);
     expect(svar).toContain(
-      `mellan cirka ${krSe(SVENSK_SKATT_TAL.grundavdragMin)} och ${krSe(SVENSK_SKATT_TAL.grundavdragMax)} kr per år 2026`
+      `mellan cirka ${krSe(SVENSK_SKATT_TAL.grundavdragMin)} och ${krSe(SVENSK_SKATT_TAL.grundavdragMax)} kr per år 2027`
     );
     expect(svar).toContain(`brytpunkt) på cirka ${krSe(SVENSK_SKATT_TAL.statligBrytpunkt)} kr per år`);
     expect(svar).toContain(`Allmän pensionsavgift (${pctSe(S.pensionsavgift)} %)`);
-    expect(svar).toContain(`högst ${krSe(S.publicServiceMax)} kr per år 2026`);
+    expect(svar).toContain(`högst ${krSe(S.publicServiceMax)} kr per år 2027`);
   });
 
   // Punkt 11: tallene i teksten skal kunne slås op i modulet. Renderet tekst
