@@ -241,7 +241,7 @@ export default function RentefradragBlogPage() {
         </ul>
         <p>
           Renteindtægter og renteudgifter modregnes først, så det er den samlede negative
-          kapitalindkomst, der giver fradrag. Har du fået renter af dine opsparing,
+          kapitalindkomst, der giver fradrag. Har du fået renter af din opsparing,
           trækkes dem fra, før fradraget beregnes.
         </p>
 

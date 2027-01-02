@@ -59,6 +59,29 @@ describe("beregnSvenskSkatt", () => {
     expect(r.nettoMaaned).toBeLessThan(27500);
   });
 
+  test("the earned income tax reduction matches the examples in SKV 433, 7.5.4", () => {
+    // Taxable 200 000 kr gives 1 200 kr, 400 000 kr gives the full 1 500 kr.
+    const r = beregnSvenskSkatt(238700, S.kommunalskattSnitt)!;
+    expect(r.forvarvsreduktion).toBe(Math.floor((r.beskattningsbar - 40000) * 0.0075));
+    expect(Math.floor((200000 - S.forvarvsreduktionFra) * S.forvarvsreduktionSats)).toBe(1200);
+    expect(beregnSvenskSkatt(425000, S.kommunalskattSnitt)!.forvarvsreduktion).toBe(1500);
+    expect(beregnSvenskSkatt(55000, S.kommunalskattSnitt)!.forvarvsreduktion).toBe(0);
+  });
+
+  test("the parts add up to the total tax", () => {
+    for (const lon of [55000, 150000, 238700, 420000, 800000]) {
+      const r = beregnSvenskSkatt(lon, S.kommunalskattSnitt)!;
+      const sum = r.kommunalSkatt + r.statligSkatt - r.jobbskatteavdrag - r.forvarvsreduktion + r.publicService + r.begravningsavgift;
+      expect(Math.abs(sum - r.summaSkatt), String(lon)).toBeLessThanOrEqual(3);
+    }
+  });
+
+  test("total tax of 55 000 kr matches the worked example in SKV 433, 7.5.2", () => {
+    // The example: 32,84 % + 1,16 % burial and church fee gives 4 441 kr. Ours has 0,293 % burial fee.
+    const r = beregnSvenskSkatt(55000, 0.3284)!;
+    expect(Math.abs(r.summaSkatt - r.begravningsavgift + 344 - 4441)).toBeLessThanOrEqual(60);
+  });
+
   test("state tax starts just above the 2027 brytpunkt (~677 800 kr)", () => {
     expect(beregnSvenskSkatt(650000)!.statligSkatt).toBe(0);
     expect(beregnSvenskSkatt(680000)!.statligSkatt).toBeGreaterThan(0);

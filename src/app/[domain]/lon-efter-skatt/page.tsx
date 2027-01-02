@@ -73,6 +73,7 @@ export default async function LonEfterSkattPage() {
             <li><strong>Jobbskatteavdrag:</strong> En skattereduktion för arbetsinkomst som sänker
               din skatt med upp till cirka {krSe(SVENSK_SKATT_TAL.jobbskatteavdragMaxManad)} kr per månad. Det trappas
               inte längre av vid höga inkomster.</li>
+            <li><strong>Skattereduktion för förvärvsinkomst:</strong> Sänker kommunalskatten med upp till {krSe(SVENSK_SKATT_TAL.forvarvsreduktionMax)} kr per år.</li>
             <li><strong>Public service-avgift:</strong> {pctSe(S.publicServiceSats)} % av inkomsten, högst {krSe(S.publicServiceMax)} kr per år.</li>
           </ul>
 

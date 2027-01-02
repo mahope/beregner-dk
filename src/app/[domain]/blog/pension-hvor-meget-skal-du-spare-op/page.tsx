@@ -426,7 +426,7 @@ export default function PensionGuidePage() {
         <p>
           Du kan dog gå på <strong>tidlig pension</strong> (fra din egen opsparing) 
           op til 3 år før folkepensionsalderen, hvis ordningen er oprettet i 2018 eller senere.
-          Er den oprettet mellem 1. maj 2007 og 31. december 2017, er det 5 år. Det kræver tilstrækkelig opsparing, 
+          Er den oprettet mellem 1. maj 2007 og 31. december 2017, er det 5 år. Ældre ordninger kan som hovedregel udbetales fra 60 år. Det kræver tilstrækkelig opsparing, 
           da folkepensionen først starter ved den officielle alder.
         </p>
 

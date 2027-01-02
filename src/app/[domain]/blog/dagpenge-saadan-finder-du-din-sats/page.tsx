@@ -100,7 +100,7 @@ const faqItems = [
   },
   {
     question: "Hvad er dimittendsatsen i 2027?",
-    answer: `Dimittendsatsen i 2027 er ${DIMITTEND_UDEN} pr. måned for fuldtidsforsikrede uden forsørgelsespligt (${DIMITTEND_UDEN_PCT} % af max) og ${DIMITTEND_MED} pr. måned med forsørgelsespligt (${DIMITTEND_MED_PCT} % af max). Uden forsørgelsespligt gælder satsen kun de første 481 timer, ca. tre måneder ved fuld ledighed. Derefter er den ${DIMITTEND_U30}, hvis du er under 30 år, og ${DIMITTEND_O30}, hvis du er fyldt 30. Deltidsforsikrede får 2/3 af beløbene.`,
+    answer: `Dimittendsatsen i 2027 er ${DIMITTEND_UDEN} pr. måned for fuldtidsforsikrede uden forsørgelsespligt (${DIMITTEND_UDEN_PCT} % af max) og ${DIMITTEND_MED} pr. måned med forsørgelsespligt (${DIMITTEND_MED_PCT} % af max). Uden forsørgelsespligt gælder satsen kun de første 481 timer, ca. tre måneder ved fuld ledighed. Derefter er den ${DIMITTEND_U30}, hvis du er under 30 år, og ${DIMITTEND_O30}, hvis du er fyldt 30. Deltidsforsikrede får 2/3 af beløbene, og for dem er grænsen 390 timer.`,
   },
   {
     question: "Hvornår rammer man maxsatsen?",

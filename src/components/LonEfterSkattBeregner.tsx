@@ -212,6 +212,12 @@ export default function LonEfterSkattBeregner() {
                   <span>Jobbskatteavdrag</span>
                   <span>−{fmt(resultat.jobbskatteavdrag)} kr</span>
                 </div>
+                {resultat.forvarvsreduktion > 0 && (
+                  <div className="flex justify-between text-green-700 dark:text-green-400">
+                    <span>Skattereduktion för förvärvsinkomst</span>
+                    <span>−{fmt(resultat.forvarvsreduktion)} kr</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-gray-600 dark:text-gray-400">Public service-avgift</span>
                   <span className="dark:text-gray-200">{fmt(resultat.publicService)} kr</span>

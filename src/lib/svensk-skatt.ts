@@ -24,6 +24,11 @@ export const SVENSK_SKATT = {
   pensionsavgift: 0.07, // allmän pensionsavgift (krediteras fullt ut)
   publicServiceSats: 0.01,
   publicServiceMax: 1229, // maximal public service-avgift 2027
+  // Skattereduktion för förvärvsinkomst (SKV 433, 7.5.4): 0,75 % av beskattningsbar
+  // inkomst mellan 40 000 och 240 000 kr, alltså högst 1 500 kr per år.
+  forvarvsreduktionSats: 0.0075,
+  forvarvsreduktionFra: 40000,
+  forvarvsreduktionTill: 240000,
 } as const;
 
 const PBB = SVENSK_SKATT.prisbasbelopp;
@@ -86,6 +91,7 @@ export interface SvenskSkattResultat {
   kommunalSkatt: number;
   statligSkatt: number;
   jobbskatteavdrag: number;
+  forvarvsreduktion: number;
   publicService: number;
   begravningsavgift: number;
   kyrkoavgift: number;
@@ -127,6 +133,14 @@ export function beregnSvenskSkatt(
     jsaRaw,
     Math.max(0, kommunalSkatt - pensionsavgiftReduktion)
   );
+  // Last in line, and only against what is left of the municipal tax.
+  const forvarvsreduktion = Math.min(
+    Math.floor(
+      Math.max(0, Math.min(beskattningsbar, SVENSK_SKATT.forvarvsreduktionTill) - SVENSK_SKATT.forvarvsreduktionFra) *
+        SVENSK_SKATT.forvarvsreduktionSats
+    ),
+    Math.max(0, kommunalSkatt - pensionsavgiftReduktion - jobbskatteavdrag)
+  );
 
   const publicService = Math.min(
     beskattningsbar * SVENSK_SKATT.publicServiceSats,
@@ -140,7 +154,8 @@ export function beregnSvenskSkatt(
   const summaSkatt =
     kommunalSkatt +
     statligSkatt -
-    jobbskatteavdrag +
+    jobbskatteavdrag -
+    forvarvsreduktion +
     publicService +
     begravningsavgift +
     kyrkoavgift;
@@ -153,6 +168,7 @@ export function beregnSvenskSkatt(
     kommunalSkatt: Math.round(kommunalSkatt),
     statligSkatt: Math.round(statligSkatt),
     jobbskatteavdrag: Math.round(jobbskatteavdrag),
+    forvarvsreduktion: Math.round(forvarvsreduktion),
     publicService: Math.round(publicService),
     begravningsavgift: Math.round(begravningsavgift),
     kyrkoavgift: Math.round(kyrkoavgift),
@@ -197,6 +213,8 @@ export const SVENSK_SKATT_TAL = {
         100
     ) * 100,
   publicServiceMax: SVENSK_SKATT.publicServiceMax,
+  forvarvsreduktionMax:
+    (SVENSK_SKATT.forvarvsreduktionTill - SVENSK_SKATT.forvarvsreduktionFra) * SVENSK_SKATT.forvarvsreduktionSats,
 } as const;
 
 /**

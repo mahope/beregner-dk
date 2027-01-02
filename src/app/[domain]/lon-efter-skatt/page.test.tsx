@@ -111,6 +111,7 @@ describe("lon-efter-skatt page", () => {
         S.prisbasbelopp,
         S.skiktgrans,
         S.publicServiceMax,
+        SVENSK_SKATT_TAL.forvarvsreduktionMax,
         SVENSK_SKATT_TAL.grundavdragMin,
         SVENSK_SKATT_TAL.grundavdragMax,
         SVENSK_SKATT_TAL.statligBrytpunkt,

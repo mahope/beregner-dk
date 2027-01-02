@@ -51,6 +51,16 @@ def problem(url, needs_plot):
 
 
 def notice(title, text, level):
+    """Send through the alert relay. False when it failed, so the next run tries again."""
+    try:
+        send(title, text, level)
+        return True
+    except Exception as e:
+        print(f"notice not sent ({type(e).__name__})")
+        return False
+
+
+def send(title, text, level):
     with open(os.path.join(HOME, ".config", "mahope", "relay-token"), encoding="utf-8") as f:
         token = f.read().strip()
     body = {"title": title, "text": text, "level": level, "haster": False, "kilde": "web4-minb-bbr"}
@@ -77,28 +87,32 @@ def main(argv):
         print(f"{now.isoformat(timespec='seconds')} {site}: {fejl or 'ok'}")
         if not dry:
             states[site] = follow_up(site, fejl, states.get(site), now)
-    if not dry:
-        os.makedirs(os.path.dirname(STATE), exist_ok=True)
-        with open(STATE + ".ny", "w", encoding="utf-8") as f:
-            json.dump(states, f)
-        os.replace(STATE + ".ny", STATE)
+            save(states)
     return 1 if failed else 0
+
+
+def save(states):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    with open(STATE + ".ny", "w", encoding="utf-8") as f:
+        json.dump(states, f)
+    os.replace(STATE + ".ny", STATE)
 
 
 def follow_up(site, fejl, state, now):
     """Send a notice when one is due and return the new state for the site."""
     state = state or {"failures": 0, "notified": None}
     if not fejl:
-        if state["notified"]:
-            notice(f"{site}: adresseopslaget virker igen", "Areal og byggeår bliver hentet igen.", "info")
+        if state["notified"] and not notice(f"{site}: adresseopslaget virker igen", "Areal og byggeår bliver hentet igen.", "info"):
+            return state
         return {"failures": 0, "notified": None}
     last = state["notified"] and dt.datetime.fromisoformat(state["notified"])
     due = not last or now - last >= dt.timedelta(hours=HOURS_BETWEEN_NOTICES)
     state["failures"] += 1
     if state["failures"] >= FAILURES_BEFORE_NOTICE and due:
-        notice(f"{site}: adresseopslaget er nede",
+        sent = notice(f"{site}: adresseopslaget er nede",
                f"{fejl}. Siden virker, men udfylder ikke areal og byggeår selv. Se README i beregner-dk, \"Adresseopslag\".", "error")
-        state["notified"] = now.isoformat()
+        if sent:
+            state["notified"] = now.isoformat()
     return state
 
 

@@ -456,7 +456,9 @@ beregneren virker uden. Derfor ses en afvist nøgle ikke på siden.
 `scripts/minb-bbr-tjek.py` slår et hus op på minberegner.dk og minboligskat.dk hver time
 fra cron på web-4 og sender en alarm efter to fejl i træk:
 `20 * * * * $HOME/bin/minb-bbr-tjek.py >> $HOME/.local/state/minb-bbr-tjek/run.log 2>&1`. Kopien i `~/bin` skal lægges
-ud igen, når scriptet ændres.
+ud igen, når scriptet ændres. Alarmen gentages efter 24 timer, og der kommer én besked, når
+opslaget virker igen. Tilstanden ligger i `~/.local/state/minb-bbr-tjek/state.json`, og
+nøglen til alarmen læses fra `~/.config/mahope/relay-token`.
 
 ### Blogindlæg om næste års satser
 
