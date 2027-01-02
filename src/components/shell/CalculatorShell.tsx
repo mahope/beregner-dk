@@ -4,6 +4,7 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import { AdSlot } from "@/components/ads/AdBanner";
 import { CalcIcon } from "@/components/ui/icons";
 import { renderInlineMarkdown } from "@/components/inline-markdown";
+import { faqKey } from "@/lib/faq-key";
 import { CalculatorArea } from "./CalculatorArea";
 
 /*
@@ -138,13 +139,6 @@ export function ContentSection({
       <div className="prose max-w-none pb-6">{children}</div>
     </details>
   );
-}
-
-/** The question without its year, so an open answer stays open when the year selector changes the copy. */
-function faqKey(items: Array<{ question: string }>, index: number): string {
-  const key = (i: number) => items[i].question.replace(/\b20\d\d\b/g, "");
-  const same = items.slice(0, index).filter((_, i) => key(i) === key(index)).length;
-  return `${key(index)}#${same}`;
 }
 
 /**

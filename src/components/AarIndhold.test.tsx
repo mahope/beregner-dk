@@ -2,7 +2,10 @@ import { act, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test } from "vitest";
+import { getDomainConfigByLocale } from "@/lib/domain-config";
 import { AarIndhold } from "./AarIndhold";
+import { FAQ } from "./FAQ";
+import { LocaleProvider } from "./LocaleProvider";
 import { ContentSection, FaqSection } from "./shell/CalculatorShell";
 import { AarVaelger } from "./ui/AarVaelger";
 
@@ -39,6 +42,21 @@ function SideMedFaq() {
         )}
       </AarIndhold>
     </>
+  );
+}
+
+function SideMedForskudtFaq() {
+  const [aar, setAar] = useState(2027);
+  const items = [
+    ...(aar === 2027 ? [{ question: "Hvad er nyt i 2027?", answer: "Nyt" }] : []),
+    { question: "Hvilke renter?", answer: "Svar om renter" },
+    { question: "Hvornår?", answer: "Svar om tid" },
+  ];
+  return (
+    <LocaleProvider locale="da" domainConfig={getDomainConfigByLocale("da")}>
+      <AarVaelger aar={aar} valg={VALG} onChange={setAar} />
+      <FAQ items={items} />
+    </LocaleProvider>
   );
 }
 
@@ -97,5 +115,13 @@ describe("AarIndhold follows AarVaelger", () => {
     expect(details().map((d) => d.open)).toEqual([true, false, true, false]);
     expect(details()[2].textContent).toContain("Svar 2026");
     expect(screen.getByRole("status").textContent).toContain("2026");
+  });
+
+  test("the same answer stays open when one year has an extra question before it", () => {
+    render(<SideMedForskudtFaq />);
+    act(() => screen.getByRole("button", { name: /Hvilke renter/ }).click());
+    act(() => screen.getByRole("radio", { name: "2026" }).click());
+    expect(screen.getByText("Svar om renter")).toBeInTheDocument();
+    expect(screen.queryByText("Svar om tid")).toBeNull();
   });
 });

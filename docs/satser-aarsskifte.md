@@ -3,6 +3,11 @@
 How to add next year's rates (e.g. `2028.ts`) and keep the Danish site right
 across 1 December and 1 January. Written 28/11-2026 while adding 2027.
 
+**`src/lib/aarlige-priser.test.ts` turns red by itself** when a yearly price list is
+not checked for the new year (1 January), or when the net price index on `/husleje`
+is more than five months old (the index for November 2026 expires on 1 May 2027).
+Update the numbers; do not move the limit.
+
 ## How the year is chosen
 
 - `src/lib/satser/<år>.ts` holds one `DanskeSatser` object per year.
