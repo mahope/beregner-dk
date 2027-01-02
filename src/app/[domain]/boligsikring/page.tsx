@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -50,6 +51,7 @@ export default async function BoligsikringPage() {
 
           <section className="mb-12">
             <BoligsikringBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
+            <AdSlot />
           </section>
 
           <section className="mb-12">

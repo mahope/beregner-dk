@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -43,6 +44,7 @@ export default async function EjendomsvaerdiskatPage() {
       </p>
 
       <EjendomsvaerdiskatBeregner />
+      <AdSlot />
 
       {locale === "da" && (
         <aside className="mt-8 rounded-xl border border-gray-200 dark:border-gray-700 p-5">

@@ -18,12 +18,14 @@ import {
   BROKOST_START,
   BROKOST_START_OVERFARTER,
   BROKOST_START_TURE,
+  BROPRISER_KILDE,
   brokostAarsforskel,
   brokostForskel,
 } from "@/lib/brokost";
 import {
   ORESUND_GO_AARSAFGIFT,
   ORESUND_KATEGORIER,
+  ORESUND_KILDE,
   ORESUND_MAX_NORMALPRIS,
   ORESUND_MIN_NORMALPRIS,
   ORESUND_START,
@@ -46,13 +48,14 @@ export default async function BrokostPage() {
   // bruger. Skriver brødteksten dem i hånden, kan den og værktøjet sige hver sit,
   // og de står i Googles svar via FAQSchema.
   const start = BROKOST_KATEGORIER.find((k) => k.nokkel === BROKOST_START)!;
+  const startEkspres = start.eksprespris!;
   const forskel = brokostForskel(start)!;
   const aarsForskel = brokostAarsforskel(start, BROKOST_START_OVERFARTER, BROKOST_START_TURE)!;
-  const kr = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 0 });
+  const kr = (n: number) => formatNumber(n, locale, { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 
   const rækker = BROKOST_KATEGORIER.map((k) => {
     const kort = k.kortpris === null ? "Kun eksprespris" : `${kr(k.kortpris)} kr.`;
-    return { etiket: k.etiket, eksprespris: `${kr(k.eksprespris)} kr.`, kort };
+    return { etiket: k.etiket, eksprespris: k.eksprespris === null ? "Oplyses af Storebælt" : `${kr(k.eksprespris)} kr.`, kort };
   });
 
   // Øresundsbron har tre betalingsformer. Tallene læses samme sted som værktøjet.
@@ -97,13 +100,13 @@ export default async function BrokostPage() {
         <div className="prose dark:prose-invert max-w-none mb-8">
           <h2>Hvad koster det at krydse Storebæltsbroen?</h2>
           <p>
-            En personbil på 3-6 m koster <strong>{kr(start.eksprespris)} kr.</strong> for én overfart,
+            En personbil på 3-6 m koster <strong>{kr(startEkspres)} kr.</strong> for én overfart,
             hvis du betaler med Bizz eller nummerplade i en grøn ekspresbane. Betaler du med kort eller
             kontanter i de blå og gule baner, er den samme tur{" "}
-            <strong>{kr(start.eksprespris + forskel)} kr.</strong> — altså{" "}
+            <strong>{kr(startEkspres + forskel)} kr.</strong> — altså{" "}
             <strong>{kr(forskel)} kr. mere</strong> pr. overfart. Er turen tur/retur og du kører den
             samme aften, er den med betalingsmiddel{" "}
-            <strong>{kr(start.eksprespris * 2 - BROKOST_RABATTER.aften)} kr.</strong> med
+            <strong>{kr(startEkspres * 2 - BROKOST_RABATTER.aften)} kr.</strong> med
             aftenrabat.
           </p>
           <p>
@@ -112,9 +115,9 @@ export default async function BrokostPage() {
             totallængden, der afgør prisen.
           </p>
 
-          <h2>Prisliste 2026 for en tur over Storebælt</h2>
+          <h2>Prisliste {BROPRISER_KILDE.aar} for en tur over Storebælt</h2>
           <p>
-            Priserne er Storebælts egen prisliste for 2026. Ekspresprisen kræver et automatisk
+            Priserne er Storebælts egen prisliste for {BROPRISER_KILDE.aar}. Ekspresprisen kræver et automatisk
             betalingsmiddel, altså en Bizz eller en nummerpladebetaling.
           </p>
           <div className="overflow-x-auto">
@@ -142,8 +145,8 @@ export default async function BrokostPage() {
           </div>
           <p>
             Ekspresprisen i listen ligger mellem {kr(BROKOST_MIN_EKSPRESPRIS)} kr. og{" "}
-            {kr(BROKOST_MAX_EKSPRESPRIS)} kr. for én overfart. Det dyreste er særtransport over 20 m
-            og over 100 t, og det billigste er biler og motorcykler på op til 3 m.
+            {kr(BROKOST_MAX_EKSPRESPRIS)} kr. for én overfart. Lange vogntog og
+            særtransport er dyrere. Det billigste er biler og motorcykler på op til 3 m.
           </p>
 
           <h2>Sådan sparer du på turen over Storebælt</h2>
@@ -193,7 +196,7 @@ export default async function BrokostPage() {
         <div className="prose dark:prose-invert max-w-none mb-8">
           <h2>Prisliste for en tur over Øresundsbron</h2>
           <p>
-            Priserne er Øresundsbrons egen prisliste fra 14. september 2026, i danske kroner pr.
+            Priserne er Øresundsbrons egen prisliste fra 1. januar {ORESUND_KILDE.aar}, i danske kroner pr.
             enkelttur inklusive 25 % moms. Onlinebilletten er gyldig i 30 dage og giver yderligere
             10 % rabat, hvis du tilmelder dig nyhedsbrevet.
           </p>

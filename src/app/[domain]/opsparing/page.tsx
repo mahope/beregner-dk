@@ -378,7 +378,6 @@ export default async function OpsparingPage() {
 
       <FAQ items={pageData.faqItems} />
 
-      <AdSlot position="bottom" />
 
       <RelatedCalculators current="/opsparing" />
     </div>

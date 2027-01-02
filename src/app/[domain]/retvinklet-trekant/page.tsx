@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getCurrentDomainConfig } from "@/lib/get-locale";
@@ -59,6 +60,7 @@ export default async function RetvinkletTrekantPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 md:p-8 mb-8">
           <RetvinkletTrekantBeregner />
         </div>
+        <AdSlot />
 
         <div className="prose dark:prose-invert max-w-none mb-8 not-prose">
           <h2 className="text-2xl font-bold mb-3">

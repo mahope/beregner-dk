@@ -61,8 +61,8 @@ smoke tests. See README for the DSN and release build arguments.
 
 AdSense code lives only in `src/components/ads/AdBanner.tsx` (guarded by
 `src/lib/ads-source.test.ts`). Google's own CMP handles consent; do not add our
-own ad-consent gate or a Danish cookie banner. `CalculatorShell` places at most
-two `AdSlot`s itself, so pages pass no ad prop; opt a page out in
+own ad-consent gate or a Danish cookie banner. `CalculatorShell` places
+one `AdSlot` itself, so pages pass no ad prop; opt a page out in
 `AD_FREE_PATHS` (`src/lib/ads.ts`). Ads are Danish-only, never on `/embed/*`,
 and never between inputs and result. Slots keep a fixed height (CLS 0), and the
 script loads on idle or first interaction, never in `<head>`. Build arg

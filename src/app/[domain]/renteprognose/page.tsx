@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { localizedPath } from "@/lib/locale-slugs";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FAQ from "@/components/FAQ";
@@ -62,6 +63,7 @@ export default async function RenteprognosePage() {
 
           <section className="mb-12">
             <RenteprognoseBeregner />
+            <AdSlot />
           </section>
 
           {locale === "da" && (

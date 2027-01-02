@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import HuslejeNettoprisindeks from "./HuslejeNettoprisindeks";
 import {
-  NETTOPRISINDEKS_2026M08,
-  FORBRUGERPRISINDEKS_2026M08,
+  NETTOPRISINDEKS_SENESTE,
+  FORBRUGERPRISINDEKS_SENESTE,
   NETTOPRISINDELS_MAANED,
   senesteKompletteKvartal,
   udregnNettoprisindeks,
@@ -25,8 +25,8 @@ import {
  */
 
 const MAANED = NETTOPRISINDELS_MAANED;
-const NPI_PCT = NETTOPRISINDEKS_2026M08.aarsVaeksningPct;
-const CPI_PCT = FORBRUGERPRISINDEKS_2026M08.aarsVaeksningPct;
+const NPI_PCT = NETTOPRISINDEKS_SENESTE.aarsVaeksningPct;
+const CPI_PCT = FORBRUGERPRISINDEKS_SENESTE.aarsVaeksningPct;
 
 const norm = (value: string) => value.replace(/\s+/g, " ").replace(/ /g, " ");
 const kr = (value: number) =>

@@ -624,7 +624,6 @@ export default async function RenteberegnerPage() {
 
       <FAQ items={pageData.faqItems} />
 
-      <AdSlot position="bottom" />
 
       <RelatedCalculators current="/renteberegner" />
 

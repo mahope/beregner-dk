@@ -23,7 +23,7 @@ import {
 const labels = {
   calcName: "Øresundsbroberegner",
   intro:
-    "Vælg køretøj, betalingsform og antal ture om året. Priserne er Øresundsbrons prisliste fra 14. september 2026 for én overfart.",
+    "Vælg køretøj, betalingsform og antal ture om året. Priserne er Øresundsbrons prisliste fra 1. januar 2027 for én overfart.",
   køretøj: "Køretøj",
   betaling: "Betalingsform",
   betalingGo: "ØresundGO (aftale)",
@@ -49,7 +49,7 @@ export default function OresundsbroenBeregner() {
   const locale = "da" as const;
   const l = labels;
   const kr = (n: number) =>
-    formatNumber(n, locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    formatNumber(n, locale, { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 
   const [nokkel, setNokkel] = useState<string>(ORESUND_START);
   const [betalingsform, setBetalingsform] = useState<OresundBetalingsform>("go");
@@ -158,7 +158,7 @@ export default function OresundsbroenBeregner() {
         <p className="text-sm text-gray-600 dark:text-gray-300">
           {resultat.ture} {resultat.ture === 1 ? "tur" : "ture"} tur/retur ·{" "}
           {l.prisPrOverfart.toLowerCase()} {kr(resultat.prisPrOverfart)} kr. ·{" "}
-          {l.prMaaned.toLowerCase()} {kr(resultat.prMaaned)} kr.
+          {l.prMaaned.toLowerCase()} {kr(Math.round(resultat.prMaaned))} kr.
         </p>
       </div>
 
@@ -183,7 +183,7 @@ export default function OresundsbroenBeregner() {
         </div>
         <div className="flex justify-between gap-4">
           <dt>{l.prMaaned}</dt>
-          <dd className="font-medium">{kr(resultat.prMaaned)} kr.</dd>
+          <dd className="font-medium">{kr(Math.round(resultat.prMaaned))} kr.</dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt>{l.normalAarsforbrug}</dt>

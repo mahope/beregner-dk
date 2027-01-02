@@ -1,7 +1,8 @@
 /**
  * Brokost over Storebæltsbroen for én tur, plus årsforbrug.
  *
- * Kilde: storebaelt.dk/priser, afsnittet «Prisliste 2026», læst 6. oktober 2026.
+ * Kilde: storebaelt.dk/priser, afsnittet «Priser for privatkunder 2027», og
+ * storebaelt.dk/erhverv/priser, «Priser for erhvervskunder 2027», læst 2. januar 2027.
  * Prisen afhænger af køretøjets type og størrelse og af betalingsformen:
  * `eksprespris*` kræver et automatisk betalingsmiddel (Bizz eller
  * nummerpladebetaling) i en grøn ekspresbane, `kort- og kontantpris**` er det,
@@ -22,7 +23,7 @@ export interface BrokostKategory {
   nokkel: string;
   etiket: string;
   /** Eksprespris i kroner for én overfart, `null` når betalingsformen ikke kan bruges. */
-  eksprespris: number;
+  eksprespris: number | null;
   /** Kort- og kontantpris i kroner for én overfart, `null` når den ikke findes. */
   kortpris: number | null;
   /**
@@ -35,36 +36,44 @@ export interface BrokostKategory {
 }
 
 /**
- * Prisliste 2026 for en enkelttur, som den står på storebaelt.dk/priser den
- * 6. oktober 2026. Rækkerne er kopieret i den rækkefølge, kilden lister dem i.
+ * Prisliste 2027 for en enkelttur, som den står på storebaelt.dk den 2. januar
+ * 2027. For lange vogntog og særtransport oplyser siden kun kort- og
+ * kontantprisen og Grøn rabat, så ekspresprisen er `null` og vises ikke.
  */
+export const BROPRISER_KILDE = {
+  aar: 2027,
+  source: "https://storebaelt.dk/priser/",
+  sourceErhverv: "https://storebaelt.dk/erhverv/priser/",
+  verifiedAt: "2027-01-02",
+} as const;
+
 export const BROKOST_KATEGORIER: readonly BrokostKategory[] = [
-  { nokkel: "personbil-3-6", etiket: "Personbil 3-6 m", eksprespris: 205, kortpris: 235, underSeksMeter: true, gruppe: "personbil" },
-  { nokkel: "personbil-over-6", etiket: "Personbil over 6 m under 2,7 m høj", eksprespris: 314, kortpris: 360, underSeksMeter: false, gruppe: "personbil" },
-  { nokkel: "personbil-campingvogn", etiket: "Personbil med campingvogn", eksprespris: 314, kortpris: 360, underSeksMeter: false, gruppe: "personbil" },
-  { nokkel: "personbil-anhaenger-6", etiket: "Personbil med anhænger op til 6 m", eksprespris: 205, kortpris: 235, underSeksMeter: true, gruppe: "personbil" },
-  { nokkel: "personbil-anhaenger-over-6", etiket: "Personbil med anhænger over 6 m", eksprespris: 314, kortpris: 360, underSeksMeter: false, gruppe: "personbil" },
-  { nokkel: "personbil-op-til-3", etiket: "Personbil op til 3 m", eksprespris: 109, kortpris: 125, underSeksMeter: true, gruppe: "personbil" },
-  { nokkel: "motorcykel-3", etiket: "Motorcykel op til 3 m", eksprespris: 109, kortpris: 125, underSeksMeter: true, gruppe: "personbil" },
-  { nokkel: "motorcykel-anhaenger", etiket: "Motorcykel med anhænger 3-6 m", eksprespris: 205, kortpris: 235, underSeksMeter: true, gruppe: "personbil" },
-  { nokkel: "varebil-6", etiket: "Varebil op til 6 m", eksprespris: 205, kortpris: 235, underSeksMeter: true, gruppe: "varebil" },
-  { nokkel: "varebil-anhaenger-6", etiket: "Varebil med anhænger op til 6 m", eksprespris: 205, kortpris: 235, underSeksMeter: true, gruppe: "varebil" },
-  { nokkel: "varebil-over-6", etiket: "Varebil over 6 m under 2,7 m høj", eksprespris: 314, kortpris: 360, underSeksMeter: false, gruppe: "varebil" },
-  { nokkel: "varebil-anhaenger-over-6", etiket: "Varebil med anhænger over 6 m under 2,7 m høj", eksprespris: 314, kortpris: 360, underSeksMeter: false, gruppe: "varebil" },
-  { nokkel: "varebil-hoj", etiket: "Varebil over 6 m og over 2,7 m høj", eksprespris: 613, kortpris: 645, underSeksMeter: false, gruppe: "varebil" },
-  { nokkel: "varebil-anhaenger-hoj", etiket: "Varebil med anhænger over 6 m og over 2,7 m høj", eksprespris: 613, kortpris: 645, underSeksMeter: false, gruppe: "varebil" },
-  { nokkel: "autocamper-10", etiket: "Autocamper op til 10 m", eksprespris: 613, kortpris: 645, underSeksMeter: false, gruppe: "autocamper" },
-  { nokkel: "autocamper-over-3500", etiket: "Autocamper over 3.500 kg og over 10 m", eksprespris: 969, kortpris: 1020, underSeksMeter: false, gruppe: "autocamper" },
-  { nokkel: "autocamper-under-3500-6", etiket: "Autocamper under 3.500 kg og op til 6 m", eksprespris: 205, kortpris: 235, underSeksMeter: true, gruppe: "autocamper" },
-  { nokkel: "autocamper-aftale", etiket: "Autocamper under 3.500 kg og over 6 m med autocamperaftale", eksprespris: 314, kortpris: null, underSeksMeter: false, gruppe: "autocamper" },
-  { nokkel: "lastbil-10", etiket: "Lastbil op til 10 m", eksprespris: 613, kortpris: 645, underSeksMeter: false, gruppe: "lastbil" },
-  { nokkel: "lastbil-20", etiket: "Lastbil 10-20 m", eksprespris: 969, kortpris: 1020, underSeksMeter: false, gruppe: "lastbil" },
-  { nokkel: "lastbil-100", etiket: "Lastbil over 20 m og op til 100 t", eksprespris: 1454, kortpris: 1530, underSeksMeter: false, gruppe: "lastbil" },
-  { nokkel: "saertransport", etiket: "Særtransport over 20 m og over 100 t", eksprespris: 4992, kortpris: 5255, underSeksMeter: false, gruppe: "lastbil" },
-  { nokkel: "bus-6", etiket: "Bus op til 6 m", eksprespris: 205, kortpris: 235, underSeksMeter: true, gruppe: "bus" },
-  { nokkel: "bus-over-6", etiket: "Bus over 6 m under 2,7 m høj", eksprespris: 314, kortpris: 360, underSeksMeter: false, gruppe: "bus" },
-  { nokkel: "bus-10-hoj", etiket: "Bus 6-10 m og over 2,7 m høj", eksprespris: 613, kortpris: 645, underSeksMeter: false, gruppe: "bus" },
-  { nokkel: "bus-20-hoj", etiket: "Bus 10-20 m og over 2,7 m høj", eksprespris: 969, kortpris: 1020, underSeksMeter: false, gruppe: "bus" },
+  { nokkel: "personbil-3-6", etiket: "Personbil 3-6 m", eksprespris: 209, kortpris: 240, underSeksMeter: true, gruppe: "personbil" },
+  { nokkel: "personbil-over-6", etiket: "Personbil over 6 m under 2,7 m høj", eksprespris: 320, kortpris: 367, underSeksMeter: false, gruppe: "personbil" },
+  { nokkel: "personbil-campingvogn", etiket: "Personbil med campingvogn", eksprespris: 320, kortpris: 367, underSeksMeter: false, gruppe: "personbil" },
+  { nokkel: "personbil-anhaenger-6", etiket: "Personbil med anhænger op til 6 m", eksprespris: 209, kortpris: 240, underSeksMeter: true, gruppe: "personbil" },
+  { nokkel: "personbil-anhaenger-over-6", etiket: "Personbil med anhænger over 6 m", eksprespris: 320, kortpris: 367, underSeksMeter: false, gruppe: "personbil" },
+  { nokkel: "personbil-op-til-3", etiket: "Personbil op til 3 m", eksprespris: 111, kortpris: 127, underSeksMeter: true, gruppe: "personbil" },
+  { nokkel: "motorcykel-3", etiket: "Motorcykel op til 3 m", eksprespris: 111, kortpris: 127, underSeksMeter: true, gruppe: "personbil" },
+  { nokkel: "motorcykel-anhaenger", etiket: "Motorcykel med anhænger 3-6 m", eksprespris: 209, kortpris: 240, underSeksMeter: true, gruppe: "personbil" },
+  { nokkel: "varebil-6", etiket: "Varebil op til 6 m", eksprespris: 209, kortpris: 240, underSeksMeter: true, gruppe: "varebil" },
+  { nokkel: "varebil-anhaenger-6", etiket: "Varebil med anhænger op til 6 m", eksprespris: 209, kortpris: 240, underSeksMeter: true, gruppe: "varebil" },
+  { nokkel: "varebil-over-6", etiket: "Varebil over 6 m under 2,7 m høj", eksprespris: 320, kortpris: 367, underSeksMeter: false, gruppe: "varebil" },
+  { nokkel: "varebil-anhaenger-over-6", etiket: "Varebil med anhænger over 6 m under 2,7 m høj", eksprespris: 320, kortpris: 367, underSeksMeter: false, gruppe: "varebil" },
+  { nokkel: "varebil-hoj", etiket: "Varebil over 6 m og over 2,7 m høj", eksprespris: 624, kortpris: 657, underSeksMeter: false, gruppe: "varebil" },
+  { nokkel: "varebil-anhaenger-hoj", etiket: "Varebil med anhænger over 6 m og over 2,7 m høj", eksprespris: 624, kortpris: 657, underSeksMeter: false, gruppe: "varebil" },
+  { nokkel: "autocamper-10", etiket: "Autocamper op til 10 m", eksprespris: 624, kortpris: 657, underSeksMeter: false, gruppe: "autocamper" },
+  { nokkel: "autocamper-over-3500", etiket: "Autocamper over 3.500 kg og over 10 m", eksprespris: 987, kortpris: 1039, underSeksMeter: false, gruppe: "autocamper" },
+  { nokkel: "autocamper-under-3500-6", etiket: "Autocamper under 3.500 kg og op til 6 m", eksprespris: 209, kortpris: 240, underSeksMeter: true, gruppe: "autocamper" },
+  { nokkel: "autocamper-aftale", etiket: "Autocamper under 3.500 kg og over 6 m med autocamperaftale", eksprespris: 320, kortpris: null, underSeksMeter: false, gruppe: "autocamper" },
+  { nokkel: "lastbil-10", etiket: "Lastbil op til 10 m", eksprespris: 624, kortpris: 657, underSeksMeter: false, gruppe: "lastbil" },
+  { nokkel: "lastbil-20", etiket: "Lastbil 10-20 m", eksprespris: 987, kortpris: 1039, underSeksMeter: false, gruppe: "lastbil" },
+  { nokkel: "lastbil-100", etiket: "Lastbil over 20 m og op til 100 t", eksprespris: null, kortpris: 1558, underSeksMeter: false, gruppe: "lastbil" },
+  { nokkel: "saertransport", etiket: "Særtransport over 20 m og over 100 t", eksprespris: null, kortpris: 5354, underSeksMeter: false, gruppe: "lastbil" },
+  { nokkel: "bus-6", etiket: "Bus op til 6 m", eksprespris: 209, kortpris: 240, underSeksMeter: true, gruppe: "bus" },
+  { nokkel: "bus-over-6", etiket: "Bus over 6 m under 2,7 m høj", eksprespris: 320, kortpris: 367, underSeksMeter: false, gruppe: "bus" },
+  { nokkel: "bus-10-hoj", etiket: "Bus 6-10 m og over 2,7 m høj", eksprespris: 624, kortpris: 657, underSeksMeter: false, gruppe: "bus" },
+  { nokkel: "bus-20-hoj", etiket: "Bus 10-20 m og over 2,7 m høj", eksprespris: 987, kortpris: 1039, underSeksMeter: false, gruppe: "bus" },
 ] as const;
 
 /** Den køretøjstype værktøjet er forudindstillet på, og sidens regneeksempel. */
@@ -84,13 +93,13 @@ export type Rabat = "ingen" | "aften" | "weekend" | "helligdag";
 
 /**
  * Fritidsrabattene er priser for **tur/retur**, så de er et fast beløb for
- * hele turen og ikke pr. overfart. Kilden: «Aftenrabat 246 kr. tur/retur»,
- * «Weekendrabat 346 kr.», «Helligdagsrabat 346 kr.».
+ * hele turen og ikke pr. overfart. Kilden: «Aftenrabat 251 kr. tur/retur»,
+ * «Weekendrabat 353 kr.», «Helligdagsrabat 353 kr.».
  */
 export const BROKOST_RABATTER: Record<Exclude<Rabat, "ingen">, number> = {
-  aften: 246,
-  weekend: 346,
-  helligdag: 346,
+  aften: 251,
+  weekend: 353,
+  helligdag: 353,
 };
 
 export function brokostKategori(nokkel: string): BrokostKategory | null {
@@ -169,17 +178,17 @@ export function beregnBrokost(input: {
     else if (input.betalingsform !== "ekspres") rabatForbehold = "ikke-kort";
     else if (overfarter !== 2) rabatForbehold = "ikke-tur-retur";
     // Billetten er fast, så den kan være dyrere end de enkeltpriser den
-    // erstatter: en bil på 3 m koster 218 kr. tur/retur, og aftenbilletten
-    // koster 246 kr. Værktøjet må ikke fremstille det som en besparelse.
+    // erstatter: en bil på 3 m koster 222 kr. tur/retur, og aftenbilletten
+    // koster 251 kr. Værktøjet må ikke fremstille det som en besparelse.
     else if (BROKOST_RABATTER[input.rabat] >= prisPrOverfart * 2)
       rabatForbehold = "ikke-billigere";
   }
 
   const turFoerRabat = prisPrOverfart * overfarter;
   // Et fritidsrabat er ikke en fradragspost, men en **egen billet til en fast
-  // pris for tur/retur** («Aftenrabat 246 kr. tur/retur»). Den erstatter derfor
+  // pris for tur/retur** («Aftenrabat 251 kr. tur/retur»). Den erstatter derfor
   // de to enkeltpriser i stedet for at trækkes fra dem — ellers fik en bil på
-  // 3 m til 109 kr. en tur på 218 − 246 = −28 kr.
+  // 3 m til 111 kr. en tur på 222 − 251 = −29 kr.
   const billetpris = input.rabat === "ingen" ? null : BROKOST_RABATTER[input.rabat];
   const turEfterRabat = rabatForbehold === null && billetpris !== null ? billetpris : turFoerRabat;
   const rabatKr = turFoerRabat - turEfterRabat;
@@ -205,19 +214,16 @@ export function beregnBrokost(input: {
 export const BROKOST_ANTAL_KATEGORIER = BROKOST_KATEGORIER.length;
 
 /** Laveste og højeste eksprespris i listen, så brødteksten kan vise spændet. */
-export const BROKOST_MIN_EKSPRESPRIS = Math.min(
-  ...BROKOST_KATEGORIER.map((k) => k.eksprespris)
-);
-export const BROKOST_MAX_EKSPRESPRIS = Math.max(
-  ...BROKOST_KATEGORIER.map((k) => k.eksprespris)
-);
+const EKSPRESPRISER = BROKOST_KATEGORIER.flatMap((k) => k.eksprespris ?? []);
+export const BROKOST_MIN_EKSPRESPRIS = Math.min(...EKSPRESPRISER);
+export const BROKOST_MAX_EKSPRESPRIS = Math.max(...EKSPRESPRISER);
 
 /**
  * Forskellen mellem kort- og eksprespris for én køretøjstype. Kilden oplyser
  * ingen rabatsats, så den forskel værktøjet viser, regnes på de to tal.
  */
 export function brokostForskel(kategori: BrokostKategory): number | null {
-  if (kategori.kortpris === null) return null;
+  if (kategori.kortpris === null || kategori.eksprespris === null) return null;
   return kategori.kortpris - kategori.eksprespris;
 }
 

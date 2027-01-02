@@ -12,10 +12,10 @@ import {
 const start = oresundKategori(ORESUND_START)!;
 
 describe("oresundPris", () => {
-  test("personbil max 6 m koster 182/420/470 kr. pr. overfart", () => {
-    expect(oresundPris(start, "go")).toBe(182);
-    expect(oresundPris(start, "online")).toBe(420);
-    expect(oresundPris(start, "normal")).toBe(470);
+  test("personbil max 6 m koster 187/428/480 kr. pr. overfart", () => {
+    expect(oresundPris(start, "go")).toBe(187);
+    expect(oresundPris(start, "online")).toBe(428);
+    expect(oresundPris(start, "normal")).toBe(480);
   });
 
   test("hver køretøjstype har en GO-pris under onlineprisen under normalprisen", () => {
@@ -29,17 +29,17 @@ describe("oresundPris", () => {
 describe("beregnOresundsbroen", () => {
   test("tur/retur er to gange prisen pr. overfart", () => {
     const r = beregnOresundsbroen({ nokkel: ORESUND_START, betalingsform: "normal", ture: 1 })!;
-    expect(r.prisPrOverfart).toBe(470);
-    expect(r.turReturPris).toBe(940);
-    expect(r.aarsforbrug).toBe(940);
+    expect(r.prisPrOverfart).toBe(480);
+    expect(r.turReturPris).toBe(960);
+    expect(r.aarsforbrug).toBe(960);
   });
 
   test("ØresundGO lægger årsafgiften oveni og sparer mod normalprisen", () => {
     const r = beregnOresundsbroen({ nokkel: ORESUND_START, betalingsform: "go", ture: 12 })!;
     expect(r.aarsafgift).toBe(ORESUND_GO_AARSAFGIFT);
-    expect(r.aarsforbrug).toBe(ORESUND_GO_AARSAFGIFT + 182 * 2 * 12);
-    expect(r.normalAarsforbrug).toBe(470 * 2 * 12);
-    expect(r.besparelseModNormal).toBe(470 * 2 * 12 - (ORESUND_GO_AARSAFGIFT + 182 * 2 * 12));
+    expect(r.aarsforbrug).toBe(ORESUND_GO_AARSAFGIFT + 187 * 2 * 12);
+    expect(r.normalAarsforbrug).toBe(480 * 2 * 12);
+    expect(r.besparelseModNormal).toBe(480 * 2 * 12 - (ORESUND_GO_AARSAFGIFT + 187 * 2 * 12));
   });
 
   test("besparelsen findes kun for GO", () => {
@@ -52,7 +52,7 @@ describe("beregnOresundsbroen", () => {
 
   test("årsforbruget deles over tolv måneder", () => {
     const r = beregnOresundsbroen({ nokkel: ORESUND_START, betalingsform: "online", ture: 12 })!;
-    expect(r.prMaaned).toBe((420 * 2 * 12) / 12);
+    expect(r.prMaaned).toBe((428 * 2 * 12) / 12);
   });
 
   test("antallet af ture holdes inden for grænserne", () => {

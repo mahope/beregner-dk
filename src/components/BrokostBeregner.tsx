@@ -28,7 +28,7 @@ import {
 const labels = {
   calcName: "Brokostberegner",
   intro:
-    "Vælg køretøj, betalingsform og antal gange du kører over. Priserne er Storebælts prisliste 2026 for én overfart.",
+    "Vælg køretøj, betalingsform og antal gange du kører over. Priserne er Storebælts prisliste 2027 for én overfart.",
   køretøj: "Køretøj",
   betaling: "Betalingsform",
   betalingEkspres: "Eksprespris (Bizz eller nummerplade)",
@@ -117,11 +117,11 @@ export default function BrokostBeregner() {
     [nokkel, betalingsform, overfarter, ture, rabat]
   );
 
-  // Kortbetaling findes ikke for autocamperaftalen. Værktøjet må ikke stå med
-  // et tomt svar, så betalingsformen skifter til eksprespris igen, som er den
-  // eneste kilden angiver for den køretøjstype.
+  // Autocamperaftalen har kun en eksprespris, og for lange vogntog og
+  // særtransport oplyser kilden kun kort- og kontantprisen. Værktøjet må ikke
+  // stå med et tomt svar, så betalingsformen skifter til den, der findes.
   useEffect(() => {
-    if (resultat === null) setBetalingsform("ekspres");
+    if (resultat === null) setBetalingsform((form) => (form === "ekspres" ? "kort" : "ekspres"));
   }, [resultat]);
 
   if (!resultat) return null;

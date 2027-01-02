@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import Link from "next/link";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import GaeldsfriBeregner from "@/components/GaeldsfriBeregner";
@@ -36,6 +37,7 @@ export default async function GaeldsfriPage() {
         </p>
 
         <GaeldsfriBeregner />
+        <AdSlot />
 
         {locale === "da" && (
         <div className="mt-12 prose dark:prose-invert max-w-none">

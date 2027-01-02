@@ -7,13 +7,13 @@
  *   af indekset, hentet fra StatBank 7/10 2026:
  *   `https://api.statbank.dk/v1/data/PRIS8/CSV?TYPE=INDEKS&Tid=*`
  * - `PRIS01` «Forbrugerprisindeks» (2025=100) er den månedlige serie. Den
- *   seneste offentliggjorte måned er **august 2026 = 102,58** (hentet 7/10 2026:
+ *   seneste offentliggjorte måned er **november 2026 = 102,83** (hentet 2/1 2027:
  *   `https://api.statbank.dk/v1/data/PRIS01/CSV?VAREGR=000000&ENHED=100`).
  *
  * De to tabeller har hver sit indeks-niveau, men et *forhold* mellem to år er
- * det samme i begge. `FORBRUGERPRISINDEKS_NU` skalerer derfor august 2026 ind i
+ * det samme i begge. `FORBRUGERPRISINDEKS_NU` skalerer derfor november 2026 ind i
  * PRIS8's niveau: PRIS01's 2025-gennemsnit er præcis 100, og PRIS8's 2025-tal er
- * 8.343, så 102,58 × 8.343 / 100 = 8.558. Det er det tal, et beløb ganges med
+ * 8.343, så 102,83 × 8.343 / 100 = 8.579. Det er det tal, et beløb ganges med
  * for at nå dagens prisniveau.
  *
  * Basen (1900 = 100) er uden betydning for beregningen, fordi kun forholdet
@@ -27,11 +27,11 @@ export const NUTIDSKRONER_KILDE = {
   maanedlig: "PRIS01",
   navn: "Danmarks Statistik, forbrugerprisindeks (årsgennemsnit)",
   url: "https://www.dst.dk/da/Statistik/emner/priser-og-forbrug/forbrugerprisindeks",
-  hentet: "2026-10-07",
+  hentet: "2027-01-02",
 } as const;
 
 /** Den seneste måned, tallene dækker. */
-export const NUTIDSKRONER_NU_PERIODE = "august 2026";
+export const NUTIDSKRONER_NU_PERIODE = "november 2026";
 
 /** Året, «nutid» hører til i år-vælgeren. */
 export const NUTIDSKRONER_NU_AAR = 2026;
@@ -67,10 +67,10 @@ export const FORBRUGERPRISINDEKS_AARLIG: Readonly<Record<number, number>> = {
 
 /**
  * Dagens prisniveau, skaleret ind i PRIS8's niveau. Se modul-docblocken:
- * august 2026 er 102,58 med 2025 = 100, og PRIS8's 2025-gennemsnit er 8.343, så
- * 102,58 × 8.343 / 100 = 8.558 (afrundet til hele indekspoint).
+ * november 2026 er 102,83 med 2025 = 100, og PRIS8's 2025-gennemsnit er 8.343, så
+ * 102,83 × 8.343 / 100 = 8.579 (afrundet til hele indekspoint).
  */
-export const FORBRUGERPRISINDEKS_NU = 8558;
+export const FORBRUGERPRISINDEKS_NU = 8579;
 
 /** Indeksværdien for et år, eller null hvis året ligger uden for serien. */
 export function forbrugerprisindeks(aar: number): number | null {

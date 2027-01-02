@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import BoligsalgBeregner from "@/components/BoligsalgBeregner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import FAQ from "@/components/FAQ";
@@ -69,6 +70,7 @@ export default async function BoligsalgPage() {
         </p>
 
         <BoligsalgBeregner />
+        <AdSlot />
 
         {locale === "da" && (
           <div className="mt-12 prose dark:prose-invert max-w-none">

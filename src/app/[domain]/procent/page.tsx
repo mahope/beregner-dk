@@ -1189,7 +1189,6 @@ export default async function ProcentPage() {
 
       <FAQ items={pageData.faqItems} />
 
-      <AdSlot position="bottom" />
 
       <RelatedCalculators current="/procent" />
       </div>

@@ -25,7 +25,7 @@ export default function EnergiKilde({ hentet, tariffer, className = "" }: Props)
       ) : (
         <>, nettarif er en standardværdi (gennemsnitlig C-kunde)</>
       )}
-      . Elafgift 0,8 øre/kWh i 2026 jf.{" "}
+      . Elafgift 0,8 øre/kWh i 2026 og 2027 jf.{" "}
       <a href={KILDER.elafgift} className={link} target="_blank" rel="noopener noreferrer">
         Skattestyrelsen
       </a>

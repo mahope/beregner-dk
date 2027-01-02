@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import {
-  FORBRUGERPRISINDEKS_2026M08,
-  NETTOPRISINDEKS_2026M08,
-  FAKTISK_HUSLEJE_2026M08,
+  FORBRUGERPRISINDEKS_SENESTE,
+  NETTOPRISINDEKS_SENESTE,
+  FAKTISK_HUSLEJE_SENESTE,
   NETTOPRISINDELS_MAANED,
   NETTOPRISINDELS_KILDE,
   senesteKompletteKvartal,
@@ -66,9 +66,9 @@ export default function HuslejeNettoprisindeks() {
 
   const senesteKvartal = senesteKompletteKvartal();
   const kvartalPct = senesteKvartal ? udregnNettoprisindeks(senesteKvartal) : null;
-  const maanedsPct = NETTOPRISINDEKS_2026M08.aarsVaeksningPct;
-  const pristalPct = FORBRUGERPRISINDEKS_2026M08.aarsVaeksningPct;
-  const faktiskHuslejePct = FAKTISK_HUSLEJE_2026M08.aarsVaeksningPct;
+  const maanedsPct = NETTOPRISINDEKS_SENESTE.aarsVaeksningPct;
+  const pristalPct = FORBRUGERPRISINDEKS_SENESTE.aarsVaeksningPct;
+  const faktiskHuslejePct = FAKTISK_HUSLEJE_SENESTE.aarsVaeksningPct;
 
   // A rent of 0 or a half-typed field must not divide the block away, so the
   // prose keeps the example and the answer says what to type.
@@ -210,7 +210,7 @@ export default function HuslejeNettoprisindeks() {
             {kr(eksempelHusleje)} bliver det {kr(beregnHuslejestigning(eksempelHusleje, kvartalPct).stigning)} mere om måneden.
           </p>
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            3. kvartal 2026 er endnu ikke færdigt — DST udgiver september i oktober — så kvartalsgennemsnittet
+            4. kvartal 2026 er endnu ikke færdigt — DST udgiver december i januar — så kvartalsgennemsnittet
             først kan regnes, når alle tre måneder er publiceret. Derfor viser siden det seneste
             <em> fulde</em> kvartal og ikke det igangværende. Kvartalstallet er en hjælp til at
             vurdere størrelsesordenen — det er ikke den sats, din husleje automatisk reguleres til.
@@ -264,7 +264,7 @@ export default function HuslejeNettoprisindeks() {
         >
           {NETTOPRISINDELS_KILDE.forbrugerprisindeks}
         </a>{" "}
-        (forbrugerprisindeks), begge offentliggjort 10. september 2026. Tal for {NETTOPRISINDELS_MAANED}.
+        (forbrugerprisindeks), begge læst 2. januar 2027. Tal for {NETTOPRISINDELS_MAANED}.
         Den sats din husleje faktisk reguleres til, står i din huslejestigning.
       </p>
     </div>

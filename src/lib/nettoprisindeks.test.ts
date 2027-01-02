@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
-  FORBRUGERPRISINDEKS_2026M08,
-  NETTOPRISINDEKS_2026M08,
-  FAKTISK_HUSLEJE_2026M08,
+  FORBRUGERPRISINDEKS_SENESTE,
+  NETTOPRISINDEKS_SENESTE,
+  FAKTISK_HUSLEJE_SENESTE,
   NETTOPRISINDEKS_MAANEDER,
   NETTOPRISINDELS_PERIODE,
   NETTOPRISINDELS_MAANED,
@@ -16,21 +16,21 @@ import {
 
 describe("nettoprisindeks — data from Danmarks Statistik", () => {
   it("has the period and month name the page will render", () => {
-    expect(NETTOPRISINDELS_PERIODE).toBe("2026M08");
-    expect(NETTOPRISINDELS_MAANED).toBe("august 2026");
+    expect(NETTOPRISINDELS_PERIODE).toBe("2026M11");
+    expect(NETTOPRISINDELS_MAANED).toBe("november 2026");
   });
 
   it("keeps each index's own published figure, so the page cannot mix them up", () => {
     // Lejeloven § 5 regulerer huslejen efter NETTOPRISINDEKSET (PRIS04).
     // Forbrugerprisindekset (PRIS01) indeholder de indirekte afgifter og er
     // ikke huslejereguleringens grundlag.
-    expect(FORBRUGERPRISINDEKS_2026M08.aarsVaeksningPct).toBe(2.0);
-    expect(NETTOPRISINDEKS_2026M08.aarsVaeksningPct).toBe(2.9);
+    expect(FORBRUGERPRISINDEKS_SENESTE.aarsVaeksningPct).toBe(2.3);
+    expect(NETTOPRISINDEKS_SENESTE.aarsVaeksningPct).toBe(3);
     // DST's egen huslejegruppe ligger UNDER nettoprisindeksets hovedtal. Havde
     // siden blandet dem, ville den have løjet om sit eget indhold (C84's klasse).
-    expect(FAKTISK_HUSLEJE_2026M08.aarsVaeksningPct).toBe(2.6);
-    expect(FAKTISK_HUSLEJE_2026M08.aarsVaeksningPct).toBeLessThan(
-      NETTOPRISINDEKS_2026M08.aarsVaeksningPct,
+    expect(FAKTISK_HUSLEJE_SENESTE.aarsVaeksningPct).toBe(2.6);
+    expect(FAKTISK_HUSLEJE_SENESTE.aarsVaeksningPct).toBeLessThan(
+      NETTOPRISINDEKS_SENESTE.aarsVaeksningPct,
     );
   });
 
@@ -40,7 +40,7 @@ describe("nettoprisindeks — data from Danmarks Statistik", () => {
     // DST skriver altid to decimaler, så "2,00" er 2 — ikke to tegn der skal
     // sammenlignes som tekst.
     const somTal = (raw: string) => Number(raw.replace(",", "."));
-    for (const s of [NETTOPRISINDEKS_2026M08, FORBRUGERPRISINDEKS_2026M08, FAKTISK_HUSLEJE_2026M08]) {
+    for (const s of [NETTOPRISINDEKS_SENESTE, FORBRUGERPRISINDEKS_SENESTE, FAKTISK_HUSLEJE_SENESTE]) {
       expect(s.raav.indeks).toMatch(/^\d+,\d{2}$/);
       expect(s.raav.aarsVaeksning).toMatch(/^\d+,\d{2}$/);
       expect(somTal(s.raav.indeks)).toBe(s.indeks);
@@ -50,7 +50,7 @@ describe("nettoprisindeks — data from Danmarks Statistik", () => {
 
   it("has DST's index level for the current month in the monthly table", () => {
     expect(NETTOPRISINDEKS_MAANEDER[NETTOPRISINDELS_PERIODE]).toBe(
-      NETTOPRISINDEKS_2026M08.indeks,
+      NETTOPRISINDEKS_SENESTE.indeks,
     );
   });
 });
@@ -62,9 +62,9 @@ describe("kvartalsgennemsnit", () => {
   });
 
   it("returns null for a quarter DST has not finished publishing", () => {
-    // September 2026 udkommer 2026-10-08. Et gennemsnit på to måneder ville
+    // December 2026 udkommer i januar 2027. Et gennemsnit på to måneder ville
     // undervurdere stigningen, så kvartalet er bevidst ubrugbart.
-    expect(kvartalsgennemsnit("2026K3")).toBeNull();
+    expect(kvartalsgennemsnit("2026K4")).toBeNull();
   });
 
   it("returns null for a quarter that never existed, rather than guessing", () => {
@@ -73,7 +73,7 @@ describe("kvartalsgennemsnit", () => {
   });
 
   it("names the most recent complete quarter, which is not the current one", () => {
-    expect(senesteKompletteKvartal()).toBe("2026K2");
+    expect(senesteKompletteKvartal()).toBe("2026K3");
   });
 
   it("only averages months DST has actually published", () => {
@@ -116,11 +116,11 @@ describe("udregnNettoprisindeks", () => {
     expect(pct!).toBeCloseTo(2.5, 2);
     // Den afviger fra DST's publicerede månedsstigning på 2,9 %. Siden skal derfor
     // sige hvilken af de to den viser, ellers er den ikke sammenlignelig.
-    expect(pct!).toBeLessThan(NETTOPRISINDEKS_2026M08.aarsVaeksningPct);
+    expect(pct!).toBeLessThan(NETTOPRISINDEKS_SENESTE.aarsVaeksningPct);
   });
 
   it("refuses to derive a percentage from an incomplete quarter", () => {
-    expect(udregnNettoprisindeks("2026K3")).toBeNull();
+    expect(udregnNettoprisindeks("2026K4")).toBeNull();
   });
 
   it("refuses when the year-earlier quarter is not in the table", () => {
@@ -147,9 +147,9 @@ describe("beregnHuslejestigning", () => {
 
   it("keeps the two published percentages visibly different on the same rent", () => {
     // Samme husleje, to satser: det er hele forskellen på pristal og nettopris.
-    expect(beregnHuslejestigning(8000, FORBRUGERPRISINDEKS_2026M08.aarsVaeksningPct).stigning).toBe(160);
-    expect(beregnHuslejestigning(8000, NETTOPRISINDEKS_2026M08.aarsVaeksningPct).stigning).toBe(232);
-    expect(beregnHuslejestigning(8000, FAKTISK_HUSLEJE_2026M08.aarsVaeksningPct).stigning).toBe(208);
+    expect(beregnHuslejestigning(8000, FORBRUGERPRISINDEKS_SENESTE.aarsVaeksningPct).stigning).toBe(184);
+    expect(beregnHuslejestigning(8000, NETTOPRISINDEKS_SENESTE.aarsVaeksningPct).stigning).toBe(240);
+    expect(beregnHuslejestigning(8000, FAKTISK_HUSLEJE_SENESTE.aarsVaeksningPct).stigning).toBe(208);
   });
 
   it("gives zero for a zero rise, so the page can render the term without a branch", () => {

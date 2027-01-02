@@ -63,7 +63,7 @@ export const GRUNDSKYLD_KOMMUNER: Record<string, KommunePromille> = {
   viborg: { navn: "Viborg", promille: 11.5 },
   fredericia: { navn: "Fredericia", promille: 13.0 },
   greve: { navn: "Greve", promille: 5.5 },
-  rudersdal: { navn: "Rudersdal", promille: 9.6 },
+  rudersdal: { navn: "Rudersdal", promille: 9.4 },
   svendborg: { navn: "Svendborg", promille: 8.8 },
   bornholm: { navn: "Bornholm", promille: 10.7 },
 };

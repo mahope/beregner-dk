@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import RejsebudgetBeregner from "@/components/RejsebudgetBeregner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import FAQ from "@/components/FAQ";
@@ -35,6 +36,7 @@ export default async function RejsebudgetPage() {
         </p>
 
         <RejsebudgetBeregner />
+        <AdSlot />
 
         {locale === "da" && (
         <div className="mt-12 prose dark:prose-invert max-w-none">

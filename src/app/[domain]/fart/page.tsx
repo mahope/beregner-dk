@@ -278,7 +278,6 @@ export default async function FartPage() {
           <FAQ items={pageData.faqItems} />
         </div>
 
-        <AdSlot position="bottom" />
 
         <RelatedCalculators current="/fart" />
       </div>

@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/AdBanner";
 import { generatePageMetadata } from "@/lib/page-helpers";
 import { getLocale, getCurrentDomainConfig } from "@/lib/get-locale";
 import { getPageData } from "@/lib/page-data";
@@ -94,6 +95,7 @@ export default async function LoenPage() {
       </p>
 
       <LoenBeregner standardAar={AKTIVT_AAR} valgbareAar={valgbareAar()} />
+      <AdSlot />
 
       {locale === "da" && (
       <div className="mt-12 prose max-w-none dark:prose-invert">
