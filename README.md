@@ -453,8 +453,8 @@ eksempler for begge år) og `src/lib/satser/visning-2027.test.ts` (ingen
 `/api/bbr` slår areal, byggeår og grundareal op hos Datafordeleren med
 `DATAFORDELER_API_KEY`. Fejler opslaget, svarer ruten 200 med `tilgaengelig: false`, og
 beregneren virker uden. Derfor ses en afvist nøgle ikke på siden.
-`scripts/minb-bbr-tjek.py` slår Københavns Rådhus op hver time fra cron på web-4 og
-sender en alarm efter to fejl i træk:
+`scripts/minb-bbr-tjek.py` slår et hus op på minberegner.dk og minboligskat.dk hver time
+fra cron på web-4 og sender en alarm efter to fejl i træk:
 `20 * * * * $HOME/bin/minb-bbr-tjek.py >> $HOME/.local/state/minb-bbr-tjek/run.log 2>&1`. Kopien i `~/bin` skal lægges
 ud igen, når scriptet ændres.
 

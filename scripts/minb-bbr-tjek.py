@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Alert when the address lookup on minberegner.dk stops answering.
+"""Alert when the address lookup on minberegner.dk or minboligskat.dk stops answering.
 
-The page hides a failed lookup on purpose (/api/bbr answers 200 with
+The pages hide a failed lookup on purpose (/api/bbr answers 200 with
 {"tilgaengelig": false}), so a dead Datafordeler key is invisible to visitors and to
-uptime checks. It was down unnoticed from 25 December 2026 to 2 January 2027. This looks
-up one public building, Copenhagen City Hall, and needs both BBR (area, year) and MAT
-(plot area) in the answer.
+uptime checks. Both were down unnoticed from 25 December 2026 to 2 January 2027. This
+looks up the house the route tests already use. minberegner.dk must answer from both BBR
+(area, year) and MAT (plot area); minboligskat.dk only uses BBR.
 
   minb-bbr-tjek.py                alert after two failed runs in a row, and once when it works again
   minb-bbr-tjek.py --toer         look up and print the result, no state and no notice
@@ -19,8 +19,12 @@ import os
 import sys
 import urllib.request
 
-URL = os.environ.get("MINB_BBR_URL", "https://minberegner.dk/api/bbr")
-BUILDING = "0a3f507a-ec01-32b8-e044-0003ba298018"
+# Site, address and whether the answer must have the plot area from MAT.
+SITES = (
+    ("minberegner.dk", "https://minberegner.dk/api/bbr", True),
+    ("minboligskat.dk", "https://minboligskat.dk/api/bbr/", False),
+)
+BUILDING = "0a3f508d-40c5-32b8-e044-0003ba298018"  # the house in src/app/api/bbr/route.test.ts
 RELAY = "http://100.94.252.78:8099/relay/generic"
 HOME = os.path.expanduser("~")
 STATE = os.path.join(HOME, ".local", "state", "minb-bbr-tjek", "state.json")
@@ -28,9 +32,9 @@ FAILURES_BEFORE_NOTICE = 2
 HOURS_BETWEEN_NOTICES = 24
 
 
-def problem():
-    """None when BBR and MAT both answer, otherwise what is missing."""
-    req = urllib.request.Request(URL, data=json.dumps({"husnummerId": BUILDING}).encode(), method="POST",
+def problem(url, needs_plot):
+    """None when the lookup answers, otherwise what is missing."""
+    req = urllib.request.Request(url, data=json.dumps({"husnummerId": BUILDING}).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "User-Agent": "minb-bbr-tjek"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
@@ -41,7 +45,7 @@ def problem():
         return "BBR-opslaget fejler. Oftest er nøglen DATAFORDELER_API_KEY afvist (401)"
     if not svar.get("fundet"):
         return "BBR finder ikke længere prøveadressen"
-    if not svar.get("grundareal"):
+    if needs_plot and not svar.get("grundareal"):
         return "BBR virker, men matriklen (MAT) giver ikke grundareal"
     return None
 
@@ -60,33 +64,42 @@ def main(argv):
     if "--test-varsel" in argv:
         notice("Prøve: minberegner.dk adresseopslag", "Dette er kun en prøve af alarmen.", "info")
         return 0
-    fejl = problem()
-    now = dt.datetime.now(dt.timezone.utc)
-    print(f"{now.isoformat(timespec='seconds')} {fejl or 'ok'}")
-    if "--toer" in argv:
-        return 1 if fejl else 0
-
-    state = {"failures": 0, "notified": None}
-    if os.path.exists(STATE):
+    dry = "--toer" in argv
+    states = {}
+    if not dry and os.path.exists(STATE):
         with open(STATE, encoding="utf-8") as f:
-            state = json.load(f)
-    if fejl:
-        state["failures"] += 1
-        last = state["notified"] and dt.datetime.fromisoformat(state["notified"])
-        due = not last or now - last >= dt.timedelta(hours=HOURS_BETWEEN_NOTICES)
-        if state["failures"] >= FAILURES_BEFORE_NOTICE and due:
-            notice("minberegner.dk: adresseopslaget er nede",
-                   f"{fejl}. Siden virker, men udfylder ikke areal og byggeår selv. Se README, \"Adresseopslag\".", "error")
-            state["notified"] = now.isoformat()
-    else:
+            states = json.load(f)
+    failed = False
+    for site, url, needs_plot in SITES:
+        fejl = problem(url, needs_plot)
+        failed = failed or bool(fejl)
+        now = dt.datetime.now(dt.timezone.utc)
+        print(f"{now.isoformat(timespec='seconds')} {site}: {fejl or 'ok'}")
+        if not dry:
+            states[site] = follow_up(site, fejl, states.get(site), now)
+    if not dry:
+        os.makedirs(os.path.dirname(STATE), exist_ok=True)
+        with open(STATE + ".ny", "w", encoding="utf-8") as f:
+            json.dump(states, f)
+        os.replace(STATE + ".ny", STATE)
+    return 1 if failed else 0
+
+
+def follow_up(site, fejl, state, now):
+    """Send a notice when one is due and return the new state for the site."""
+    state = state or {"failures": 0, "notified": None}
+    if not fejl:
         if state["notified"]:
-            notice("minberegner.dk: adresseopslaget virker igen", "BBR og matrikel svarer igen.", "info")
-        state = {"failures": 0, "notified": None}
-    os.makedirs(os.path.dirname(STATE), exist_ok=True)
-    with open(STATE + ".ny", "w", encoding="utf-8") as f:
-        json.dump(state, f)
-    os.replace(STATE + ".ny", STATE)
-    return 1 if fejl else 0
+            notice(f"{site}: adresseopslaget virker igen", "Areal og byggeår bliver hentet igen.", "info")
+        return {"failures": 0, "notified": None}
+    last = state["notified"] and dt.datetime.fromisoformat(state["notified"])
+    due = not last or now - last >= dt.timedelta(hours=HOURS_BETWEEN_NOTICES)
+    state["failures"] += 1
+    if state["failures"] >= FAILURES_BEFORE_NOTICE and due:
+        notice(f"{site}: adresseopslaget er nede",
+               f"{fejl}. Siden virker, men udfylder ikke areal og byggeår selv. Se README i beregner-dk, \"Adresseopslag\".", "error")
+        state["notified"] = now.isoformat()
+    return state
 
 
 if __name__ == "__main__":
