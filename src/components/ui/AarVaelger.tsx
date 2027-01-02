@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import { aarFraSoegning } from "@/lib/aar-fra-url";
+import { aarFraSoegning, urlMedValgtAar } from "@/lib/aar-fra-url";
+import { setValgtAar } from "@/lib/valgt-aar";
 
 export interface AarVaelgerProps {
   /** The selected rate year. */
@@ -21,16 +22,36 @@ export interface AarVaelgerProps {
  * article about 2027 opens the calculator on 2027 even before the site's own
  * default switches on 1 December. It runs after hydration, so the server
  * render and the first client render still agree.
+ *
+ * The choice is written back to the address (`?aar=2026`, nothing for the
+ * page's default year), so it can be shared, and published to `valgt-aar`, so
+ * the copy on the page (`AarIndhold`) follows it. The canonical URL is the
+ * address without the parameter.
  */
 export function AarVaelger({ aar, valg, onChange, label = "Satser for" }: AarVaelgerProps) {
   const name = useId();
   const anvendt = useRef(false);
+  // The first render carries the page's default year.
+  const standardAar = useRef(aar);
   useEffect(() => {
-    if (anvendt.current) return;
-    anvendt.current = true;
-    const fraUrl = aarFraSoegning(window.location.search, valg);
-    if (fraUrl !== undefined && fraUrl !== aar) onChange(fraUrl);
+    if (!anvendt.current) {
+      anvendt.current = true;
+      const fraUrl = aarFraSoegning(window.location.search, valg);
+      if (fraUrl !== undefined && fraUrl !== aar) {
+        // The next run, with the new year, publishes it.
+        onChange(fraUrl);
+        return;
+      }
+    }
+    setValgtAar(aar);
+    if (valg.length < 2) return;
+    const nu = new URL(window.location.href);
+    const ny = urlMedValgtAar(nu, aar, standardAar.current);
+    if (ny !== `${nu.pathname}${nu.search}${nu.hash}`) {
+      window.history.replaceState(window.history.state, "", ny);
+    }
   }, [aar, valg, onChange]);
+  useEffect(() => () => setValgtAar(undefined), []);
   if (valg.length < 2) return null;
   return (
     <fieldset className="mb-4 flex flex-wrap items-center gap-3" data-testid="aar-vaelger">
